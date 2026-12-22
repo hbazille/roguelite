@@ -3,7 +3,7 @@
 ## T1: `weapon_laser_t1`
 
 ```text
-Pixel art game sprite of a gun turret with twin barrels pointing to the top of the image and two round lenses.
+Pixel art game sprite of a gun turret seen as a plan drawing, with two short thick parallel vertical barrels pointing straight to the top of the image, a wide square turret body, each barrel ending in a flat tip with a small red light.
 Camera: seen from directly above at a 90 degree angle, flat orthographic blueprint view, only the top surfaces are visible.
 Composition: one single compact machine centered in a square image, filling 75 percent of the width, with an even empty margin around it.
 Pixel style: large crisp square pixels, as if drawn on a 48 by 48 grid and enlarged, hard edges, flat color areas, three shades per material, one dark outline 1 pixel thick around the object.
@@ -16,7 +16,7 @@ Background: one perfectly flat solid magenta #FF00FF color.
 ## T2: `weapon_laser_t2`
 
 ```text
-Pixel art game sprite of a gun turret with twin barrels pointing to the top of the image and two round lenses.
+Pixel art game sprite of a gun turret seen as a plan drawing, with two short thick parallel vertical barrels pointing straight to the top of the image, a wide square turret body, each barrel ending in a flat tip with a small red light.
 Camera: seen from directly above at a 90 degree angle, flat orthographic blueprint view, only the top surfaces are visible.
 Composition: one single compact machine centered in a square image, filling 75 percent of the width, with an even empty margin around it.
 Pixel style: large crisp square pixels, as if drawn on a 48 by 48 grid and enlarged, hard edges, flat color areas, three shades per material, one dark outline 1 pixel thick around the object.
@@ -29,7 +29,7 @@ Background: one perfectly flat solid magenta #FF00FF color.
 ## T3: `weapon_laser_t3`
 
 ```text
-Pixel art game sprite of a gun turret with twin barrels pointing to the top of the image and two round lenses.
+Pixel art game sprite of a gun turret seen as a plan drawing, with two short thick parallel vertical barrels pointing straight to the top of the image, a wide square turret body, each barrel ending in a flat tip with a small red light.
 Camera: seen from directly above at a 90 degree angle, flat orthographic blueprint view, only the top surfaces are visible.
 Composition: one single compact machine centered in a square image, filling 75 percent of the width, with an even empty margin around it.
 Pixel style: large crisp square pixels, as if drawn on a 48 by 48 grid and enlarged, hard edges, flat color areas, three shades per material, one dark outline 1 pixel thick around the object.

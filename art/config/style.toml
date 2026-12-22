@@ -1,0 +1,30 @@
+# Style shared by every tile. Changing the template changes the whole game's look.
+
+# Size of a finished module in pixels. Must match docs/tiles.md, section 7.
+module_size = 48
+
+# How far from the background color a pixel still counts as background (0-255).
+background_tolerance = 90
+
+template = """
+Pixel art game sprite of {subject}.
+Camera: seen from directly above at a 90 degree angle, flat orthographic blueprint view, only the top surfaces are visible.
+Composition: one single compact machine centered in a square image, filling 75 percent of the width, with an even empty margin around it.
+Pixel style: large crisp square pixels, as if drawn on a 48 by 48 grid and enlarged, hard edges, flat color areas, three shades per material, one dark outline 1 pixel thick around the object.
+Lighting: soft even light from straight above, the same brightness on all four sides.
+Materials: {tier}.
+Colors: dark slate base #2B303A, outline #12141A, accent color {accent} on about one fifth of the object.
+Background: one perfectly flat solid {background} color."""
+
+# Used by hand in the image edit workflow, to turn a T1 image into T2 or T3.
+edit_template = "Keep exactly the same object, silhouette, viewpoint, size, pixel style, accent color and background. Change only the materials to {tier}."
+
+[tiers]
+T1 = "salvaged scrap metal, mismatched patched panels, light rust, large visible bolts"
+T2 = "clean brushed steel, straight regular panels, neat rivets"
+T3 = "pale ceramic plating, precise beveled edges, thin glowing seams"
+
+[comfyui]
+url = "http://127.0.0.1:8188"
+# On another computer, set the COMFYUI_OUTPUT environment variable instead of editing this line.
+output = 'D:\COMFYUI\OUTPUT'

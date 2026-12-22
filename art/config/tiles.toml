@@ -1,0 +1,83 @@
+# Tiles to draw: one section per category, one line per tile type.
+# For guns and nozzles: top of the image = muzzle, bottom = exhaust.
+
+[corridor]
+accent = "light grey #8A93A0"
+background = "magenta #FF00FF"
+[corridor.tiles]
+walkway = "a straight metal walkway with floor grating and two rows of small guide lamps"
+junction = "a round floor hub made of metal grating with four small direction lamps"
+airlock = "a round airlock hatch at the top of the image, with two hanging space suits and warning stripes"
+
+[nerve]
+accent = "violet #9B6BFF"
+background = "green #00FF00"
+[nerve.tiles]
+bridge = "a captain's chair surrounded by a curved control console with a round star map"
+sensors = "a round radar table with a small dish antenna"
+comms = "an antenna mast surrounded by transmitter racks"
+engineering = "a workbench covered with tools and open cable panels"
+hacking = "a ring of server blocks around a floating holographic lock"
+
+[power]
+accent = "yellow #FFC83D"
+background = "magenta #FF00FF"
+[power.tiles]
+reactor = "a round reactor core with a glowing center and four cooling rods"
+battery = "two rows of glowing energy cells in a metal rack"
+solar = "a compact stack of folded solar panels"
+
+[weapon]
+accent = "red #E5484D"
+background = "magenta #FF00FF"
+[weapon.tiles]
+laser = "a gun turret seen as a plan drawing, with two short thick parallel vertical barrels pointing straight to the top of the image, a wide square turret body, each barrel ending in a flat tip with a small red light"
+ion = "a gun turret with a ring of copper coils and electric arcs in cyan #3DD6F5"
+beam = "a long prism lens cannon pointing to the top of the image"
+missile = "a square launcher with four open silos showing pointed warheads"
+flak = "a round turret with a cluster of short wide barrels"
+mine = "a drop rack holding three spiked spherical mines"
+drone_bay = "a square launch pad with two small docked drones"
+railgun = "a cannon with two long magnetic rails pointing to the top of the image"
+
+[shield]
+accent = "cyan #3DD6F5"
+background = "magenta #FF00FF"
+[shield.tiles]
+generator = "a hexagonal energy emitter with a small glass dome in the middle"
+capacitor = "a stack of hexagonal coils"
+bulwark = "a square base with four shield emitters pointing outward, one on each side"
+
+[thruster]
+accent = "orange #FF8A3D"
+background = "magenta #FF00FF"
+[thruster.tiles]
+main_engine = "a large engine with its wide nozzle pointing to the bottom of the image"
+maneuver = "a small thruster block with two short nozzles pointing to the bottom of the image"
+jump_drive = "a suspended ring surrounded by warped light"
+
+[storage]
+accent = "tan #B08A5A"
+background = "magenta #FF00FF"
+[storage.tiles]
+cargo = "a tight stack of four strapped cargo crates"
+ammo = "a rack of artillery shells with hazard stripes"
+fuel = "two round fuel tanks joined by pipes and valves"
+vault = "a square strongbox with a heavy circular door on top"
+
+[living]
+accent = "green #5FC97A"
+background = "magenta #FF00FF"
+[living.tiles]
+quarters = "two bunk beds side by side with pillows and folded blankets"
+medbay = "a medical bed with a scanner arm above it"
+mess = "a dining table with stools next to a kitchen counter"
+life_support = "a set of air tanks with a round fan and a small planter"
+training = "a simulator pod next to a training mat"
+
+[plating]
+accent = "steel blue grey #5B6470"
+background = "magenta #FF00FF"
+[plating.tiles]
+armor = "a thick block of layered armor plates"
+strut = "an open metal truss with crossed beams"
