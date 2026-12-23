@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "nerve_bridge_v1_helm_t4",
+  "name": "Bridge",
+  "category": "nerve",
+  "function": "Controls the ship",
+  "component": "nerve_bridge",
+  "geometry": "v1_helm",
+  "tier": 4,
+  "metal": "obsidian",
+  "legendary": true,
+  "image": {
+    "file": "nerve_bridge_v1_helm_t4.png",
+    "size": [352, 224],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [3, 2],
+    "shape": ["XXX", ".X."],
+    "tiles": [
+      {"position": [0, 0], "where": "ship"},
+      {"position": [1, 0], "where": "ship"},
+      {"position": [2, 0], "where": "ship"},
+      {"position": [1, 1], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": true,
+  "price": 500,
+  "energy": -1,
+  "props": {"effect": "control", "value": 4}
+}

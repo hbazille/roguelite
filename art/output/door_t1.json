@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "door_t1",
+  "name": "Door, closed",
+  "category": "upgrade",
+  "function": "Blocks fire, air leaks and boarders; crew can pass",
+  "tier": 1,
+  "metal": "copper",
+  "legendary": false,
+  "image": {
+    "file": "door_t1.png",
+    "size": [128, 32]
+  },
+  "placement": {"on": "side_between_tiles"},
+  "price": 15,
+  "props": {"integrity": 3, "state": "closed"}
+}

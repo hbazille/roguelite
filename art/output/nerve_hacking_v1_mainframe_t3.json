@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "nerve_hacking_v1_mainframe_t3",
+  "name": "Hacking Station",
+  "category": "nerve",
+  "function": "Disrupts an enemy component",
+  "component": "nerve_hacking",
+  "geometry": "v1_mainframe",
+  "tier": 3,
+  "metal": "gold",
+  "legendary": false,
+  "image": {
+    "file": "nerve_hacking_v1_mainframe_t3.png",
+    "size": [224, 352],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [2, 3],
+    "shape": ["X.", "X.", "XX"],
+    "tiles": [
+      {"position": [0, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [0, 2], "where": "ship"},
+      {"position": [1, 2], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 200,
+  "energy": -3,
+  "props": {"effect": "disrupt", "value": 3}
+}

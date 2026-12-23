@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "drone_t3",
+  "name": "Drone",
+  "category": "unit",
+  "function": "Fires at random tiles of the enemy ship",
+  "tier": 3,
+  "metal": "gold",
+  "legendary": false,
+  "image": {
+    "file": "drone_t3.png",
+    "size": [64, 64]
+  },
+  "placement": {"on": "pad"},
+  "props": {}
+}

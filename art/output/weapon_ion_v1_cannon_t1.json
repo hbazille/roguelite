@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "weapon_ion_v1_cannon_t1",
+  "name": "Ion Cannon",
+  "category": "weapon",
+  "function": "Turns off shields and components",
+  "component": "weapon_ion",
+  "geometry": "v1_cannon",
+  "tier": 1,
+  "metal": "copper",
+  "legendary": false,
+  "image": {
+    "file": "weapon_ion_v1_cannon_t1.png",
+    "size": [352, 224],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [3, 2],
+    "shape": [".X.", "XXX"],
+    "tiles": [
+      {"position": [1, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [1, 1], "where": "ship"},
+      {"position": [2, 1], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 40,
+  "energy": -1,
+  "props": {"type": "ion", "cooldown": 2, "shield_levels_off": 1, "off_duration": 1}
+}

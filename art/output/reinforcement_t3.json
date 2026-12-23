@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "reinforcement_t3",
+  "name": "Reinforcement",
+  "category": "upgrade",
+  "function": "Absorbs part of the damage from outside",
+  "tier": 3,
+  "metal": "gold",
+  "legendary": false,
+  "image": {
+    "file": "reinforcement_t3.png",
+    "size": [128, 32]
+  },
+  "placement": {"on": "side_facing_space"},
+  "price": 40,
+  "props": {"absorbs": 3}
+}

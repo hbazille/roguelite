@@ -1,0 +1,15 @@
+{
+  "name": "Ion Cannon",
+  "category": "weapon",
+  "function": "Turns off shields and components",
+  "rotation": "free",
+  "unique": false,
+  "price": [40, 80, 160, 400],
+  "energy": [-1, -2, -3, -4],
+  "props": {
+    "type": "ion",
+    "cooldown": 2,
+    "shield_levels_off": [1, 2, 3, 4],
+    "off_duration": 1
+  }
+}

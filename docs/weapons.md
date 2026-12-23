@@ -16,7 +16,7 @@ Rules without a mark are decided. **(proposal)** marks what was added to complet
 | Hurts crew | No | Yes | No **(proposal)** | Yes |
 | Disables components | Yes | No | No | No |
 | Uses | Energy | Energy | Rockets | Energy **(proposal)** |
-| Tiles taken | 4 | 5 | 5 | 6 |
+| Tiles taken | 4 | 5 | 5 | 5 |
 
 Combat runs in **real time**, since weapons are timed in seconds. Pausing to give orders, as in FTL, is a **(proposal)**.
 

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "storage_v4_chests_t2",
+  "name": "Storage",
+  "category": "storage",
+  "function": "Holds any item",
+  "component": "storage",
+  "geometry": "v4_chests",
+  "tier": 2,
+  "metal": "silver",
+  "legendary": false,
+  "image": {
+    "file": "storage_v4_chests_t2.png",
+    "size": [352, 224],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [3, 2],
+    "shape": [".XX", "XX."],
+    "tiles": [
+      {"position": [1, 0], "where": "ship"},
+      {"position": [2, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [1, 1], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 60,
+  "energy": 0,
+  "props": {"slots": 16},
+  "slots": [
+    {"center": [156, 36], "angle": 0},
+    {"center": [196, 36], "angle": 0},
+    {"center": [156, 75], "angle": 0},
+    {"center": [196, 75], "angle": 0},
+    {"center": [284, 36], "angle": 0},
+    {"center": [324, 36], "angle": 0},
+    {"center": [284, 75], "angle": 0},
+    {"center": [324, 75], "angle": 0},
+    {"center": [28, 164], "angle": 0},
+    {"center": [68, 164], "angle": 0},
+    {"center": [28, 203], "angle": 0},
+    {"center": [68, 203], "angle": 0},
+    {"center": [156, 164], "angle": 0},
+    {"center": [196, 164], "angle": 0},
+    {"center": [156, 203], "angle": 0},
+    {"center": [196, 203], "angle": 0}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Reactor",
+  "category": "power",
+  "function": "Adds energy to the global reserve",
+  "rotation": "free",
+  "unique": false,
+  "price": [60, 120, 240, 600],
+  "energy": [4, 7, 10, 14],
+  "props": {}
+}

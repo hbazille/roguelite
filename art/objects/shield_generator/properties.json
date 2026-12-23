@@ -1,0 +1,12 @@
+{
+  "name": "Shield Generator",
+  "category": "shield",
+  "function": "Gives shield levels",
+  "rotation": "free",
+  "unique": false,
+  "price": [60, 120, 240, 600],
+  "energy": [-1, -2, -3, -4],
+  "props": {
+    "levels": [1, 2, 3, 4]
+  }
+}

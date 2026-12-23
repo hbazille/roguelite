@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "impact_explosion_t4",
+  "name": "Explosion",
+  "category": "effect",
+  "function": "A rocket hits, or a tile is destroyed",
+  "tier": 4,
+  "metal": "obsidian",
+  "legendary": true,
+  "image": {
+    "file": "impact_explosion_t4.png",
+    "size": [96, 96]
+  },
+  "props": {"used_by": "weapon_rocket"}
+}

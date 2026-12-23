@@ -42,7 +42,7 @@ A 2D steampunk cartoon space roguelite in which you build your ship tile by tile
 
 ## 7. Ship and crew
 - The player buys identical white tiles to enlarge the ship. They serve as corridors and living space.
-- Weapons and technical components, in shapes of up to 3x3 tiles (cross, T, L...), are bought and placed on them.
+- Weapons and technical components, in shapes of up to 3x3 tiles (cross, T, L...), are bought and placed on them. Each one exists in several geometries.
 - Only space and money limit construction. Any component fits next to any other.
 - Walls, doors and reinforcements (T1 to T4) protect and separate areas.
 - Tiles can be damaged, with possible states (breached, on fire, disconnected, contaminated) and random defects.

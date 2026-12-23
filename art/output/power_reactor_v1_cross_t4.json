@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "power_reactor_v1_cross_t4",
+  "name": "Reactor",
+  "category": "power",
+  "function": "Adds energy to the global reserve",
+  "component": "power_reactor",
+  "geometry": "v1_cross",
+  "tier": 4,
+  "metal": "obsidian",
+  "legendary": true,
+  "image": {
+    "file": "power_reactor_v1_cross_t4.png",
+    "size": [352, 352],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [3, 3],
+    "shape": [".X.", "XXX", ".X."],
+    "tiles": [
+      {"position": [1, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [1, 1], "where": "ship"},
+      {"position": [2, 1], "where": "ship"},
+      {"position": [1, 2], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 600,
+  "energy": 14,
+  "props": {}
+}

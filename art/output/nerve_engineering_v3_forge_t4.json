@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "nerve_engineering_v3_forge_t4",
+  "name": "Workshop",
+  "category": "nerve",
+  "function": "Speeds up repairs",
+  "component": "nerve_engineering",
+  "geometry": "v3_forge",
+  "tier": 4,
+  "metal": "obsidian",
+  "legendary": true,
+  "image": {
+    "file": "nerve_engineering_v3_forge_t4.png",
+    "size": [352, 352],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [3, 3],
+    "shape": [".X.", "XXX", ".X."],
+    "tiles": [
+      {"position": [1, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [1, 1], "where": "ship"},
+      {"position": [2, 1], "where": "ship"},
+      {"position": [1, 2], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 400,
+  "energy": -1,
+  "props": {"effect": "repair_speed", "value": 4}
+}

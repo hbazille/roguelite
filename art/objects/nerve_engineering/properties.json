@@ -1,0 +1,13 @@
+{
+  "name": "Workshop",
+  "category": "nerve",
+  "function": "Speeds up repairs",
+  "rotation": "free",
+  "unique": false,
+  "price": [40, 80, 160, 400],
+  "energy": -1,
+  "props": {
+    "effect": "repair_speed",
+    "value": [1, 2, 3, 4]
+  }
+}

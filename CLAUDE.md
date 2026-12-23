@@ -10,9 +10,11 @@ Last Hope (working title): a 2D steampunk cartoon space roguelite where you buil
 | `docs/tiles.md` | Ship building, components, art direction, image sizes, JSON |
 | `docs/weapons.md` | Combat rules |
 | `art/README.md` | How images are made and changed |
-| `art/objects/` | One file per object: its prompt, then its drawing |
+| `art/objects/` | One folder per component, one file per geometry: its prompt, then its drawing. `shared/` holds walls, doors, shots... |
 | `art/kit/` | Shared parts, colors, metals of each tier |
-| `art/game/` | Images for the game (generated) |
+| `art/objects/<component>/properties.json` | Game properties of a component: price, energy, effects |
+| `art/output/` | Generated images, one JSON per image, `ship.png` |
+| `art/index.html` | Generated page to browse everything |
 
 Read the relevant document before working on its subject.
 
@@ -31,7 +33,8 @@ Read the relevant document before working on its subject.
 - No matching puzzle between pieces. Only space and money limit construction.
 - Shop offers change at each jump. Nothing can be reserved.
 - Storage is generic: a slot holds any item. No storage dedicated to weapons.
-- Components have a fixed shape cut out of a square of 3x3 tiles at most (cross, T, L, U...). The free tiles of the square stay usable.
+- Each component exists in several geometries (`v1_`, `v2_`...), **all with the same number of tiles**, for fairness; only the shape differs. Each geometry has a fixed shape cut out of a square of 3x3 tiles at most (cross, T, L, U...). The free tiles of the square stay usable.
+- Engines and maneuvering thrusters have one tile inside the ship, the others in empty space. In `SHAPE`, `X` is a tile in the ship, `O` a tile in space, `.` a free tile.
 - Damage is local: each tile has its own integrity, with no global hull.
 
 ## Art rules
@@ -40,11 +43,12 @@ Read the relevant document before working on its subject.
 - Images are drawn as code by Claude, with `art/kit/`. No image generator.
 - **To change or add an object, use the `redraw` skill.** The prompt at the top of the object's file is the reference: update it first, then the drawing.
 - Draw real machines made of recognizable parts, never abstract symbols. Transparent background, no solid colored plate behind the object.
-- Color gives the family; metal gives the tier: rusty iron (T1), steel (T2), gold (T3), night-blue metal with a captured star (T4, legendary).
+- Color gives the family; metal gives the tier: copper (T1), silver (T2), gold (T3), obsidian with a captured star (T4, legendary). The metal of a tier never appears in another one.
+- A geometry must make sense for its machine: a telescope is long, a silo is round, a stern engine is wide.
 - Each object file draws its own four tiers, with different parts and not only another metal. No central processing of tiers.
 - Always look at the result before saying it is done.
-- Do not edit `art/game/`, `art/catalogue.html` or `art/ship.png` by hand.
+- Do not edit `art/output/` or `art/index.html` by hand: change `art/objects/` and build again.
 
 ```powershell
-python art/build.py    # makes every image, about 2 seconds
+python art/build.py    # makes every image and JSON, a few seconds
 ```

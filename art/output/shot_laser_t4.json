@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "shot_laser_t4",
+  "name": "Laser shot",
+  "category": "effect",
+  "function": "Shot of the laser and of drones",
+  "tier": 4,
+  "metal": "obsidian",
+  "legendary": true,
+  "image": {
+    "file": "shot_laser_t4.png",
+    "size": [24, 96]
+  },
+  "props": {"used_by": "weapon_laser"}
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "weapon_rocket_v3_rail_t2",
+  "name": "Rocket Launcher",
+  "category": "weapon",
+  "function": "Hits outer tiles through the shield",
+  "component": "weapon_rocket",
+  "geometry": "v3_rail",
+  "tier": 2,
+  "metal": "silver",
+  "legendary": false,
+  "image": {
+    "file": "weapon_rocket_v3_rail_t2.png",
+    "size": [352, 352],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [3, 3],
+    "shape": ["X..", "X..", "XXX"],
+    "tiles": [
+      {"position": [0, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [0, 2], "where": "ship"},
+      {"position": [1, 2], "where": "ship"},
+      {"position": [2, 2], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 100,
+  "energy": 0,
+  "props": {
+    "type": "rocket",
+    "cooldown": 8,
+    "damage": 3,
+    "ammo": "rocket",
+    "ammo_per_shot": 1,
+    "target": "outer"
+  }
+}

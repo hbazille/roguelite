@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "impact_ion_t1",
+  "name": "Ion impact",
+  "category": "effect",
+  "function": "An ion shot hits",
+  "tier": 1,
+  "metal": "copper",
+  "legendary": false,
+  "image": {
+    "file": "impact_ion_t1.png",
+    "size": [96, 96]
+  },
+  "props": {"used_by": "weapon_ion"}
+}

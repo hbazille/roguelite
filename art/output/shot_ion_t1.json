@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "shot_ion_t1",
+  "name": "Ion shot",
+  "category": "effect",
+  "function": "Shot of the ion cannon",
+  "tier": 1,
+  "metal": "copper",
+  "legendary": false,
+  "image": {
+    "file": "shot_ion_t1.png",
+    "size": [48, 48]
+  },
+  "props": {"used_by": "weapon_ion"}
+}

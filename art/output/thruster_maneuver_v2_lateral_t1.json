@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "thruster_maneuver_v2_lateral_t1",
+  "name": "Maneuvering Thruster",
+  "category": "thruster",
+  "function": "Helps avoid shots",
+  "component": "thruster_maneuver",
+  "geometry": "v2_lateral",
+  "tier": 1,
+  "metal": "copper",
+  "legendary": false,
+  "image": {
+    "file": "thruster_maneuver_v2_lateral_t1.png",
+    "size": [352, 96],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [3, 1],
+    "shape": ["OXO"],
+    "tiles": [
+      {"position": [0, 0], "where": "space"},
+      {"position": [1, 0], "where": "ship"},
+      {"position": [2, 0], "where": "space"}
+    ],
+    "rotation": "free",
+    "exhaust": [
+      {"position": [0, 0], "side": "west"},
+      {"position": [2, 0], "side": "east"}
+    ]
+  },
+  "unique": false,
+  "price": 30,
+  "energy": -1,
+  "props": {"jump_charge": 0, "evasion": 1}
+}

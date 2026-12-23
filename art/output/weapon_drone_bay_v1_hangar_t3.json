@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "weapon_drone_bay_v1_hangar_t3",
+  "name": "Drone Bay",
+  "category": "weapon",
+  "function": "Launches autonomous drones",
+  "component": "weapon_drone_bay",
+  "geometry": "v1_hangar",
+  "tier": 3,
+  "metal": "gold",
+  "legendary": false,
+  "image": {
+    "file": "weapon_drone_bay_v1_hangar_t3.png",
+    "size": [352, 224],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [3, 2],
+    "shape": ["X.X", "XXX"],
+    "tiles": [
+      {"position": [0, 0], "where": "ship"},
+      {"position": [2, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [1, 1], "where": "ship"},
+      {"position": [2, 1], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 240,
+  "energy": -3,
+  "props": {"type": "drone", "drones": 3, "drone_cooldown": 4, "power": 2},
+  "pads": [
+    {"center": [48, 48]},
+    {"center": [304, 48]},
+    {"center": [48, 176]}
+  ]
+}

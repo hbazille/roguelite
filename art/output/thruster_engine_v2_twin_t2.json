@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "thruster_engine_v2_twin_t2",
+  "name": "Engine",
+  "category": "thruster",
+  "function": "Charges the jump, helps escape",
+  "component": "thruster_engine",
+  "geometry": "v2_twin",
+  "tier": 2,
+  "metal": "silver",
+  "legendary": false,
+  "image": {
+    "file": "thruster_engine_v2_twin_t2.png",
+    "size": [224, 352],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [2, 3],
+    "shape": ["X.", "OO", ".O"],
+    "tiles": [
+      {"position": [0, 0], "where": "ship"},
+      {"position": [0, 1], "where": "space"},
+      {"position": [1, 1], "where": "space"},
+      {"position": [1, 2], "where": "space"}
+    ],
+    "rotation": "fixed",
+    "exhaust": [
+      {"position": [0, 1], "side": "south"},
+      {"position": [1, 2], "side": "south"}
+    ]
+  },
+  "unique": false,
+  "price": 100,
+  "energy": -2,
+  "props": {"jump_charge": 2, "evasion": 1}
+}

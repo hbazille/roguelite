@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "wall_t4",
+  "name": "Wall",
+  "category": "upgrade",
+  "function": "Blocks fire, air leaks, boarders and crew",
+  "tier": 4,
+  "metal": "obsidian",
+  "legendary": true,
+  "image": {
+    "file": "wall_t4.png",
+    "size": [128, 32]
+  },
+  "placement": {"on": "side_between_tiles"},
+  "price": 100,
+  "props": {"integrity": 12}
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "wall_t3",
+  "name": "Wall",
+  "category": "upgrade",
+  "function": "Blocks fire, air leaks, boarders and crew",
+  "tier": 3,
+  "metal": "gold",
+  "legendary": false,
+  "image": {
+    "file": "wall_t3.png",
+    "size": [128, 32]
+  },
+  "placement": {"on": "side_between_tiles"},
+  "price": 40,
+  "props": {"integrity": 8}
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "nerve_bridge_v2_cockpit_t1",
+  "name": "Bridge",
+  "category": "nerve",
+  "function": "Controls the ship",
+  "component": "nerve_bridge",
+  "geometry": "v2_cockpit",
+  "tier": 1,
+  "metal": "copper",
+  "legendary": false,
+  "image": {
+    "file": "nerve_bridge_v2_cockpit_t1.png",
+    "size": [224, 352],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [2, 3],
+    "shape": ["X.", "X.", "XX"],
+    "tiles": [
+      {"position": [0, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [0, 2], "where": "ship"},
+      {"position": [1, 2], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": true,
+  "price": 0,
+  "energy": -1,
+  "props": {"effect": "control", "value": 1}
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "thruster_engine_v3_cluster_t3",
+  "name": "Engine",
+  "category": "thruster",
+  "function": "Charges the jump, helps escape",
+  "component": "thruster_engine",
+  "geometry": "v3_cluster",
+  "tier": 3,
+  "metal": "gold",
+  "legendary": false,
+  "image": {
+    "file": "thruster_engine_v3_cluster_t3.png",
+    "size": [352, 224],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [3, 2],
+    "shape": [".X.", "OOO"],
+    "tiles": [
+      {"position": [1, 0], "where": "ship"},
+      {"position": [0, 1], "where": "space"},
+      {"position": [1, 1], "where": "space"},
+      {"position": [2, 1], "where": "space"}
+    ],
+    "rotation": "fixed",
+    "exhaust": [
+      {"position": [0, 1], "side": "south"},
+      {"position": [1, 1], "side": "south"},
+      {"position": [2, 1], "side": "south"}
+    ]
+  },
+  "unique": false,
+  "price": 200,
+  "energy": -3,
+  "props": {"jump_charge": 3, "evasion": 2}
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Battery",
+  "category": "power",
+  "function": "Temporary extra energy",
+  "rotation": "free",
+  "unique": false,
+  "price": [30, 60, 120, 300],
+  "energy": 0,
+  "props": {
+    "burst": [2, 4, 6, 9]
+  }
+}

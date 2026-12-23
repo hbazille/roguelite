@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "nerve_engineering_v1_horseshoe_t3",
+  "name": "Workshop",
+  "category": "nerve",
+  "function": "Speeds up repairs",
+  "component": "nerve_engineering",
+  "geometry": "v1_horseshoe",
+  "tier": 3,
+  "metal": "gold",
+  "legendary": false,
+  "image": {
+    "file": "nerve_engineering_v1_horseshoe_t3.png",
+    "size": [352, 224],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [3, 2],
+    "shape": ["XXX", "X.X"],
+    "tiles": [
+      {"position": [0, 0], "where": "ship"},
+      {"position": [1, 0], "where": "ship"},
+      {"position": [2, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [2, 1], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 160,
+  "energy": -1,
+  "props": {"effect": "repair_speed", "value": 3}
+}

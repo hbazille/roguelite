@@ -1,0 +1,101 @@
+{
+  "wall": {
+    "name": "Wall",
+    "category": "upgrade",
+    "function": "Blocks fire, air leaks, boarders and crew",
+    "placed_on": "side_between_tiles",
+    "price": [10, 20, 40, 100],
+    "props": {
+      "integrity": [4, 6, 8, 12]
+    }
+  },
+  "door": {
+    "name": "Door, closed",
+    "category": "upgrade",
+    "function": "Blocks fire, air leaks and boarders; crew can pass",
+    "placed_on": "side_between_tiles",
+    "price": [15, 30, 60, 150],
+    "props": {
+      "integrity": [3, 5, 7, 10],
+      "state": "closed"
+    }
+  },
+  "door_open": {
+    "name": "Door, open",
+    "category": "upgrade",
+    "function": "Lets everything through",
+    "placed_on": "side_between_tiles",
+    "price": [15, 30, 60, 150],
+    "props": {
+      "integrity": [3, 5, 7, 10],
+      "state": "open"
+    }
+  },
+  "reinforcement": {
+    "name": "Reinforcement",
+    "category": "upgrade",
+    "function": "Absorbs part of the damage from outside",
+    "placed_on": "side_facing_space",
+    "price": [10, 20, 40, 100],
+    "props": {
+      "absorbs": [1, 2, 3, 4]
+    }
+  },
+  "floor": {
+    "name": "Tile",
+    "category": "tile",
+    "function": "Floor of the ship, corridor and living space",
+    "placed_on": "grid",
+    "price": 10,
+    "props": {
+      "integrity": 3
+    }
+  },
+  "drone": {
+    "name": "Drone",
+    "category": "unit",
+    "function": "Fires at random tiles of the enemy ship",
+    "placed_on": "pad",
+    "props": {}
+  },
+  "shot_ion": {
+    "name": "Ion shot",
+    "category": "effect",
+    "function": "Shot of the ion cannon",
+    "props": {
+      "used_by": "weapon_ion"
+    }
+  },
+  "shot_laser": {
+    "name": "Laser shot",
+    "category": "effect",
+    "function": "Shot of the laser and of drones",
+    "props": {
+      "used_by": "weapon_laser"
+    }
+  },
+  "shot_rocket": {
+    "name": "Rocket",
+    "category": "effect",
+    "function": "Shot of the rocket launcher, and ammunition in storage",
+    "props": {
+      "used_by": "weapon_rocket"
+    }
+  },
+  "impact_ion": {
+    "name": "Ion impact",
+    "category": "effect",
+    "function": "An ion shot hits",
+    "props": {
+      "used_by": "weapon_ion"
+    }
+  },
+  "impact_explosion": {
+    "name": "Explosion",
+    "category": "effect",
+    "function": "A rocket hits, or a tile is destroyed",
+    "props": {
+      "used_by": "weapon_rocket"
+    }
+  }
+}

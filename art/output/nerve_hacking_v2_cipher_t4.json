@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "nerve_hacking_v2_cipher_t4",
+  "name": "Hacking Station",
+  "category": "nerve",
+  "function": "Disrupts an enemy component",
+  "component": "nerve_hacking",
+  "geometry": "v2_cipher",
+  "tier": 4,
+  "metal": "obsidian",
+  "legendary": true,
+  "image": {
+    "file": "nerve_hacking_v2_cipher_t4.png",
+    "size": [224, 224],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [2, 2],
+    "shape": ["XX", "XX"],
+    "tiles": [
+      {"position": [0, 0], "where": "ship"},
+      {"position": [1, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [1, 1], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 500,
+  "energy": -4,
+  "props": {"effect": "disrupt", "value": 4}
+}

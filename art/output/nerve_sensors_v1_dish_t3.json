@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "nerve_sensors_v1_dish_t3",
+  "name": "Sensors",
+  "category": "nerve",
+  "function": "Reveals the enemy ship and the map",
+  "component": "nerve_sensors",
+  "geometry": "v1_dish",
+  "tier": 3,
+  "metal": "gold",
+  "legendary": false,
+  "image": {
+    "file": "nerve_sensors_v1_dish_t3.png",
+    "size": [224, 224],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [2, 2],
+    "shape": ["XX", "XX"],
+    "tiles": [
+      {"position": [0, 0], "where": "ship"},
+      {"position": [1, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [1, 1], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 120,
+  "energy": -1,
+  "props": {"effect": "reveal", "value": 3}
+}

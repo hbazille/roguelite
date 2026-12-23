@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "shot_rocket_t1",
+  "name": "Rocket",
+  "category": "effect",
+  "function": "Shot of the rocket launcher, and ammunition in storage",
+  "tier": 1,
+  "metal": "copper",
+  "legendary": false,
+  "image": {
+    "file": "shot_rocket_t1.png",
+    "size": [32, 80]
+  },
+  "props": {"used_by": "weapon_rocket"}
+}

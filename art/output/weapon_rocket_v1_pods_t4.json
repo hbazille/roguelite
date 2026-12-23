@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "weapon_rocket_v1_pods_t4",
+  "name": "Rocket Launcher",
+  "category": "weapon",
+  "function": "Hits outer tiles through the shield",
+  "component": "weapon_rocket",
+  "geometry": "v1_pods",
+  "tier": 4,
+  "metal": "obsidian",
+  "legendary": true,
+  "image": {
+    "file": "weapon_rocket_v1_pods_t4.png",
+    "size": [352, 224],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [3, 2],
+    "shape": ["X.X", "XXX"],
+    "tiles": [
+      {"position": [0, 0], "where": "ship"},
+      {"position": [2, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [1, 1], "where": "ship"},
+      {"position": [2, 1], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 500,
+  "energy": 0,
+  "props": {
+    "type": "rocket",
+    "cooldown": 8,
+    "damage": 5,
+    "ammo": "rocket",
+    "ammo_per_shot": 1,
+    "target": "outer"
+  }
+}

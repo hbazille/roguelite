@@ -1,0 +1,13 @@
+{
+  "name": "Maneuvering Thruster",
+  "category": "thruster",
+  "function": "Helps avoid shots",
+  "rotation": "free",
+  "unique": false,
+  "price": [30, 60, 120, 300],
+  "energy": [-1, -1, -2, -2],
+  "props": {
+    "jump_charge": 0,
+    "evasion": [1, 2, 3, 4]
+  }
+}

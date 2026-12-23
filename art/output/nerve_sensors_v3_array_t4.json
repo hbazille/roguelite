@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "nerve_sensors_v3_array_t4",
+  "name": "Sensors",
+  "category": "nerve",
+  "function": "Reveals the enemy ship and the map",
+  "component": "nerve_sensors",
+  "geometry": "v3_array",
+  "tier": 4,
+  "metal": "obsidian",
+  "legendary": true,
+  "image": {
+    "file": "nerve_sensors_v3_array_t4.png",
+    "size": [352, 224],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [3, 2],
+    "shape": ["XXX", ".X."],
+    "tiles": [
+      {"position": [0, 0], "where": "ship"},
+      {"position": [1, 0], "where": "ship"},
+      {"position": [2, 0], "where": "ship"},
+      {"position": [1, 1], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 300,
+  "energy": -1,
+  "props": {"effect": "reveal", "value": 4}
+}

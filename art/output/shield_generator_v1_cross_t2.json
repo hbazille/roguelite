@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "shield_generator_v1_cross_t2",
+  "name": "Shield Generator",
+  "category": "shield",
+  "function": "Gives shield levels",
+  "component": "shield_generator",
+  "geometry": "v1_cross",
+  "tier": 2,
+  "metal": "silver",
+  "legendary": false,
+  "image": {
+    "file": "shield_generator_v1_cross_t2.png",
+    "size": [352, 352],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [3, 3],
+    "shape": [".X.", "XXX", ".X."],
+    "tiles": [
+      {"position": [1, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [1, 1], "where": "ship"},
+      {"position": [2, 1], "where": "ship"},
+      {"position": [1, 2], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 120,
+  "energy": -2,
+  "props": {"levels": 2}
+}

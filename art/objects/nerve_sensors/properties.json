@@ -1,0 +1,13 @@
+{
+  "name": "Sensors",
+  "category": "nerve",
+  "function": "Reveals the enemy ship and the map",
+  "rotation": "free",
+  "unique": false,
+  "price": [30, 60, 120, 300],
+  "energy": -1,
+  "props": {
+    "effect": "reveal",
+    "value": [1, 2, 3, 4]
+  }
+}

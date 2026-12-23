@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "thruster_maneuver_v1_corner_t4",
+  "name": "Maneuvering Thruster",
+  "category": "thruster",
+  "function": "Helps avoid shots",
+  "component": "thruster_maneuver",
+  "geometry": "v1_corner",
+  "tier": 4,
+  "metal": "obsidian",
+  "legendary": true,
+  "image": {
+    "file": "thruster_maneuver_v1_corner_t4.png",
+    "size": [224, 224],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [2, 2],
+    "shape": ["O.", "XO"],
+    "tiles": [
+      {"position": [0, 0], "where": "space"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [1, 1], "where": "space"}
+    ],
+    "rotation": "free",
+    "exhaust": [
+      {"position": [0, 0], "side": "north"},
+      {"position": [1, 1], "side": "east"}
+    ]
+  },
+  "unique": false,
+  "price": 300,
+  "energy": -2,
+  "props": {"jump_charge": 0, "evasion": 4}
+}

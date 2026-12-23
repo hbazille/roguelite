@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "weapon_drone_bay_v3_nest_t1",
+  "name": "Drone Bay",
+  "category": "weapon",
+  "function": "Launches autonomous drones",
+  "component": "weapon_drone_bay",
+  "geometry": "v3_nest",
+  "tier": 1,
+  "metal": "copper",
+  "legendary": false,
+  "image": {
+    "file": "weapon_drone_bay_v3_nest_t1.png",
+    "size": [352, 352],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [3, 3],
+    "shape": [".X.", "XXX", ".X."],
+    "tiles": [
+      {"position": [1, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [1, 1], "where": "ship"},
+      {"position": [2, 1], "where": "ship"},
+      {"position": [1, 2], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 60,
+  "energy": -1,
+  "props": {"type": "drone", "drones": 1, "drone_cooldown": 4, "power": 2},
+  "pads": [
+    {"center": [176, 48]}
+  ]
+}

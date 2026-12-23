@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "door_open_t4",
+  "name": "Door, open",
+  "category": "upgrade",
+  "function": "Lets everything through",
+  "tier": 4,
+  "metal": "obsidian",
+  "legendary": true,
+  "image": {
+    "file": "door_open_t4.png",
+    "size": [128, 32]
+  },
+  "placement": {"on": "side_between_tiles"},
+  "price": 150,
+  "props": {"integrity": 10, "state": "open"}
+}

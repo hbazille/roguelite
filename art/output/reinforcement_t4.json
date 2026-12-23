@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "reinforcement_t4",
+  "name": "Reinforcement",
+  "category": "upgrade",
+  "function": "Absorbs part of the damage from outside",
+  "tier": 4,
+  "metal": "obsidian",
+  "legendary": true,
+  "image": {
+    "file": "reinforcement_t4.png",
+    "size": [128, 32]
+  },
+  "placement": {"on": "side_facing_space"},
+  "price": 100,
+  "props": {"absorbs": 4}
+}

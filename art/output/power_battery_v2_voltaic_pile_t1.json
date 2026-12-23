@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "power_battery_v2_voltaic_pile_t1",
+  "name": "Battery",
+  "category": "power",
+  "function": "Temporary extra energy",
+  "component": "power_battery",
+  "geometry": "v2_voltaic_pile",
+  "tier": 1,
+  "metal": "copper",
+  "legendary": false,
+  "image": {
+    "file": "power_battery_v2_voltaic_pile_t1.png",
+    "size": [96, 352],
+    "offset": [16, 16]
+  },
+  "placement": {
+    "size": [1, 3],
+    "shape": ["X", "X", "X"],
+    "tiles": [
+      {"position": [0, 0], "where": "ship"},
+      {"position": [0, 1], "where": "ship"},
+      {"position": [0, 2], "where": "ship"}
+    ],
+    "rotation": "free",
+    "exhaust": []
+  },
+  "unique": false,
+  "price": 30,
+  "energy": 0,
+  "props": {"burst": 2}
+}

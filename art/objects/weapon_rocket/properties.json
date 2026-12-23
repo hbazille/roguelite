@@ -1,0 +1,17 @@
+{
+  "name": "Rocket Launcher",
+  "category": "weapon",
+  "function": "Hits outer tiles through the shield",
+  "rotation": "free",
+  "unique": false,
+  "price": [50, 100, 200, 500],
+  "energy": 0,
+  "props": {
+    "type": "rocket",
+    "cooldown": 8,
+    "damage": [2, 3, 4, 5],
+    "ammo": "rocket",
+    "ammo_per_shot": 1,
+    "target": "outer"
+  }
+}

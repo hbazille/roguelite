@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "door_open_t2",
+  "name": "Door, open",
+  "category": "upgrade",
+  "function": "Lets everything through",
+  "tier": 2,
+  "metal": "silver",
+  "legendary": false,
+  "image": {
+    "file": "door_open_t2.png",
+    "size": [128, 32]
+  },
+  "placement": {"on": "side_between_tiles"},
+  "price": 30,
+  "props": {"integrity": 5, "state": "open"}
+}
