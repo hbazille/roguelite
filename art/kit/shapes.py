@@ -154,9 +154,39 @@ def joints(shape):
 FOUR = (-19.5, -19.5), (19.5, -19.5), (-19.5, 19.5), (19.5, 19.5)  # ordinary slots of one tile
 
 
-def places(shapes, offsets):
-    """Storage places of each tier: the same ones on every tile."""
-    return {tier: [(x + a, y + b, 0) for x, y in spots(shape, "S") for a, b in offsets] for tier, shape in shapes.items()}
+def places(shape, offsets):
+    """Storage places: the same ones on every tile."""
+    return [(x + a, y + b, 0) for x, y in spots(shape, "S") for a, b in offsets]
+
+
+def between(shape, a, b):
+    """Middle of the side between a tile of letter a and a tile of letter b, for a sign."""
+    ends = lambda x, y, turn: ((x, y - 64), (x, y + 64)) if turn == 0 else ((x - 64, y), (x + 64, y))
+    of = {p: c for c in a + b for p in spots(shape, c)}
+    return next((x, y) for x, y, turn in joints(shape) if {of.get(p) for p in ends(x, y, turn)} == {a, b})
+
+
+def lines(shape, letter, dx=0, dy=128):
+    """Tiles of a letter grouped by column, or by row with dx=128, dy=0: lists of centers."""
+    at = spots(shape, letter)
+    found = []
+    for x, y in at:
+        if (x - dx, y - dy) not in at:
+            line = [(x, y)]
+            while (line[-1][0] + dx, line[-1][1] + dy) in at:
+                line.append((line[-1][0] + dx, line[-1][1] + dy))
+            found.append(line)
+    return found
+
+
+def heart(shape):
+    """Where four tiles meet, or else the side between two tiles that is closest to the middle."""
+    at = spots(shape, "".join(shape).replace(".", "").replace("O", ""))
+    for x, y in at:
+        if {(x + 128, y), (x, y + 128), (x + 128, y + 128)} <= set(at):
+            return x + 64, y + 64
+    cx, cy = (sum(v) / len(at) for v in zip(*at))
+    return min(((x, y) for x, y, _ in joints(shape)), key=lambda p: (p[0] - cx) ** 2 + (p[1] - cy) ** 2)
 
 
 def star(x, y, r, fill="#FFFFFF", extra=""):
@@ -356,6 +386,17 @@ class Kit:
         d = "M" + "L".join(f"{n(x)} {n(y)}" for x, y in points)
         return path(d, w=1.3, stroke=self.M3) + "".join(star(x, y, r if i % 2 else r * 1.35, "#FFFFFF") for i, (x, y) in enumerate(points))
 
+    def repair(self, shape):
+        """Repair plate of a small machine, near the side between its two tiles."""
+        x, y, turn = joints(shape)[0]
+        return self.patch(x + (31 if turn else 33), y + (34 if turn else 31), 26, 16, -12)
+
+    def inlay(self, x, y, h, turn=0):
+        """Stars inlaid along a drum of length h."""
+        count = 5 if h > 80 else 3
+        pts = [((-10, 11)[i % 2], (h - 46) * (i / (count - 1) - .5)) for i in range(count)]
+        return self.constellation([(x + (b if turn else a), y + (a if turn else b)) for a, b in pts], 7)
+
     def sign(self, name, x, y, r=22):
         """Round enamel sign that says what the machine does, see SIGNS, in a metal ring of the tier. Painted, never a light. One per machine, on a solid part."""
         face, symbol = SIGNS[name]
@@ -546,7 +587,10 @@ class Kit:
         """Casing of all the tiles of a shape, with a braced panel between two tiles and a bolted plate where four tiles meet, so that no large plate stays empty.
         Draw it first: the long parts lie on it."""
         shape = body(shape, "O" + without)
-        s, at = self.casing(outline(shape)), set(spots(shape, "".join(shape).replace(".", "")))
+        return self.casing(outline(shape)) + self.braces(shape)
+
+    def braces(self, shape):
+        s, at = "", set(spots(shape, "".join(shape).replace(".", "")))
         for x, y, turn in joints(shape):
             panel = rect(-27, -21, 54, 42, 5, self.M1, IN) + rect(-10, -15, 20, 30, 3, self.M0, 1.4) + "".join(path(f"M-10 {v}H10", w=1.6, stroke=self.K2) for v in (-8, 0, 8))
             panel += "".join(rect(d - 5, -25, 10, 50, 3.5, self.K2, IN) + rect(d - 2.6, -20, 2.6, 40, 1.2, self.K3, 0) for d in (-19, 19))

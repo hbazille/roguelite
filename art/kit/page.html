@@ -83,7 +83,7 @@ function stageOf(p) {
 function picture(o, tier) {
   // Same scale for every component: a tile is always a quarter of the width.
   const p = o.tiers[tier];
-  const img = el("img", { src: OUT + stageOf(p).image + V, alt: `${words(o.name)} tier ${tier}` });
+  const img = el("img", { src: OUT + stageOf(p).image + V, alt: `${words(o.name)} tier ${tier}`, loading: "lazy" });
   if (!p.shape) return el("div", { className: "plain" }, img);
   const cols = p.shape[0].length, rows = p.shape.length, box = el("div", { className: "place" });
   box.style.cssText = `width: ${cols / 4 * 100}%; aspect-ratio: ${cols} / ${rows}`;
@@ -160,7 +160,7 @@ function drawDetail(o) {
     el("div", { textContent: o.brief }),
     el("ul", { className: "notes" }, ...notes.map((text, i) => el("li", { textContent: text, className: i + 1 === state.tier ? "on" : "" }))),
     el("div", { className: "bar" },
-      el("button", { className: "on", textContent: "Copy prompt", onclick: e => copy(e.target, `/redraw ${o.name}\nCurrent drawing: ${o.brief}\n${notes.join("\n")}\nWhat to change: `) }),
+      el("button", { className: "on", textContent: "Copy prompt", onclick: e => copy(e.target, `/redraw ${o.name}${o.source === o.name ? "" : ` (drawn in ${o.source}.py)`}\nCurrent drawing: ${o.brief}\n${notes.join("\n")}\nWhat to change: `) }),
       el("a", { textContent: "Image", href: OUT + stageOf(p).image, target: "_blank" }), el("a", { textContent: "JSON", href: OUT + p.id + ".json", target: "_blank" })));
 }
 addEventListener("keydown", e => {

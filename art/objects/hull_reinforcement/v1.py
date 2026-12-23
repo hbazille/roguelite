@@ -7,16 +7,13 @@ T4: Four springs of pale starlight, a slab of obsidian with a constellation."""
 from kit.shapes import *
 
 # A: spring
-SHAPE = {
-    1: ["O", "A"],
-    2: ["OO", "AA"],
-    3: ["OOO", "AAA"],
-    4: ["OOOO", "AAAA"],
+SHAPES = {
+    "v1":  ("O/A", "OO/AA", "OOO/AAA", "OOOO/AAAA"),
 }
 
 
-def draw(tier):
-    k, shape = Kit(tier), SHAPE[tier]
+def draw(tier, shape):
+    k = Kit(tier)
     x, y = middle(shape, "A")
     s = k.chassis(shape) + "".join(k.spring(a, b + 11, 58, 48) for a, b in spots(shape, "A"))
     return s + k.slab(x, y, 128 * tier - 38) + (k.patch(76, 206, 28, 18, -14) if tier == 1 else "")

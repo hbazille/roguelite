@@ -8,18 +8,17 @@ T4: The very large dish in obsidian: two pale starlight orbits with moons turn a
 from kit.shapes import *
 
 # D: dish, R: radar screen, G: gear
-SHAPE = {
-    1: ["DR"],
-    2: ["DR", "G."],
-    3: ["DD", "DD"],
-    4: ["DDR", "DD."],
+SHAPES = {
+    "v1":  ("DR",  "DR/G.", "DD/DD", "DDR/DD."),
+    "v11": ("R/D", "RG/D.", "DD/DD", "RDD/.DD"),
 }
 
 
-def draw(tier):
-    k, shape = Kit(tier, "nerve"), SHAPE[tier]
+def draw(tier, shape):
+    k = Kit(tier, "nerve")
     s = k.chassis(shape) + "".join(k.radar(x, y, 34) for x, y in spots(shape, "R")) + "".join(k.cog(x, y, 36) for x, y in spots(shape, "G"))
     s += k.dish(*middle(shape, "D"), 39 if tier < 3 else 96)
     if tier > 2:
-        s += "".join(k.lamp(x, y, 7, FAMILY["nerve"][2]) for x in (24, 200) for y in (24, 200))
-    return s + (k.patch(112, 80, 30, 18, -10) if tier == 1 else "")
+        a, b = middle(shape, "D")
+        s += "".join(k.lamp(x, y, 7, FAMILY["nerve"][2]) for x in (a - 88, a + 88) for y in (b - 88, b + 88))
+    return s + (k.repair(shape) if tier == 1 else "")

@@ -3,22 +3,21 @@ blue frame with a metal edge around dark glass. One tile holds a round glass, th
 Separate parts: the cyan light of each hexagon, one charge each, and of the round heart, which is on as soon as there is one charge.
 Painted blue, with trims, bolts and coils in the metal of the tier.
 T1: The heart and one hexagon, a repair plate.
-T2: Two hexagons, in an angle.
+T2: Two hexagons.
 T3: Three hexagons, with a second hexagon in their light.
-T4: Four hexagons in an arch around the heart; the lights are captured stars."""
+T4: Four hexagons; the lights are captured stars."""
 from kit.shapes import *
 
 # G: heart, H: hexagon
-SHAPE = {
-    1: ["HG"],
-    2: ["HG", "H."],
-    3: ["HGH", "H.."],
-    4: ["HGH", "H.H"],
+SHAPES = {
+    "v3":  ("HG", "HG/H.", "HGH/H..", "HGH/H.H"),
+    "v6":  ("GH", "HGH",   "HGH/.H.", "HGH/.H./.H."),
+    "v9":  ("HG", "HHG",   "HHG/..H", "H../HHG/..H"),
 }
 
 
-def draw(tier):
-    k, shape = Kit(tier, "shield"), SHAPE[tier]
+def draw(tier, shape):
+    k = Kit(tier, "shield")
     dark, base, light = FAMILY["shield"]
     s = k.chassis(shape)
     hexagon = lambda x, y, r: polygon([p[:2] for p in around(x, y, r, 6, 30)])
@@ -30,5 +29,5 @@ def draw(tier):
         s += path(hexagon(x, y, 21), "none", 1.6, dark) + path(f"M{x-24} {y-4}L{x-14} {y-22}H{x-2}", w=4, stroke="#FFFFFF", extra='opacity=".5"')
     x, y = middle(shape, "G")
     s += k.ring(x, y, 40, 12, 2.6) + k.bottled_star(x, y, 22 + tier, "shield", 4, "dome")
-    s += k.sign("shield", x - 62, y, 22)
-    return s + (k.patch(x + 28, y + 30, 28, 18, -30) if tier == 1 else "")
+    s += k.sign("shield", *between(shape, "H", "G"), 21)
+    return s + (k.patch(x + 34, y + 34, 24, 15, -40) if tier == 1 else "")

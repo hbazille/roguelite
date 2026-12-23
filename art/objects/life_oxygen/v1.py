@@ -3,25 +3,26 @@ dark bay, tall oxygen bottles of glass with metal caps are full of pale blue bub
 
 Painted pink, with edges, turbine, ribs and caps in the metal of the tier.
 T1: A turbine and a bay with two short bottles, a repair plate.
-T2: Bottles two tiles long.
-T3: A compressor more, in a square.
+T2: Longer bottles.
+T3: A compressor more.
 T4: A second turbine; round glasses instead of the bottles, with a captured star each."""
 from kit.shapes import *
 
 # T: turbine, B: bottles, D: compressor
-SHAPE = {
-    1: ["TB"],
-    2: ["TB", ".B"],
-    3: ["TB", "DB"],
-    4: ["TB", "DB", "T."],
+SHAPES = {
+    "v1":  ("TB",  "TB/.B", "TB/DB",    "TB/DB/T."),
+    "v4":  ("BT",  "BT/B.", "TD/B./B.", "TTD/B../B.."),
+    "v7":  ("BT",  "BBT",   "T../BBD",  "T../TBD/.B."),
+    "v10": ("T/B", "B./BT", "TB./.BD",  "TT./.BD/.B."),
 }
 
 
-def draw(tier):
-    k, shape = Kit(tier, "life"), SHAPE[tier]
+def draw(tier, shape):
+    k = Kit(tier, "life")
     s = k.chassis(shape) + "".join(k.turbine(x, y, 36) for x, y in spots(shape, "T")) + "".join(k.drum(x, y, 58, 78, 2, 90) for x, y in spots(shape, "D"))
-    for x, y, h, _ in runs(shape, "B"):
-        s += k.bay(x - 34, y - h / 2, 68, h)
-        s += "".join(k.bottled_star(x, y + d, 21, "air", 6) for d in (-66, 0, 66)) if tier == 4 else "".join(k.cell(x + d, y, 27, h - 10, "air", full=True) for d in (-14, 14))
-    s += k.sign("oxygen", 112, 48, 25)
-    return s + (k.patch(20, 80, 28, 18, -14) if tier == 1 else "")
+    for x, y, h, turn in runs(shape, "B"):
+        part = k.bay(-34, -h / 2, 68, h)
+        part += "".join(k.bottled_star(0, d, 21, "air", 6) for d in ((-66, 0, 66) if h > 80 else (0,))) if tier == 4 else "".join(k.cell(d, 0, 27, h - 10, "air", full=True) for d in (-14, 14))
+        s += group(part, x, y, turn)
+    s += k.sign("oxygen", *between(shape, "T", "B"), 25)
+    return s + (k.repair(shape) if tier == 1 else "")

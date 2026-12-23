@@ -51,65 +51,38 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
 
 **A component gets larger with its tier: at least one more tile at each tier.** A better machine is stronger, but takes more room.
 
-`X` is a tile inside the ship, `O` a tile in empty space, `.` a tile left free. Rows go from the front of the ship to the back. "Tiles" gives the tiles in the ship, from T1 to T4.
+"Tiles" gives the tiles in the ship, from T1 to T4. The shape of every version is visible in `art/index.html`, and written in `art/objects/`.
 
-| Component | Function | Tiles | Geometry | T1 | T2 | T3 | T4 | Idea |
-|---|---|---|---|---|---|---|---|---|
-| `weapon_ion` | Turns off shields and components | 2, 3, 4, 5 + 1 in space | `v1` | `.O`<br>`XX` | `.O.`<br>`XXX` | `XO.`<br>`XXX` | `XOX`<br>`XXX` | Squat cannon between dynamos |
-|  |  |  | `v2` | `O`<br>`X`<br>`X` | `O.`<br>`X.`<br>`XX` | `O.`<br>`XX`<br>`XX` | `O..`<br>`XX.`<br>`XXX` | Very long coil, turbine at its foot |
-|  |  |  | `v3` | `.O`<br>`XX` | `..O`<br>`XXX` | `..O`<br>`XXX`<br>`X..` | `..O`<br>`XXX`<br>`XX.` | Bent, large flat coil, gear and dynamo |
-| `weapon_laser` | Damages tiles and crew | 2, 3, 4, 5 + 1 in space | `v1` | `.O`<br>`XX` | `.O.`<br>`XXX` | `.O.`<br>`.X.`<br>`XXX` | `.O.`<br>`XX.`<br>`XXX` | Turret between radiators |
-|  |  |  | `v2` | `O`<br>`X`<br>`X` | `O.`<br>`X.`<br>`XX` | `O.`<br>`XX`<br>`XX` | `O..`<br>`XX.`<br>`XXX` | Very long barrel with focus rings, large drum |
-|  |  |  | `v3` | `.O`<br>`XX` | `.O`<br>`XX`<br>`.X` | `.O.`<br>`XXX`<br>`.X.` | `.O.`<br>`XXX`<br>`.XX` | Twin guns, turbines |
-| `weapon_rocket` | Hits outer tiles through the shield | 2, 3, 4, 5 + 1 in space | `v1` | `.O`<br>`XX` | `.O.`<br>`XXX` | `.O.`<br>`XXX`<br>`.X.` | `.O.`<br>`XXX`<br>`XX.` | Giant tube between recoil dampers |
-|  |  |  | `v2` | `O`<br>`X`<br>`X` | `O.`<br>`X.`<br>`XX` | `.O.`<br>`.X.`<br>`XXX` | `.O.`<br>`XX.`<br>`XXX` | Very long tube and its aiming gears |
-|  |  |  | `v3` | `O.`<br>`XX` | `O.`<br>`XX`<br>`.X` | `O.`<br>`XX`<br>`XX` | `O..`<br>`XXX`<br>`XX.` | Mortar with a large recoil spring |
-| `weapon_drone_bay` | Launches 1 to 4 autonomous drones, one hangar each | 2, 3, 4, 5 + 1 in space | `v1` | `O`<br>`X`<br>`X` | `O.`<br>`X.`<br>`XX` | `.O.`<br>`.X.`<br>`XXX` | `.O.`<br>`XX.`<br>`XXX` | Hangars in a row behind the runway |
-|  |  |  | `v2` | `O.`<br>`XX` | `O..`<br>`XXX` | `O..`<br>`XXX`<br>`X..` | `O..`<br>`XXX`<br>`XX.` | Runway on the left, hangars along two walls |
-|  |  |  | `v3` | `.O`<br>`XX` | `.O.`<br>`XXX` | `.O.`<br>`XXX`<br>`.X.` | `XOX`<br>`XXX` | Hangars on both sides of the runway |
-| `power_reactor` | Adds energy to the global reserve; off or on | 4, 5, 6, 7 | `v1` | `.X.`<br>`XXX` | `.X.`<br>`XXX`<br>`.X.` | `XX.`<br>`XXX`<br>`.X.` | `XX.`<br>`XXX`<br>`.XX` | Vessel, magnets and cooling drums |
-|  |  |  | `v2` | `XX`<br>`XX` | `XX`<br>`XX`<br>`X.` | `XX`<br>`XX`<br>`XX` | `XX.`<br>`XXX`<br>`XX.` | Fusion ring and its injector |
-|  |  |  | `v3` | `X..`<br>`XXX` | `X.X`<br>`XXX` | `X.X`<br>`XXX`<br>`X..` | `X.X`<br>`XXX`<br>`X.X` | Huge lying drum, cooling towers |
-| `power_battery` | Temporary extra energy: 2, 4, 6, 8 charges | 1, 2, 3, 4 | `v1` | `X` | `X`<br>`X` | `X.`<br>`XX` | `X.`<br>`X.`<br>`XX` | Rack of short cells |
-|  |  |  | `v2` | `X` | `X`<br>`X` | `X`<br>`X`<br>`X` | `XX`<br>`XX` | Very long cells |
-| `shield_generator` | 1 to 4 shield levels, one charge each | 2, 3, 4, 5 | `v1` | `X`<br>`X` | `XXX` | `.X.`<br>`XXX` | `.X.`<br>`XXX`<br>`.X.` | Dome and curved emitters |
-|  |  |  | `v2` | `X`<br>`X` | `X.`<br>`XX` | `XX`<br>`XX` | `XX`<br>`XX`<br>`X.` | Dome held by claws and its converter |
-|  |  |  | `v3` | `XX` | `XX`<br>`X.` | `XXX`<br>`X..` | `XXX`<br>`X.X` | Hexagonal cells, like honeycomb |
-| `thruster_engine` | Charges the jump, helps escape | 2, 3, 4, 5 + 1, 2, 3, 4 in space | `v1` | `X`<br>`X`<br>`O` | `X.`<br>`XX`<br>`OO` | `.X.`<br>`XXX`<br>`OOO` | `.X..`<br>`XXXX`<br>`OOOO` | Bank of engines side by side |
-|  |  |  | `v2` | `XX`<br>`.O` | `XX`<br>`XO`<br>`O.` | `XXX`<br>`OXO`<br>`.O.` | `XXXX`<br>`OXOO`<br>`.O..` | Stepped engines, one nozzle further back |
-|  |  |  | `v3` | `X`<br>`X`<br>`O` | `XX`<br>`OX`<br>`.O` | `XXX`<br>`OOX`<br>`..O` | `XXX.`<br>`OOXX`<br>`..OO` | Jet cylinders in two steps, square nozzles |
-|  |  |  | `v4` | `X`<br>`X`<br>`O` | `XX`<br>`XO`<br>`O.` | `XXX`<br>`XOO`<br>`O..` | `XXXX`<br>`XOOO`<br>`O...` | Magnetic coils and fuel drum in a corner, spike nozzles |
-| `life_oxygen` | Produces oxygen for the whole ship | 2, 3, 4, 5 | `v1` | `XX` | `XX`<br>`.X` | `XX`<br>`XX` | `XX`<br>`XX`<br>`X.` | Turbine, compressor and bottles |
-|  |  |  | `v2` | `X`<br>`X` | `X`<br>`X`<br>`X` | `X.`<br>`X.`<br>`XX` | `XX`<br>`X.`<br>`XX` | Tall glass column of bubbling oxygen |
-|  |  |  | `v3` | `XX` | `XXX` | `XXX`<br>`.X.` | `.X.`<br>`XXX`<br>`.X.` | Greenhouse full of plants |
-| `life_infirmary` | Heals the crew on its effect tiles | 2, 3, 4, 5 | `v1` | `X`<br>`X` | `XX`<br>`X.` | `XX`<br>`XX` | `XX`<br>`XX`<br>`X.` | Ward with beds |
-|  |  |  | `v2` | `X`<br>`X` | `X`<br>`X`<br>`X` | `X.`<br>`X.`<br>`XX` | `XX`<br>`X.`<br>`XX` | Operating table and surgeon arms |
-|  |  |  | `v3` | `X`<br>`X` | `XX`<br>`.X` | `XXX`<br>`.X.` | `XXX`<br>`.X.`<br>`.X.` | Healing pod full of serum |
-| `life_extinguisher` | Puts out fires on its effect tiles | 2, 3, 4, 5 | `v1` | `XX` | `XX`<br>`X.` | `XX`<br>`XX` | `XX`<br>`XX`<br>`X.` | Fire station: bottles, hose, sprinkler |
-|  |  |  | `v2` | `XX` | `XXX` | `.X.`<br>`XXX` | `.X.`<br>`XXX`<br>`.X.` | Water cannon between its tanks |
-|  |  |  | `v3` | `X`<br>`X` | `X`<br>`X`<br>`X` | `X.`<br>`X.`<br>`XX` | `X..`<br>`X..`<br>`XXX` | Foam pump, sprinkler and hose |
-| `nerve_bridge` | Controls the ship; unique, present from the start | 2, 3, 4, 5 | `v1` | `X`<br>`X` | `XX`<br>`.X` | `XXX`<br>`.X.` | `.X.`<br>`XXX`<br>`.X.` | Wide desk and its seat |
-|  |  |  | `v2` | `X`<br>`X` | `X`<br>`X`<br>`X` | `X.`<br>`X.`<br>`XX` | `X..`<br>`X..`<br>`XXX` | Command table, used standing |
-|  |  |  | `v3` | `X`<br>`X` | `XX`<br>`X.` | `XX`<br>`XX` | `XXX`<br>`XX.` | Desk around the captain's seat |
-| `nerve_sensors` | Reveals the enemy ship and the map | 2, 3, 4, 5 | `v1` | `XX` | `XX`<br>`X.` | `XX`<br>`XX` | `XXX`<br>`XX.` | Radar dish, very large from T3 |
-|  |  |  | `v2` | `X`<br>`X` | `X`<br>`X`<br>`X` | `X.`<br>`X.`<br>`XX` | `X..`<br>`X..`<br>`XXX` | Long telescope and its desk |
-|  |  |  | `v3` | `XX` | `XXX` | `.X.`<br>`XXX` | `.X.`<br>`XXX`<br>`.X.` | One dish per direction |
-| `nerve_hacking` | Disrupts an enemy component | 2, 3, 4, 5 | `v1` | `X`<br>`X` | `X.`<br>`XX` | `X.`<br>`X.`<br>`XX` | `XX`<br>`X.`<br>`XX` | Computer in several cabinets |
-|  |  |  | `v2` | `X`<br>`X` | `XX`<br>`X.` | `XX`<br>`XX` | `XXX`<br>`XX.` | Giant coding typewriter |
-|  |  |  | `v3` | `XX` | `XXX` | `XXX`<br>`.X.` | `XXX`<br>`.X.`<br>`.X.` | Long console and its keyboard |
-| `storage` | Holds any item: 4, 8, 12, 16 slots | 1, 2, 3, 4 | `v1` | `X` | `XX` | `XX`<br>`X.` | `XX`<br>`XX` | Square container with locking bars |
-|  |  |  | `v2` | `X` | `X`<br>`X` | `X`<br>`X`<br>`X` | `X.`<br>`X.`<br>`XX` | Tall shelf with braces |
-|  |  |  | `v3` | `X` | `XX` | `XXX` | `XXX`<br>`.X.` | Counter with drawers |
-|  |  |  | `v4` | `X` | `X`<br>`X` | `.X`<br>`XX` | `.XX`<br>`XX.` | Crates locked together |
-| `storage_missile` | Holds 2, 4, 6, 8 missiles | 1, 2, 3, 4 | `v1` | `X` | `XX` | `XX`<br>`X.` | `XX`<br>`XX` | Armored block with hazard strips |
-|  |  |  | `v2` | `X` | `XX` | `XXX` | `XXX`<br>`.X.` | Long rack with its hoist |
-| `storage_drone` | Holds 1, 2, 3, 4 drones | 1, 2, 3, 4 | `v1` | `X` | `XX` | `XX`<br>`X.` | `XX`<br>`XX` | Docks in a square frame |
-|  |  |  | `v2` | `X` | `X`<br>`X` | `X`<br>`X`<br>`X` | `X.`<br>`X.`<br>`XX` | Docks along a wall |
-| `hull_reinforcement` | Absorbs part of the damage from outside | 1, 2, 3, 4 + 1, 2, 3, 4 in space | `v1` | `O`<br>`X` | `OO`<br>`XX` | `OOO`<br>`XXX` | `OOOO`<br>`XXXX` | One long armored slab on springs |
+| Component | Function | Tiles | Versions | Machines |
+|---|---|---|---|---|
+| `weapon_ion` | Turns off shields and components | 2, 3, 4, 5 + 1 in space | 15 | Squat cannon between dynamos; long lance; storm projector with a flat coil |
+| `weapon_laser` | Damages tiles and crew | 2, 3, 4, 5 + 1 in space | 15 | Turret and radiators; sniper with focus rings; twin guns and turbines |
+| `weapon_rocket` | Hits outer tiles through the shield | 2, 3, 4, 5 + 1 in space | 15 | Giant tube and dampers; very long tube and gears; mortar with a recoil spring |
+| `weapon_drone_bay` | Launches 1 to 4 autonomous drones, one hangar each | 2, 3, 4, 5 + 1 in space | 15 | Runway and its hangars |
+| `power_reactor` | Adds energy to the global reserve; off or on | 4, 5, 6, 7 | 8 | Vessel, magnets and drums; fusion ring; huge drum and cooling towers |
+| `power_battery` | Temporary extra energy: 2, 4, 6, 8 charges | 1, 2, 3, 4 | 6 | Rack of short cells; very long cells |
+| `shield_generator` | 1 to 4 shield levels, one charge each | 2, 3, 4, 5 | 11 | Dome and emitters; dome and converters; hexagonal cells |
+| `thruster_engine` | Charges the jump, helps escape | 2, 3, 4, 5 + 1, 2, 3, 4 in space | 12 | Round nozzles; cooled engines; jet cylinders with square nozzles; magnetic coils with spikes |
+| `life_oxygen` | Produces oxygen for the whole ship | 2, 3, 4, 5 | 11 | Turbine and bottles; glass column; greenhouse |
+| `life_infirmary` | Heals the crew on its effect tiles | 2, 3, 4, 5 | 11 | Ward with beds; operating table; healing pod |
+| `life_extinguisher` | Puts out fires on its effect tiles | 2, 3, 4, 5 | 11 | Fire station; water cannon; foam pump |
+| `nerve_bridge` | Controls the ship; unique, present from the start | 2, 3, 4, 5 | 11 | Desk and its seat; command table; desk around the captain |
+| `nerve_sensors` | Reveals the enemy ship and the map | 2, 3, 4, 5 | 11 | Large radar dish; long telescope; one dish per direction |
+| `nerve_hacking` | Disrupts an enemy component | 2, 3, 4, 5 | 11 | Mainframe computer; giant coding typewriter; console |
+| `storage` | Holds any item: 4, 8, 12, 16 slots | 1, 2, 3, 4 | 6 | Container with locking bars; shelf with braces; counter with drawers; crates locked together |
+| `storage_missile` | Holds 2, 4, 6, 8 missiles | 1, 2, 3, 4 | 6 | Armored magazine; rack with its hoist |
+| `storage_drone` | Holds 1, 2, 3, 4 drones | 1, 2, 3, 4 | 6 | Docks in one frame; docks locked together |
+| `hull_reinforcement` | Absorbs part of the damage from outside | 1, 2, 3, 4 + 1, 2, 3, 4 in space | 1 | One long armored slab on springs |
 
-**Geometries.** The same component exists in several geometries (only one for the reinforcement), numbered `v1`, `v2`..., each a different machine with its own shapes, one per tier.
-- **At the same tier, all geometries of a component take the same number of tiles**, inside the ship and in space, and have the same number of slots or charges, so that no offer is better than another. Only the shape differs. `art/build.py` refuses a geometry that breaks this rule.
-- The T4 shapes of a component are all different. In the lower tiers, two geometries can have the same shape, since there are few shapes of 1 to 3 tiles.
+**Geometries.** The same component exists in many geometries, or versions, numbered `v1`, `v2`... A component has one to four machines, each used in several shapes.
+- **At the same tier, all versions of a component take the same number of tiles**, inside the ship and in space, and have the same number of slots or charges, so that no offer is better than another. Only the shape and the machine differ.
+- **Every sensible T4 shape exists once**, mirrored ones included, since a component can be rotated but not flipped. In T1 to T3 there are fewer possible shapes, so some versions look the same and only differ later.
+- A higher tier of a version keeps the shape of the lower one when possible, with one more tile.
+- `art/build.py` refuses absurd shapes:
+  - The tiles in the ship hold together by their sides, and never enclose a free tile that nobody can reach.
+  - A weapon has a single tile in space, straight in front of its gun, and no part of the machine is level with it or ahead of it.
+  - All the nozzles of an engine point to the back, each right behind its own engine, with nothing behind it.
+  - Other components have no tile in space, except the reinforcement.
 - At the same tier, they have the same price and the same effect, slots included **(proposal)**.
 - The shop offers one geometry at random **(proposal)**, so the player adapts the ship to what is found.
 

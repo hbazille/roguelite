@@ -3,23 +3,24 @@ points up: a thick red jacket with metal bands, a metal barrel and a sharp ruby 
 a red armored turret, narrow at the front, with the round laser sign: a red beam on cream. The other tiles hold radiators: thick metal cooling fins in a dark bay.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, barrels, bands and bolts in the metal of the tier.
-T1: A short and thin gun, one radiator on the left, a repair plate.
-T2: A thicker gun between two radiators.
-T3: A very thick gun, one tile longer, between two radiators.
-T4: Two open obsidian blades close to a point around one long solid ruby; a red drum with metal ribs next to it."""
+T1: A short and thin gun, one radiator, a repair plate.
+T2: A thicker gun, two radiators.
+T3: A very thick gun, three machines around it.
+T4: Two open obsidian blades close to a point around one long solid ruby; a red drum with metal ribs more."""
 from kit.shapes import *
 
 # B: turret, G: gun, F: radiator, D: drum
-SHAPE = {
-    1: [".O", "FB"],
-    2: [".O.", "FBF"],
-    3: [".O.", ".G.", "FBF"],
-    4: [".O.", "DG.", "FBF"],
+SHAPES = {
+    "v1":  (".O/FB", ".O./FBF",  ".O./.G./FBF", ".O./DG./FBF"),
+    "v4":  ("O./BF", "O../BFF",  "O../BFF/..D", "O../BFF/.FD"),
+    "v6":  ("O./BF", "O./BF/.F", ".O./FBF/..D", ".O./FBF/F.D"),
+    "v10": (".O/FB", "..O/FFB",  "..O/FFG/..B", "..O/FFG/.DB"),
+    "v13": ("O/B/F", ".O/.B/FF", "..O/..G/FFB", "..O/F.G/FDB"),
 }
 
 
-def draw(tier):
-    k, shape = Kit(tier, "weapon"), SHAPE[tier]
+def draw(tier, shape):
+    k = Kit(tier, "weapon")
     s = k.chassis(shape) + "".join(k.radiator(x, y) for x, y in spots(shape, "F"))
     s += "".join(k.drum(x, y, 56, h, 2, turn) for x, y, h, turn in runs(shape, "D"))
     x, y = middle(shape, "B")

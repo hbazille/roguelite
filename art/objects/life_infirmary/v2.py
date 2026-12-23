@@ -10,21 +10,22 @@ T4: Two bays with round glasses of starlight, a star on the sheet."""
 from kit.shapes import *
 
 # L: table and arms, M: screen, S: serum
-SHAPE = {
-    1: ["L", "L"],
-    2: ["L", "L", "M"],
-    3: ["L.", "L.", "MS"],
-    4: ["LS", "L.", "MS"],
+SHAPES = {
+    "v2":  ("L/L", "L/L/M", "L./L./MS", "LS/L./MS"),
+    "v5":  ("L/L", ".L/ML", ".LS/ML.",  "SLS/ML."),
+    "v8":  ("L/L", "ML/.L", "SML/..L",  "S../SML/..L"),
+    "v11": ("L/L", "LM/L.", "SLM/.L.",  ".S./SLM/.L."),
 }
 
 
-def draw(tier):
-    k, shape = Kit(tier, "life"), SHAPE[tier]
+def draw(tier, shape):
+    k = Kit(tier, "life")
     s = k.chassis(shape) + "".join(k.monitor(x - 36, y - 28, 72, 56, 1 if tier < 3 else 2) for x, y in spots(shape, "M")) + "".join(k.serum(x, y) for x, y in spots(shape, "S"))
-    s += k.bed(48, 76, 60, 128)
+    x, y = middle(shape, "L")
+    s += k.bed(x, y - 36, 60, 128)
     for side in (-1, 1):
-        x = 48 + side * 21
-        claw = f"M{x-6} 128L{x-5} 140H{x+5}L{x+6} 128"
-        s += k.pipe(f"M48 186L{48+side*27} 168L{x} 142", 8, k.trim) + k.bolt(48 + side * 27, 168, 6) + path(claw, w=6.4) + path(claw, w=3.2, stroke=k.K3)
-    s += k.sign("health", 48, 188, 27)
-    return s + (k.patch(80, 208, 26, 16, -30) if tier == 1 else "")
+        a, b, c, foot = x + side * 21, x + side * 27, y + 16, y + 76
+        claw = f"M{a-6} {c}L{a-5} {c+12}H{a+5}L{a+6} {c}"
+        s += k.pipe(f"M{x} {foot-2}L{b} {foot-20}L{a} {c+14}", 8, k.trim) + k.bolt(b, foot - 20, 6) + path(claw, w=6.4) + path(claw, w=3.2, stroke=k.K3)
+    s += k.sign("health", x, y + 76, 27)
+    return s + (k.patch(x + 32, y + 96, 26, 16, -30) if tier == 1 else "")

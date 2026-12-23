@@ -22,13 +22,13 @@ Claude changes the drawing, builds the four tiers again and shows the result.
 python art/build.py
 ```
 
-It takes a few seconds and writes the images and JSON in `output/`, and `index.html`. These files are not in git: run this command after cloning or pulling.
+It takes about 20 seconds and writes the images and JSON in `output/`, and `index.html`. These files are not in git: run this command after cloning or pulling.
 
 ## Folders
 
 | Path | Content |
 |---|---|
-| `objects/` | One folder per component, one file per geometry (`weapon_laser/v2.py`), and `shared/` for walls, doors, shots... In each file: its **prompt** at the top (general, then one line per tier), its shape in tiles for each tier, then the drawing of its four tiers |
+| `objects/` | One folder per component, one file per machine, named after its first version (`weapon_laser/v2.py`), and `shared/` for walls, doors, shots... In each file: its **prompt** at the top (general, then one line per tier), the shapes of all its versions (`SHAPES`: one line per version, one shape per tier, rows separated by `/`), then the drawing of its four tiers |
 | `kit/` | Shared parts (tanks, pipes, coils...), colors, and the metals of each tier |
 | `output/` | Generated images and their JSON, in one flat folder. Do not edit it |
 | `index.html` | Generated page to browse everything. Do not edit it: its template is `kit/page.html` |
@@ -46,7 +46,7 @@ In `output/`:
 
 ## Properties
 
-The JSON files stay minimal for now. The tiles come from `SHAPE`, in the file of the drawing: one shape per tier, where `O` is a tile in empty space, `.` a free tile, and any other letter a tile in the ship with the part drawn on it. The name comes from `objects/<component>/properties.json`; any field added there is copied into the JSON files of the component. `effect` is special: `range` has one value per tier, a distance in tiles or `"ship"`, from which the build makes the effect tiles and a sentence in the description. The page does not draw them.
+The JSON files stay minimal for now. The tiles come from `SHAPES`, in the file of the drawing, where `O` is a tile in empty space, `.` a free tile, and any other letter a tile in the ship with the part drawn on it. The name comes from `objects/<component>/properties.json`; any field added there is copied into the JSON files of the component. `effect` is special: `range` has one value per tier, a distance in tiles or `"ship"`, from which the build makes the effect tiles and a sentence in the description. The page does not draw them.
 
 In the game, a component is drawn 16 px inside the top-left tile of its shape. A wall or door is centered on the side of a tile.
 

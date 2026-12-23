@@ -9,19 +9,22 @@ T4: Four sections engraved with a constellation, a captured star in the lens; a 
 from kit.shapes import *
 
 # L: telescope, C: star chart, K: gauges and levers
-SHAPE = {
-    1: ["L", "L"],
-    2: ["L", "L", "L"],
-    3: ["L.", "L.", "LC"],
-    4: ["L..", "L..", "LCK"],
+SHAPES = {
+    "v2":  ("L/L", "L/L/L", "L./L./LC", "L../L../LCK"),
+    "v5":  ("L/L", "L/L/L", "LC/L./L.", "LK/L./LC"),
+    "v6":  ("L/L", "L/L/L", "L./LC/L.", "L../LKC/L.."),
+    "v8":  ("L/L", "L/L/L", ".L/.L/CL", ".LK/.L./CL."),
+    "v10": ("L/L", "L/L/L", "CL/.L/.L", "KL./.L./.LC"),
 }
 
 
-def draw(tier):
-    k, shape = Kit(tier, "nerve"), SHAPE[tier]
+def draw(tier, shape):
+    k = Kit(tier, "nerve")
     dark, base, light = FAMILY["nerve"]
     s = k.chassis(shape) + "".join(k.star_chart(x, y, 34) for x, y in spots(shape, "C")) + "".join(k.dials(x, y) for x, y in spots(shape, "K"))
-    count, bottom, top = {1: 2, 2: 3, 3: 4, 4: 4}[tier], 128 * len(shape) - 66, 54
+    count, bottom, top = {1: 2, 2: 3, 3: 4, 4: 4}[tier], 128 * len(spots(shape, "L")) - 66, 54
+    left, high = spots(shape, "L")[0]
+    casing, s = s, ""
     mount = bottom - 62
     s += k.gear(48, mount, 44, 16, .3)
     step = (bottom - top) / count
@@ -34,4 +37,5 @@ def draw(tier):
     s += (big_star(48, 48, 31) if tier == 4 else star(48, 48, 11 + tier * 3)) + path("M22 40A28 28 0 0 1 40 22", w=4.4, stroke="#FFFFFF", extra='opacity=".85"')
     if tier == 4:
         s += k.constellation([(38, 112), (60, 128), (44, 150), (58, 174), (42, 196)], 7)
-    return s + k.dome(48, mount, 21) + k.valve(48, mount, 13) + (k.patch(76, 206, 28, 18, -14) if tier == 1 else "")
+    s += k.dome(48, mount, 21) + k.valve(48, mount, 13) + (k.patch(76, 206, 28, 18, -14) if tier == 1 else "")
+    return casing + group(s, left - 48, high - 48)

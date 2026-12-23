@@ -6,25 +6,26 @@ It gains one tile per tier, and its gun gets longer and thicker, but it always f
 Painted red, with edges, collar, bands, gears and bolts in the metal of the tier.
 T1: A long and narrow tube alone, two bands, a repair plate.
 T2: A wider tube, three bands, one gear.
-T3: A very wide tube, four bands, a gear on each side.
+T3: A very wide tube, four bands, two gears.
 T4: A colossal tube, two gears and a recoil damper, a drum with ribs. A star inlaid on each cap, and stars on the tube."""
 from kit.shapes import *
 
 # B: breech, G: tube, E: gear, D: damper
-SHAPE = {
-    1: ["O", "G", "B"],
-    2: ["O.", "G.", "BE"],
-    3: [".O.", ".G.", "EBE"],
-    4: [".O.", "DG.", "EBE"],
+SHAPES = {
+    "v2":  ("O/G/B", "O./G./BE", ".O./.G./EBE", ".O./DG./EBE"),
+    "v7":  ("O/G/B", "O./G./BE", "O../G../BEE", "O../GE./BED"),
+    "v8":  ("O/G/B", "O./GE/B.", "O../GEE/B..", "O../GEE/B.D"),
+    "v11": ("O/G/B", ".O/EG/.B", "..O/EEG/..B", "..O/EEG/D.B"),
+    "v14": ("O/G/B", ".O/.G/EB", ".O./.GE/EB.", ".O./.GE/EBD"),
 }
 
 
-def draw(tier):
-    k, shape = Kit(tier, "weapon"), SHAPE[tier]
+def draw(tier, shape):
+    k = Kit(tier, "weapon")
     s = k.chassis(shape) + "".join(k.cog(x, y) for x, y in spots(shape, "E"))
     s += "".join(k.drum(x, y, 58, h, 2, turn) for x, y, h, turn in runs(shape, "D"))
     x, y = middle(shape, "B")
-    s += k.launcher(x, {1: 50, 2: 32, 3: 14, 4: 3}[tier], y - 20, {1: 46, 2: 58, 3: 72, 4: 84}[tier], {1: 2, 2: 3, 3: 4, 4: 3}[tier])
+    s += k.launcher(x, {1: 50, 2: 32, 3: 14, 4: 3}[tier], y - 20, {1: 46, 2: 58, 3: 72, 4: 82}[tier], {1: 2, 2: 3, 3: 4, 4: 3}[tier])
     s += k.hull(x, y, 86, 78) + k.hub(x, y + 4, 18 + tier)
     if tier == 4:
         s += k.constellation([(x - 18, 104), (x + 10, 116), (x - 12, 152), (x + 16, 168), (x - 8, 208)], 8)

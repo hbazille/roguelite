@@ -21,7 +21,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
-from kit.shapes import FAMILY, PARTS, TEXTURES  # noqa: E402
+from kit.shapes import FAMILY, PARTS, TEXTURES, places  # noqa: E402
 
 OUTPUT = HERE / "output"
 TILE, MARGIN = 128, 16
@@ -47,16 +47,20 @@ LONG = {"thruster_engine", "hull_reinforcement"}
 
 
 class Drawing:
-    def __init__(self, name):
-        module = importlib.import_module("objects." + name.replace("/", "."))
-        self.name, self.module = name, module
+    """One version of an object. Several versions of a component can come from the same file: the same machine, in other shapes."""
+
+    def __init__(self, source, version=None):
+        module = importlib.import_module("objects." + source.replace("/", "."))
+        name = f"{source.split('/')[0]}/{version}" if version else source
+        self.name, self.module, self.source = name, module, source
         # The prompt: a general description, then one line per tier.
         text = " ".join(module.__doc__.split())
         self.brief, *notes = re.split(r"\s*\bT[1-4]: ", text)
         self.notes = dict(enumerate(notes, 1))
         self.tiers = getattr(module, "TIERS", (1, 2, 3, 4))
         # One shape per tier: a letter is a tile in the ship (which one says what is drawn on it), O a tile in space, a dot a free tile.
-        shapes = getattr(module, "SHAPE", None)
+        shapes = version and {t: rows.split("/") for t, rows in enumerate(module.SHAPES[version], 1)}
+        self.letters = shapes
         self.shape = shapes and {t: [re.sub("[^O.]", "X", line) for line in shapes[t]] for t in self.tiers}
         if self.shape:
             self.cells = {t: [(x, y) for y, line in enumerate(s) for x, c in enumerate(line) if c != "."] for t, s in self.shape.items()}
@@ -94,8 +98,37 @@ class Drawing:
 
 def load():
     order = list(FAMILIES)
-    drawings = [Drawing(f"{p.parent.name}/{p.stem}") for p in sorted((HERE / "objects").glob("*/*.py"))]
-    return sorted(drawings, key=lambda d: (order.index(d.family), d.name))
+    drawings = []
+    for p in sorted((HERE / "objects").glob("*/*.py")):
+        source = f"{p.parent.name}/{p.stem}"
+        versions = getattr(importlib.import_module("objects." + source.replace("/", ".")), "SHAPES", [None])
+        drawings += [Drawing(source, v) for v in versions]
+    names = [d.name for d in drawings]
+    if len(set(names)) < len(names):
+        raise SystemExit("Two files have the same version: " + ", ".join(sorted({n for n in names if names.count(n) > 1})))
+    number = lambda d: int(d.name.split("/v")[1]) if d.shape else 0
+    return sorted(drawings, key=lambda d: (order.index(d.family), d.component, number(d), d.name))
+
+
+def check_composition(d, tier):
+    """Refuse absurd shapes: tiles apart from each other, a gun or a nozzle that does not have free space in front of it."""
+    ship, space, wrong = set(d.inside[tier]), set(d.cells[tier]) - set(d.inside[tier]), lambda why: SystemExit(f"{d.name} T{tier}: {why}")
+    seen, todo = set(), [min(ship)]
+    while todo:
+        x, y = todo.pop()
+        if (x, y) in ship - seen:
+            seen.add((x, y))
+            todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    if seen != ship:
+        raise wrong("the tiles in the ship must hold together")
+    if any((x + 1, y + b) in ship and (x + 1, y) not in ship and (x, y + b) not in ship for x, y in ship for b in (1, -1)):
+        raise wrong("two tiles touch by a corner only, around a tile that nobody can reach")
+    if d.family == "weapon" and (len(space) != 1 or not all((x, y + 1) in ship and min(b for _, b in ship) > y for x, y in space)):
+        raise wrong("a weapon has one tile in space, ahead of the whole machine, in front of its gun")
+    if d.family == "thruster" and (len(space) != tier or not all((x, y - 1) in ship and not any(a == x and b > y for a, b in ship | space) for x, y in space)):
+        raise wrong("an engine has one nozzle per tier, each right behind a tile in the ship, with nothing behind it")
+    if d.family not in ("weapon", "thruster", "hull") and space:
+        raise wrong("this component has no tile in space")
 
 
 def check_fairness(drawings):
@@ -104,9 +137,12 @@ def check_fairness(drawings):
     for d in drawings:
         if d.shape:
             groups.setdefault(d.component, []).append(d)
+    for d in drawings:
+        for tier in d.tiers if d.shape else ():
+            check_composition(d, tier)
     for component, group in groups.items():
         for tier in (1, 2, 3, 4):
-            for what, count in (("tiles", lambda d: len(d.cells[tier])), ("tiles in the ship", lambda d: len(d.inside[tier])), ("slots", lambda d: len(getattr(d.module, "SLOTS", {}).get(tier, [])))):
+            for what, count in (("tiles", lambda d: len(d.cells[tier])), ("tiles in the ship", lambda d: len(d.inside[tier]))):
                 if len({count(d) for d in group}) > 1:
                     raise SystemExit(f"{component} T{tier}: every geometry must have the same number of {what}, not " + ", ".join(f"{count(d)} ({d.name})" for d in group))
         seen = {}
@@ -136,7 +172,7 @@ def draw_all(drawings):
         for tier in d.tiers:
             PARTS.clear()
             name, (width, height) = d.file(tier), d.size[tier]
-            sheets[tier][d.image(tier)] = width, height, d.module.draw(tier), f"0 0 {width} {height}"
+            sheets[tier][d.image(tier)] = width, height, (d.module.draw(tier, d.letters[tier]) if d.shape else d.module.draw(tier)), f"0 0 {width} {height}"
             groups, count, order[name] = {}, {}, []
             for p in list(PARTS):
                 key = p["kind"], p["svg"], p["asset"]
@@ -153,7 +189,7 @@ def draw_all(drawings):
                 groups[key]["at"].append({"x": round(p["x"]), "y": round(p["y"]), "rotation": round(p["turn"], 1) % 360})
                 order[name].append((groups[key], groups[key]["at"][-1]))
             # Storage slots, with the image of what they hold.
-            slots = [{"x": round(x), "y": round(y), "rotation": a} for x, y, a in getattr(d.module, "SLOTS", {}).get(tier, [])]
+            slots = [{"x": round(x), "y": round(y), "rotation": a} for x, y, a in (places(d.letters[tier], d.module.SLOTS) if hasattr(d.module, "SLOTS") else [])]
             if slots:
                 item = d.module.ITEM
                 groups["slots"] = {"kind": item.split("/")[1], "image": files[item].file(tier) + ".png", "size": list(files[item].size[files[item].tiers[0]]), "at": slots}
@@ -216,7 +252,7 @@ def make_images(drawings):
     if not browser:
         raise SystemExit("Microsoft Edge or Chrome is needed.")
     sheets, parts, order = draw_all(drawings)
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp, ThreadPoolExecutor(4) as pool:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp, ThreadPoolExecutor(8) as pool:
         images = {name: image for sheet in pool.map(lambda i: render(*i, browser, Path(temp)), enumerate(split(sheets))) for name, image in sheet.items()}
     for d in drawings:
         for tier in d.tiers if d.shape else ():
@@ -302,7 +338,7 @@ def to_json(data):
 def page(drawings, data):
     """index.html: every object, its prompt and its properties. The data is inside the page, so it opens without a server."""
     show = lambda d, t, p: {"shape": d.shape and d.shape[t], "size": d.size[t]} | {k: p[k] for k in ("id", "name", "image", "stages", "states") if k in p} | {"parts": [{"kind": x["kind"], "image": x["image"], "count": len(x["at"])} for x in p.get("parts", [])]}
-    objects = [{"name": d.name, "family": d.family, "familyName": FAMILIES[d.family], "color": FAMILY.get(d.family, ("", "#8D8798"))[1], "component": d.component, "brief": d.brief,
+    objects = [{"name": d.name, "source": d.source, "family": d.family, "familyName": FAMILIES[d.family], "color": FAMILY.get(d.family, ("", "#8D8798"))[1], "component": d.component, "brief": d.brief,
                 "notes": d.notes, "tiers": {t: show(d, t, data[d.file(t)]) for t in d.tiers}} for d in drawings]
     content = json.dumps(objects, ensure_ascii=False).replace("<", "\\u003c")
     template = (HERE / "kit" / "page.html").read_text(encoding="utf-8")

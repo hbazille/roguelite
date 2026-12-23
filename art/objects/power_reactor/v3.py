@@ -1,27 +1,25 @@
 """A ship generator seen from above, massive. A huge green drum with metal ribs and end caps lies across a heavy casing with a thick metal edge, three tiles
-long. In its middle, a thick bolted metal collar opens on a dark pool with fuel rods; on its left, the round radioactivity sign, black on yellow. At its ends, towers with a big cooling turbine seen from above and warning
+long. In its middle, a thick bolted metal collar opens on a dark pool with fuel rods; next to it, the round radioactivity sign, black on yellow. On its sides, towers with a big cooling turbine seen from above and warning
 stripes. It has two states only, off and on, and gains one tile per tier. Separate light, when it is on: every rod glows green.
 Painted green, with edges, ribs, blades and bolts in the metal of the tier.
-T1: One tower on the left, 3 rods, a repair plate.
+T1: One tower, 3 rods, a repair plate.
 T2: Two towers, 7 rods.
 T3: Three towers, 14 rods, more ribs, a gauge.
-T4: Four towers around the drum, in the shape of an H; three round glasses instead of the rods, each for a captured star."""
+T4: Four towers around the drum; three round glasses instead of the rods, each for a captured star."""
 from kit.shapes import *
 
 # R: pool, C: drum, T: tower with a turbine
-SHAPE = {
-    1: ["T..", "CRC"],
-    2: ["T.T", "CRC"],
-    3: ["T.T", "CRC", "T.."],
-    4: ["T.T", "CRC", "T.T"],
+SHAPES = {
+    "v3":  ("T../CRC", "T.T/CRC",     "T.T/CRC/T..", "T.T/CRC/T.T"),
+    "v6":  ("CRC/T..", "T../CRC/T..", "TT./CRC/T..", "TTT/CRC/T.."),
 }
 
 
-def draw(tier):
-    k, shape = Kit(tier, "power"), SHAPE[tier]
+def draw(tier, shape):
+    k = Kit(tier, "power")
     dark, base, light = FAMILY["power"]
     x, y = middle(shape, "R")
-    s = k.casing(outline(body(shape)))
+    s = k.casing(outline(body(shape))) + k.braces(body(shape, "OCR"))
     for a, b in spots(shape, "T"):
         side = 1 if b < y else -1
         s += k.turbine(a, b, 34) + k.hazard(a - 30, b + side * 54 - 7, 60, 14)

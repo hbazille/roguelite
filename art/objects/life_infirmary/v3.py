@@ -10,16 +10,15 @@ T4: A desk at the foot of the pod, stars in the serum, round glasses of starligh
 from kit.shapes import *
 
 # P: pod, S: serum, M: screen, C: desk
-SHAPE = {
-    1: ["P", "P"],
-    2: ["SP", ".P"],
-    3: ["SPM", ".P."],
-    4: ["SPM", ".P.", ".C."],
+SHAPES = {
+    "v3":  ("P/P", "SP/.P", "SPM/.P.",  "SPM/.P./.C."),
+    "v6":  ("P/P", "P./PS", "S./MP/.P", "S../MPC/.P."),
+    "v9":  ("P/P", "S/P/P", "SP./.PM",  "SP./.PM/.C."),
 }
 
 
-def draw(tier):
-    k, shape = Kit(tier, "life"), SHAPE[tier]
+def draw(tier, shape):
+    k = Kit(tier, "life")
     _, base, light = FAMILY["life"]
     s = k.chassis(shape) + "".join(k.serum(x, y) for x, y in spots(shape, "S")) + "".join(k.monitor(x - 36, y - 28, 72, 56, 2) for x, y in spots(shape, "M"))
     s += "".join(k.dials(x, y) for x, y in spots(shape, "C"))

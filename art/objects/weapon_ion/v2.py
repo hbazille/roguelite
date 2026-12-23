@@ -1,6 +1,6 @@
 """A long ion lance seen from above. A massive red armored casing with a thick metal edge stands in the ship. A very long and
 thick corkscrew coil in the metal of the tier lies on two tiles, wide at the bottom and narrow at the top, and ends in a sharp cyan crystal between two
-metal prongs: only this end sticks out in space. At its foot, a bolted ring around a solid metal cap with a thin cyan ring; on its right, a
+metal prongs: only this end sticks out in space. At its foot, a bolted ring around a solid metal cap with a thin cyan ring, and next to it a
 large turbine that cools it. It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill. Separate part: the sparks of the tip, when it fires.
 Painted red, with edges, bolts, turbine and coils in the metal of the tier.
 T1: A long and thin coil alone, a repair plate.
@@ -10,18 +10,19 @@ T4: Two obsidian rails close to a point around one very long solid cyan crystal;
 from kit.shapes import *
 
 # B: ring, G: coil, T: turbine, D: dynamo, F: radiator
-SHAPE = {
-    1: ["O", "G", "B"],
-    2: ["O.", "G.", "BT"],
-    3: ["O.", "GD", "BT"],
-    4: ["O..", "GD.", "BTF"],
+SHAPES = {
+    "v2":  ("O/G/B", "O./G./BT", "O./GD/BT",    "O../GD./BTF"),
+    "v5":  ("O/G/B", "O./GT/B.", "O../GTD/B..", "O../GTF/BD."),
+    "v8":  ("O/G/B", ".O/TG/.B", "..O/TDG/..B", "..O/TFG/.DB"),
+    "v11": ("O/G/B", ".O/.G/TB", "..O/..G/TDB", "..O/T.G/FDB"),
+    "v14": ("O/G/B", "O./GT/B.", ".O./TGD/.B.", ".O./TGF/.BD"),
 }
 
 
-def draw(tier):
-    k, shape = Kit(tier, "weapon"), SHAPE[tier]
+def draw(tier, shape):
+    k = Kit(tier, "weapon")
     s = k.chassis(shape) + "".join(k.radiator(x, y) for x, y in spots(shape, "F")) + "".join(k.turbine(x, y) for x, y in spots(shape, "T"))
-    s += "".join(k.drum(x, y, 60, h, 2) for x, y, h, _ in runs(shape, "D"))
+    s += "".join(k.drum(x, y, 60, h, 2, turn) for x, y, h, turn in runs(shape, "D"))
     x, y = middle(shape, "B")
     if tier < 4:
         b = {1: 36, 2: 50, 3: 68}[tier]

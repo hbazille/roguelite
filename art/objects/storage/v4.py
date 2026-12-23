@@ -2,23 +2,20 @@
 plates, metal corners, and a round lock in its middle. Metal links lock the crates together, and the floor shows between them. Four open slots on each tile. It gains one tile per tier: 4, 8, 12, then 16 slots. Separate part: a crate in each slot, for the item kept in it.
 T1: One crate. Worn paint, a repair plate.
 T2: Two crates. Clean paint, metal locks.
-T3: Three crates in an angle. Golden corners, round combination locks.
-T4: Four crates in two staggered rows. Obsidian crates, a small captured star as a lock."""
+T3: Three crates. Golden corners, round combination locks.
+T4: Four crates. Obsidian crates, a small captured star as a lock."""
 from kit.shapes import *
 
 # S: four slots
-SHAPE = {
-    1: ["S"],
-    2: ["S", "S"],
-    3: [".S", "SS"],
-    4: [".SS", "SS."],
+SHAPES = {
+    "v4":  ("S", "S/S", ".S/SS", ".SS/SS."),
 }
 ITEM = "shared/crate"
-SLOTS = places(SHAPE, FOUR)
+SLOTS = FOUR
 
 
-def draw(tier):
-    k, shape = Kit(tier), SHAPE[tier]
+def draw(tier, shape):
+    k = Kit(tier)
     dark, base, light = k.paint("storage")
     if tier == 4:
         dark, base = k.M1, k.M2

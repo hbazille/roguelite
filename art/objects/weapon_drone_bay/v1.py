@@ -1,25 +1,36 @@
-"""A drone hangar seen from above, with its hangars in a row behind the runway. One massive red armored casing with a thick metal edge stands in the
+"""A drone hangar seen from above, with its hangars around the runway. One massive red armored casing with a thick metal edge stands in the
 ship. A launch runway with two metal rails and cream chevrons sticks out in space at the top, the only part outside. The bay has
 one hangar per drone to launch, each on its own tile: two closed armored red doors in a metal frame, with a warning strip. No drone is visible: the game shows them once they fly.
 It gains one hangar, and one tile, per tier. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, rails, door frames and bolts in the metal of the tier.
-T1: One hangar behind the runway, a repair plate.
+T1: One hangar, a repair plate.
 T2: Two hangars.
-T3: Three hangars in a row.
-T4: Three hangars in a row and one next to the runway, stars inlaid between them."""
+T3: Three hangars.
+T4: Four hangars, stars inlaid between them."""
 from kit.shapes import *
 
 # R: runway, H: hangar
-SHAPE = {
-    1: ["O", "R", "H"],
-    2: ["O.", "R.", "HH"],
-    3: [".O.", ".R.", "HHH"],
-    4: [".O.", "HR.", "HHH"],
+SHAPES = {
+    "v1":  ("O/R/H", "O./R./HH", ".O./.R./HHH", ".O./HR./HHH"),
+    "v2":  ("O./RH", "O../RHH",  "O../RHH/H..", "O../RHH/HH."),
+    "v3":  (".O/HR", ".O./HRH",  ".O./HRH/.H.", "O../RH./HHH"),
+    "v4":  ("O./RH", "O../RHH",  "O../RHH/..H", "O../RHH/H.H"),
+    "v5":  ("O/R/H", "O./RH/H.", "O../R../HHH", "O../R.H/HHH"),
+    "v6":  ("O./RH", "O./RH/.H", "O../RHH/.H.", "O../RHH/.HH"),
+    "v7":  (".O/HR", "..O/HHR",  "..O/HHR/.H.", "..O/HHR/.HH"),
+    "v8":  (".O/HR", "..O/HHR",  "..O/HHR/H..", "..O/HHR/H.H"),
+    "v9":  (".O/HR", ".O/HR/H.", "..O/.HR/HH.", "..O/HHR/HH."),
+    "v10": ("O/R/H", ".O/.R/HH", "..O/..R/HHH", "..O/.HR/HHH"),
+    "v11": ("O./RH", "O./RH/H.", ".O./.RH/HH.", "..O/H.R/HHH"),
+    "v12": ("O./RH", "O./RH/.H", "O./RH/HH",    ".O./.RH/HHH"),
+    "v13": (".O/HR", ".O./HRH",  ".O./HRH/..H", ".O./HRH/.HH"),
+    "v14": (".O/HR", ".O/HR/H.", ".O./HRH/H..", ".O./HRH/HH."),
+    "v15": ("O/R/H", ".O/HR/.H", "O../RH./.HH", ".O./HRH/H.H"),
 }
 
 
-def draw(tier):
-    k, shape = Kit(tier, "weapon"), SHAPE[tier]
+def draw(tier, shape):
+    k = Kit(tier, "weapon")
     x, y = middle(shape, "R")
     s = k.chassis(shape) + k.ramp(x, {1: 44, 2: 30, 3: 16, 4: 3}[tier], y + 38)
     s += "".join(k.hangar(*p) for p in spots(shape, "H"))
