@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Last Hope - catalogue</title>
+<style>
+  body { margin: 0; padding: 24px; background: #FFFFFF; color: #2A1A1F; font: 15px/1.45 system-ui, sans-serif; }
+  h2 { margin: 36px 0 12px; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; }
+  h2 { grid-column: 1 / -1; }
+  section { padding: 16px; border: 1px solid #DDD5C6; border-radius: 10px; }
+  h3 { display: inline; margin: 0 8px 0 0; font-size: 16px; }
+  main { align-items: start; }
+  .art { display: flex; gap: 14px; margin-bottom: 14px; }
+  .art img { max-width: calc((100% - 28px) / 3); object-fit: contain; }
+  button { font: inherit; padding: 6px 14px; border: 0; border-radius: 6px; background: #2A1A1F; color: #FFFFFF; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Last Hope: every object and its prompt</h1>
+<p>From left to right: T1, T2, T3. To change an object, copy its prompt, paste it into Claude Code and write what you want.</p>
+<main>{{BODY}}</main>
+<script>
+for (const img of document.images) img.src += "?v={{VERSION}}";
+for (const button of document.querySelectorAll("button")) {
+  button.onclick = () => {
+    const area = document.createElement("textarea");
+    area.value = `/redraw ${button.dataset.name}\nCurrent drawing: ${button.parentElement.querySelector("p").textContent}\nWhat to change: `;
+    document.body.append(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+    button.textContent = "Copied, paste it into Claude Code";
+    setTimeout(() => button.textContent = "Copy the redraw prompt", 2500);
+  };
+}
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 Reference document, to be given as context before working on a specific part of the game. Game title: to be decided.
 
 ## 1. In one sentence
-A 2D space roguelite in which you build your ship tile by tile and cross a dying galaxy to keep it from going dark, with a story at the heart of the game.
+A 2D steampunk cartoon space roguelite in which you build your ship tile by tile and cross a dying galaxy to keep it from going dark, with a story at the heart of the game.
 
 ## 2. The initial idea
 - An FTL with a much more substantial story.
@@ -15,7 +15,7 @@ A 2D space roguelite in which you build your ship tile by tile and cross a dying
 | Game | What we take from it |
 |---|---|
 | FTL | Sector jumps, ship management |
-| Galaxy Trucker | Tile-based ship building |
+| Galaxy Trucker | Building a ship piece by piece, without its matching puzzle |
 | Cosmoteer, Space Haven | Modular ship, life on board |
 | RimWorld | Crew management, scaled down |
 | Hades, Returnal | Dying moves you forward |
@@ -35,21 +35,25 @@ A 2D space roguelite in which you build your ship tile by tile and cross a dying
 
 ## 6. Structure of a run
 - 5 sectors of increasing difficulty, with bosses.
-- Each sector brings higher-tier tiles.
-- A main quest and side quests, which grant temporary and permanent advantages (better starting tiles, modified draw probabilities).
+- Each sector brings higher-tier components (T1 to T3).
+- At each jump, new tiles and components are offered for sale. What is not bought is lost: nothing can be reserved.
+- A main quest and side quests, which grant temporary and permanent advantages (better starting components, modified offer probabilities).
 - Idea: a "capsule of hope" sends the permanent upgrades to another galaxy after death.
 
 ## 7. Ship and crew
-- Tile-based construction: living space, storage, weapons, propulsion, power, shields, hull, etc.
-- Tiles can be damaged, with possible states (breached, impassable, disconnected, contaminated) and random defects.
+- The player buys identical white tiles to enlarge the ship. They serve as corridors and living space.
+- Weapons and technical components, from 1x1 to 2x2 tiles, are bought and placed on them.
+- Only space and money limit construction. Any component fits next to any other.
+- Walls, doors and reinforcements (T1 to T3) protect and separate areas.
+- Tiles can be damaged, with possible states (breached, on fire, disconnected, contaminated) and random defects.
 - The environment affects the ship.
 - Crew chosen by the player, with different advantages.
 - **Functionality first**, then possibly life simulation (O2, CO2, temperature, food, toilets, sleep).
 
-The detailed design of the tiles is handled separately, in several stages.
+Details: [tiles.md](tiles.md) for the ship, [weapons.md](weapons.md) for combat.
 
 ## 8. Art direction
-2D, for readability. Idea: top-down view in understated pixel art.
+2D top-down view, for readability. **Steampunk and cartoon**: chunky machines running on bottled starlight, thick ink outlines, flat colors. The paint color gives the family of a component, the metal gives its tier. Full rules in [tiles.md](tiles.md), section 5.
 
 ## 9. Constraints
 - Small team, limited budget, AI-assisted development.
@@ -66,9 +70,8 @@ Multiplayer, 3D, pure sandbox.
 3. Life simulation, if the rest works.
 
 ## 12. Open questions
-- Combat: real time with pause, like FTL, or turn-based?
+- Combat is in real time. Can the player pause to give orders, like FTL?
 - After a victory: definitive ending, or replayability (several victories before the true ending, like Hades)?
 - How can starting over be justified in the story (capsule, time loop, other)?
 - Do you lose everything if the capsule is destroyed? Hugo is against this.
-- Pixel art or a more modern style?
 - Engine and language?
