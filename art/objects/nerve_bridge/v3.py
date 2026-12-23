@@ -1,5 +1,5 @@
 """A captain's post seen from above. A single violet leather armchair, and metal desks with a violet edge, on one casing. In the higher tiers, the desk is a
-round table in the shape of a crescent, almost a closed ring, open at the back to let the captain in. On it: a ship's wheel in front of the seat, a round radar, a round star chart, gauges, a lever at each end.
+round table in the shape of a crescent, almost a closed ring, open at the back to let the captain in. On it: a ship's wheel in front of the seat, a round radar, a round star chart, gauges, a lever at each end. The round command sign, a white ship's wheel on violet, is between the wheel and the seat, or on the right of the crescent.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
 Separate parts, when scanning: the ship's wheel swings left and right, the beam of the radar turns.
 T1: A desk with the wheel, then the seat, a repair plate.
@@ -21,7 +21,7 @@ def draw(tier, shape):
         s = k.chassis(shape) + "".join(k.star_chart(x, y, 34) for x, y in spots(shape, "C"))
         x, y = middle(shape, "S")
         s += k.armchair(x, y + 1, .94) + k.wheel(*middle(shape, "W"), 25)
-        return s
+        return s + k.sign("command", *between(shape, "W", "S"), 20)
     _, _, light = FAMILY["nerve"]
     w0, w1, w2 = k.wood
     (c, d), end = middle(shape, "Q"), 142
@@ -34,7 +34,9 @@ def draw(tier, shape):
     s += path(desk, "none", 8.5) + path(desk, "none", 5.4, k.E2) + path(desk, "none", 1.4, k.E3) + k.radar(*at(-62, 84), 21) + k.star_chart(*at(62, 84), 21)
     for side in (-1, 1):
         s += k.gauge(*at(side * 32, 84), 11, side * 32)
-        if tier == 4:
+        if side == 1:
+            s += k.sign("command", *at(101, 84), 19)
+        elif tier == 4:
             s += k.constellation([at(side * a, r) for a, r in ((92, 74), (100, 92), (110, 78), (120, 94))], 5)
         else:
             x, y = at(side * 108, 84)

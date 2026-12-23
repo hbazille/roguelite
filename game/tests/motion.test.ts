@@ -27,6 +27,15 @@ test("frames shows every drawing, and never one more", () => {
   expect([...seen].sort()).toEqual([0, 1, 2, 3]);
 });
 
+test("a piston and a recoil go back and return, never forward", () => {
+  for (const type of ["slide", "kick"] as const) {
+    const values = Array.from({ length: 401 }, (_, i) => pose({ ...base, type, distance: 10 }, i / 100).up);
+    expect(values[0]).toBeCloseTo(0);
+    expect(Math.max(...values)).toBeCloseTo(0);
+    expect(Math.min(...values)).toBeLessThan(-9);
+  }
+});
+
 test("rise fades in and out on its way up", () => {
   const rise = { ...base, type: "rise", distance: 40 } as const;
   expect(pose(rise, 0)).toMatchObject({ up: 0, alpha: 0 });

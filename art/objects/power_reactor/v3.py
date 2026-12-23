@@ -1,15 +1,15 @@
 """A ship generator seen from above, massive. A huge green drum with metal ribs and end caps lies across a heavy casing with a thick metal edge, three tiles
-long. In its middle, a thick bolted metal collar opens on a dark pool with fuel rods; next to it, the round radioactivity sign, black on yellow. On its sides, towers with a big cooling turbine seen from above and warning
+long. In its middle, a thick bolted metal collar opens on a dark pool with fuel rods; next to it, the round radioactivity sign, black on yellow. On its sides, blocks with a big cooling pump, two fat cylinders with pistons, and warning
 stripes. It has two states only, off and on, and gains one tile per tier. Separate light, when it is on: every rod glows green.
-Painted green, with edges, ribs, blades and bolts in the metal of the tier.
-Separate parts: the green light, and the blades of the turbines, which turn when it is on.
-T1: One tower, 3 rods, a repair plate.
-T2: Two towers, 7 rods.
-T3: Three towers, 14 rods, more ribs, a gauge.
-T4: Four towers around the drum; three round glasses instead of the rods, each for a captured star."""
+Painted green, with edges, ribs, pistons and bolts in the metal of the tier.
+Separate parts: the green light, and the pistons of the pumps, which slide when it is on.
+T1: One pump, 3 rods, a repair plate.
+T2: Two pumps, 7 rods.
+T3: Three pumps, 14 rods, more ribs, a gauge.
+T4: Four pumps around the drum; three round glasses instead of the rods, each for a captured star."""
 from kit.shapes import *
 
-# R: pool, C: drum, T: tower with a turbine
+# R: pool, C: drum, T: pump
 SHAPES = {
     "v3":  ("T../CRC", "T.T/CRC",     "T.T/CRC/T..", "T.T/CRC/T.T"),
     "v6":  ("CRC/T..", "T../CRC/T..", "TT./CRC/T..", "TTT/CRC/T.."),
@@ -23,7 +23,7 @@ def draw(tier, shape):
     s = k.casing(outline(body(shape))) + k.braces(body(shape, "OCR"))
     for a, b in spots(shape, "T"):
         side = 1 if b < y else -1
-        s += k.turbine(a, b, 34) + k.hazard(a - 30, b + side * 54 - 7, 60, 14)
+        s += k.pump(a, b) + k.hazard(a - 30, b + side * 54 - 7, 60, 14)
     s += k.drum(x, y, 84, 344, {1: 4, 2: 4, 3: 6, 4: 4}[tier], 90)
     if tier == 3:
         s += k.gauge(x + 100, y, 17, -30)

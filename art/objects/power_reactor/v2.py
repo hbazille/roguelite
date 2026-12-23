@@ -2,14 +2,14 @@
 ring, open on top, with thick magnet coils wrapped around it at regular intervals. In the center, a solenoid seen from above, joined to the ring by pipes. Next to it, the injector: a
 large green drum with metal ribs and the round radioactivity sign, black on yellow. It has two states only, off and on, and gains one tile per tier. Separate light, when it is on: green plasma turns in the ring and the center shines.
 Painted green, with edges, ribs, ring, bolts and coils in the metal of the tier.
-Separate parts: the green light, and the blades of the turbine, which turn when it is on.
+Separate parts: the green light, and the pistons of the pump, which slide when it is on.
 T1: The ring alone with six magnets, the sign in a corner, a repair plate.
 T2: Eight magnets, a short injector.
 T3: Ten magnets, a longer injector.
-T4: Eight starlight magnets, a star in each piece of plasma, a large glass in the center for a captured star, a cooling turbine more."""
+T4: Eight starlight magnets, a star in each piece of plasma, a large glass in the center for a captured star, a cooling pump more, two fat cylinders with pistons."""
 from kit.shapes import *
 
-# R: ring, I: injector, T: turbine
+# R: ring, I: injector, T: pump
 SHAPES = {
     "v2":  ("RR/RR", "RR/RR/I.", "RR/RR/II",    "RR./RRT/II."),
     "v5":  ("RR/RR", ".I/RR/RR", ".II/RR./RR.", "TII/RR./RR."),
@@ -21,7 +21,7 @@ def draw(tier, shape):
     k = Kit(tier, "power")
     dark, base, light = FAMILY["power"]
     (c, d), r = middle(shape, "R"), 68
-    s = k.chassis(shape) + "".join(k.turbine(x, y) for x, y in spots(shape, "T"))
+    s = k.chassis(shape) + "".join(k.pump(x, y) for x, y in spots(shape, "T"))
     s += "".join(k.drum(x, y, 62, h, 3 if h > 80 else 2, turn) for x, y, h, turn in runs(shape, "I"))
     x, y = runs(shape, "I")[0][:2] if tier > 1 else (0, 0)
     s += k.sign("radioactivity", x, y, 25) if tier > 1 else ""

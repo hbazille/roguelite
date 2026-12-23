@@ -1,17 +1,17 @@
 """A long-range missile launcher seen from straight above. A massive red armored casing with a thick metal edge stands in the ship. One very
 long red launch tube with metal bands lies on two tiles and points up; only its end sticks out in space:
-seen from above, the cylinder is a plain rectangle, closed by a flat metal collar, with a warning strip behind it. No mouth and no hole. The tube comes out of an armored breech with a metal gear on it. Next to the breech, large
-metal gears aim the tube. No missile is visible: they wait in the storages.
+seen from above, the cylinder is a plain rectangle, closed by a flat metal collar, with a warning strip behind it. No mouth and no hole. The tube comes out of an armored breech with the round missile sign, red on cream. Around the foot of the tube, a thick metal recoil sleeve. Next to the breech,
+hydraulic rams, a wide plate on a thick cylinder, push the next missile. No missile is visible: they wait in the storages.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
-Painted red, with edges, collar, bands, gears and bolts in the metal of the tier.
-Separate part: the gears, which turn when it fires.
+Painted red, with edges, collar, bands, plates and bolts in the metal of the tier.
+Separate parts, when it fires: the recoil sleeve, which jumps back, and the plates of the rams, which slide.
 T1: A long and narrow tube alone, two bands, a repair plate.
-T2: A wider tube, three bands, one gear.
-T3: A very wide tube, four bands, two gears.
-T4: A colossal tube, two gears and a recoil damper, a drum with ribs. A star inlaid on each cap, and stars on the tube."""
+T2: A wider tube, three bands, one ram.
+T3: A very wide tube, four bands, two rams.
+T4: A colossal tube, two rams and a recoil damper, a drum with ribs. Stars on the tube."""
 from kit.shapes import *
 
-# B: breech, G: tube, E: gear, D: damper
+# B: breech, G: tube, E: ram, D: damper
 SHAPES = {
     "v2":  ("O/G/B", "O./G./BE", ".O./.G./EBE", ".O./DG./EBE"),
     "v7":  ("O/G/B", "O./G./BE", "O../G../BEE", "O../GE./BED"),
@@ -23,11 +23,11 @@ SHAPES = {
 
 def draw(tier, shape):
     k = Kit(tier, "weapon")
-    s = k.chassis(shape) + "".join(k.cog(x, y) for x, y in spots(shape, "E"))
+    s = k.chassis(shape) + "".join(k.ram(x, y) for x, y in spots(shape, "E"))
     s += "".join(k.drum(x, y, 58, h, 2, turn) for x, y, h, turn in runs(shape, "D"))
     x, y = middle(shape, "B")
-    s += k.launcher(x, {1: 50, 2: 32, 3: 14, 4: 3}[tier], y - 20, {1: 46, 2: 58, 3: 72, 4: 82}[tier], {1: 2, 2: 3, 3: 4, 4: 3}[tier])
-    s += k.hull(x, y, 86, 78) + k.cog(x, y + 4, 28)
+    s += k.launcher(x, {1: 50, 2: 32, 3: 14, 4: 3}[tier], y - 20, {1: 46, 2: 58, 3: 72, 4: 82}[tier], {1: 2, 2: 3, 3: 4, 4: 3}[tier], y - 58)
+    s += k.hull(x, y, 86, 78) + k.sign("missile", x, y + 6, 24)
     if tier == 4:
         s += k.constellation([(x - 18, 104), (x + 10, 116), (x - 12, 152), (x + 16, 168), (x - 8, 208)], 8)
     return s + (k.patch(x + 6, 172, 32, 24, 8) if tier == 1 else "")

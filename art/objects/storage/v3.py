@@ -1,4 +1,4 @@
-"""A counter seen from above. Open blue frame with bolted uprights. Between two tiles, narrow wooden drawers with a round handle. Four open slots on each tile. It gains one tile per tier: 4, 8, 12, then 16 slots. Separate part: a crate in each slot, for the item kept in it.
+"""A counter seen from above. Open blue frame with bolted uprights. Between two tiles, narrow wooden drawers with a round handle. Four open slots on each tile. It gains one tile per tier: 4, 8, 12, then 16 slots. Separate part: a crate in each slot, for the item kept in it. A round sign, a crate on blue, is between two tiles; on a single tile, it is in the middle, small.
 T1: One tile. Worn paint, a repair plate.
 T2: Two tiles. Clean blue frame, a drawer.
 T3: Three tiles. Golden shelves, wider drawers with a lamp on each side.
@@ -26,4 +26,4 @@ def draw(tier, shape):
         s += group(part, x, y, turn)
     x, y = spots(shape, "S")[0]
     s += path(f"M{x-34} {y-42}H{x+34}", w=4, stroke=k.wood[1])
-    return s + (k.patch(48, 7, 28, 11, -3) if tier == 1 else "")
+    return s + k.label("crate", shape) + (k.patch(48, 7, 28, 11, -3) if tier == 1 else "")

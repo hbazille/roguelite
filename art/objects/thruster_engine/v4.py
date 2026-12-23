@@ -1,5 +1,5 @@
 """A magnetic engine, seen from above. A massive orange armored casing with a metal edge stands in the ship. One engine per tile: a fat metal coil between two orange
-blocks, lying toward the back. A large orange fuel drum with metal ribs and a red hand wheel feeds them. Only the nozzles stick out in space, at the back: a short metal
+blocks, lying toward the back. A large orange fuel drum with metal ribs and the round thrust sign, a nozzle and its flame on cream, feeds them. Only the nozzles stick out in space, at the back: a short metal
 collar around a long sharp metal spike, one per tile. It has one more nozzle, on its own tile, at each tier. Separate part: the flame of each nozzle, around the spike, long and ending in a point.
 Painted orange, with edges, ribs, coils, collars and spikes in the metal of the tier.
 T1: One nozzle, a repair plate.
@@ -23,5 +23,6 @@ def draw(tier, shape):
     s += "".join(k.spring(x, y, 84, 56) for x, y in engines)
     a, b = engines[0]
     x, y = middle(shape, "D")
-    s += k.drum(x, y, 66, 82, 2, 90) + (k.constellation([(x - 16, y + 6), (x, y - 8), (x + 16, y + 4)], 7) if tier == 4 else k.valve(x, y, 14))
+    s += k.drum(x, y, 66, 82, 2, 90) + (k.constellation([(x - 27, y - 14), (x - 24, y + 14), (x + 25, y - 12), (x + 27, y + 14)], 6) if tier == 4 else "")
+    s += k.sign("thrust", x, y, 21)
     return s + (k.patch(a + 30, b - 34, 26, 17, 10) if tier == 1 else "")

@@ -1,5 +1,5 @@
 """A radar antenna seen from above. A heavy metal casing with cut corners and a thick violet edge. On it, a
-round dish made of ribs and rings, with a small violet receiver held over its center by three metal struts. Next to it, a round radar screen, and the big gear that turns the dish.
+round dish made of ribs and rings, with a small violet receiver held over its center by three metal struts. Next to it, a round radar screen, and the big gear that turns the dish. The round sensors sign: white waves on violet.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
 Separate parts, which turn when scanning: the beam of the radar, the gears, the struts or orbits of the dish.
 T1: A small dish and the radar screen, a repair plate.
@@ -21,5 +21,7 @@ def draw(tier, shape):
     s += k.dish(*middle(shape, "D"), 39 if tier < 3 else 96)
     if tier > 2:
         a, b = middle(shape, "D")
-        s += "".join(k.lamp(x, y, 7, FAMILY["nerve"][2]) for x in (a - 88, a + 88) for y in (b - 88, b + 88))
+        s += "".join(k.lamp(x, y, 7, FAMILY["nerve"][2]) for x in (a - 88, a + 88) for y in (b - 88, b + 88) if (x, y) != (a - 88, b - 88)) + k.sign("sensors", a - 84, b - 84, 18)
+    else:
+        s += k.sign("sensors", *between(shape, "D", "R"), 20)
     return s + (k.repair(shape) if tier == 1 else "")

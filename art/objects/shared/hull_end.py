@@ -3,7 +3,7 @@ The outside is at the top. Centered on the corner of the tile, the same on both 
 T1: Dark steel.
 T2: Silver.
 T3: Gold.
-T4: Obsidian, with an edge of pale starlight."""
+T4: Amethyst lit by starlight, on an obsidian frame, with a white edge and a cyan stripe: plain obsidian could not be seen in space."""
 from kit.shapes import *
 
 PIXELS = (32, 80)

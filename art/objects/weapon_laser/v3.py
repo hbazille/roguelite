@@ -1,16 +1,16 @@
 """A cooled laser cannon seen from above. A massive red armored casing with a thick metal edge stands in the ship. One gun
 points up: a thick red jacket with a metal band, a metal barrel and a sharp ruby tip, with a metal cooling pipe along each side; only the barrel sticks out in
-space. It is fixed on a wide red armored block with the round laser sign: a red beam on cream. Next to it, cooling turbines and a bolted ring around a solid metal cap.
+space. It is fixed on a wide red armored block with the round laser sign: a red beam on cream. Next to it, cooling pumps, two fat cylinders whose pistons go up and down in turn, and a high voltage transformer: two fat metal windings between two bolted yokes.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
-Painted red, with edges, barrel, pipes, turbines and bolts in the metal of the tier.
-Separate parts, when it fires: the bolted rings and the blades of the turbine, which turn, and the ruby tip, which flashes.
-T1: A short and thin gun, one turbine with five blades, a repair plate.
-T2: A thicker gun, a turbine with seven blades, the bolted ring.
-T3: A very thick gun, two turbines with nine blades, the ring.
-T4: Two open blades close to a point around one long solid ruby; two turbines, the ring and a radiator. A star inlaid on each cap."""
+Painted red, with edges, barrel, pipes, pistons and bolts in the metal of the tier.
+Separate parts, when it fires: the pistons of the pumps, which slide, and the ruby tip, which flashes.
+T1: A short and thin gun, one pump, a repair plate.
+T2: A thicker gun, a pump, the transformer.
+T3: A very thick gun, two pumps, the transformer.
+T4: Two open blades close to a point around one long solid ruby; two pumps, the transformer and a radiator."""
 from kit.shapes import *
 
-# B: gun, T: turbine, C: ring, F: radiator
+# B: gun, T: pump, C: transformer, F: radiator
 SHAPES = {
     "v3":  (".O/TB", ".O/TB/.C", ".O./TBT/.C.", ".O./TBT/.CF"),
     "v5":  ("O./BT", ".O/TB/C.", "..O/TTB/.C.", "..O/TTB/FC."),
@@ -22,8 +22,8 @@ SHAPES = {
 
 def draw(tier, shape):
     k = Kit(tier, "weapon")
-    s = k.chassis(shape) + "".join(k.radiator(x, y) for x, y in spots(shape, "F")) + "".join(k.turbine(x, y) for x, y in spots(shape, "T"))
-    s += "".join(k.spinner(x, y, 36, k.ring(0, 0, 36, 12, 2 + tier * .3) + k.hub(0, 0, 23)) for x, y in spots(shape, "C"))
+    s = k.chassis(shape) + "".join(k.radiator(x, y) for x, y in spots(shape, "F")) + "".join(k.pump(x, y) for x, y in spots(shape, "T"))
+    s += "".join(k.transformer(x, y) for x, y in spots(shape, "C"))
     x, y = middle(shape, "B")
     w = {1: 36, 2: 48, 3: 62, 4: 82}[tier]
     if tier == 4:

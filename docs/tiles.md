@@ -40,7 +40,7 @@ Both exist in T1, T2, T3 and T4 (legendary). A higher tier resists more damage. 
 
 **The hull** is drawn automatically around the ship, on every side of a tile that faces space: a thick dark steel body with a bright edge, that sticks out 28 px in space. It gives the ship its silhouette **(proposal)**: a tapered front, armored flanks, a stern with its pipes. Each piece depends only on the tiles next to it, so a new tile changes nothing further away. Its shape gives no bonus and takes no place: a tile or a gun can always be built there. **A straight channel is cut in it for each gun**, 72 px wide, with nothing across its end, so that what is shot flies straight out. The hull is no deeper than the side of this channel (28 px): both line up, even in a slope. It is drawn under the components. **There is no hull in front of the nozzles of an engine**: it stops on each side, and only the thin edge of the floor remains.
 
-**The player upgrades the hull of the whole ship at once**, from T1 to T4. It keeps its shape and only changes color: dark steel, silver, gold, obsidian. A better hull absorbs more of the damage from outside **(proposal)**.
+**The player upgrades the hull of the whole ship at once**, from T1 to T4. It keeps its shape and only changes color: dark steel, silver, gold, amethyst. A better hull absorbs more of the damage from outside **(proposal)**.
 
 | Image | Use |
 |---|---|
@@ -75,8 +75,8 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
 | Component | Function | Tiles | Versions | Machines |
 |---|---|---|---|---|
 | `weapon_ion` | Turns off shields and components | 2, 3, 4, 5 + 1 in space | 15 | Squat cannon between dynamos; long lance; storm projector with a flat coil |
-| `weapon_laser` | Damages tiles and crew | 2, 3, 4, 5 + 1 in space | 15 | Turret and radiators; sniper with focus rings; cooled cannon and turbines |
-| `weapon_rocket` | Hits outer tiles through the shield | 2, 3, 4, 5 + 1 in space | 15 | Giant tube and dampers; very long tube and gears; mortar with a recoil spring |
+| `weapon_laser` | Damages tiles and crew | 2, 3, 4, 5 + 1 in space | 15 | Turret and radiators; sniper with focus rings; cooled cannon and pumps |
+| `weapon_rocket` | Hits outer tiles through the shield | 2, 3, 4, 5 + 1 in space | 15 | Giant tube and dampers; very long tube and rams; mortar with a recoil spring |
 | `weapon_drone_bay` | Launches 1 to 4 autonomous drones, one hangar each | 2, 3, 4, 5 + 1 in space | 15 | Runway and its hangars |
 | `power_reactor` | Adds energy to the global reserve; off or on | 4, 5, 6, 7 | 8 | Vessel, magnets and drums; fusion ring; huge drum and cooling towers |
 | `power_battery` | Temporary extra energy: 2, 4, 6, 8 charges | 1, 2, 3, 4 | 6 | Rack of short cells; very long cells |
@@ -149,10 +149,10 @@ One big object per machine, recognizable when the image is very small. What we t
 
 Most machines are a **casing**: a thick painted housing that follows the shape, with cut corners, a metal edge, and dark bays where the parts are visible. No thin parts scattered over the floor, no row of identical circles.
 
-- **Ion cannons** are a corkscrew coil that ends in a cyan crystal between two prongs; dynamos or a turbine in the casing.
+- **Ion cannons** are a corkscrew coil that ends in a cyan crystal between two prongs; dynamos and transformers in the casing.
 - **Lasers** are red jackets with metal bands, a metal barrel and a ruby tip. Like ion cannons, they are wide at the back and end in a sharp point at the front. **One gun per weapon**, never two heads on one tile.
 - **Missile launchers** are thick lying tubes. Seen from above, a cylinder is a plain rectangle: a flat metal collar at the front, metal bands, no mouth and no hole.
-- **Engines** are thick blocks with turbines, in the ship, and large metal nozzles in space, one per tile, from 1 to 4; the flames, which end in a point, are separate images.
+- **Engines** are thick blocks with fuel tanks or a fuel pump, in the ship, and large metal nozzles in space, one per tile, from 1 to 4; the flames, which end in a point, are separate images.
 - **Drone bays** are casings with a launch runway toward the front and closed hangar doors.
 - **Reactors** show a green vessel or ring, dark when off and glowing when on; **batteries** show their cells and how full they are.
 - **Shield generators** show glowing cyan glass: dome in claws, curved emitters or hexagonal cells.
@@ -173,6 +173,16 @@ A round enamel sign in a metal ring of the tier, on a solid part of the machine.
 | `health` | Pink heart with a white cross, on white | Infirmaries |
 | `oxygen` | White O2 on blue | Oxygen generators |
 | `laser` | Red beam on cream | Lasers |
+| `ion` | Blue atom on cream | Ion cannons |
+| `missile` | Red missile on cream | Missile launchers, missile storages |
+| `drone` | Drone on cream | Drone bays, drone storages |
+| `thrust` | Nozzle and its flame on cream | Engines |
+| `command` | White ship's wheel on violet | Bridges |
+| `hacking` | White open padlock on violet | Hacking stations |
+| `sensors` | White waves on violet | Sensors |
+| `crate` | Crate on blue | Ordinary storages |
+
+Every component has one. On a storage of one tile, it is small and stays above the items.
 
 ### Families: one dominant color
 
@@ -183,12 +193,12 @@ The body of a machine is painted in the color of its family, in every tier. It m
 | `weapon` | Red | Barrels and tubes |
 | `power` | Green | Glowing rods, liquid and plasma |
 | `shield` | Cyan blue | Glowing glass |
-| `thruster` | Orange | Turbines, exhausts, fire |
+| `thruster` | Orange | Fuel tanks, exhausts, fire |
 | `life` | Pink **(proposal)** | Air, plants, beds, white cross, red bottles |
 | `nerve` | Metal of the tier, violet edge and glass | Desks, screens, dishes, keyboards |
 | `storage` | Royal blue frame | Visible slots |
 | Walls, doors | Bare metal of the tier | Thick plates |
-| Hull | Dark steel in T1, then the metal of the tier; bright edge, wine red stripe | Thick plates cut at 45°, windows, vents, prow, fins |
+| Hull | Dark steel, silver, gold, then in T4 bright amethyst on an obsidian frame, because plain obsidian cannot be seen in space; bright edge, wine red stripe, cyan in T4 | Thick plates cut at 45°, windows, vents, prow, fins |
 
 Ion weapons are red like the other weapons; only their crystal is cyan, because they act on shields.
 
@@ -228,7 +238,10 @@ An object is drawn empty and still. What fills, empties or moves is a **separate
 
 | Kind | Where | Movement | When |
 |---|---|---|---|
-| `fan`, `gear`, `wheel`, `arms` | Turbines, gears of the launchers, ring of the ion cannons, sprinklers, hand wheel of the telescope | Turn | Trigger of the machine |
+| `fan` | Oxygen generators only: a fan blows air | Turns | Always |
+| `piston` | Pumps: cooling of the lasers and reactors, fuel, foam | Slides, one after the other | Trigger of the machine |
+| `ram`, `recoil` | Missile launchers: ram that pushes the next missile, sleeve around the tube | Slides, jumps back | Shooting |
+| `gear`, `wheel`, `arms` | Gear of the radar dish, hand wheel of the telescope, sprinklers | Turn | Trigger of the machine |
 | `coil` | Winding of the ion cannons | Climbs | Shooting |
 | `spark`, `crystal` | Tip of the ion cannons, ruby of the lasers | Blink, pulse | Visible when shooting |
 | `chevron` | Runway of the drone bays | Light up one after the other | Launching |
@@ -245,6 +258,7 @@ An object is drawn empty and still. What fills, empties or moves is a **separate
 | `cover` | Sign, collar or plate above a moving part | None | Always |
 
 - One image that turns, fades or stretches is enough most of the time. A shape that changes (`coil`, `trace`, `fire`) is a strip of drawings.
+- **A moving part does something real there**: no fan, wheel or ring that turns only for show.
 - **Every machine has at least one moving part in each tier**, taken from its family. Storages are the exception.
 - **Levels** are charges or items that are counted, never a percentage: a charge is there or not. `dome` is not a charge: it lights up with the first one.
 - **Weapons and engines have no charges.** A weapon must not even suggest one: no cell, no lit glass, no gauge, no row of lights, no slot, no visible ammunition or drone. It is a solid machine, whose legendary version has stars inlaid in the metal and a solid crystal.
@@ -329,9 +343,9 @@ The rules are apart, in `game/src/data/components.json`, so that balancing never
 ```json
 "trigger": "shoot",
 "parts": [
-  { "kind": "fan", "image": "part_fan_t3.png", "size": [54, 54], "visible": "always",
-    "animation": { "type": "spin", "trigger": "shoot", "period": 1.4 },
-    "at": [{ "x": 176, "y": 304, "rotation": 0 }] },
+  { "kind": "piston", "image": "part_piston_t3.png", "size": [24, 42], "visible": "always",
+    "animation": { "type": "slide", "trigger": "shoot", "period": 0.9, "distance": 11 },
+    "at": [{ "x": 155, "y": 156, "rotation": 0, "phase": 0 }] },
   { "kind": "spark", "image": "part_spark_t3.png", "size": [70, 26], "visible": "shoot",
     "animation": { "type": "blink", "trigger": "shoot", "period": 0.3 },
     "at": [{ "x": 48, "y": 18, "rotation": 0 }] }
@@ -353,6 +367,8 @@ The rules are apart, in `game/src/data/components.json`, so that balancing never
 | `chase` | The same, one copy after the other, with their `phase` |
 | `blink` | Appears and disappears by jerks |
 | `flicker` | Length goes between the two values of `scale`; the top edge stays in place |
+| `slide` | Goes back by `distance` px and returns, along its own rotation |
+| `kick` | Jumps back by `distance` px, then returns slowly |
 | `rise` | Goes up `distance` px, along its own rotation, fading in and out. `x`, `y` is the start |
 | `frames` | The image is a strip of `count` drawings side by side; `size` is one of them |
 

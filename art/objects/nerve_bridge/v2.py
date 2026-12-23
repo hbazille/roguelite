@@ -1,5 +1,5 @@
 """A command table seen from above, used standing. A thick metal top with a violet edge, with one post per tile: a round radar screen, a long map, a wooden
-ship's wheel, a round star chart, a desk with gauges and red levers.
+ship's wheel, a round star chart, a desk with gauges and red levers. The round command sign, a white ship's wheel on violet, is between two posts.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
 Separate parts, when scanning: the ship's wheel swings left and right, the beam of the radar turns.
 T1: A radar and the wheel, a repair plate.
@@ -30,4 +30,5 @@ def draw(tier, shape):
         s += rect(x - 33, y - 42, 66, 84, 7, k.K2, OUT * .8) + rect(x - 27, y - 36, 54, 72, 4, dark, IN) + "".join(path(f"M{x-25} {y+v}H{x+25}", w=1.2, stroke=base) for v in (-18, 0, 18))
         s += path("M" + "L".join(f"{a} {b}" for a, b in pts), w=1.6, stroke=light) + "".join(star(a, b, 8) for a, b in pts)
     s += k.wheel(*middle(shape, "W"), 25)
+    s += k.sign("command", *joints(shape)[0][:2], 20)
     return s + (k.repair(shape) if tier == 1 else "")

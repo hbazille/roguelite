@@ -1,4 +1,4 @@
-"""A square cargo container seen from above, open. A thick blue frame with bolted metal corners. Between two tiles, a wide metal bar that locks the cargo, with a round lock in its middle. Four open slots on each tile. It gains one tile per tier: 4, 8, 12, then 16 slots. Separate part: a crate in each slot, for the item kept in it.
+"""A square cargo container seen from above, open. A thick blue frame with bolted metal corners. Between two tiles, a wide metal bar that locks the cargo, with a round lock in its middle. Four open slots on each tile. It gains one tile per tier: 4, 8, 12, then 16 slots. Separate part: a crate in each slot, for the item kept in it. A round sign, a crate on blue, is between two tiles; on a single tile, it is in the middle, small.
 T1: One tile. Worn paint, a repair plate.
 T2: Two tiles. Clean blue frame.
 T3: Three tiles. Golden container, a hand wheel as the lock.
@@ -28,4 +28,4 @@ def draw(tier, shape):
         for a, (dx, dy) in {0: (-128, -128), 90: (128, -128), 180: (128, 128), 270: (-128, 128)}.items():
             if (x + dx, y) not in at and (x, y + dy) not in at:
                 s += group(path("M-45 -45H-27L-45 -27Z", k.K2, IN) + k.bolt(-39.5, -39.5, 2.4), x, y, a)
-    return s + (k.bottled_star(*heart(shape), 17, "storage", 5) if tier == 4 else k.patch(56, 89, 28, 11, -4) if tier == 1 else "")
+    return s + k.label("crate", shape) + (k.bottled_star(*heart(shape), 17, "storage", 5) if tier == 4 else k.patch(56, 89, 28, 11, -4) if tier == 1 else "")

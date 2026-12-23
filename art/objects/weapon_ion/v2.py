@@ -1,15 +1,15 @@
 """A long ion lance seen from above. A massive red armored casing with a thick metal edge stands in the ship. A very long and
 thick corkscrew coil in the metal of the tier lies on two tiles, wide at the bottom and narrow at the top, and ends in a sharp cyan crystal between two
-metal prongs: only this end sticks out in space. At its foot, a bolted ring around a solid metal cap with a thin cyan ring, and next to it a
-large turbine that cools it. It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill. Separate parts, when it fires: the sparks of the tip, the winding that climbs, the ring at its foot and the turbine that turn, the crystal of T4 that flashes.
-Painted red, with edges, bolts, turbine and coils in the metal of the tier.
+metal prongs: only this end sticks out in space. At its foot, a bolted ring around the round ion sign, a blue atom on cream, and next to it a
+high voltage transformer: two fat metal windings between two bolted yokes. It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill. Separate parts, when it fires: the sparks of the tip, the winding that climbs, the crystal of T4 that flashes.
+Painted red, with edges, bolts, yokes and coils in the metal of the tier.
 T1: A long and thin coil alone, a repair plate.
-T2: A thicker coil, a turbine with seven blades.
-T3: A very thick coil with two collars, a turbine with nine blades and a dynamo, a red drum with metal ribs.
-T4: Two obsidian rails close to a point around one very long solid cyan crystal; a turbine, a dynamo and a radiator. A star inlaid on each cap."""
+T2: A thicker coil, a transformer.
+T3: A very thick coil with two collars, a transformer and a dynamo, a red drum with metal ribs.
+T4: Two obsidian rails close to a point around one very long solid cyan crystal; a transformer, a dynamo and a radiator."""
 from kit.shapes import *
 
-# B: ring, G: coil, T: turbine, D: dynamo, F: radiator
+# B: ring, G: coil, T: transformer, D: dynamo, F: radiator
 SHAPES = {
     "v2":  ("O/G/B", "O./G./BT", "O./GD/BT",    "O../GD./BTF"),
     "v5":  ("O/G/B", "O./GT/B.", "O../GTD/B..", "O../GTF/BD."),
@@ -21,7 +21,7 @@ SHAPES = {
 
 def draw(tier, shape):
     k = Kit(tier, "weapon")
-    s = k.chassis(shape) + "".join(k.radiator(x, y) for x, y in spots(shape, "F")) + "".join(k.turbine(x, y) for x, y in spots(shape, "T"))
+    s = k.chassis(shape) + "".join(k.radiator(x, y) for x, y in spots(shape, "F")) + "".join(k.transformer(x, y) for x, y in spots(shape, "T"))
     s += "".join(k.drum(x, y, 60, h, 2, turn) for x, y, h, turn in runs(shape, "D"))
     x, y = middle(shape, "B")
     if tier < 4:
@@ -37,5 +37,6 @@ def draw(tier, shape):
         for side in (-1, 1):
             d = f"M{x+side*31} {y-40}L{x+side*27} 130Q{x+side*22} 60 {x+side*5} 14"
             s += path(d, w=18) + path(d, w=12.6, stroke=k.K2) + path(d, w=6, stroke=k.M2) + path(d, w=2, stroke=k.M3)
-    s += k.spinner(x, y, 36 + tier, k.ring(0, 0, 36 + tier, 12, 2 + tier * .3) + k.hub(0, 0, 23 + tier, FAMILY["shield"][1]))
-    return s + (cover(x + 28, y + 28, 40, 34, k.patch(0, 0, 30, 20, -20)) if tier == 1 else "")
+    r = 36 + tier
+    s += cover(x, y, 2 * r + 4, 2 * r + 4, k.ring(0, 0, r, 12, 2 + tier * .3) + k.sign("ion", 0, 0, 25))  # above the foot of the winding
+    return s + (cover(x + 32, y + 33, 34, 28, k.patch(0, 0, 25, 16, -30)) if tier == 1 else "")

@@ -1,6 +1,6 @@
 """A large cipher machine seen from above, like a giant coding typewriter in a heavy metal casing
 with cut corners and a thick violet edge. Toothed letter rotors at the top spell HOPE, with a row of violet lamps under them; rows of big
-round keys at the bottom.
+round keys at the bottom. The round hacking sign: a white open padlock on violet.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
 Separate parts, when hacking: the lamps light up one after the other, the stars pulse.
 T1: Two rotors, HO, a few keys, a repair plate.
@@ -45,4 +45,5 @@ def draw(tier, shape):
         columns = 3 if h < 80 else 8
         s += rect(x - h / 2 + 1, y - 36, h - 2, 72, 7, k.M1, IN)
         s += k.keys(x - 24 if h < 80 else x - 91, y - 23, columns, 3, 24 if h < 80 else 26)
+    s += k.sign("hacking", *between(shape, "A", "K"), 20)
     return s + (k.repair(shape) if tier == 1 else "")

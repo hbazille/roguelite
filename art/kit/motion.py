@@ -12,6 +12,8 @@ A part that is visible on "level" is there when the level (charges, stored items
 #   blink    appears and disappears by jerks
 #   flicker  length changes between two scales; the top edge does not move
 #   rise     goes up by `distance` px, then starts again; fades in and out
+#   slide    goes back by `distance` px and returns, smoothly
+#   kick     jumps back by `distance` px, then returns slowly: a recoil
 #   frames   the image is a strip of `count` frames, side by side; `size` is one frame
 def pulse(low, period):
     return {"type": "pulse", "period": period, "opacity": [low, 1]}
@@ -21,6 +23,9 @@ MOTION = {  # kind: (visible, trigger of the movement, animation)
     "fan": ("always", "work", {"type": "spin", "period": 1.4}),
     "gear": ("always", "work", {"type": "spin", "period": 2.4}),
     "wheel": ("always", "work", {"type": "spin", "period": 1.8}),
+    "piston": ("always", "work", {"type": "slide", "period": .9, "distance": 11}),
+    "ram": ("always", "work", {"type": "slide", "period": 1.8, "distance": 14}),
+    "recoil": ("always", "work", {"type": "kick", "period": 1.2, "distance": 9}),
     "arms": ("always", "work", {"type": "spin", "period": 1.6}),
     "reel": ("always", "work", {"type": "spin", "period": 2}),
     "sweep": ("always", "work", {"type": "spin", "period": 3}),

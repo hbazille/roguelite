@@ -49,9 +49,9 @@ test("from the title to an animated object", async ({ page }) => {
     for (let i = 0; i < data.length; i += 4) if (data[i]! > 170 && data[i + 1]! > 150 && data[i + 2]! < 110) count++;
     return count;
   }, `data:image/png;base64,${image.toString("base64")}`);
-  await page.getByRole("link", { name: /^fan/ }).hover();
+  await page.getByRole("link", { name: /^piston/ }).hover();
   await page.waitForTimeout(100);
-  expect(await yellow(await still()), "the place of the fan is marked").toBeGreaterThan(await yellow(rest) + 50);
+  expect(await yellow(await still()), "the places of the pistons are marked").toBeGreaterThan(await yellow(rest) + 50);
   await page.mouse.move(700, 850);
   await page.waitForTimeout(100);
   expect((await still()).equals(rest), "the mark goes away").toBe(true);

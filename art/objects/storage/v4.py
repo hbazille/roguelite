@@ -1,5 +1,5 @@
 """Cargo crates locked together, open, seen from above: one crate per tile. Each one has blue painted
-plates, metal corners, and a round lock in its middle. Metal links lock the crates together, and the floor shows between them. Four open slots on each tile. It gains one tile per tier: 4, 8, 12, then 16 slots. Separate part: a crate in each slot, for the item kept in it.
+plates, metal corners, and a round lock in its middle. Metal links lock the crates together, and the floor shows between them. Four open slots on each tile. It gains one tile per tier: 4, 8, 12, then 16 slots. Separate part: a crate in each slot, for the item kept in it. A round sign, a crate on blue, is between two tiles; on a single tile, it is in the middle, small.
 T1: One crate. Worn paint, a repair plate.
 T2: Two crates. Clean paint, metal locks.
 T3: Three crates. Golden corners, round combination locks.
@@ -25,4 +25,4 @@ def draw(tier, shape):
         s += "".join(k.slot(x + a, y + b) for a, b in FOUR)
         s += "".join(group(path("M-45 -45H-24L-45 -24Z", k.K2, IN), x, y, a) for a in (0, 90, 180, 270))
         s += {1: k.bolt(x, y, 7), 2: k.bolt(x, y, 7), 3: circle(x, y, 9, k.K2, IN) + circle(x, y, 5, CREAM, 1.2) + path(f"M{x} {y}V{y-4}", w=1.6), 4: k.bottled_star(x, y, 7, "storage", 2.5)}[tier]
-    return s + (k.patch(48, 86, 28, 13, -5) if tier == 1 else "")
+    return s + k.label("crate", shape) + (k.patch(48, 86, 28, 13, -5) if tier == 1 else "")

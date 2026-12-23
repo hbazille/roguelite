@@ -2,14 +2,14 @@
 pool with a honeycomb of fuel rods. Around it, big electromagnets: a fat metal coil between two green armored blocks. Two
 large green cooling drums with metal ribs, one with the round radioactivity sign, black on yellow, the other with a red hand wheel. It has two states only, off and on, and gains one tile per tier. Separate light, when it is on: every rod glows green.
 Painted green, with edges, ribs, bolts and coils in the metal of the tier.
-Separate parts: the green light, and the blades of the turbine, which turn when it is on.
+Separate parts: the green light, and the pistons of the pump, which slide when it is on.
 T1: One electromagnet, two drums, 7 rods, a repair plate.
 T2: Two electromagnets, 13 rods.
-T3: A cooling turbine more, 19 rods.
-T4: Two turbines; seven round glasses in the pool, each for a captured star. Pale starlight magnets."""
+T3: A cooling pump more, two fat cylinders with pistons, 19 rods.
+T4: Two pumps; seven round glasses in the pool, each for a captured star. Pale starlight magnets."""
 from kit.shapes import *
 
-# R: vessel, M: electromagnet, C: cooling drum, T: turbine
+# R: vessel, M: electromagnet, C: cooling drum, T: pump
 SHAPES = {
     "v1":  (".M./CRC", ".M./CRC/.M.", "TM./CRC/.M.", "TM./CRC/.MT"),
     "v4":  ("RCM/C..", "RCM/M../C..", "TCR/M.M/C..", "TTR/M.M/C.C"),
@@ -20,7 +20,7 @@ SHAPES = {
 def draw(tier, shape):
     k = Kit(tier, "power")
     dark, base, light = FAMILY["power"]
-    s = k.chassis(shape) + "".join(k.spring(x, y, 84, 58) for x, y in spots(shape, "M")) + "".join(k.turbine(x, y) for x, y in spots(shape, "T"))
+    s = k.chassis(shape) + "".join(k.spring(x, y, 84, 58) for x, y in spots(shape, "M")) + "".join(k.pump(x, y) for x, y in spots(shape, "T"))
     x, y = middle(shape, "R")
     s += "".join(k.drum(a, b, 66, 92, 2, 90) for a, b in spots(shape, "C")) + k.sign("radioactivity", *spots(shape, "C")[0], 25) + k.valve(*spots(shape, "C")[1], 14)
     s += circle(x, y, 46, k.K2, OUT) + circle(x, y, 43, "none", 2, k.K3) + k.bolts(around(x, y, 41, 12, 15), 2.8) + circle(x, y, 36, dark, OUT * .85) + circle(x, y, 33, empty("power"), 0)

@@ -25,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
 from kit.motion import LIGHTS, behavior  # noqa: E402
-from kit.shapes import FAMILY, PARTS, TEXTURES, places  # noqa: E402
+from kit.shapes import FAMILY, PARTS, SIGNS, TEXTURES, places  # noqa: E402
 
 OUTPUT = HERE / "output"
 TILE, MARGIN = 128, 16
@@ -180,6 +180,9 @@ def draw_all(drawings):
             name, (width, height) = d.file(tier), d.size[tier]
             svg, marks = find_places(d.module.draw(tier, d.letters[tier]) if d.shape else d.module.draw(tier), name)
             sheets[tier][d.file(tier)] = width, height, svg, f"0 0 {width} {height}"
+            drawn = svg + "".join(p["svg"] for p in PARTS)
+            if d.shape and not any(symbol in drawn for _, symbol in SIGNS.values()):
+                raise SystemExit(f"{name}: a machine needs its sign, see k.sign()")
             trigger = d.properties.get("trigger", "always") if d.shape else "always"
             groups, level = {}, 0
             for number, x, y, turn, scale in marks:

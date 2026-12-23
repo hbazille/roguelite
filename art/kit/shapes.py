@@ -247,7 +247,7 @@ def hull_trench(bottom, left, right):
 HULL_TIERS = {
     2: ("#FFFFFF", "#AEB9CC", "#7683A0", "#9C3F52", "#2A303E", "#5A6579", "#E6ECF6", "#49536A", "#2A303E"),  # silver
     3: ("#FFF8D2", "#E0A32E", "#A8701A", "#9C3F52", "#3A1F10", "#875326", "#FFDC6E", "#6B4220", "#42220F"),  # gold
-    4: ("#DCD0FF", "#382F52", "#1E1930", "#6A6490", "#0C0A12", "#3A3250", "#BDB4E6", "#1D1829", "#0C0A12"),  # obsidian, pale starlight
+    4: ("#F3EDFF", "#9B7FF0", "#6E4FC9", "#5FE0FF", "#1D1730", "#3E2F6E", "#D9CCFF", "#2B2150", "#17131F"),  # starlit amethyst on an obsidian frame: plain obsidian cannot be seen in space
 }
 
 
@@ -319,6 +319,14 @@ SIGNS = {
     "health": ("#FFFFFF", path("M0 13C-9 6 -13 1 -13 -4.500C-13 -12 -4 -13 0 -7C4 -13 13 -12 13 -4.500C13 1 9 6 0 13Z", "#E8357F", 1.4) + path("M-2 -7H2V-3H6V1H2V5H-2V1H-6V-3H-2Z", "#FFFFFF", 0, "none")),
     "oxygen": ("#1F6FB5", path("M-4 -7.500A5.200 6.500 0 0 1 -4 5.500A5.200 6.500 0 0 1 -4 -7.500Z", w=4, stroke="#FFFFFF") + path("M5 2.200C5.500 -1.200 11 -.8 10.500 2.800C10.200 5 6 7 5 9.500H11", w=2.700, stroke="#FFFFFF")),
     "laser": (CREAM, "".join(group(path("M0 -3V-10.500", w=2.200, stroke="#D8232E"), -3, 0, a) for a in range(0, 360, 45) if a != 90) + path("M-3 0H14", w=3.600, stroke="#D8232E") + circle(-3, 0, 4.600, "#D8232E", 0)),
+    "ion": (CREAM, "".join(group('<ellipse rx="13" ry="5" fill="none" stroke="#1C86AE" stroke-width="2.4"/>', 0, 0, a) for a in (30, 90, 150)) + circle(0, 0, 4.200, "#0E4F70", 0)),
+    "missile": (CREAM, path("M0 -14C5 -9 5 -3 5 4L10 9V13H-10V9L-5 4C-5 -3 -5 -9 0 -14Z", "#D8232E", 1.4) + circle(0, -4, 2.400, CREAM, 1.2)),
+    "drone": (CREAM, path("M-8 -8L8 8M8 -8L-8 8", w=3.400, stroke="#443D55") + "".join(circle(a, b, 4.300, "#D8232E", 1.4) for a in (-8, 8) for b in (-8, 8)) + rect(-4.500, -5, 9, 10, 3, "#443D55", 0)),
+    "thrust": (CREAM, path("M-4.500 -13H4.500L8.500 -3H-8.500Z", "#443D55", 1.4) + path("M-7.500 -1H7.500C7.500 5 2.500 7 0 14.500C-2.500 7 -7.500 5 -7.500 -1Z", "#FF6A1F", 1.4) + path("M-3.500 0H3.500C3.500 3.500 1.200 4.500 0 8C-1.200 4.500 -3.500 3.500 -3.500 0Z", "#FFD23F", 0, "none")),
+    "command": ("#4F2AA3", "".join(group(path("M0 -4V-13", w=2.800, stroke="#FFFFFF"), 0, 0, a) for a in range(0, 360, 45)) + circle(0, 0, 8, "none", 2.800, "#FFFFFF") + circle(0, 0, 2.800, "#FFFFFF", 0)),
+    "hacking": ("#4F2AA3", path("M-5 -1V-6A5 5 0 0 1 5 -7.500", w=3, stroke="#FFFFFF") + rect(-8, -1, 16, 12.500, 2.500, "#FFFFFF", 0) + circle(0, 4, 2.200, "#4F2AA3", 0) + path("M0 4V8.500", w=2, stroke="#4F2AA3")),
+    "sensors": ("#4F2AA3", circle(-7, 7, 3.200, "#FFFFFF", 0) + "".join(path(f"M-7 {7-r}A{r} {r} 0 0 1 {r-7} 7", w=2.800, stroke="#FFFFFF") for r in (7.5, 13, 18.5))),
+    "crate": ("#213E94", rect(-9, -9, 18, 18, 2, "#FFE7B8", 1.4) + path("M-9 -3H9M-9 3H9M0 -9V-3M0 3V9", w=1.8)),
 }
 
 
@@ -488,6 +496,11 @@ class Kit:
         """Round enamel sign that says what the machine does, see SIGNS, in a metal ring of the tier. Painted, never a light. One per machine, on a solid part."""
         face, symbol = SIGNS[name]
         return circle(x, y, r, self.K2, OUT * .85) + circle(x, y, r * .92, "none", 1.4, self.K3) + circle(x, y, r * .8, face, IN) + group(symbol, x, y, 0, r * .8 / 17)
+
+    def label(self, name, shape, single=(0, 0)):
+        """Sign of a storage: between two tiles, or small and above the items when there is only one tile, `single` px from its center."""
+        at = joints(shape)
+        return self.sign(name, *at[0][:2], 19) if at else cover(48 + single[0], 48 + single[1], 34, 34, self.sign(name, 0, 0, 14))
 
     # Large parts
 
@@ -806,17 +819,47 @@ class Kit:
         """Thick cooling fins in a dark bay."""
         return self.bay(x - 33, y - 29, 66, 58) + self.fins(x - 25, y - 21, 53, 42, 4)
 
-    def turbine(self, x, y, r=32, glow=None):
-        """Fan with more blades at each tier; a star on its hub in legendary."""
-        return self.fan(x, y, r, {1: 5, 2: 7, 3: 9, 4: 8}[self.tier], glow, star(0, 0, r * .3) if self.tier == 4 else "")
+    def turbine(self, x, y, r=32):
+        """Fan that blows air, with more blades at each tier; a star on its hub in legendary. Only for a machine that ventilates: there is no air to blow elsewhere."""
+        return self.fan(x, y, r, {1: 5, 2: 7, 3: 9, 4: 8}[self.tier], star(0, 0, r * .3) if self.tier == 4 else "")
 
     def cog(self, x, y, r=33):
         """Big gear on its axle."""
         return separate("gear", x, y, 2 * r + 4, 2 * r + 4, self.gear(0, 0, r, 12, .3) + self.hub(0, 0, r * .42))
 
-    def spinner(self, x, y, r, svg):
-        """A bolted ring or a cap that turns when the machine works."""
-        return separate("wheel", x, y, 2 * r + 4, 2 * r + 4, svg)
+    def pump(self, x, y):
+        """Pump for a liquid: two fat cylinders, whose pistons go up and down in turn, and a collector between them, with room for a sign."""
+        s = self.bay(x - 35, y - 37, 70, 74, 12) + rect(x - 8, y - 32, 16, 64, 4, self.M2, IN)
+        s += "".join(rect(x - 22, y + v - 5, 44, 10, 4, self.K2, IN) for v in (-16, 20)) + self.hub(x, y, 13)
+        for side, phase in ((-1, 0), (1, .5)):
+            a = x + side * 21
+            rod = rect(-4, -6, 8, 26, 2, self.K3, IN) + rect(-10, -13, 20, 11, 4, self.K2, IN) + rect(-6, -10.5, 8, 2.6, 1.2, self.K3, 0)
+            s += separate("piston", a, y - 20, 24, 42, rod, phase=phase)
+            s += cover(a, y + 13, 28, 46, rect(-11, -21, 22, 42, 5, self.M1, OUT * .85) + rect(-8.5, -18, 13, 36, 3, self.M2, 0) + rect(-6.5, -14, 3.6, 28, 1.6, self.M3, 0) + rect(-12, -21, 24, 9, 3, self.K2, IN))
+        return s
+
+    def ram(self, x, y):
+        """Hydraulic ram that pushes the next missile: one thick cylinder, and a wide plate on a rod that goes forward and back."""
+        s = self.bay(x - 35, y - 38, 70, 76, 12)
+        plate = rect(-6, -4, 12, 30, 2, self.K3, IN) + rect(-27, -18, 54, 15, 4, self.K2, OUT * .85) + rect(-21, -14.5, 28, 3.4, 1.4, self.K3, 0)
+        s += separate("ram", x, y - 14, 58, 54, plate)
+        return s + cover(x, y + 17, 46, 46, rect(-19, -20, 38, 40, 6, self.M1, OUT * .85) + rect(-15, -17, 24, 34, 4, self.M2, 0) + rect(-11, -12, 5, 24, 2, self.M3, 0) + rect(-21, -21, 42, 11, 4, self.K2, IN) + rect(-15, -18, 20, 3, 1.3, self.K3, 0))
+
+    def transformer(self, x, y):
+        """High voltage transformer: two fat metal windings between two bolted yokes."""
+        s = self.bay(x - 35, y - 37, 70, 74, 12) + "".join(self.coil(x + a, y, 48, 29, 4) for a in (-16, 16))
+        return s + "".join(rect(x - 34, y + v - 7, 68, 14, 4, self.K2, OUT * .85) + rect(x - 27, y + v - 4, 32, 3, 1.4, self.K3, 0) + self.bolts([(x - 27, y + v + 1), (x + 27, y + v + 1)], 3) for v in (-29, 29))
+
+    def tank(self, x, y, r=36):
+        """Round fuel tank under pressure, held by two crossed metal straps. Its middle is free for a sign."""
+        s = circle(x, y, r + 3, self.K2, OUT) + circle(x, y, r - 1, self.M1, IN) + circle(x, y - 1, r * .86, self.M2, 0)
+        s += "".join(group(rect(-5, -r - 1, 10, 2 * r + 2, 2, self.K2, IN) + rect(-2.4, -r + 2, 2.6, 2 * r - 4, 1.2, self.K3, 0), x, y, a) for a in (45, 135))
+        return s + path(f"M{n(x-r*.6)} {n(y-r*.14)}A{n(r*.62)} {n(r*.62)} 0 0 1 {n(x-r*.14)} {n(y-r*.6)}", w=4, stroke=self.M4) + self.bolts(around(x, y, r - 1, 4, 45), 3.6)
+
+    def flasks(self, x, y):
+        """Two lying fuel flasks, tied by a wide metal strap with room for a sign."""
+        s = "".join(rect(x + a - 6, y - 42, 12, 12, 3, self.K2, IN) + rect(x + a - 17, y - 34, 34, 74, 16, self.M1, OUT * .85) + rect(x + a - 13, y - 30, 22, 66, 11, self.M2, 0) + rect(x + a - 9, y - 22, 5, 50, 2.5, self.M4, 0) for a in (-19, 19))
+        return s + rect(x - 40, y - 8, 80, 20, 5, self.K2, OUT * .85) + rect(x - 34, y - 4, 40, 3.4, 1.4, self.K3, 0)
 
     def spring(self, x, y, length, w):
         """Recoil spring between two armored blocks."""
@@ -931,23 +974,25 @@ class Kit:
             s += self.constellation([(x + side * w * a, top + h * b) for a, b in ((.25, .42), (.3, .6), (.34, .8))], 5)
         return s
 
-    def fan(self, x, y, r, blades=7, glow=None, cap=""):
+    def fan(self, x, y, r, blades=7, cap=""):
         """Turbine seen from above. The blades are a separate part that turns, with `cap` on their hub."""
-        s = circle(x, y, r, self.K2, OUT) + circle(x, y, r * .82, "#1C1218", IN) + (circle(x, y, r * .55, glow, 0) if glow else "")
+        s = circle(x, y, r, self.K2, OUT) + circle(x, y, r * .82, "#1C1218", IN)
         blade = path(f"M0 0Q{n(-r*.42)} {n(-r*.36)} {n(-r*.2)} {n(-r*.76)}Q{n(r*.12)} {n(-r*.82)} {n(r*.26)} {n(-r*.7)}Q0 {n(-r*.4)} 0 0Z", self.K3 if self.tier < 4 else self.trim[1], IN)
         return s + separate("fan", x, y, r * 1.66, r * 1.66, "".join(group(blade, 0, 0, 360 * i / blades) for i in range(blades)) + self.dome(0, 0, r * .26, self.trim) + cap)
 
-    def launcher(self, x, top, bottom, w, bands):
-        """Big launch tube lying flat, pointing up. Seen from above, a cylinder is a plain rectangle: no mouth, no hole, only a flat metal collar at the front."""
+    def launcher(self, x, top, bottom, w, bands, sleeve):
+        """Big launch tube lying flat, pointing up. Seen from above, a cylinder is a plain rectangle: no mouth, no hole, only a flat metal collar at the front.
+        `sleeve`: y of the thick recoil sleeve around its foot, a separate part that jumps back at each shot."""
         a, start = w / 2, top + 24
         s = rect(x - a, top + 4, w, bottom - top - 4, 4, self.M1, OUT) + rect(x - a + 4, top + 8, w * .72, bottom - top - 14, 3, self.M2, 0)
         s += rect(x - w * .33, top + 10, w * .13, bottom - top - 18, 3, self.M4 if self.tier < 4 else self.M3, 0)
         s += rect(x - a - 5, top, w + 10, 20, 4, self.K2, OUT * .85) + rect(x - a + 2, top + 4, w * .55, 4, 1.8, self.K3, 0) + self.hazard(x - a + 1, start, w - 2, 11)
         start += 18
         for i in range(bands):
-            y = start + (bottom - start) * (i + .3) / bands
+            y = start + (sleeve - 14 - start) * (i + .3) / bands
             s += rect(x - a - 4, y, w + 8, 13, 4, self.K2, IN) + rect(x - a + 3, y + 3, w * .5, 3, 1.4, self.K3, 0)
-        return s
+        ring = rect(-a - 7, -10, w + 14, 20, 5, self.K2, OUT * .85) + rect(-a, -6, w * .55, 4, 1.8, self.K3, 0) + path(f"M{n(-a-5)} 4H{n(a+5)}", w=IN)
+        return s + separate("recoil", x, sleeve, w + 20, 26, ring)
 
     def exhaust(self, x, y, neck, mouth, h, flame, kind="bell"):
         """Massive metal nozzle pointing down. `bell`: round, wider at the mouth. `flat`: square, made of three steering flaps with pointed ends. `spike`: a short collar

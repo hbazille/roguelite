@@ -49,6 +49,10 @@ export function pose(animation: Animation, seconds: number, phase = 0): Pose {
     }
     case "rise":
       return { ...REST, up: animation.distance * t, alpha: along([[0, 0], [.12, 1], [.85, 1], [1, 0]], t) };
+    case "slide":
+      return { ...REST, up: animation.distance * (wave - 1) / 2 };
+    case "kick":
+      return { ...REST, up: -animation.distance * along([[0, 0], [.07, 1], [.6, 0], [1, 0]], t) };
     case "frames":
       return { ...REST, frame: Math.floor(t * animation.count) };
   }

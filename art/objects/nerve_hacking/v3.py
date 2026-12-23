@@ -1,5 +1,5 @@
 """A hacking station seen from above, in one heavy metal casing with a thick violet edge. A console: a big
-violet lens, tape reels, a telephone switchboard with plugged cables, a typewriter keyboard and a strip of printed paper.
+violet lens, tape reels, a telephone switchboard with plugged cables, a typewriter keyboard and a strip of printed paper. The round hacking sign: a white open padlock on violet.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
 Separate parts, when hacking: the reels turn, the light of the lens pulses.
 T1: The reels and the lens, a repair plate.
@@ -23,4 +23,5 @@ def draw(tier, shape):
     s += "".join(k.typewriter(x, y) for x, y in spots(shape, "K")) + "".join(k.dials(x, y) for x, y in spots(shape, "C"))
     x, y = middle(shape, "L")
     s += k.ring(x, y, 42, 12, 2.6) + k.bottled_star(x, y, 26, "nerve", 5, "lens")
+    s += k.sign("hacking", *joints(shape)[0][:2], 20)
     return s + (k.repair(shape) if tier == 1 else "")

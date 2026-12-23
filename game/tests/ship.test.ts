@@ -143,7 +143,7 @@ test("the hull has a trench for each gun, whatever its direction", () => {
 });
 
 test("a better hull is the same hull in another color", () => {
-  const plainIds = hullOf(ship, objects).map((p) => p.id);
+  const plainIds = hullOf({ ...ship, hull: undefined }, objects).map((p) => p.id);
   expect(plainIds.every((id) => id.endsWith("_t1"))).toBe(true);
   expect(hullOf(setHull(ship, 3), objects).map((p) => p.id)).toEqual(plainIds.map((id) => id.replace("_t1", "_t3")));
   for (const tier of [1, 2, 3, 4]) for (const { id } of hullOf(setHull(ship, tier), objects)) expect(objects.has(id)).toBe(true);

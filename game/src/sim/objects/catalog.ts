@@ -62,5 +62,5 @@ export type Animation = { trigger: string; period: number } & (
   | { type: "pulse" | "chase"; opacity: [number, number] }
   | { type: "blink" }
   | { type: "flicker"; scale: [number, number] }
-  | { type: "rise"; distance: number }
+  | { type: "rise" | "slide" | "kick"; distance: number }
   | { type: "frames"; count: number });
