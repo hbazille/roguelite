@@ -17,7 +17,8 @@ Last Hope (working title): a 2D steampunk cartoon space roguelite where you buil
 | `art/objects/` | One folder per component, one file per machine: its prompt, the shapes of all its versions, then its drawing. `shared/` holds the plain hull, walls, doors, shots... |
 | `art/kit/` | Shared parts, colors, metals of each tier |
 | `art/objects/<component>/properties.json` | Name and `trigger` of a component, copied into the catalog. Never rules |
-| `game/public/objects/` | Generated images and `catalog.json`, which describes every object |
+| `art/output/` | Images just made by `build.py`, not in git |
+| `game/public/objects/` | Images of the game, sent there by `publish.py`: `catalog.json` describes every object, `prompts.json` is for the Assets module |
 | `game/src/data/` | Rules and content in JSON: `components.json` (effect; later prices, energy...), `testShip.json` |
 
 Read the relevant document before working on its subject.
@@ -78,9 +79,10 @@ Read the relevant document before working on its subject.
 - Each new tile holds a new part of the machine. The gun of a weapon also gets longer and thicker, but there is always a single gun, never two heads: more damage, not more shots. Drone bays have one closed door per drone, 1 to 4. Walls and doors keep their size.
 - Each object file draws its own four tiers, with different parts and not only another metal.
 - Always look at the result before saying it is done.
-- Do not edit `game/public/objects/` by hand: change `art/objects/` and build again. These files are in git, so that nobody needs Python to work on the game: commit them with the drawing that changed.
+- Do not edit `game/public/objects/` by hand: change `art/objects/`, build, look, then publish. These files are in git, so that nobody needs Python to work on the game: commit them with the drawing that changed.
 
 ```powershell
 .\start.bat            # runs the game
-python art/build.py    # only after a change in art/: makes the images and the catalog again, a few seconds
+python art/build.py    # only after a change in art/: makes the images again in art/output/ (or art\generate.bat)
+python art/publish.py  # sends them to the game (or art\publish.bat)
 ```

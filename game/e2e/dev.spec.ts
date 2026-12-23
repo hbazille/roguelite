@@ -28,7 +28,7 @@ test("from the title to an animated object", async ({ page }) => {
   await page.goto("/#/dev/assets/weapon_laser_v2_t3");
   await expect(page.locator("code")).toHaveText("weapon_laser_v2_t3");
 
-  const canvas = page.locator("canvas"), still = () => canvas.screenshot();
+  const sheet = page.locator(".stage canvas"), large = page.locator(".preview canvas"), still = () => large.screenshot();
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(400);
   const before = await still();
@@ -40,8 +40,44 @@ test("from the title to an animated object", async ({ page }) => {
   await page.waitForTimeout(300);
   expect((await still()).equals(rest), "the laser is still at rest").toBe(true);
 
-  // The sheet opened at the row of the address, v2. Click on another tier.
-  await canvas.click({ position: { x: 200, y: 100 } });
-  await expect(page.locator("code")).toHaveText("weapon_laser_v2_t1");
+  // A part is shown on the large view, by a yellow box.
+  const yellow = (image: Buffer) => page.evaluate(async (source) => {
+    const bitmap = await createImageBitmap(await (await fetch(source)).blob()), canvas = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+    canvas.drawImage(bitmap, 0, 0);
+    const { data } = canvas.getImageData(0, 0, bitmap.width, bitmap.height);
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i]! > 170 && data[i + 1]! > 150 && data[i + 2]! < 110) count++;
+    return count;
+  }, `data:image/png;base64,${image.toString("base64")}`);
+  await page.getByRole("link", { name: /^fan/ }).hover();
+  await page.waitForTimeout(100);
+  expect(await yellow(await still()), "the place of the fan is marked").toBeGreaterThan(await yellow(rest) + 50);
+  await page.mouse.move(700, 850);
+  await page.waitForTimeout(100);
+  expect((await still()).equals(rest), "the mark goes away").toBe(true);
+
+  // Another tier: by a button, by the keyboard, by the sheet.
+  await page.getByRole("button", { name: "T4" }).click();
+  await expect(page.locator("code")).toHaveText("weapon_laser_v2_t4");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("code")).toHaveText("weapon_laser_v3_t4");
+  await sheet.click({ position: { x: 200, y: 60 } });
+  await expect(page.locator("code")).toHaveText("weapon_laser_v1_t1");
+
+  // Charges: full, then one by one.
+  await page.goto("/#/dev/assets/power_battery_v1_t4");
+  const level = page.locator("output");
+  await expect(level).toHaveText("8 of 8");
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(400);
+  await page.getByRole("button", { name: "3 of 8" }).click();
+  await expect(level).toHaveText("3 of 8");
+  await page.getByRole("button", { name: "One more" }).click();
+  await expect(level).toHaveText("4 of 8");
+  await page.getByRole("link", { name: /^charge/ }).hover();
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: "e2e/output/level.png" });
+  await page.getByRole("button", { name: "Empty" }).click();
+  await expect(level).toHaveText("0 of 8");
   expect(errors).toEqual([]);
 });

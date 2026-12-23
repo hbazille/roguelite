@@ -1,7 +1,8 @@
 import { Assets, Rectangle, Texture } from "pixi.js";
 import { byId, type CatalogFile, type GameObject, type Objects, type Part } from "../sim/catalog";
 
-const url = (file: string) => new URL(`${import.meta.env.BASE_URL}objects/${file}`, document.baseURI).href;
+/** Address of a file of public/objects/. */
+export const imageUrl = (file: string) => new URL(`${import.meta.env.BASE_URL}objects/${file}`, document.baseURI).href;
 
 export interface Catalog {
   families: CatalogFile["families"];
@@ -12,7 +13,7 @@ let catalog: Promise<Catalog> | undefined;
 
 /** Every object of the game. Read once. */
 export function loadCatalog(): Promise<Catalog> {
-  return catalog ??= fetch(url("catalog.json")).then(async (answer) => {
+  return catalog ??= fetch(imageUrl("catalog.json")).then(async (answer) => {
     if (!answer.ok) throw new Error("public/objects/catalog.json is missing.");
     const { families, objects }: CatalogFile = await answer.json();
     return { families, objects: byId(objects) };
@@ -26,7 +27,7 @@ export function loadCatalog(): Promise<Catalog> {
 export async function loadImages(objects: GameObject[]) {
   const files = new Set(objects.flatMap((o) => [o.image, ...(o.parts ?? []).map((p) => p.image)]));
   // Mipmaps keep the ink lines smooth when the camera is far.
-  await Promise.all([...files].map((file) => Assets.load({ alias: file, src: url(file), data: { autoGenerateMipmaps: true } })));
+  await Promise.all([...files].map((file) => Assets.load({ alias: file, src: imageUrl(file), data: { autoGenerateMipmaps: true } })));
 }
 
 export const texture = (file: string) => Assets.get<Texture>(file);

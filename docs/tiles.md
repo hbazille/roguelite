@@ -273,7 +273,7 @@ Both must be read at first sight, and neither may hide the other.
 
 ## 7. Component data
 
-`game/public/objects/catalog.json` describes every object and tier, one per line: what it is, which tiles it takes, which separate parts go on it, when they are visible and how they move. `art/build.py` writes it with the images. Each object also has its `family`; shared objects have `shared` as `component` and their name as `geometry`.
+`game/public/objects/catalog.json` describes every object and tier, one per line: what it is, which tiles it takes, which separate parts go on it, when they are visible and how they move. `art/build.py` writes it with the images, and `art/publish.py` sends them to the game. Each object also has its `family`; shared objects have `shared` as `component` and their name as `geometry`.
 
 The rules are apart, in `game/src/data/components.json`, so that balancing never needs the images to be made again. For now there is only `effect`; prices and energy will come there.
 

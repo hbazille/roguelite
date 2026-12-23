@@ -32,7 +32,7 @@ npm run dev
 | `src/dev/` | Development modules, one folder each |
 | `src/router.ts` | Opens the screen of the address: `#/`, `#/dev`, `#/dev/<module>` |
 | `src/ui.ts`, `src/style.css` | HTML helpers and style |
-| `public/objects/` | Images and `catalog.json`, made by `art/build.py`. Never edited by hand |
+| `public/objects/` | Images, `catalog.json` and `prompts.json`, sent by `art/publish.py`. Never edited by hand |
 | `tests/`, `e2e/` | Tests of the code, test in the browser |
 
 To come, with the first need: `src/audio/` for sounds, started by the same triggers as the animations (`shoot`, `thrust`...), and in `src/data/` the events, dialogues, enemies and sectors.
@@ -53,5 +53,5 @@ For a development module, make a folder in `src/dev/` and add an entry in `src/d
 
 | Module | What it does |
 |---|---|
-| Assets | Every version and tier of a component, animated. Drag to move, wheel to zoom, click to select. Each object has its own address |
+| Assets | Every version and tier of a component, animated. Click or use the arrow keys to select; wheel to scroll, Ctrl + wheel to zoom, drag to move. On the right: large view, trigger, charges or stored items, separate parts (point at one to see its places), prompt to copy. Each object has its own address |
 | Ship editor | To do |

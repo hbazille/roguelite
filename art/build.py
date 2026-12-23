@@ -1,9 +1,10 @@
 """The drawing workshop: turns the drawings of objects/ into the images of the game.
 
 Usage: python art/build.py
-Only needed after a change in art/. The game never uses Python: it has its own copy of everything, in game/public/objects/.
-Writes there, for each object and tier, an image (.png), the image of each part that fills, empties or moves (charge, fan, flame...), and
-catalog.json: for each object, the tiles it takes and its parts, where they go, when they are visible and how they move.
+Only needed after a change in art/. The game never uses Python: it has its own copy of everything, made by publish.py.
+Writes in output/, for each object and tier, an image (.png), and the image of each part that fills, empties or moves (charge, fan, flame...).
+catalog.json gives, for each object, the tiles it takes and its parts: where they go, when they are visible and how they move.
+prompts.json gives the prompt of each drawing, for the Assets module of the game.
 Needs Pillow, and Microsoft Edge or Chrome to turn the drawings into PNG.
 """
 import importlib
@@ -26,7 +27,7 @@ sys.dont_write_bytecode = True
 from kit.motion import LIGHTS, behavior  # noqa: E402
 from kit.shapes import FAMILY, PARTS, TEXTURES, places  # noqa: E402
 
-OUTPUT = HERE.parent / "game" / "public" / "objects"
+OUTPUT = HERE / "output"
 TILE, MARGIN = 128, 16
 FAMILIES = {"weapon": "Weapons", "power": "Power", "shield": "Shield", "thruster": "Thrusters", "life": "Life support", "nerve": "Command and technical",
             "storage": "Storage", "hull": "Hull", "shared": "Shared elements"}
@@ -50,7 +51,10 @@ class Drawing:
     def __init__(self, source, version=None):
         module = importlib.import_module("objects." + source.replace("/", "."))
         name = f"{source.split('/')[0]}/{version}" if version else source
-        self.name, self.module = name, module
+        self.name, self.module, self.source = name, module, source
+        # The prompt: a general description, then one line per tier.
+        self.brief, *notes = re.split(r"\s*\bT[1-4]: ", " ".join(module.__doc__.split()))
+        self.notes = dict(enumerate(notes, 1))
         self.tiers = getattr(module, "TIERS", (1, 2, 3, 4))
         # One shape per tier: a letter is a tile in the ship (which one says what is drawn on it), O a tile in space, a dot a free tile.
         shapes = version and {t: rows.split("/") for t, rows in enumerate(module.SHAPES[version], 1)}
@@ -328,7 +332,7 @@ def main():
     drawings = load()
     check_fairness(drawings)
     images, parts, levels = make_images(drawings)
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    OUTPUT.mkdir(exist_ok=True)
     objects = [describe(d, tier, parts[d.file(tier)], levels[d.file(tier)]) for d in drawings for tier in d.tiers]
     # Every link must lead to an image.
     lost = {(o["id"], link) for o in objects for link in [o["image"]] + [p["image"] for p in o.get("parts", [])] if link[:-4] not in images}
@@ -345,7 +349,12 @@ def main():
     families = {f: {"name": name, "color": FAMILY.get(f, ("", "#8D8798"))[1]} for f, name in FAMILIES.items()}
     text = '{\n"families": ' + line(families) + ',\n"objects": [\n' + ",\n".join(map(line, objects)) + "\n]\n}\n"
     (OUTPUT / "catalog.json").write_text(text, encoding="utf-8", newline="\n")
-    print(f"{len(drawings)} drawings, {len(objects)} objects and {len(images)} images in game/public/objects/.")
+    # One prompt per file of objects/, with the versions it draws.
+    prompts = {}
+    for d in drawings:
+        prompts.setdefault(d.source, {"source": d.source, "names": [], "brief": d.brief, "notes": d.notes})["names"].append(d.name)
+    (OUTPUT / "prompts.json").write_text("[\n" + ",\n".join(map(line, prompts.values())) + "\n]\n", encoding="utf-8", newline="\n")
+    print(f"{len(drawings)} drawings, {len(objects)} objects and {len(images)} images in art/output/. To send them to the game: python art/publish.py")
 
 
 if __name__ == "__main__":

@@ -6,8 +6,8 @@ It needs Python with Pillow (`python -m pip install pillow`), and Edge or Chrome
 
 ## Change an object
 
-1. Start the game (`start.bat`), then open **Development**, **Assets**. Pick a component on the left, then click an object. The buttons on the right start its trigger and set its charges or stored items.
-2. Click **Copy /redraw command**, paste it into Claude Code, and write what you want to change.
+1. Start the game (`start.bat`), then open **Development**, **Assets**. Pick a component on the left, then click an object. The arrow keys change tier and version. On the right: its trigger, its charges or stored items, and its separate parts. Point at a part to see where it goes.
+2. Click **Copy prompt**, paste it into Claude Code, and write what you want to change.
 
 You can also type it directly:
 
@@ -16,15 +16,18 @@ You can also type it directly:
 /redraw power_battery a new geometry, a big flywheel
 ```
 
-Claude changes the drawing, builds the images again and shows the result. The prompt of each object, which describes the finished drawing, is at the top of its file. Reload the page of the game to see the new images, then commit them with the drawing.
+Claude changes the drawing, builds the images again, sends them to the game and shows the result. The prompt of each object, which describes the finished drawing, is at the top of its file. Reload the page of the game to see the new images, then commit them with the drawing.
 
-## Make everything again
+## Make the images, then send them to the game
 
-```powershell
-python art/build.py
-```
+Two steps, so that you can look at the images before the game changes. Double-click the file, or run the command:
 
-It takes about 15 seconds and replaces the content of `game/public/objects/`.
+| Step | File | Command | What it does |
+|---|---|---|---|
+| 1 | `generate.bat` | `python art/build.py` | Makes every image again in `art/output/`, in about 15 seconds. The game does not change |
+| 2 | `publish.bat` | `python art/publish.py` | Copies what changed to `game/public/objects/`, removes what no longer exists, and lists it |
+
+`art/output/` is not in git; `game/public/objects/` is.
 
 ## Folders
 
@@ -33,8 +36,10 @@ It takes about 15 seconds and replaces the content of `game/public/objects/`.
 | `objects/` | One folder per component, one file per machine, named after its first version (`weapon_laser/v2.py`), and `shared/` for the plain hull, walls, doors, shots... In each file: its **prompt** at the top (general, then one line per tier), the shapes of all its versions (`SHAPES`: one line per version, one shape per tier, rows separated by `/`), then the drawing of its four tiers |
 | `kit/` | `shapes.py`: shared parts (tanks, pipes, coils...), colors, and the metals of each tier. `motion.py`: how each kind of separate part moves, and the triggers |
 | `build.py` | Checks the shapes, then makes the images and the catalog |
+| `publish.py` | Sends them to the game. Refuses a build with missing images |
+| `output/` | Result of the last build. Do not edit it |
 
-In `game/public/objects/`:
+In `output/`, and once sent in `game/public/objects/`:
 
 | File | Content |
 |---|---|
@@ -43,6 +48,7 @@ In `game/public/objects/`:
 | `part_<kind>_t<tier>.png` | The same, shared by several objects |
 | `fire`, `breached`, `ionized` | To lay over a tile, with or without a machine |
 | `catalog.json` | One line per object: the tiles it takes, its separate parts with their places, when they are visible and how they move, and its levels |
+| `prompts.json` | The prompt of each drawing, shown by the Assets module |
 
 ## Properties
 

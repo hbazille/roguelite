@@ -1,15 +1,24 @@
 import type { Container, PointData } from "pixi.js";
 
-/** Drag to move, wheel to zoom, click to choose. */
+interface Area {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** Drag to move, click to choose. The wheel zooms; on a long sheet, it scrolls, and zooms with Ctrl. */
 export class Camera {
   private drag?: { x: number; y: number; moved: boolean };
   private events = new AbortController();
+  private content?: Area;
 
-  constructor(private world: Container, private canvas: HTMLCanvasElement, private onClick: (point: PointData) => void) {
+  constructor(private world: Container, private canvas: HTMLCanvasElement, private onClick: (point: PointData) => void, wheel: "zoom" | "scroll" = "zoom") {
     const { signal } = this.events;
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
-      this.zoom(Math.exp(-e.deltaY * .0015), e.offsetX, e.offsetY);
+      if (wheel === "scroll" && !e.ctrlKey) this.scroll(e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY);
+      else this.zoom(Math.exp(-e.deltaY * .0015), e.offsetX, e.offsetY);
     }, { signal, passive: false });
     canvas.addEventListener("pointerdown", (e) => {
       if (e.button > 1) return;
@@ -30,15 +39,32 @@ export class Camera {
     canvas.addEventListener("pointercancel", () => this.drag = undefined, { signal });
   }
 
-  /** Put a point of the world at the top left, with this width in view. */
-  show(x: number, y: number, width: number) {
-    const scale = this.canvas.clientWidth / width;
+  /** Show the top of an area, in its whole width. */
+  show(area: Area) {
+    const scale = this.canvas.clientWidth / area.width;
+    this.content = area;
     this.world.scale.set(scale);
-    this.world.position.set(-x * scale, -y * scale);
+    this.world.position.set(-area.x * scale, -area.y * scale);
+  }
+
+  /** Move just enough to see an area. */
+  reveal({ x, y, width, height }: Area) {
+    const { position, scale } = this.world, { clientWidth, clientHeight } = this.canvas;
+    const shift = (from: number, length: number, view: number) => from < 0 ? -from : Math.min(0, view - from - length);
+    position.x += shift(x * scale.x + position.x, width * scale.x, clientWidth);
+    position.y += shift(y * scale.y + position.y, height * scale.y, clientHeight);
   }
 
   destroy() {
     this.events.abort();
+  }
+
+  /** Up or down, without leaving the content. */
+  private scroll(distance: number) {
+    const { position, scale } = this.world, area = this.content;
+    if (!area) return;
+    const top = -area.y * scale.y, bottom = Math.min(top, this.canvas.clientHeight - (area.y + area.height) * scale.y);
+    position.y = Math.min(top, Math.max(bottom, position.y - distance));
   }
 
   private toWorld(x: number, y: number): PointData {
