@@ -3,7 +3,7 @@ points up: a thick red jacket with a metal band, a metal barrel and a sharp ruby
 space. It is fixed on a wide red armored block with the round laser sign: a red beam on cream. Next to it, cooling pumps, two fat cylinders whose pistons go up and down in turn, and a high voltage transformer: two fat metal windings between two bolted yokes.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, barrel, pipes, pistons and bolts in the metal of the tier.
-Separate parts, when it fires: the pistons of the pumps, which slide, and the ruby tip, which flashes.
+Separate parts, when it fires: the pistons of the pumps, which slide, and the ruby, which flashes on its whole length.
 T1: A short and thin gun, one pump, a repair plate.
 T2: A thicker gun, a pump, the transformer.
 T3: A very thick gun, two pumps, the transformer.
@@ -27,7 +27,7 @@ def draw(tier, shape):
     x, y = middle(shape, "B")
     w = {1: 36, 2: 48, 3: 62, 4: 82}[tier]
     if tier == 4:
-        s += k.blades(x, 3, y + 14, w)
+        s += k.blades(x, 3, y + 14, w, y - 3)
     else:
         top = {1: 48, 2: 26, 3: 3}[tier]
         low = top + (y + 14 - top) * .4 + w * .34 + 6

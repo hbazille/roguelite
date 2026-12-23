@@ -1,7 +1,7 @@
 """A squat Tesla cannon seen from above, pointing up. A red armored casing with a thick metal edge stands in the
 ship. In front, a big bolted ring around the round ion sign: a blue atom on cream; from it rises a fat corkscrew coil in the metal of the tier,
 narrower toward the top, that ends in a sharp cyan crystal between two metal prongs: only this tip sticks out in space. Next to it, big
-dynamos: red drums with metal ribs. It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill. Separate parts, when it fires: the sparks of the tip, the winding that climbs, the crystal of T4 that flashes.
+dynamos: red drums with metal ribs. It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill. Separate parts, when it fires: the sparks of the tip, the winding that climbs, the crystal of T4 that flashes on its whole length.
 Painted red, with edges, bolts, ribs and coils in the metal of the tier.
 T1: A small, short coil, one dynamo, a repair plate.
 T2: A thicker coil, two dynamos.
@@ -27,8 +27,7 @@ def draw(tier, shape):
     x, y = middle(shape, "B")
     if tier == 4:
         s += crystal(x, 24, y - 34, 40, "shield")
-        long = y - 80
-        s += separate("crystal", x, 40 + long / 2, 20, long, path(f"M0 {-long / 2 + 4}L7 {long / 2 - 2}H-7Z", "#FFFFFF", 0, "none"))
+        s += gleam(x, 24, y - 34, 20, y - 34, 0, "#C8F6FF")
         for side in (-1, 1):
             d = f"M{x+side*27} {y-34}C{x+side*46} 108 {x+side*34} 48 {x+side*5} 15"
             s += path(d, w=21) + path(d, w=15, stroke=k.K2) + path(d, w=8, stroke=k.M2) + path(d, w=2.4, stroke=k.M3)

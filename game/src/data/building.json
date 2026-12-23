@@ -1,4 +1,4 @@
 {
-  "board": [26, 18],
+  "board": [26, 26],
   "needed": ["nerve_bridge", "power_reactor", "power_battery", "thruster_engine", "life_oxygen"]
 }

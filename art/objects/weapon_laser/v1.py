@@ -3,7 +3,7 @@ points up: a thick red jacket with metal bands, a metal barrel and a sharp ruby 
 a red armored turret, narrow at the front, with the round laser sign: a red beam on cream. The other tiles hold a cooling pump, two fat cylinders whose pistons go up and down in turn, and radiators: thick metal cooling fins in a dark bay.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, barrels, bands and bolts in the metal of the tier.
-Separate parts, when it fires: the pistons of the pump, which slide, and the ruby tip, which flashes.
+Separate parts, when it fires: the pistons of the pump, which slide, and the ruby, which flashes on its whole length.
 T1: A short and thin gun, one pump, a repair plate.
 T2: A thicker gun, a pump and a radiator.
 T3: A very thick gun, three machines around it.
@@ -25,6 +25,6 @@ def draw(tier, shape):
     s = k.chassis(shape) + "".join(k.radiator(x, y) for x, y in spots(shape, "F")) + "".join(k.pump(x, y) for x, y in spots(shape, "T"))
     s += "".join(k.drum(x, y, 56, h, 2, turn) for x, y, h, turn in runs(shape, "D"))
     x, y = middle(shape, "B")
-    s += k.blades(x, 3, y - 30, 84) if tier == 4 else k.gun(x, {1: 48, 2: 26, 3: 3}[tier], y - 14, {1: 34, 2: 46, 3: 62}[tier], {1: 1, 2: 1, 3: 3}[tier])
+    s += k.blades(x, 3, y - 30, 84, y - 37) if tier == 4 else k.gun(x, {1: 48, 2: 26, 3: 3}[tier], y - 14, {1: 34, 2: 46, 3: 62}[tier], {1: 1, 2: 1, 3: 3}[tier])
     s += k.hull(x, y + 2, 84, 76) + k.sign("laser", x, y + 8, 24)
     return s + (k.patch(x + 30, y + 32, 30, 20, -14) if tier == 1 else "")

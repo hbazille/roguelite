@@ -4,7 +4,7 @@ barrel and a sharp ruby tip; only the barrel sticks out in space. It comes out o
 Beside it, a cooling pump, two fat cylinders whose pistons go up and down in turn, and a large red drum with metal ribs.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, barrels, rings and bolts in the metal of the tier.
-Separate parts, when it fires: the pistons of the pump, which slide, and the ruby tip, which flashes.
+Separate parts, when it fires: the pistons of the pump, which slide, and the ruby, which flashes on its whole length.
 T1: A long and thin gun alone, one focus ring, a repair plate.
 T2: A thicker gun, two focus rings, a pump.
 T3: A very thick gun, three focus rings, a pump and a drum.
@@ -29,7 +29,7 @@ def draw(tier, shape):
         s += k.drum(x, y, 62, h, 4 if h > 80 and tier == 3 else 2, turn) + (k.inlay(x, y, h, turn) if tier == 4 else "")
     x, y = middle(shape, "B")
     if tier == 4:
-        s += k.blades(x, 3, y - 28, 84)
+        s += k.blades(x, 3, y - 28, 84, y - 38)
     else:
         w = {1: 32, 2: 44, 3: 58}[tier]
         s += k.gun(x, {1: 50, 2: 26, 3: 3}[tier], y - 20, w, 2)
