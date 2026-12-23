@@ -196,7 +196,7 @@ export async function openBoard(host: HTMLElement, editor: Editor, { power, cove
     follow(e);
     const point = cursor!, start = { x: e.clientX, y: e.clientY, last: point, lock: {} };
     if (editor.held) {
-      editor.apply(editor.intent(point), e.shiftKey);
+      editor.apply(editor.intent(point));
       return;
     }
     if (editor.tool === "select") {

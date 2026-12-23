@@ -21,7 +21,7 @@ test("build a ship by hand", async ({ page }) => {
   await page.evaluate((ship) => localStorage.setItem("last-hope.dev.ship", ship), JSON.stringify(boxShip));
   await page.reload();
   await expect(page.locator(".card").first()).toBeVisible();
-  await expect(page.locator(".family")).toHaveCount(8);
+  await expect(page.locator(".family")).toHaveCount(7);
   await expect(page.locator(".kind:visible")).toHaveCount(4);
   await expect(status).toHaveText("Ready to fly");
   await shot(page, "box");
@@ -41,6 +41,7 @@ test("build a ship by hand", async ({ page }) => {
   await expect.poll(async () => (await saved(page))?.components.length).toBe(8);
   await expect(page.getByRole("heading", { name: "Battery" })).toBeVisible();
   await shot(page, "placed");
+  await keyboard.press("Escape"); // it was still in hand, for another one
 
   // Move it by dragging, then to a wrong place: it goes back.
   await mouse.move(...at(14, 9));
@@ -108,14 +109,10 @@ test("build a ship by hand", async ({ page }) => {
   await keyboard.press("Escape");
   await expect(page.getByRole("button", { name: /^Select/ })).toHaveAttribute("aria-pressed", "true");
 
-  // A reinforcement turns by itself against the hull, outside.
-  await page.getByRole("button", { name: "Hull", exact: true }).click();
-  await page.getByRole("button", { name: "Reinforcement V1 T2" }).click();
-  await mouse.move(...at(10, 8.5));
-  await shot(page, "armor");
-  await mouse.click(...at(10, 8.5));
-  await expect.poll(async () => (await saved(page)).components.at(-1)).toMatchObject({ rotation: 270, position: [10, 8] });
-  await keyboard.press("Escape");
+  // A better hull.
+  await page.getByTitle("Hull of tier 3").click();
+  await expect.poll(async () => (await saved(page)).hull).toBe(3);
+  await shot(page, "hull");
 
   // The ship is still there after a reload.
   await page.reload();

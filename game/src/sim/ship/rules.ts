@@ -49,11 +49,6 @@ const RULES: Record<string, (plan: Plan) => Broken[]> = {
 
   "Needs empty space": ({ floor, uses }) => uses.filter(({ cell }) => cell.type === "space" && floor.has(key(cell.x, cell.y))).map(at),
 
-  "Must be fixed on the outside of the hull": ({ floor, uses }) => uses.filter(({ component, object, cell }) => {
-    const [dx, dy] = turnedBy([0, 1], component.rotation);
-    return object.family === "hull" && !floor.has(key(cell.x + dx, cell.y + dy));
-  }).map(at),
-
   "Engines always face the stern": ({ uses }) => uses.filter(({ component, object }) => object.family === "thruster" && component.rotation !== 0).map(at),
 
   // Proposal, not decided yet: only the first tile must stay free.
@@ -65,7 +60,7 @@ const RULES: Record<string, (plan: Plan) => Broken[]> = {
   }),
 
   "Only one bridge on a ship": ({ uses }) => {
-    const bridges = uses.filter(({ object }) => object.component === "nerve_bridge");
+    const bridges = uses.filter(({ object }) => isUnique(object));
     return bridges.filter(({ component }) => component !== bridges[0]!.component).map(at);
   },
 
@@ -103,6 +98,9 @@ function largestGroup(ship: Ship, floor: ReadonlySet<string>) {
   }
   return largest;
 }
+
+/** A ship never has two of them. */
+export const isUnique = (object: GameObject) => object.component === "nerve_bridge";
 
 /** Everything that breaks the building rules. Empty when the ship is right. */
 export function problems(ship: Ship, objects: Objects): Problem[] {

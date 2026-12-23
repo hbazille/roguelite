@@ -19,32 +19,34 @@ const [NORTH, EAST, SOUTH, WEST] = [0, 1, 2, 3];
 const LOOKS = [["hull_front", "hull_window"], ["hull_flank", "hull_window", "hull_flank", "hull_vent"], ["hull_back"], ["hull_flank", "hull_window", "hull_flank", "hull_vent"]];
 const modulo = (a: number, b: number) => ((a % b) + b) % b;
 
-/** The plain hull around a ship, from bottom to top. It opens where a gun or a nozzle comes out. */
+/** The hull around a ship, from bottom to top, in the color of its tier. There is none in front of the nozzles of an engine, and a trench for each gun. */
 export function hullOf(ship: Ship, objects: Objects): HullPiece[] {
-  const outside = new Map<string, string>();
+  const outside = new Map<string, string>(), guns = new Map<string, number>();
   for (const component of ship.components) {
     const object = objectOf(objects, component.id);
     for (const { x, y, type } of cellsOf(object, component)) if (type === "space") outside.set(key(x, y), object.family);
   }
-  // Nothing sticks out in the line of a gun either.
+  // Where each gun points, and nothing sticks out right in front of it.
   for (const component of ship.components) {
     const object = objectOf(objects, component.id), [dx, dy] = turnedBy([0, -1], component.rotation);
     if (object.family === "weapon") for (const { x, y, type } of cellsOf(object, component)) {
-      if (type === "space" && !outside.has(key(x + dx, y + dy))) outside.set(key(x + dx, y + dy), "aim");
+      if (type !== "space") continue;
+      guns.set(key(x, y), component.rotation / 90);
+      if (!outside.has(key(x + dx, y + dy))) outside.set(key(x + dx, y + dy), "aim");
     }
   }
-  return hullAround(ship.tiles.map((t) => t.position), outside);
+  return hullAround(ship.tiles.map((t) => t.position), outside, guns).map((piece) => ({ ...piece, id: `${piece.id}_t${ship.hull ?? 1}` }));
 }
 
 /**
  * Each piece only depends on the tiles next to it: a new tile changes nothing further away. The hull takes no tile, and gives way to what is built.
  * `outside`: family of the component on each used tile in space, or `aim` for a tile right in front of a gun.
+ * `guns`: where the gun points on its tile in space, in quarter turns.
  */
-export function hullAround(tiles: Position[], outside: ReadonlyMap<string, string>): HullPiece[] {
+export function hullAround(tiles: Position[], outside: ReadonlyMap<string, string>, guns: ReadonlyMap<string, number> = new Map()): HullPiece[] {
   const floor = new Set(tiles.map(([x, y]) => key(x, y))), sides: HullPiece[] = [], hollows: HullPiece[] = [], corners: HullPiece[] = [], tops: HullPiece[] = [];
   const isFloor = (x: number, y: number) => floor.has(key(x, y)), used = (x: number, y: number) => outside.get(key(x, y));
-  /** The hull opens: a gun or a nozzle needs the whole tile. */
-  const opens = (x: number, y: number) => ["thruster", "weapon"].includes(used(x, y) ?? "");
+  const opens = (x: number, y: number) => used(x, y) === "thruster"; // nothing behind a nozzle
   const free = (...spots: Position[]) => spots.every(([x, y]) => !isFloor(x, y) && !used(x, y));
   const sorted = [...tiles].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 
@@ -57,14 +59,17 @@ export function hullAround(tiles: Position[], outside: ReadonlyMap<string, strin
     if (count < 2 || count === 2 && around[NORTH] === around[SOUTH]) continue;
     filled.add(key(x, y));
     // The slope is drawn with the ship on its left and below, the plate with its opening above.
-    const turn = count === 2 ? around.findIndex((there, i) => there && around[modulo(i + 1, 4)]) - SOUTH : around.indexOf(false);
-    hollows.push({ id: count === 2 ? "hull_slope" : "hull_notch", x: x + .5, y: y + .5, turn: modulo(turn, 4) });
+    const turn = modulo(count === 2 ? around.findIndex((there, i) => there && around[modulo(i + 1, 4)]) - SOUTH : around.indexOf(false), 4);
+    const id = count === 2 ? "hull_slope" : "hull_notch", gun = guns.get(key(x, y)), middle = { x: x + .5, y: y + .5 };
+    // With a gun, the plate has a trench. It is drawn with the gun pointing up and the ship on its left: mirrored when the ship is on its right.
+    if (gun === undefined) hollows.push({ id, ...middle, turn });
+    else hollows.push({ id: `${id}_port`, ...middle, turn: gun, ...(count === 2 && gun !== turn && { flip: true }) });
   }
 
   // A front of a single tile is a prow, with its two corners.
   const isNose = ([x, y]: Position) => free([x, y - 1], [x - 1, y - 1], [x + 1, y - 1]) && !isFloor(x, y - 2) && [x - 1, x + 1].every((a) => !isFloor(a, y) && !opens(a, y));
 
-  // At each corner of a tile, the sides that start there: those with a hull, and those left open for a gun or a nozzle.
+  // At each corner of a tile, the sides that start there: those with a hull, and those left open behind a nozzle.
   interface Corner { x: number; y: number; turns: number[] }
   const ends = new Map<string, Corner>(), posts = new Map<string, Corner>();
 

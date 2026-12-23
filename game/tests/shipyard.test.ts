@@ -14,12 +14,31 @@ test("a component is taken, placed, then undone in one step", () => {
   expect(editor.intent({ x: 11.5, y: 8.5 })!.problems[0]!.rule).toBe("On another machine");
   expect(click({ x: 11.5, y: 8.5 })).toBe(false);
   expect(click({ x: 14.5, y: 9.5 })).toBe(true);
-  expect(editor.held).toBeUndefined();
-  expect(editor.selected).toMatchObject({ component: { position: [14, 9] } });
   editor.undo();
   expect(editor.ship).toBe(start);
   editor.redo();
   expect(editor.ship.components).toHaveLength(start.components.length + 1);
+});
+
+test("a new component stays in hand for the next one", () => {
+  editor.hold("power_battery_v1_t1");
+  expect(click({ x: 14.5, y: 9.5 })).toBe(true);
+  expect(editor.intent({ x: 14.6, y: 9.6 })).toBeUndefined(); // nothing to say about the one just placed
+  expect(click({ x: 13.5, y: 9.5 })).toBe(true);
+  expect(editor.ship.components).toHaveLength(start.components.length + 2);
+  editor.cancel();
+  expect(editor.held).toBeUndefined();
+  // Not a moved one, nor the bridge, which is unique.
+  editor.lift(editor.ship.components.at(-1)!);
+  expect(click({ x: 12.5, y: 7.5 })).toBe(true);
+  expect(editor.held).toBeUndefined();
+  const bridge = editor.ship.components.find((c) => c.id.startsWith("nerve_bridge"))!;
+  editor.select({ component: bridge });
+  editor.remove();
+  editor.hold(bridge.id);
+  expect(click({ x: 13.5, y: 8 })).toBe(true);
+  expect(editor.held).toBeUndefined();
+  expect(editor.selected).toMatchObject({ component: { id: bridge.id } });
 });
 
 test("a moved component goes back when it is cancelled, and one undo is enough", () => {
@@ -79,12 +98,13 @@ test("turning keeps the ship right: what no longer fits goes in hand", () => {
   expect(problems(editor.ship, objects)).toEqual([]);
 });
 
-test("a reinforcement turns by itself against the hull", () => {
-  editor.hold("hull_reinforcement_v1_t2");
-  expect(editor.intent({ x: 16.5, y: 8 })).toMatchObject({ target: { component: { rotation: 90, position: [16, 7] } }, problems: [] });
-  expect(click({ x: 13, y: 8.5 })).toBe(false);
-  expect(click({ x: 10.5, y: 8 })).toBe(true);
-  expect(editor.ship.components.at(-1)).toMatchObject({ rotation: 270, position: [10, 7] });
+test("the hull is upgraded in one step", () => {
+  editor.setHull(1);
+  expect(editor.canUndo).toBe(false);
+  editor.setHull(3);
+  expect(editor.ship.hull).toBe(3);
+  editor.undo();
+  expect(editor.ship).toBe(start);
 });
 
 test("the tier follows the hand, a door opens", () => {

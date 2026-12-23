@@ -9,7 +9,7 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 | Word | Meaning |
 |---|---|
 | **Tile** | One white square of floor. All tiles are identical: corridors and living spaces are just tiles |
-| **Component** | A weapon or technical machine placed on several tiles, in a shape cut out of a square of 3x3 tiles at most (up to 4 tiles wide for engines and reinforcements) |
+| **Component** | A weapon or technical machine placed on several tiles, in a shape cut out of a square of 3x3 tiles at most (up to 4 tiles wide for engines) |
 | **Upgrade** | A wall or door placed on the side of a tile |
 
 - The player buys tiles to enlarge the ship, then buys components to fill it.
@@ -20,7 +20,7 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 ## 2. Building rules
 
 1. A new tile shares at least one side with the ship. The ship, tips and nozzles included, stays inside a yard of 26 x 18 tiles **(proposal)**.
-2. A component needs every tile of its shape to be free. Three families use empty space, where there is no floor. **Weapons** stand in the ship and only their tip, one tile, is in space. **Engines** also stand in the ship and only their nozzles, at the back, are in space: one nozzle per tile, and one more nozzle at each tier. Nothing can be built in the tiles in space, nor right behind a nozzle or in front of a gun **(proposal)**. **Reinforcements** are entirely in space, fixed on the outside of the hull: a straight line, one tile deep, with a tile of the ship behind each of its tiles. They take no floor. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
+2. A component needs every tile of its shape to be free. Two families stick out in empty space, where there is no floor. **Weapons** stand in the ship and only their tip, one tile, is in space. **Engines** also stand in the ship and only their nozzles, at the back, are in space: one nozzle per tile, and one more nozzle at each tier. Nothing can be built in the tiles in space, nor right behind a nozzle or in front of a gun **(proposal)**. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
 3. A component that is bought is placed on the ship, or kept in free storage slots (section 4). With neither, the player must enlarge the ship or give up the offer.
 4. Crew can walk on every tile, including those with a component **(proposal)**.
 5. To fly, a ship needs at least an engine, a reactor, a battery, an oxygen generator, and its Bridge. It never has two Bridges. A tile no longer connected to it, side by side, loses power **(proposal)**.
@@ -31,20 +31,22 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 - Rockets only hit **outer tiles**: what is placed at the edge is exposed.
 - Lasers hit several tiles in a line: grouping precious components is risky.
 - Fire, air leaks and boarders spread between tiles that are not separated.
-- Weapons, engines and reinforcements compete for the edge of the ship. Depending on their geometry, they need a straight edge, a corner or a tile that sticks out.
+- Weapons and engines compete for the edge of the ship. Depending on their geometry, they need a straight edge, a corner or a tile that sticks out.
 - Components have irregular shapes (cross, T, L, U): fitting them together saves space, and leaves useful gaps for corridors, crew and small components.
 
 ## 3. Walls and doors
 
 Both exist in T1, T2, T3 and T4 (legendary). A higher tier resists more damage. By default, tiles are open to each other and the outside of the ship is a plain hull.
 
-**The plain hull** is drawn automatically around the ship, on every side of a tile that faces space: a thick dark steel body with a bright edge, that sticks out 48 px in space. It gives the ship its silhouette **(proposal)**: a tapered front, armored flanks, a stern with its pipes. Each piece depends only on the tiles next to it, so a new tile changes nothing further away. It gives no bonus, and takes no place: a tile, a gun or a reinforcement can always be built there. **It opens around the tip of a gun**, which must really point into space. It has no tier, no price and no protection. It is drawn under the components. **There is no hull in front of the nozzles of an engine**: it stops on each side, and only the thin edge of the floor remains. Only a reinforcement protects a side.
+**The hull** is drawn automatically around the ship, on every side of a tile that faces space: a thick dark steel body with a bright edge, that sticks out 28 px in space. It gives the ship its silhouette **(proposal)**: a tapered front, armored flanks, a stern with its pipes. Each piece depends only on the tiles next to it, so a new tile changes nothing further away. Its shape gives no bonus and takes no place: a tile or a gun can always be built there. **A straight channel is cut in it for each gun**, 72 px wide, with nothing across its end, so that what is shot flies straight out. The hull is no deeper than the side of this channel (28 px): both line up, even in a slope. It is drawn under the components. **There is no hull in front of the nozzles of an engine**: it stops on each side, and only the thin edge of the floor remains.
+
+**The player upgrades the hull of the whole ship at once**, from T1 to T4. It keeps its shape and only changes color: dark steel, silver, gold, obsidian. A better hull absorbs more of the damage from outside **(proposal)**.
 
 | Image | Use |
 |---|---|
 | `hull_front`, `hull_flank`, `hull_back` | One side of a tile: front, left or right, stern. `hull_window` and `hull_vent` alternate with them |
-| `hull` | The same, plain, under a reinforcement |
-| `hull_port` | Low rim where a gun comes out |
+| `hull` | The same, plain, beside the line of a gun |
+| `hull_port`, `hull_slope_port`, `hull_notch_port` | The same side, slope or gap, with a straight channel for a gun |
 | `hull_corner` | Corner that sticks out, cut at 45° |
 | `hull_slope` | Hollow of a step, filled on one tile: a staircase becomes a straight slope |
 | `hull_notch` | Gap one tile wide between two parts of the ship, plated |
@@ -57,6 +59,8 @@ Both exist in T1, T2, T3 and T4 (legendary). A higher tier resists more damage. 
 |---|---|---|
 | Wall | Between two tiles | Blocks fire, air leaks, boarders and crew |
 | Door | Between two tiles | Blocks fire, air leaks and boarders while closed; crew can pass |
+
+**Pillars** (`wall_post`) stand where walls and doors end, turn, cross or change tier, and on each side of a door. The game adds them, in the best metal of what they join.
 
 A side holds one upgrade at most. None can be placed inside the area of a component. A wall is stronger than a door of the same tier **(proposal)**.
 
@@ -87,7 +91,6 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
 | `storage` | Holds any item: 4, 8, 12, 16 slots | 1, 2, 3, 4 | 6 | Container with locking bars; shelf with braces; counter with drawers; crates locked together |
 | `storage_missile` | Holds 2, 4, 6, 8 missiles | 1, 2, 3, 4 | 6 | Armored magazine; rack with its hoist |
 | `storage_drone` | Holds 1, 2, 3, 4 drones | 1, 2, 3, 4 | 6 | Docks in one frame; docks locked together |
-| `hull_reinforcement` | Absorbs part of the damage from outside | 1, 2, 3, 4, all in space | 1 | One long armored slab on springs, fixed on the hull |
 
 **Geometries.** The same component exists in many geometries, or versions, numbered `v1`, `v2`... A component has one to four machines, each used in several shapes.
 - **At the same tier, all versions of a component take the same number of tiles**, inside the ship and in space, and have the same number of slots or charges, so that no offer is better than another. Only the shape and the machine differ.
@@ -97,7 +100,7 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
   - The tiles in the ship hold together by their sides, and never enclose a free tile that nobody can reach.
   - A weapon has a single tile in space, straight in front of its gun, and no part of the machine is level with it or ahead of it.
   - All the nozzles of an engine point to the back, each right behind its own engine, with nothing behind it.
-  - A reinforcement is a straight line, all in space. Other components have no tile in space.
+  - Other components have no tile in space.
 - At the same tier, they have the same price and the same effect, slots included **(proposal)**.
 - The shop offers one geometry at random **(proposal)**, so the player adapts the ship to what is found.
 
@@ -184,8 +187,8 @@ The body of a machine is painted in the color of its family, in every tier. It m
 | `life` | Pink **(proposal)** | Air, plants, beds, white cross, red bottles |
 | `nerve` | Metal of the tier, violet edge and glass | Desks, screens, dishes, keyboards |
 | `storage` | Royal blue frame | Visible slots |
-| Reinforcements, walls, doors | Bare metal of the tier | Thick plates |
-| Plain hull | Dark steel, bright edge, wine red stripe, no tier | Thick plates cut at 45°, windows, vents, prow, fins |
+| Walls, doors | Bare metal of the tier | Thick plates |
+| Hull | Dark steel in T1, then the metal of the tier; bright edge, wine red stripe | Thick plates cut at 45°, windows, vents, prow, fins |
 
 Ion weapons are red like the other weapons; only their crystal is cyan, because they act on shields.
 
@@ -198,7 +201,7 @@ Ion weapons are red like the other weapons; only their crystal is cyan, because 
 | T3 | **Gold** `#F5B92E` | Strong glow | More and larger parts, gauges |
 | T4 legendary | **Obsidian** `#2B2538` | Sharp facets, pale starlight threads | A captured star at work, constellations inlaid in the glass |
 
-- The metal of the tier is on the edges, bands, bolts, rings and coils of painted machines, and on the whole body of storages, reinforcements, walls and doors. It never appears in another tier.
+- The metal of the tier is on the edges, bands, bolts, rings and coils of painted machines, and on the whole body of storages, walls and doors. It never appears in another tier.
 - Each object file draws its own four tiers. A higher tier has other parts, not only another metal.
 - **Objects grow with the tier**: at least one more tile each time (section 4), and each new tile holds a new part of the machine or more places. Never draw a closed or unusable place to show a low tier: make the object smaller. Walls and doors keep their size, because they must line up.
 - **The gun of a weapon also gets longer and thicker**, because it does more damage. The number of guns stays the same, because it does not fire more shots. Drone bays are the exception: one hangar door per drone, from 1 to 4. Engines too: one nozzle per tile in space, from 1 to 4.
@@ -242,7 +245,7 @@ An object is drawn empty and still. What fills, empties or moves is a **separate
 | `cover` | Sign, collar or plate above a moving part | None | Always |
 
 - One image that turns, fades or stretches is enough most of the time. A shape that changes (`coil`, `trace`, `fire`) is a strip of drawings.
-- **Every machine has at least one moving part in each tier**, taken from its family. Storages and reinforcements are the exceptions.
+- **Every machine has at least one moving part in each tier**, taken from its family. Storages are the exception.
 - **Levels** are charges or items that are counted, never a percentage: a charge is there or not. `dome` is not a charge: it lights up with the first one.
 - **Weapons and engines have no charges.** A weapon must not even suggest one: no cell, no lit glass, no gauge, no row of lights, no slot, no visible ammunition or drone. It is a solid machine, whose legendary version has stars inlaid in the metal and a solid crystal.
 
@@ -258,17 +261,18 @@ Both must be read at first sight, and neither may hide the other.
 - **About 25% tier metal**: always a continuous edge around the casing, plus one or two large parts (coil, barrel, ribs, claws, blades).
 - **About 15% light and dark**: glowing glass, dark bays, gauges.
 - When worn paint looks like the metal (orange and copper), change the paint: see `WORN_BODY` in the kit.
-- Exceptions, where the tier dominates: command machines (metal body, violet edge, screens and leather), and storages, reinforcements, walls and doors (bare metal).
+- Exceptions, where the tier dominates: command machines (metal body, violet edge, screens and leather), and storages, walls and doors (bare metal).
 
 ## 6. Image sizes
 
 | Element | Final size |
 |---|---|
 | Tile | 128x128 px |
-| Component | 128 px per tile, minus 32 px, for each side of its rectangle: 96, 224 or 352 px, and 480 px for the widest engines and reinforcements |
-| Wall, door | 128x32 px, centered on the side of the tile |
-| Side of the plain hull | 128x112 px, centered on the side of the tile, the outside at the top |
-| Corners of the plain hull | Centered on the corner of the tiles. Corner: 112x112 px, ship at the bottom left. Fin: 224x224 px, ship at the top left, mirrored on the left side. End: 32x120 px, the outside at the top. Post: 32x32 px |
+| Component | 128 px per tile, minus 32 px, for each side of its rectangle: 96, 224 or 352 px, and 480 px for the widest engines |
+| Wall, door | 128x32 px, centered on the side of the tile. The 20 px at each end can be hidden by a pillar |
+| Pillar | 44x44 px, centered on the corner of the tiles |
+| Side of the plain hull | 128x72 px, centered on the side of the tile, the outside at the top |
+| Corners of the plain hull | Centered on the corner of the tiles. Corner: 72x72 px, ship at the bottom left. Fin: 224x224 px, ship at the top left, mirrored on the left side. End: 32x80 px, the outside at the top. Post: 32x32 px |
 | Slope and gap of the plain hull | 176x176 px, centered on the tile in space. Slope: ship on the left and at the bottom. Gap: opening at the top |
 | Prow | 256x224 px, centered on the front side of the tile |
 
@@ -295,16 +299,18 @@ The rules are apart, in `game/src/data/components.json`, so that balancing never
 
 ```json
 {
-  "id": "hull_reinforcement_v1_t1",
-  "image": "hull_reinforcement_v1_t1.png",
-  "family": "hull",
-  "component": "hull_reinforcement",
-  "geometry": "v1",
+  "id": "weapon_laser_v2_t1",
+  "image": "weapon_laser_v2_t1.png",
+  "family": "weapon",
+  "component": "weapon_laser",
+  "geometry": "v2",
   "tier": 1,
-  "name": "Reinforcement",
-  "size": [1, 1],
+  "name": "Laser",
+  "size": [1, 3],
   "tiles": [
-    { "x": 0, "y": 0, "type": "space" }
+    { "x": 0, "y": 0, "type": "space" },
+    { "x": 0, "y": 1, "type": "ship" },
+    { "x": 0, "y": 2, "type": "ship" }
   ]
 }
 ```

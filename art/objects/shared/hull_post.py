@@ -1,10 +1,14 @@
 """A small square iron post with one big rivet, seen from above. It hides the corner where two edges without hull meet, next to the nozzles of an engine.
-Centered on the corner of the tile."""
+Centered on the corner of the tile.
+T1: Dark steel.
+T2: Silver.
+T3: Gold.
+T4: Obsidian, with an edge of pale starlight."""
 from kit.shapes import *
 
 PIXELS = (32, 32)
-TIERS = (1,)
 
 
+@hull_paint
 def draw(tier):
     return hull_post(16, 16)

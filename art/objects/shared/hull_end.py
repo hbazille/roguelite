@@ -1,11 +1,15 @@
 """The end of the plain hull, seen from above: a thick iron post with two rivets that closes a straight piece where the hull stops, on each side of the nozzles of an engine.
-The outside is at the top. Centered on the corner of the tile, the same on both sides."""
+The outside is at the top. Centered on the corner of the tile, the same on both sides.
+T1: Dark steel.
+T2: Silver.
+T3: Gold.
+T4: Obsidian, with an edge of pale starlight."""
 from kit.shapes import *
 
-PIXELS = (32, 120)
-TIERS = (1,)
+PIXELS = (32, 80)
 
 
+@hull_paint
 def draw(tier):
-    s = rect(6, 8, 20, 64, 7, HULL[5], OUT) + rect(9.5, 12, 4, 56, 2, HULL[6], 0)
-    return s + circle(17, 19, 3.4, HULL[6], 1.6) + circle(17, 61, 3.4, HULL[6], 1.6)
+    s = rect(6, 8, 20, 44, 7, HULL[5], OUT) + rect(9.5, 12, 4, 36, 2, HULL[6], 0)
+    return s + circle(17, 17, 3.2, HULL[6], 1.6) + circle(17, 43, 3.2, HULL[6], 1.6)

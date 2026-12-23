@@ -1,7 +1,7 @@
 import { type GameObject, type Objects, objectOf } from "../../sim/objects";
 import {
-  addComponent, addTile, componentAt, type Edge, hasTile, newProblems, type PlacedComponent, type Position, type Problem,
-  removeComponent, removeTile, removeUpgrade, type Rotation, setUpgrade, type Ship, sizeOf, type Upgrade, upgradeAt,
+  addComponent, addTile, componentAt, type Edge, hasTile, isUnique, newProblems, type PlacedComponent, type Position, type Problem,
+  removeComponent, removeTile, removeUpgrade, type Rotation, setHull, setUpgrade, type Ship, sizeOf, type Upgrade, upgradeAt,
 } from "../../sim/ship";
 
 export type Tool = "select" | "floor" | "wall" | "door" | "erase";
@@ -29,8 +29,8 @@ export class Editor {
   tool: Tool = "select";
   tier = 1;
   selected?: Exclude<Target, { tile: Position }>;
-  /** The component in hand: `from` is the ship it was taken from, when it was already placed. */
-  held?: { id: string; rotation: Rotation; from?: Ship; was?: PlacedComponent };
+  /** The component in hand: `from` is the ship it was taken from, when it was already placed. `last` is the one just placed, when more can follow. */
+  held?: { id: string; rotation: Rotation; from?: Ship; was?: PlacedComponent; last?: PlacedComponent };
   private past: Ship[] = [];
   private future: Ship[] = [];
   /** During a drag, all the changes are a single step to undo. */
@@ -48,14 +48,10 @@ export class Editor {
   intent(point: Point, lock: Lock = {}): Intent | undefined {
     const tile: Position = [Math.floor(point.x), Math.floor(point.y)];
     if (this.held) {
-      const { rotation } = this.held, place = (r: Rotation) => {
-        const component = this.placeAt(point, r);
-        return this.change({ component }, addComponent(this.ship, component));
-      };
-      const wanted = place(rotation);
-      // A reinforcement turns by itself to lie against the hull.
-      if (!wanted.problems.length || this.object(this.held).family !== "hull") return wanted;
-      return ([0, 90, 180, 270] as const).map(place).find((i) => !i.problems.length) ?? wanted;
+      const component = this.placeAt(point), { last } = this.held;
+      // Still on the one just placed: wait for the cursor to go elsewhere.
+      if (last && last.position.join() === component.position.join() && last.rotation === component.rotation) return undefined;
+      return this.change({ component }, addComponent(this.ship, component));
     }
     switch (this.tool) {
       case "floor":
@@ -91,21 +87,22 @@ export class Editor {
   }
 
   /** The component in hand, with its middle under the cursor. */
-  private placeAt({ x, y }: Point, rotation: Rotation): PlacedComponent {
-    const { id } = this.held!, [w, h] = sizeOf(this.object({ id }), rotation);
+  private placeAt({ x, y }: Point): PlacedComponent {
+    const { id, rotation } = this.held!, [w, h] = sizeOf(this.object({ id }), rotation);
     return { id, rotation, position: [Math.round(x - w / 2), Math.round(y - h / 2)] };
   }
 
   // Changes of the ship
 
-  /** Do what intent() shows. False when the rules forbid it. */
-  apply(intent: Intent | undefined, keep = false): boolean {
+  /** Do what intent() shows. False when the rules forbid it. A new component stays in hand, to place another one. */
+  apply(intent: Intent | undefined): boolean {
     if (!intent?.next || intent.problems.length) return false;
     const { held } = this;
     this.commit(intent.next, held?.from);
-    if (held) {
-      this.held = keep ? { id: held.id, rotation: held.rotation } : undefined;
-      if (!keep && "component" in intent.target) this.selected = intent.target;
+    if (held && "component" in intent.target) {
+      const more = !held.from && !isUnique(this.object(held));
+      this.held = more ? { id: held.id, rotation: held.rotation, last: intent.target.component } : undefined;
+      if (!more) this.selected = intent.target;
     }
     this.changed();
     return true;
@@ -230,6 +227,13 @@ export class Editor {
       this.held = undefined;
       if (held.from) this.commit(this.ship, held.from);
     } else if (selected) this.commit("component" in selected ? removeComponent(this.ship, selected.component) : removeUpgrade(this.ship, selected.upgrade));
+    this.changed();
+  }
+
+  /** Upgrade the hull of the whole ship. */
+  setHull(tier: number) {
+    this.drop();
+    if (tier !== (this.ship.hull ?? 1)) this.commit(setHull(this.ship, tier));
     this.changed();
   }
 

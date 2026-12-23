@@ -5,6 +5,8 @@ export interface Ship {
   tiles: { position: Position; states?: string[] }[];
   components: PlacedComponent[];
   upgrades: Upgrade[];
+  /** Tier of the hull, 1 when it was never upgraded. */
+  hull?: number;
 }
 
 /** A wall or a door, on a side of a tile. */

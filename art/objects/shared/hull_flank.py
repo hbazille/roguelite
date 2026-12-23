@@ -1,11 +1,15 @@
-"""The flank of the plain hull: the same straight piece, with a thick armored plate bolted on it, cut at the corners, with a wide wine red band in the middle."""
+"""The flank of the plain hull: the same straight piece, with a thick armored plate bolted on it, cut at the corners, with a wide wine red band in the middle.
+T1: Dark steel.
+T2: Silver.
+T3: Gold.
+T4: Obsidian, with an edge of pale starlight."""
 from kit.shapes import *
 
-PIXELS = (128, 112)
-TIERS = (1,)
+PIXELS = (128, 72)
 
 
+@hull_paint
 def draw(tier):
-    slab = lambda k: polygon([(12 + k, 23), (21 + k, 13 + k), (107 - k, 13 + k), (116 - k, 23), (116 - k, 30), (107 - k, 38 - k), (21 + k, 38 - k), (12 + k, 30)])
-    s = hull_side() + path(slab(0), HULL[2], OUT * .85) + path(slab(3), HULL[0], 0, "none") + path("M44 13H84V38H44Z", HULL[3], IN)
-    return s + "".join(circle(x, 25.5, 3, HULL[6], 1.4) for x in (27, 101)) + path("M58 25.500H70", w=3, stroke=HULL[0])
+    slab = lambda k: polygon([(14 + k, 16), (21 + k, 10 + k), (107 - k, 10 + k), (114 - k, 16), (114 - k, 20), (107 - k, 26 - k), (21 + k, 26 - k), (14 + k, 20)])
+    s = hull_side() + path(slab(0), HULL[2], OUT * .85) + path(slab(2.5), HULL[0], 0, "none") + path("M44 10H84V26H44Z", HULL[3], IN)
+    return s + "".join(circle(x, 18, 2.6, HULL[6], 1.3) for x in (27, 101)) + path("M58 18H70", w=2.6, stroke=HULL[0])

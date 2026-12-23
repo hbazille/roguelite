@@ -30,7 +30,7 @@ from kit.shapes import FAMILY, PARTS, TEXTURES, places  # noqa: E402
 OUTPUT = HERE / "output"
 TILE, MARGIN = 128, 16
 FAMILIES = {"weapon": "Weapons", "power": "Power", "shield": "Shield", "thruster": "Thrusters", "life": "Life support", "nerve": "Command and technical",
-            "storage": "Storage", "hull": "Hull", "shared": "Shared elements"}
+            "storage": "Storage", "shared": "Shared elements"}
 BROWSERS = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
@@ -41,8 +41,8 @@ PAGE = 2200   # width of the sheets used for rendering
 AREA = 4_000_000  # drawings on one sheet, in px: a browser cuts an image taller than 16384 px, zoom included
 
 
-# Pieces that lie along the edge of the ship can be 4 tiles wide; the others hold in 3x3.
-LONG = {"thruster_engine", "hull_reinforcement"}
+# Engines lie along the edge of the ship and can be 4 tiles wide; the others hold in 3x3.
+LONG = {"thruster_engine"}
 
 
 class Drawing:
@@ -93,10 +93,6 @@ def load():
 def check_composition(d, tier):
     """Refuse absurd shapes: tiles apart from each other, a gun or a nozzle that does not have free space in front of it."""
     ship, space, wrong = set(d.inside[tier]), set(d.cells[tier]) - set(d.inside[tier]), lambda why: SystemExit(f"{d.name} T{tier}: {why}")
-    if d.family == "hull":
-        if ship or len({y for _, y in space}) != 1:
-            raise wrong("a reinforcement is a straight line, all in space: it is fixed outside, on the hull")
-        return
     seen, todo = set(), [min(ship)]
     while todo:
         x, y = todo.pop()
@@ -135,7 +131,7 @@ def check_fairness(drawings):
                 wide = 4 if component in LONG else 3
                 if len(d.shape[tier]) > 3 or max(len(line) for line in d.shape[tier]) > wide or len({len(line) for line in d.shape[tier]}) > 1:
                     raise SystemExit(f"{d.name} T{tier}: a shape is a rectangle of {wide}x3 tiles at most")
-                if tier > 1 and len(d.inside[tier] or d.cells[tier]) <= len(d.inside[tier - 1] or d.cells[tier - 1]):
+                if tier > 1 and len(d.inside[tier]) <= len(d.inside[tier - 1]):
                     raise SystemExit(f"{d.name}: T{tier} must take more tiles than T{tier - 1}")
             # Small shapes can be the same: there is only one shape of 1 or 2 tiles. The largest ones must all differ, even rotated.
             turns, rows = [], d.shape[4]
@@ -298,8 +294,8 @@ def make_images(drawings):
 
 
 def check_motion(drawings, parts):
-    """Every machine has something that moves, in each tier. Storages only fill, and reinforcements are plain armor."""
-    still = [d.file(tier) for d in drawings if d.shape and d.family not in ("storage", "hull") for tier in d.tiers if not any("animation" in p for p in parts[d.file(tier)])]
+    """Every machine has something that moves, in each tier. Storages only fill."""
+    still = [d.file(tier) for d in drawings if d.shape and d.family != "storage" for tier in d.tiers if not any("animation" in p for p in parts[d.file(tier)])]
     if still:
         raise SystemExit("Nothing moves on: " + ", ".join(still))
 

@@ -10,16 +10,33 @@
   ],
   "components": [
     { "id": "nerve_bridge_v1_t1", "position": [14, 5], "rotation": 0 },
+    { "id": "power_reactor_v2_t1", "position": [12, 8], "rotation": 0 },
+    { "id": "life_oxygen_v1_t1", "position": [15, 8], "rotation": 0 },
     { "id": "weapon_laser_v1_t1", "position": [16, 8], "rotation": 0 },
-    { "id": "power_reactor_v2_t1", "position": [13, 8], "rotation": 0 },
-    { "id": "power_battery_v1_t1", "position": [15, 8], "rotation": 0 },
-    { "id": "life_oxygen_v1_t1", "position": [14, 10], "rotation": 0 },
+    { "id": "power_battery_v1_t1", "position": [12, 10], "rotation": 0 },
     { "id": "thruster_engine_v1_t1", "position": [11, 10], "rotation": 0 },
     { "id": "thruster_engine_v1_t1", "position": [17, 10], "rotation": 0 }
   ],
   "upgrades": [
+    { "type": "wall", "tier": 1, "position": [13, 7], "side": "north" },
+    { "type": "door", "tier": 1, "position": [14, 7], "side": "north" },
+    { "type": "wall", "tier": 1, "position": [15, 7], "side": "north" },
     { "type": "wall", "tier": 1, "position": [13, 8], "side": "north" },
-    { "type": "door", "tier": 1, "position": [14, 8], "side": "north" },
-    { "type": "wall", "tier": 1, "position": [15, 8], "side": "north" }
-  ]
+    { "type": "wall", "tier": 1, "position": [15, 8], "side": "north" },
+    { "type": "wall", "tier": 1, "position": [14, 8], "side": "west" },
+    { "type": "door", "tier": 1, "position": [14, 9], "side": "west" },
+    { "type": "wall", "tier": 1, "position": [15, 8], "side": "west" },
+    { "type": "door", "tier": 1, "position": [15, 9], "side": "west" },
+    { "type": "wall", "tier": 1, "position": [12, 9], "side": "west" },
+    { "type": "wall", "tier": 1, "position": [12, 10], "side": "north" },
+    { "type": "wall", "tier": 1, "position": [13, 10], "side": "north" },
+    { "type": "door", "tier": 1, "position": [13, 10], "side": "west" },
+    { "type": "wall", "tier": 1, "position": [16, 9], "side": "north" },
+    { "type": "door", "tier": 1, "position": [16, 9], "side": "west" },
+    { "type": "wall", "tier": 1, "position": [15, 10], "side": "north" },
+    { "type": "wall", "tier": 1, "position": [16, 10], "side": "north" },
+    { "type": "wall", "tier": 1, "position": [17, 10], "side": "north" },
+    { "type": "door", "tier": 1, "position": [16, 10], "side": "west" }
+  ],
+  "hull": 1
 }

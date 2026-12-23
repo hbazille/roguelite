@@ -60,6 +60,7 @@
 .parts-panel { display: flex; flex-direction: column; gap: 12px; }
 .shipyard .parts-panel { position: absolute; top: 84px; left: 14px; bottom: 14px; width: 316px; }
 .parts-panel header { display: flex; align-items: center; justify-content: space-between; }
+.parts-panel footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 2px solid #FFFFFF14; }
 .parts-panel h2 { font-size: 19px; }
 .families { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .shipyard .family { min-height: 38px; padding: 4px 8px 4px 10px; border: 0; border-left: 5px solid var(--family); border-radius: 4px 8px 8px 4px; background: #FFFFFF0D; color: var(--soft); font-size: 14px; font-weight: 600; line-height: 1.1; text-align: left; }

@@ -1,6 +1,6 @@
 import { Container, Sprite } from "pixi.js";
 import { type GameObject, type MachineState, type Objects, objectOf } from "../../sim/objects";
-import { type HullPiece, hullOf, type PlacedComponent, type Position, type Rotation, type Ship, type Side } from "../../sim/ship";
+import { type HullPiece, hullOf, type PlacedComponent, type Position, postsOf, type Rotation, type Ship, type Side } from "../../sim/ship";
 import { loadImages, ObjectView, texture, TILE } from "../objects";
 
 /** Middle of each side of a tile, in tiles, and how to turn what is placed there. */
@@ -14,13 +14,15 @@ export const SIDES: Record<Side, { x: number; y: number; angle: number }> = {
 /** Load what a ship needs, then draw it. */
 export async function openShip(ship: Ship, objects: Objects) {
   const hull = hullOf(ship, objects);
-  const ids = new Set(["floor", ...hull.map((p) => p.id), ...ship.components.map((c) => c.id), ...ship.upgrades.map(upgradeId), ...ship.tiles.flatMap((t) => t.states ?? [])]);
+  const ids = new Set(["floor", ...hull.map((p) => p.id), ...ship.components.map((c) => c.id), ...ship.upgrades.map(upgradeId), ...postsOf(ship).map(postId), ...ship.tiles.flatMap((t) => t.states ?? [])]);
   await loadImages([...ids].map((id) => objectOf(objects, id)));
   return new ShipView(ship, hull, objects);
 }
 
 /** The image of a wall or a door. */
 export const upgradeId = ({ type, open, tier }: Ship["upgrades"][number]) => `${type}${open ? "_open" : ""}_t${tier}`;
+
+const postId = ({ tier }: { tier: number }) => `wall_post_t${tier}`;
 
 /** A whole ship: floor, hull, components, walls and doors, damage, from bottom to top. One tile is 128 px. */
 export class ShipView extends Container {
@@ -43,6 +45,7 @@ export class ShipView extends Container {
       const { x, y, angle } = SIDES[upgrade.side], [left, top] = upgrade.position;
       centered(upgradeId(upgrade), left + x, top + y, angle);
     }
+    for (const post of postsOf(ship)) centered(postId(post), ...post.position, 0);
     for (const { position: [x, y], states = [] } of ship.tiles) for (const state of states) {
       const view = new ObjectView(objectOf(objects, state));
       view.position.set(x * TILE, y * TILE);

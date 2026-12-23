@@ -35,7 +35,8 @@ export const ship: Screen = async (root) => {
 /** A ship from its text. Nothing when it is not one, or when it uses an object that no longer exists. */
 function read(text: string | null, objects: Objects): Ship | undefined {
   try {
-    const { tiles, components, upgrades } = JSON.parse(text ?? "") as Ship, found = { tiles, components, upgrades };
+    const { tiles, components, upgrades, hull = 1 } = JSON.parse(text ?? "") as Ship, found = { tiles, components, upgrades, hull };
+    if (![1, 2, 3, 4].includes(hull)) return undefined;
     upgrades.forEach((u) => objectOf(objects, `${u.type}_t${u.tier}`));
     problems(found, objects); // reads everything
     return found;

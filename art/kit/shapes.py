@@ -5,6 +5,7 @@ what each tier looks like.
 """
 import colorsys
 import random
+import re
 import zlib
 from math import ceil, cos, pi, sin
 
@@ -191,28 +192,73 @@ def heart(shape):
 
 # The plain hull: bright edge, plate, shadow, stripe, then dark, middle and light iron.
 HULL = ("#C9C0D6", "#625A75", "#443D55", "#9C3F52", "#231F2E", "#4A4358", "#A39BB0")
-DEEP = 48  # how far the hull goes in space. All the pieces share this outer line, and the 45 degree ones continue each other.
-HULL_BANDS = ((DEEP, HULL[2]), (44, HULL[0]), (39, HULL[1]), (15, HULL[3]), (8, HULL[1]))  # distance to the side of the tile, color up to there
-HULL_LINES = ((DEEP, OUT), (15, IN), (8, IN))
+DEEP = 28  # how far the hull goes in space. All the pieces share this outer line, and the 45 degree ones continue each other.
+HULL_BANDS = ((DEEP, HULL[2]), (25, HULL[0]), (21.5, HULL[1]), (8.5, HULL[3]), (4.5, HULL[1]))  # distance to the side of the tile, color up to there
+HULL_LINES = ((DEEP, OUT), (8.5, IN), (4.5, IN))
 
 
 def hull_seam(x, y, turn=0):
     """The joint between two plates, with its rivets. (x, y) is on the side of the tile, the outside is at the top."""
-    s = path(f"M0 {1 - DEEP}V-1", w=IN) + path("M2.6 -43V-17", w=1.8, stroke=HULL[0])
-    return group(s + "".join(circle(a, b, 2.3, HULL[2], 1.4) for a in (-8, 9) for b in (-34, -22)), x, y, turn)
+    s = path(f"M0 {1 - DEEP}V-1", w=IN) + path("M2.4 -24V-10", w=1.6, stroke=HULL[0])
+    return group(s + "".join(circle(a, -15, 2.2, HULL[2], 1.3) for a in (-7, 8.5)), x, y, turn)
 
 
 def hull_side():
-    """A straight piece of plain hull, 128x112, centered on the side of its tile."""
-    s = "".join(rect(-4, 56 - d, 136, d, 0, color, 0) for d, color in HULL_BANDS) + rect(-4, 56, 136, 9, 0, HULL[5], 0)
-    s += "".join(path(f"M-4 {56 - d}H132", w=w) for d, w in HULL_LINES + ((0, OUT), (-9, OUT * .85)))
-    return s + hull_seam(0, 56) + hull_seam(128, 56)
+    """A straight piece of plain hull, 128x72, centered on the side of its tile."""
+    s = "".join(rect(-4, 36 - d, 136, d, 0, color, 0) for d, color in HULL_BANDS) + rect(-4, 36, 136, 9, 0, HULL[5], 0)
+    s += "".join(path(f"M-4 {36 - d}H132", w=w) for d, w in HULL_LINES + ((0, OUT), (-9, OUT * .85)))
+    return s + hull_seam(0, 36) + hull_seam(128, 36)
 
 
 def hull_layers(edge, base):
     """Hull of any outline: `edge(d)` gives the points of the line at a distance d from the ship, `base` closes them on the ship side."""
     s = "".join(path(polygon(edge(d) + base), color, 0, "none") for d, color in HULL_BANDS)
     return s + "".join(path("M" + "L".join(f"{n(x)} {n(y)}" for x, y in edge(d)), w=w) for d, w in HULL_LINES)
+
+
+def hull_hollow(bay=True):
+    """The hollow of a step, filled at 45 degrees: 176x176, the tile starts at 24, 24, with the ship on the left and below. `bay`: with its dark bay and rivets."""
+    a, b = 24, 152
+    c = hull_layers(lambda d: [(a + d - 20, a - 20), (b + 20, b - d + 20)], [(a - 20, b + 20)])
+    c += rect(a - 9, a, 9, 137, 0, HULL[5], 0) + rect(a - 9, b, 137, 9, 0, HULL[5], 0)  # iron frame, over the floor
+    c += path(f"M{a + 5} {a + 14}V{b - 5}H{b - 14}", w=3, stroke=HULL[0])
+    if bay:
+        c += path(polygon([(a + 17, a + 50), (b - 50, b - 17), (a + 17, b - 17)]), HULL[4], OUT * .85)
+        c += "".join(path(f"M{a + 23} {b - 24 - v}H{a + 23 + 44 - v}", w=5.5, stroke=HULL[5]) for v in (0, 12, 24))
+        c += "".join(circle(x, y, 3, HULL[2], 1.4) for x, y in ((a + 13, a + 34), (b - 34, b - 13), (a + 68, b - 60)))
+    c += path(f"M{a} {a - 9}V{b}H{b + 9}", w=OUT) + path(f"M{a - 9} {a - 9}V{b + 9}H{b + 9}", w=OUT * .85)
+    return f'<clipPath id="tile"><rect x="15" y="22" width="139" height="139"/></clipPath><g clip-path="url(#tile)">{c}{hull_seam(a, a, 90)}{hull_seam(b, b)}</g>' + hull_post(a, b)
+
+
+def hull_trench(bottom, left, right):
+    """A straight channel cut in the hull for a gun, 72 px wide, open on the outside: whatever is shot goes straight out. The gun points to the top.
+    `bottom`: y on the ship side; `left`, `right`: (x, y) of the two sides at the outside, on the edge of the hull. The hull ends there with the same bright edge as everywhere.
+    Between them, a dark lower deck with two guide rails."""
+    (a, p), (b, q) = left, right
+    at = lambda x: p + (q - p) / (b - a) * (x - a)  # edge of the hull
+    strip = lambda x, w, color: path(polygon([(x, bottom), (x, at(x)), (x + w, at(x + w)), (x + w, bottom)]), color, 0, "none")
+    s = strip(a, b - a, "#393346") + strip(a, 9, "#1C1826") + strip(b - 9, 9, "#1C1826") + path(f"M{a} {p}L{b} {q}", w=OUT)
+    s += "".join(path(f"M{x} {n(at(x) + 6)}V{bottom}", w=5) + path(f"M{x} {n(at(x) + 6)}V{bottom}", w=2.6, stroke=HULL[6]) for x in (a + 24, b - 24))
+    s += strip(a - 3, 3, HULL[2]) + strip(a - 6.5, 3.5, HULL[0]) + strip(b, 3, HULL[2]) + strip(b + 3, 3.5, HULL[0])
+    return s + path(f"M{a} {p}V{bottom}M{b} {q}V{bottom}", w=OUT)
+
+
+# The hull is drawn once, in the colors of tier 1. A better hull only changes color: same order as HULL, then deck and shadow of the channel of a gun.
+HULL_TIERS = {
+    2: ("#FFFFFF", "#AEB9CC", "#7683A0", "#9C3F52", "#2A303E", "#5A6579", "#E6ECF6", "#49536A", "#2A303E"),  # silver
+    3: ("#FFF8D2", "#E0A32E", "#A8701A", "#9C3F52", "#3A1F10", "#875326", "#FFDC6E", "#6B4220", "#42220F"),  # gold
+    4: ("#DCD0FF", "#382F52", "#1E1930", "#6A6490", "#0C0A12", "#3A3250", "#BDB4E6", "#1D1829", "#0C0A12"),  # obsidian, pale starlight
+}
+
+
+def hull_paint(draw):
+    """For a piece of the hull: draws it in the colors of its tier."""
+    def painted(tier):
+        s = draw(tier)
+        for old, new in zip(HULL + ("#393346", "#1C1826"), HULL_TIERS.get(tier, ())):
+            s = s.replace(old, "@" + new[1:])
+        return re.sub("@(?=[0-9A-F]{6})", "#", s)
+    return painted
 
 
 def hull_post(x, y):
@@ -530,11 +576,11 @@ class Kit:
         return group(s, x, y, turn)
 
     def door_posts(self, lamp):
-        """The two solid posts of a door, 128 x 32, with a lamp each."""
-        s = ""
-        for x in (1.7, 104.3):
-            s += rect(x, 2, 22, 28, 4, self.M1, OUT) + rect(x + 4, 5.5, 14, 6, 2, self.M3, 0)
-            s += self.lamp(x + 11, 18, 5, lamp)
+        """The two solid posts of a door, 128 x 32, with a lamp each. The 20 px at each end go under the pillars of the walls."""
+        s = rect(1.7, 5, 24, 22, 3, self.M1, OUT) + rect(102.3, 5, 24, 22, 3, self.M1, OUT)
+        for x in (19, 90):
+            s += rect(x, 2, 19, 28, 4, self.M1, OUT) + rect(x + 3.5, 5.5, 12, 5.5, 2, self.M3, 0)
+            s += self.lamp(x + 9.5, 18, 4.8, lamp)
         return s
 
     def wheel(self, x, y, r):
@@ -1006,15 +1052,6 @@ class Kit:
             # Each one sways in its own time.
             s += separate("plant", a, b, 2 * r + 4, 2 * r + 4, plant, i * 25, phase=round((i * .37 + (x + y) / 500) % 1, 2))
         return group(s, x, y)
-
-    def slab(self, x, y, wide):
-        """One long straight armored slab along the front of a line of tiles, centered on x, y."""
-        a, t, d = wide / 2, -46, {1: 18, 2: 21, 3: 25, 4: 25}[self.tier]
-        count = round(wide / 32)
-        at = [(i + .5) * wide / count - a for i in range(count)]
-        s = path(polygon([(-a + 7, t), (a - 7, t), (a, t + 7), (a, t + d), (-a, t + d), (-a, t + 7)]), self.M1, OUT) + rect(-a + 4, t + 5, wide - 8, d - 11, 3, self.M2, 0)
-        s += path(f"M{n(9-a)} {t+4}H{n(a-9)}", w=2.4, stroke=self.M4 if self.tier < 4 else self.M3) + (path(f"M{n(-a)} {n(t+d*.66)}H{n(a)}", w=2) if self.tier == 3 else "")
-        return group(s + (self.constellation([(v, t + d / 2 + (4 if k % 2 else -4)) for k, v in enumerate(at)], 6) if self.tier == 4 else self.bolts([(v, t + d * (.36 if self.tier == 3 else .5)) for v in at], 4)), x, y)
 
     # Storage places for large items, with the outline of the item, so that an empty rack is recognizable.
 

@@ -42,7 +42,7 @@ To come, with the first need: `src/audio/` for sounds, started by the same trigg
 | | Objects | Ship |
 |---|---|---|
 | Question | How is a machine put together from its images? | How is a ship built from tiles and machines? |
-| Rules | `sim/objects/`: `catalog` (what an object is made of), `machine` (which parts are visible), `motion` (how they move) | `sim/ship/`: `ship` (the save file, tiles taken by a component), `rules` (what is allowed), `build` (add and remove, each gives a new ship), `hull` (the plain hull), `effect` (effect tiles) |
+| Rules | `sim/objects/`: `catalog` (what an object is made of), `machine` (which parts are visible), `motion` (how they move) | `sim/ship/`: `ship` (the save file, tiles taken by a component), `rules` (what is allowed), `build` (add and remove, each gives a new ship), `hull` (the plain hull), `posts` (pillars of the walls), `effect` (effect tiles) |
 | Drawing | `view/objects/`: `images` (loading), `objectView`, `tiles` (sizes) | `view/ship/`: `shipView` |
 | To use it | `await loadImages(objects)`, `new ObjectView(object)`, then `update(state, seconds)` at each frame | `problems(ship, objects)`, `await openShip(ship, objects)`, then `update(stateOf, seconds)` |
 

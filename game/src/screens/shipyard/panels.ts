@@ -24,20 +24,21 @@ function action(image: Icon, label: string, key: string, run: () => void, classN
 }
 
 /** T1 to T4, each in its metal. */
-function tierPicker(editor: Editor) {
-  const buttons = TIERS.map((tier) => el("button", { className: `tier t${tier}`, title: `Tier ${tier} (${tier})`, onclick: () => editor.setTier(tier) }, `T${tier}`));
-  return { root: el("div", { className: "tiers" }, ...buttons), update: () => buttons.forEach((b, i) => press(b, editor.tier === i + 1)) };
+function tierPicker(label: (tier: number) => string, now: () => number, pick: (tier: number) => void) {
+  const buttons = TIERS.map((tier) => el("button", { className: `tier t${tier}`, title: label(tier), onclick: () => pick(tier) }, `T${tier}`));
+  return { root: el("div", { className: "tiers" }, ...buttons), update: () => buttons.forEach((b, i) => press(b, now() === i + 1)) };
 }
+const partTier = (editor: Editor) => tierPicker((tier) => `Tier ${tier} (${tier})`, () => editor.tier, (tier) => editor.setTier(tier));
 
 /** Bottom of the screen: the tools, and what the keys do now. */
 export function dock(editor: Editor) {
   const buttons = TOOLS.map(({ id, name, key }) => el("button", { className: `tool ${id}`, title: `${name} (${key})`, onclick: () => editor.setTool(id) }, icon(id as Icon), el("span", {}, name), el("kbd", {}, key)));
-  const tiers = tierPicker(editor), hint = el("div", { className: "hint" });
+  const tiers = partTier(editor), hint = el("div", { className: "hint" });
   const extra = el("div", { className: "plate extra" }, tiers.root);
   const root = el("div", { className: "dock" }, hint, extra, el("div", { className: "plate tools" }, ...buttons));
   const say = (): [string, string][] => {
     const { held, tool, selected } = editor;
-    if (held) return [["Click", "place"], ...(held.from ? [] : [["Shift", "place several"]] as [string, string][]), ...(editor.canTurn(held) ? [["R", "turn"]] as [string, string][] : []), ["Esc", held.from ? "put back" : "drop"]];
+    if (held) return [["Click", held.last ? "place another" : "place"], ...(editor.canTurn(held) ? [["R", "turn"]] as [string, string][] : []), ["Esc", held.from ? "put back" : "done"]];
     if (tool === "floor") return [["Drag", "add floor"], ["Right drag", "move the view"], ["Esc", "done"]];
     if (tool === "wall" || tool === "door") return [["Drag", `add ${tool}s in a line`], ["1–4", "tier"], ["Esc", "done"]];
     if (tool === "erase") return [["Drag", "erase the same kind"], ["Esc", "done"]];
@@ -68,8 +69,10 @@ export function partsPanel(editor: Editor, parts: GameObject[], colors: Record<s
     return { id, button };
   });
   const names = components.map((id) => ({ id, family: kindOf(id).family, button: el("button", { className: "kind", onclick: () => show(id) }, kindOf(id).name) }));
-  const tiers = tierPicker(editor), kinds = el("div", { className: "kinds" }, ...names.map((k) => k.button)), cards = el("div", { className: "cards" });
-  const root = el("aside", { className: "plate parts-panel" }, el("header", {}, el("h2", {}, "Parts"), tiers.root), el("nav", { className: "families" }, ...families.map((f) => f.button)), kinds, cards);
+  const hull = tierPicker((tier) => `Hull of tier ${tier}`, () => editor.ship.hull ?? 1, (tier) => editor.setHull(tier));
+  const tiers = partTier(editor), kinds = el("div", { className: "kinds" }, ...names.map((k) => k.button)), cards = el("div", { className: "cards" });
+  const root = el("aside", { className: "plate parts-panel" }, el("header", {}, el("h2", {}, "Parts"), tiers.root), el("nav", { className: "families" }, ...families.map((f) => f.button)), kinds, cards,
+    el("footer", {}, el("h2", {}, "Hull"), hull.root));
   const offer = (name: string) => parts.filter((p) => p.component === name && p.tier === editor.tier);
 
   /** Hold the button and drag to the board, or click, then click on the board. */
@@ -125,6 +128,7 @@ export function partsPanel(editor: Editor, parts: GameObject[], colors: Record<s
 
   function update() {
     tiers.update();
+    hull.update();
     if (shown !== `${component} ${editor.tier}`) void drawCards();
     mark();
   }

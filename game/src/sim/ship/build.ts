@@ -21,6 +21,9 @@ export const removeComponent = (ship: Ship, component: PlacedComponent): Ship =>
 export const setUpgrade = (ship: Ship, upgrade: Upgrade): Ship => ({ ...ship, upgrades: [...ship.upgrades.filter((u) => edgeKey(u) !== edgeKey(upgrade)), upgrade] });
 export const removeUpgrade = (ship: Ship, upgrade: Upgrade): Ship => ({ ...ship, upgrades: ship.upgrades.filter((u) => u !== upgrade) });
 
+/** A better hull, all around the ship. */
+export const setHull = (ship: Ship, hull: number): Ship => ({ ...ship, hull });
+
 export const hasTile = (ship: Ship, [x, y]: Position) => ship.tiles.some((t) => t.position[0] === x && t.position[1] === y);
 export const upgradeAt = (ship: Ship, edge: Edge) => ship.upgrades.find((u) => edgeKey(u) === edgeKey(edge));
 export const componentAt = (ship: Ship, objects: Objects, [x, y]: Position) =>
