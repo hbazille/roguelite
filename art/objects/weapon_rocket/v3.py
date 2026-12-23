@@ -1,40 +1,31 @@
-"""A missile battery seen from above, on a block of four tiles, with its loader behind on the left. Launch tubes stand side by side,
-longer in the middle and shorter at the sides, so that the red noses of the missiles draw an arrowhead pointing up. A thick red
-armored chevron with a metal edge holds the tubes. Behind, one tile long, an automatic loader: an armored
-feed with a hatch and a round red glass, the only part in the ship.
-T1: Two missiles in the middle, the side tubes are closed by plates, a repair plate.
-T2: Four missiles.
-T3: Five missiles, golden collars, a gauge on the loader.
-T4: Three large obsidian missiles with a star, constellations on the chevron, a captured star in the loader."""
+"""A heavy missile mortar seen from straight above. A massive red armored casing with a thick metal edge stands in the ship. A wide
+red launch tube with metal bands points up; only its mouth sticks out in space. The top of the tube is cut away at the front, in a metal lip shaped like an arch: one
+looks down into a big black bore. The tube comes out of a red armored breech with a solid metal cap. On its right, a large recoil spring in the metal of the tier, held between two
+red armored blocks. No missile is visible: they wait in the storages.
+It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
+Painted red, with edges, lip, bands, spring and bolts in the metal of the tier.
+T1: A short tube with a narrow bore, a short spring, a repair plate.
+T2: A wider tube, a spring two tiles long.
+T3: A very wide tube, one tile longer, and a very long spring.
+T4: A colossal tube with the widest bore, a huge pale starlight spring, a radiator with metal fins. Stars inlaid on the tube and on the cap."""
 from kit.shapes import *
 
-SHAPE = ["OO", "OO", "X."]
+# B: breech, G: tube, S: spring, F: radiator
+SHAPE = {
+    1: ["O.", "BS"],
+    2: ["O.", "BS", ".S"],
+    3: ["O.", "GS", "BS"],
+    4: ["O..", "GSF", "BS."],
+}
 
 
 def draw(tier):
-    k = Kit(tier)
-    dark, red, light = k.paint("weapon")
-    # Loader.
-    s = k.beam(12, 200, 13, 136) + k.beam(71, 200, 13, 136)
-    s += path("M20 228H76L88 248V322L76 346H20L8 322V248Z", k.M1, OUT) + path("M24 234H72L81 250V320L72 339H24L15 320V250Z", k.M2, 0, "none")
-    s += k.bottled_star(48, 278, 17 + tier, "weapon", 6) + (k.gauge(48, 322, 12, 40) if tier == 3 else "".join(rect(30, y, 36, 5, 2, k.M0, 1.3) for y in (314, 324)))
-    # Tubes and missiles.
-    count, pitch = {1: (4, 53), 2: (4, 53), 3: (5, 43), 4: (3, 70)}[tier]
-    w = pitch - 9
-    for i in range(count):
-        d = i - (count - 1) / 2
-        x, top = 112 + d * pitch, 3 + abs(d) * {4: 40, 5: 27, 3: 44}[count] - (20 if count == 4 else 0)
-        if tier == 1 and i in (0, 3):
-            s += rect(x - w / 2, top + 56, w, 214 - top - 56, 5, k.M1, OUT) + group(rect(-w * .55, -6, w * 1.1, 12, 2, k.wood[1], IN), x, top + 72, 12)
-            continue
-        s += k.rocket(x, top + 66, 132, w * .72)
-        s += rect(x - w / 2, top + 62, w, 214 - top - 62, 5, k.M1, OUT) + rect(x - w * .32, top + 68, w * .64, 200 - top - 62, 3, k.M2, 0) + rect(x - w * .24, top + 72, w * .14, 190 - top - 62, 2, k.M4 if tier < 4 else k.M3, 0)
-        s += rect(x - w / 2 - 2, top + 58, w + 4, 13, 4, k.K2, IN) + rect(x - w / 2 + 2, top + 61, w * .5, 3, 1, k.K3, 0)
-    # Chevron.
-    s += path("M112 118L218 176V206L206 218H18L6 206V176Z", k.M1, OUT) + path("M112 134L206 184V202L200 208H24L18 202V184Z", dark, IN) + path("M112 143L198 189V200H26V189Z", red, 0, "none")
-    s += path("M14 178L112 125L210 178", w=3, stroke=k.M4 if tier < 4 else k.M3) + k.bolts([(20, 194), (204, 194)], 3.6) + k.bottled_star(112, 178, 13 + tier, "weapon", 4)
-    if tier == 1:
-        s += k.patch(166, 188, 32, 20, 18)
+    k, shape = Kit(tier, "weapon"), SHAPE[tier]
+    s = k.chassis(shape) + "".join(k.radiator(x, y) for x, y in spots(shape, "F"))
+    s += "".join(k.spring(x, y, h + 4, 42 + tier * 4) for x, y, h, _ in runs(shape, "S"))
+    x, y = middle(shape, "B")
+    s += k.launcher(x, {1: 46, 2: 28, 3: 12, 4: 3}[tier], y - 14, {1: 48, 2: 60, 3: 74, 4: 86}[tier], {1: 1, 2: 1, 3: 3, 4: 2}[tier])
+    s += k.hull(x, y + 2, 82, 74) + k.hub(x, y + 6, 18 + tier)
     if tier == 4:
-        s += k.constellation([(46, 194), (62, 184), (78, 194)], 5) + k.constellation([(146, 194), (162, 184), (178, 194)], 5)
-    return s
+        s += k.constellation([(x - 16, 116), (x + 10, 130), (x - 8, 160), (x + 14, 184)], 8)
+    return s + (k.patch(x + 30, y + 30, 30, 20, -12) if tier == 1 else "")

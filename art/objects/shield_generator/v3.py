@@ -1,31 +1,33 @@
-"""A bow shield, curved like an arch and open toward the back, made to stand around a room or a corridor.
-A thick arched pipe carries Tesla coils topped by cyan balls. At the top of the arch, a cyan glass
-dome in a bolted collar.
-T1: Two coils at the feet, two empty sockets on the shoulders.
-T2: Four coils.
-T3: Four large coils, a second inner pipe, cyan lamps along the arch.
-T4: Star balls on an arch of obsidian, joined by a thread of light."""
+"""A wall of shield cells seen from above, like a piece of honeycomb. One heavy blue casing with a metal edge carries one big hexagon per tile: a thick
+blue frame with a metal edge around dark glass. One of them holds a round glass, the heart of the machine. It has one charge per tier, and gains one tile per tier. 
+Separate parts: the cyan light of each hexagon, one charge each, and of the round heart, which is on as soon as there is one charge.
+Painted blue, with trims, bolts and coils in the metal of the tier.
+T1: The heart and one hexagon, a repair plate.
+T2: Two hexagons, in an angle.
+T3: Three hexagons, with a second hexagon in their light.
+T4: Four hexagons in an arch around the heart; the lights are captured stars."""
 from kit.shapes import *
 
-SHAPE = ["XXX", "X.X"]
+# G: heart, H: hexagon
+SHAPE = {
+    1: ["HG"],
+    2: ["HG", "H."],
+    3: ["HGH", "H.."],
+    4: ["HGH", "H.H"],
+}
 
 
 def draw(tier):
-    k = Kit(tier)
+    k, shape = Kit(tier, "shield"), SHAPE[tier]
     dark, base, light = FAMILY["shield"]
-    arch = "M48 176V96Q48 48 96 48H256Q304 48 304 96V176"
-    s = k.pipe(arch, 26)
-    if tier == 3:
-        s += k.pipe("M72 176V104Q72 72 104 72H248Q280 72 280 104V176", 9, k.trim)
-        s += "".join(k.lamp(x, y, 5, base) for x, y in ((106, 40), (246, 40), (42, 110), (310, 110)))
-    if tier == 4:
-        s += path(arch, w=3.5, stroke=light) + "".join(star(x, y, 8) for x, y in ((48, 118), (304, 118), (112, 48), (240, 48)))
-    for i, (x, y) in enumerate(((48, 176), (304, 176), (50, 50), (302, 50))):
-        if tier == 4:
-            s += k.bottled_star(x, y, 33 if i < 2 else 27, "shield", 6)
-        elif tier == 1 and i > 1:
-            s += circle(x, y, 27, k.M1, OUT) + circle(x, y, 16, k.M0, IN) + k.bolts(around(x, y, 21.5, 6), 2.6)
-        else:
-            s += k.spiral(x, y, 36 + tier * 2 if i < 2 else 34 + tier * 2, 2 + tier, 15) + k.dome(x, y, 15, FAMILY["shield"])
-    s += k.ring(176, 48, 44, 14, 3, 5) + k.bottled_star(176, 48, 24 + tier * 1.5, "shield", 5)
-    return s + (k.patch(236, 52, 28, 20, 10) if tier == 1 else "")
+    s = k.chassis(shape)
+    hexagon = lambda x, y, r: polygon([p[:2] for p in around(x, y, r, 6, 30)])
+    for x, y in spots(shape, "H"):
+        s += path(hexagon(x, y, 47), k.K2, OUT) + path(hexagon(x, y, 41), k.M2, IN) + path(hexagon(x, y, 34), empty("shield"), IN * 1.3)
+        glow = path(hexagon(0, 0, 32), base, 0, "none") + path(hexagon(0, 0, 21), light, 0, "none") + (path(hexagon(0, 0, 26), "none", 2.4, "#FFFFFF") if tier == 3 else "")
+        glow += big_star(0, 0, 25) if tier == 4 else star(0, 0, 11 + tier * 2)
+        separate("charge", x, y, 66, 66, glow + path("M-24 -4L-14 -22H-2", w=4, stroke="#FFFFFF", extra='opacity=".85"'))
+        s += path(hexagon(x, y, 21), "none", 1.6, dark) + path(f"M{x-24} {y-4}L{x-14} {y-22}H{x-2}", w=4, stroke="#FFFFFF", extra='opacity=".5"')
+    x, y = middle(shape, "G")
+    s += k.ring(x, y, 40, 12, 2.6) + k.bottled_star(x, y, 22 + tier, "shield", 4, "dome")
+    return s + (k.patch(x + 28, y + 30, 28, 18, -30) if tier == 1 else "")

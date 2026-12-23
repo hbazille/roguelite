@@ -1,23 +1,28 @@
-"""A drone nest in the shape of a cross, held in space by its foot, so that drones can leave in every direction. Four round landing
-pads: one in the center, one at the top, one on the left and one on the right, joined by catwalks. At the bottom, a round control
-mast with a red glass dome, the only part in the ship. Each pad has a red rim, a white H and two clamps. Pads stay empty: the game
-draws the drones on them.
-T1: Only the top pad works, the others are closed by crossed planks.
-T2: Two pads work.
-T3: Three pads work, with runway lights, and a gear around the mast.
-T4: The four pads work, with a ring of stars around each one, and a captured star on the mast."""
+"""A drone carrier seen from above, with its hangars on both sides of the runway. One massive red armored casing with a thick metal edge stands in the
+ship. A launch runway with two metal rails and cream chevrons sticks out in space at the top, the only part outside. The bay has
+one hangar per drone to launch, each on its own tile: two closed armored red doors in a metal frame, with a warning strip. No drone is visible: the game shows them once they fly.
+It gains one hangar, and one tile, per tier. A solid machine: no light, no glass, nothing to fill.
+Painted red, with edges, rails, door frames and bolts in the metal of the tier.
+T1: One hangar on the left of the runway, a repair plate.
+T2: A hangar on each side.
+T3: A hangar on each side and one behind.
+T4: Two hangars on each side, the front ones along the runway, stars inlaid between them."""
 from kit.shapes import *
 
-SHAPE = [".O.", "OOO", ".X."]
-PADS = [(176, 48), (48, 176), (304, 176), (176, 176)]  # where drones are parked, one more per tier
+# R: runway, H: hangar
+SHAPE = {
+    1: [".O", "HR"],
+    2: [".O.", "HRH"],
+    3: [".O.", "HRH", ".H."],
+    4: ["HOH", "HRH"],
+}
 
 
 def draw(tier):
-    k = Kit(tier)
-    s = k.catwalk(48, 159, 256, 34) + k.catwalk(159, 48, 34, 256)
-    for i, (x, y) in enumerate(PADS):
-        s += k.pad(x, y, i < tier)
-    if tier == 3:
-        s += k.gear(176, 304, 47, 14, .3)
-    s += k.ring(176, 304, 40 if tier == 3 else 45, 12, 3) + k.bottled_star(176, 304, 20 + tier, "weapon", 5)
-    return s + (k.patch(200, 332, 24, 18, -30) if tier == 1 else "")
+    k, shape = Kit(tier, "weapon"), SHAPE[tier]
+    x, y = middle(shape, "R")
+    s = k.chassis(shape) + k.ramp(x, {1: 44, 2: 30, 3: 16, 4: 3}[tier], y + 38)
+    s += "".join(k.hangar(*p) for p in spots(shape, "H"))
+    for a, b, turn in joints(body(shape, "OR")):
+        s += star(a, b, 13) if tier == 4 else ""
+    return s + (k.patch(x + 30, y + 32, 30, 20, -14) if tier == 1 else "")

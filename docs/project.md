@@ -42,7 +42,7 @@ A 2D steampunk cartoon space roguelite in which you build your ship tile by tile
 
 ## 7. Ship and crew
 - The player buys identical white tiles to enlarge the ship. They serve as corridors and living space.
-- Weapons and technical components, in shapes of up to 3x3 tiles (cross, T, L...), are bought and placed on them. Each one exists in several geometries.
+- Weapons and technical components, in shapes of up to 3x3 tiles (cross, T, L...), are bought and placed on them. Each one exists in several geometries, and gets larger with its tier.
 - Only space and money limit construction. Any component fits next to any other.
 - Walls and doors (T1 to T4) separate areas, reinforcements protect the outside of the ship.
 - Tiles can be damaged, with possible states (breached, on fire, disconnected, contaminated) and random defects.
@@ -53,7 +53,7 @@ A 2D steampunk cartoon space roguelite in which you build your ship tile by tile
 Details: [tiles.md](tiles.md) for the ship, [weapons.md](weapons.md) for combat.
 
 ## 8. Art direction
-2D top-down view, for readability. **Steampunk and cartoon**: chunky machines running on bottled starlight, thick ink outlines, flat colors. The paint color gives the family of a component, the metal and the parts give its tier. Full rules in [tiles.md](tiles.md), section 5.
+2D top-down view, for readability. **Steampunk and cartoon**: chunky machines running on bottled starlight, thick ink outlines, flat colors. Massive machines in the spirit of Galaxy Trucker. The color of the body gives the family of a component, the metal of its trims and its parts give its tier. Full rules in [tiles.md](tiles.md), section 5.
 
 ## 9. Constraints
 - Small team, limited budget, AI-assisted development.

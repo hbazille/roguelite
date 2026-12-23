@@ -1,6 +1,6 @@
 """A small combat drone seen from above: red armored body, glowing red eye, short barrel pointing up,
 propellers at the end of crossed arms. Propellers are light, to stand out against space.
-T1: Three small propellers, the fourth arm is broken, a repair plate.
+T1: Four small propellers, a repair plate.
 T2: Four propellers.
 T3: Four golden propellers, two barrels.
 T4: No propellers: four small floating stars carry the red body, which has pale starlight fins."""
@@ -11,14 +11,12 @@ PIXELS = (64, 64)
 
 def draw(tier):
     k = Kit(tier)
-    dark, red, light = k.paint("weapon")
+    dark, red, _ = k.paint("weapon")
     arms = "M13 15L51 49M51 15L13 49"
     s = path(arms, w=9.5) + path(arms, w=6, stroke=k.M3 if tier == 4 else k.M2)
     for i, (x, y) in enumerate(((13, 15), (51, 15), (13, 49), (51, 49))):
         if tier == 4:
             s += circle(x, y, 11, FAMILY["shield"][1], OUT * .8) + circle(x, y, 8, FAMILY["shield"][2], 0) + big_star(x, y, 9.5)
-        elif tier == 1 and i == 3:
-            s += k.bolt(47, 45, 4)
         else:
             r = 10 if tier == 1 else 11
             s += circle(x, y, r, k.M3, OUT * .8) + circle(x, y, r - 2.8, "none", 1.2, k.M0)

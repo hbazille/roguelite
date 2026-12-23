@@ -1,37 +1,31 @@
-"""Four cargo crates locked together in two staggered rows, open, seen from above. Each one has blue painted
-plates, metal corners, and the edge of its lid visible at the top. 4 square storage slots in each
-crate, 16 in total. Metal bars lock the crates together.
-T1: Worn paint, a repair plate on two lids.
-T2: Clean paint, metal links and locks.
-T3: Golden straps across the lids, round combination locks.
-T4: Obsidian crates engraved with a constellation, a small captured star as a lock."""
+"""Cargo crates locked together, open, seen from above: one crate per tile. Each one has blue painted
+plates, metal corners, and a round lock in its middle. Metal links lock the crates together, and the floor shows between them. Four open slots on each tile. It gains one tile per tier: 4, 8, 12, then 16 slots. Separate part: a crate in each slot, for the item kept in it.
+T1: One crate. Worn paint, a repair plate.
+T2: Two crates. Clean paint, metal locks.
+T3: Three crates in an angle. Golden corners, round combination locks.
+T4: Four crates in two staggered rows. Obsidian crates, a small captured star as a lock."""
 from kit.shapes import *
 
-SHAPE = [".XX", "XX."]
-CRATES = [(128, 0), (256, 0), (0, 128), (128, 128)]
-SLOTS = [(x + a, y + b, 0) for x, y in CRATES for b in (36, 75) for a in (28, 68)]
-
-
-def crate(k, dark, base, light, patched):
-    s = rect(5, 2, 86, 14, 5, base, OUT) + path("M10 5.500H86", w=2, stroke=light)
-    s += rect(2.5, 12, 91, 81.5, 6, dark, OUT) + rect(6, 15.5, 84, 74.5, 3, base, 0) + path("M48 14V92", w=IN)
-    s += "".join(k.slot(a, b) for b in (36, 75) for a in (28, 68))
-    s += "".join(rect(x - 6, 5, 12, 12, 3, k.K2, IN) for x in ((24, 72) if k.tier < 3 else (18, 34, 62, 78)))
-    for x, y, a in ((1, 10.5, 0), (95, 10.5, 90), (95, 95, 180), (1, 95, 270)):
-        s += group(path("M2 2H17L2 17Z", k.K2, IN), x, y, a)
-    if k.tier == 1:
-        return s + (k.patch(48, 9, 26, 12, -5) if patched else "")
-    if k.tier == 4:
-        return s + k.bottled_star(48, 55.5, 6.5, "storage", 2.5) + k.constellation([(42, 11), (48, 7), (54, 11)], 3.4)
-    return s + (rect(40, 85, 16, 9, 3, k.K2, IN) if k.tier == 2 else circle(48, 55.5, 9, k.K2, IN) + circle(48, 55.5, 5, CREAM, 1.2) + path("M48 55.500V51.500", w=1.6))
+# S: four slots
+SHAPE = {
+    1: ["S"],
+    2: ["S", "S"],
+    3: [".S", "SS"],
+    4: [".SS", "SS."],
+}
+ITEM = "shared/crate"
+SLOTS = places(SHAPE, FOUR)
 
 
 def draw(tier):
-    k = Kit(tier)
+    k, shape = Kit(tier), SHAPE[tier]
     dark, base, light = k.paint("storage")
     if tier == 4:
         dark, base = k.M1, k.M2
-    s = ""
-    for d in ("M210 36H270", "M210 70H270", "M82 164H142", "M82 198H142", "M158 80V140", "M194 80V140"):
-        s += cable(d, k.K2, 6)
-    return s + "".join(group(crate(k, dark, base, light, i in (0, 3)), x, y) for i, (x, y) in enumerate(CRATES))
+    s = "".join(group("".join(rect(d - 6, -26, 12, 52, 4, k.K2, IN) + rect(d - 3, -20, 3, 40, 1.4, k.K3, 0) for d in (-22, 22)), x, y, turn) for x, y, turn in joints(shape))
+    for x, y in spots(shape, "S"):
+        s += rect(x - 45, y - 45, 90, 90, 8, dark, OUT) + rect(x - 41, y - 41, 82, 82, 5, base, 0) + path(f"M{x-34} {y-41}H{x+34}", w=2, stroke=light)
+        s += "".join(k.slot(x + a, y + b) for a, b in FOUR)
+        s += "".join(group(path("M-45 -45H-24L-45 -24Z", k.K2, IN), x, y, a) for a in (0, 90, 180, 270))
+        s += {1: k.bolt(x, y, 7), 2: k.bolt(x, y, 7), 3: circle(x, y, 9, k.K2, IN) + circle(x, y, 5, CREAM, 1.2) + path(f"M{x} {y}V{y-4}", w=1.6), 4: k.bottled_star(x, y, 7, "storage", 2.5)}[tier]
+    return s + (k.patch(48, 86, 28, 13, -5) if tier == 1 else "")

@@ -32,9 +32,10 @@ Read the relevant document before working on its subject.
 - All tiles are identical and white. Corridors and living spaces are plain tiles, with no dedicated image.
 - No matching puzzle between pieces. Only space and money limit construction.
 - Shop offers change at each jump. Nothing can be reserved.
-- Ordinary storage is generic: a slot holds any item. Only missiles and drones also have their own storage.
-- Each component exists in several geometries (`v1`, `v2`...), **all with the same number of tiles**, for fairness; only the shape differs. Each geometry has a fixed shape cut out of a square of 3x3 tiles at most (cross, T, L, U...). The free tiles of the square stay usable.
-- Weapons and engines have one tile inside the ship (the mount), the others in empty space. A reinforcement is drawn in its ship tile only; its `O` tile stays empty and forces it to face space. In `SHAPE`, `X` is a tile in the ship, `O` a tile in space, `.` a free tile.
+- Ordinary storage is generic: a slot holds any item. Only missiles and drones also have their own storage. Each tile holds 4 slots, 2 missiles or 1 drone, all open: 1 tile in T1, 4 in T4.
+- **A component gets larger with its tier: at least one more tile at each tier.** Never draw closed or unusable places in a low tier: make the object smaller.
+- Each component exists in several geometries (`v1`, `v2`...). **At the same tier, all have the same number of tiles**, slots and charges, for fairness; only the shape differs. A shape is cut out of a square of 3x3 tiles at most (cross, T, L, U...). The free tiles of the square stay usable.
+- Weapons and engines stand in the ship: only one `O` tile is in space, the tip of the weapon or the exhaust of the engine. The `O` tiles of a reinforcement stay empty and force it to face space. In `SHAPE`, `O` is a tile in space, `.` a free tile, any other letter a tile in the ship: the letter says which part is drawn on it.
 - Damage is local: each tile has its own integrity, with no global hull.
 
 ## Art rules
@@ -42,11 +43,15 @@ Read the relevant document before working on its subject.
 - Style: "Bottled Starlight", steampunk and cartoon. See `docs/tiles.md`, section 5.
 - Images are drawn as code by Claude, with `art/kit/`. No image generator.
 - **To change or add an object, use the `redraw` skill.** The prompt at the top of the object's file is the reference: update it first, then the drawing.
-- Draw real machines made of recognizable parts, never abstract symbols. Transparent background, no solid colored plate behind the object.
-- Color gives the family; metal gives the tier: copper (T1), silver (T2), gold (T3), obsidian with a captured star (T4, legendary). The metal of a tier never appears in another one.
+- Draw real machines made of recognizable parts, never abstract symbols. Transparent background.
+- Massive machines in the spirit of Galaxy Trucker, FTL, Space Haven and The Last Starship: a thick casing that follows the shape, with one big part that says what it does. No thin scattered parts, no row of identical circles.
+- Keep the balance: about 60% family paint, 25% tier metal (a continuous edge and one or two large parts), 15% glass and dark bays. See `docs/tiles.md`, section 5.
+- The body is painted in the color of the family (weapons red, power green, shields cyan, engines orange, life support pink, storage blue frame); the metal of the trims gives the tier: copper (T1), silver (T2), gold (T3), obsidian with a captured star (T4, legendary). The metal of a tier never appears in another one. Command machines are the exception: their body is in the metal of the tier, violet is only an accent (edge, screens, leather).
 - A geometry must make sense for its machine, in a combat spaceship seen from above: a telescope is long, a dome is round.
-- Guns and launchers end in a point toward the front, engines in a point toward the back (their mount can be wide). Weapons never look like storage.
-- Each object file draws its own four tiers, with different parts and not only another metal. No central processing of tiers.
+- Ion cannons and lasers end in a point toward the front. Missile launchers are lying tubes cut away at the front, always seen from straight above, with a black hole. Engines have a large exhaust toward the back.
+- Draw objects empty and still. What fills, empties or moves (charges, stored items, shield light, flames, sparks) is a separate image, made with `separate()` in the kit and linked in the JSON (`parts`). Machines that fill (batteries, shields, storages) also get one image per level (`stages`): one per charge, counted, never a percentage or an intensity. Reactors have no levels, only two images: off and on. File names: `v` version, `t` tier, `n` level, as in `power_battery_v1_t2_n3.png`. Weapons and engines have no charges and no stages: a weapon is a solid machine that must not suggest any (no cell, lit glass, gauge, slot, visible ammunition or drone). Life support has a permanent effect: drawn running, with no stages and no parts.
+- Each new tile holds a new part of the machine. The gun of a weapon also gets longer and thicker, but the number of guns stays the same: more damage, not more shots. Drone bays have one closed door per drone, 1 to 4. Walls and doors keep their size.
+- Each object file draws its own four tiers, with different parts and not only another metal.
 - Always look at the result before saying it is done.
 - Do not edit `art/output/` or `art/index.html` by hand: change `art/objects/` and build again. They are generated and ignored by git: never commit images.
 

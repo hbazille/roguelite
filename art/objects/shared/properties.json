@@ -9,5 +9,6 @@
   "shot_rocket": {"name": "Missile shot"},
   "impact_ion": {"name": "Ion impact"},
   "impact_explosion": {"name": "Explosion"},
-  "missile": {"name": "Missile"}
+  "missile": {"name": "Missile"},
+  "crate": {"name": "Stored item"}
 }

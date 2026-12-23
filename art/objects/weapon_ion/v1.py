@@ -1,44 +1,35 @@
-"""A Tesla cannon seen from above, pointing up like a spear. A cone of thick coils, wide at the bottom and narrow at the
-top, ends in a sharp cyan crystal crackling with electricity. It stands on a round swivel mount with a
-glowing cyan bulb. On both sides, red capacitor tanks on a cradle, shorter and shorter toward the outside, feed the gun
-with thick cables. Only the swivel mount is in the ship.
-T1: One capacitor per side, few coils, a repair plate on the mount.
-T2: Two capacitors per side, more coils.
-T3: Three capacitors per side, a double cone of coils.
-T4: No coils: two curved blades close in a pointed arch around a floating captured star. The capacitors are flat spiral coils."""
+"""A squat Tesla cannon seen from above, pointing up. A red armored casing with a thick metal edge stands in the
+ship. In front, a big bolted ring around a solid metal cap with a thin cyan ring; from it rises a fat corkscrew coil in the metal of the tier,
+narrower toward the top, that ends in a sharp cyan crystal between two metal prongs: only this tip sticks out in space. Next to it, big
+dynamos: red drums with metal ribs. It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill. Separate part: the sparks of the tip, when it fires.
+Painted red, with edges, bolts, ribs and coils in the metal of the tier.
+T1: A small, short coil, one dynamo, a repair plate.
+T2: A thicker coil between two dynamos.
+T3: A very wide coil, a dynamo two tiles long on the left, a short one on the right.
+T4: No coil: two huge curved obsidian blades close in a pointed arch around one solid cyan crystal, between two long dynamos with inlaid stars."""
 from kit.shapes import *
 
-SHAPE = [".O.", "OXO"]
+# B: ring and coil, D: dynamo
+SHAPE = {
+    1: [".O", "DB"],
+    2: [".O.", "DBD"],
+    3: ["DO.", "DBD"],
+    4: ["DOD", "DBD"],
+}
 
 
 def draw(tier):
-    k = Kit(tier)
-    dark, base, light = FAMILY["shield"]
-    s = k.beam(6, 158, 340, 13) + k.beam(6, 200, 340, 13)
-    for side in (-1, 1):
-        if tier == 4:
-            s += cable(f"M{176+side*128} 176Q{176+side*84} 146 {176+side*44} 172", k.K2, 6)
-            s += k.spiral(176 + side * 128, 178, 42, 4, 14) + k.bottled_star(176 + side * 128, 178, 12, "shield", 3)
-            continue
-        places = {1: ((104, 84),), 2: ((90, 88), (132, 68)), 3: ((82, 92), (116, 76), (150, 60))}[tier]
-        for d, h in places:
-            s += cable(f"M{176+side*d} {218-h}Q{176+side*(d-20)} {200-h} {176+side*44} 168", LEATHER, 4)
-        for d, h in places:
-            s += k.tank(176 + side * d, 219 - h / 2, {1: 38, 2: 35, 3: 29}[tier], h, k.paint("weapon"))
-    s += k.ring(176, 166, 55, 14, 3.4)
+    k, shape = Kit(tier, "weapon"), SHAPE[tier]
+    s = k.chassis(shape)
+    for x, y, h, turn in runs(shape, "D"):
+        s += k.drum(x, y, 60, h, 4 if h > 80 else 2, turn) + (k.constellation([(x - 10, y - 40), (x + 12, y - 14), (x - 8, y + 12), (x + 10, y + 38)], 7) if tier == 4 else "")
+    x, y = middle(shape, "B")
     if tier == 4:
-        s += circle(176, 66, 38, base, 0, extra='opacity=".3"')
+        s += crystal(x, 24, y - 34, 40, "shield")
         for side in (-1, 1):
-            d = f"M{176+side*16} 136C{176+side*66} 112 {176+side*42} 44 {176+side*3} 6"
-            s += path(d, w=16) + path(d, w=11, stroke=k.M2) + path(d, w=2.4, stroke=k.M3)
-        s += zigzag([(176, 118), (169, 108), (182, 102), (176, 92)], light, 3) + zigzag([(176, 18), (171, 28), (181, 32), (176, 42)], light, 2.6)
-        s += burst(176, 68, 27, 18, 8, base, OUT * .8) + big_star(176, 68, 24)
-        s += k.bottled_star(176, 168, 26, "shield", 6) + k.constellation([(136, 184), (142, 158), (132, 146)], 4) + k.constellation([(216, 184), (210, 158), (220, 146)], 4)
-        return s
-    s += k.barrel(176, 3, 140, 15, 34, 0, 0, "shield") + k.cone_coil(176, {1: 84, 2: 48, 3: 44}[tier], 134, {1: 40, 2: 34, 3: 34}[tier], {1: 56, 2: 62, 3: 70}[tier], {1: 5, 2: 8, 3: 8}[tier])
-    if tier == 3:
-        s += rect(147, 84, 58, 10, 4, k.K2, IN) + rect(152, 86.5, 26, 2.6, 1, k.K3, 0)
-    for side in (-1, 1):
-        s += zigzag([(176 + side * 7, 16), (176 + side * 16, 13), (176 + side * 14, 25), (176 + side * 24, 24)], light, 1.8 + tier * .5)
-    s += k.bottled_star(176, 168, 25 + tier, "shield", 6)
-    return s + (k.patch(208, 192, 26, 20, -40) if tier == 1 else "")
+            d = f"M{x+side*27} {y-34}C{x+side*62} 108 {x+side*42} 48 {x+side*5} 15"
+            s += path(d, w=21) + path(d, w=15, stroke=k.K2) + path(d, w=8, stroke=k.M2) + path(d, w=2.4, stroke=k.M3)
+    else:
+        s += k.tesla(x, {1: 46, 2: 26, 3: 5}[tier], y - 18, {1: 42, 2: 58, 3: 76}[tier], {1: 3, 2: 4, 3: 5}[tier])
+    s += k.ring(x, y, 36 + tier, 12, 2 + tier * .4) + k.hub(x, y, 23 + tier, FAMILY["shield"][1])
+    return s + (k.patch(x + 28, y + 28, 30, 20, -30) if tier == 1 else "")

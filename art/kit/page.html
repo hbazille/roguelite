@@ -15,13 +15,14 @@
 
   nav { overflow-y: auto; padding: 16px 12px; border-right: 1px solid var(--line); }
   nav p { margin: 14px 8px 2px; font-weight: 600; font-size: 13px; color: var(--soft); }
+  nav p i { display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 50%; border: 1.5px solid var(--ink); vertical-align: -1px; }
   nav button { display: block; width: 100%; padding: 5px 8px; border: 0; border-radius: 6px; background: none; text-align: left; }
   nav button:hover { background: #EBE2CD; }
   nav button.on { background: var(--ink); color: #fff; }
 
   main { overflow-y: auto; padding: 18px 22px 60px; }
   section { margin-bottom: 34px; }
-  .row { display: grid; grid-template-columns: 110px repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; margin-bottom: 8px; }
+  .row { display: grid; grid-template-columns: 40px repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; margin-bottom: 8px; }
   .row > button { height: 100%; padding: 8px; border: 2px solid transparent; border-radius: 8px; background: var(--card); display: grid; place-items: center; }
   .row > button:hover { border-color: var(--line); }
   .row > button.on { border-color: var(--accent); }
@@ -33,7 +34,7 @@
   .place .night { background: var(--space); box-shadow: inset 0 0 0 1px #3A3552; }
   /* Tiles taken by an object: dark in the ship, blue in space. */
   .shape { display: grid; width: max-content; gap: 3px; margin-top: 8px; }
-  .shape i { width: var(--s, 17px); height: var(--s, 17px); border-radius: 3px; }
+  .shape i { width: var(--s, 10px); height: var(--s, 10px); border-radius: 3px; }
   i.ship { background: var(--ink); } i.space { background: #35A7D8; }
   .tiles { display: flex; align-items: center; gap: 20px; --s: 24px; }
   .tiles .shape { margin: 0; }
@@ -44,9 +45,13 @@
   aside { overflow-y: auto; padding: 18px 20px 40px; border-left: 1px solid var(--line); background: var(--card); }
   aside h2 { margin: 0; }
   .stage { display: grid; place-items: center; aspect-ratio: 1; margin: 12px 0; }
+  .bar.wrap { flex-wrap: wrap; margin-top: 4px; } .bar.wrap > * { flex: 1 0 36px; padding: 6px 2px; }
   .bar { display: flex; gap: 8px; margin: 12px 0; }
   .bar > * { flex: 1; text-align: center; border: 1px solid var(--line); border-radius: 6px; padding: 6px; background: none; color: inherit; text-decoration: none; }
   .bar > .on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .parts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .parts > * { display: flex; align-items: center; gap: 7px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; color: inherit; text-decoration: none; }
+  .parts img { max-width: 40px; max-height: 40px; }
   .notes { padding: 0; list-style: none; } .notes li { margin: 4px 0; color: var(--soft); } .notes li.on { color: var(--ink); font-weight: 600; }
   .test { max-width: 100%; border-radius: 10px; background: var(--space); }
   @media (max-width: 1000px) { body { display: block; height: auto; } nav, main, aside { overflow: visible; border: 0; } }
@@ -59,7 +64,7 @@
 <script id="data" type="application/json">{{DATA}}</script>
 <script>
 const objects = JSON.parse(document.getElementById("data").textContent), V = "?v={{VERSION}}", OUT = "output/", $ = id => document.getElementById(id);
-const state = { view: objects[0].component, object: objects[0].name, tier: 1 };
+const state = { view: objects[0].component, object: objects[0].name, tier: 1, full: 0 };
 const words = text => text.replace(/^v(\d+)$/, "V$1").replaceAll("_", " ");
 const tiersOf = o => Object.keys(o.tiers).map(Number);
 const nameOf = c => c === "shared" ? "Walls, doors, shots" : Object.values(objects.find(o => o.component === c).tiers)[0].name;
@@ -70,34 +75,49 @@ function el(tag, options = {}, ...children) {
   node.append(...children);
   return node;
 }
+function stageOf(p) {
+  // From empty (0) to full (1): the same filling is kept from one object to the next.
+  if (p.states) return { image: p.states[state.full ? "on" : "off"] };
+  return p.stages ? p.stages[Math.round(state.full * (p.stages.length - 1))] : p;
+}
 function picture(o, tier) {
   // Same scale for every component: a tile is always a third of the width.
-  const img = el("img", { src: OUT + o.tiers[tier].image + V, alt: `${words(o.name)} tier ${tier}` });
-  if (!o.shape) return el("div", { className: "plain" }, img);
-  const cols = o.shape[0].length, rows = o.shape.length, box = el("div", { className: "place" });
+  const p = o.tiers[tier];
+  const img = el("img", { src: OUT + stageOf(p).image + V, alt: `${words(o.name)} tier ${tier}` });
+  if (!p.shape) return el("div", { className: "plain" }, img);
+  const cols = p.shape[0].length, rows = p.shape.length, box = el("div", { className: "place" });
   box.style.cssText = `width: ${cols / 3 * 100}%; aspect-ratio: ${cols} / ${rows}`;
   const put = (node, x, y, w, h) => { node.style.cssText = `left: ${x / cols * 100}%; top: ${y / rows * 100}%; width: ${w / cols * 100}%; height: ${h / rows * 100}%`; box.append(node); };
-  o.shape.forEach((line, y) => [...line].forEach((c, x) => c !== "." && put(el("div", { className: c === "X" ? "floor" : "night" }), x, y, 1, 1)));
-  put(img, .125, .125, o.size[0] / 128, o.size[1] / 128);
+  p.shape.forEach((line, y) => [...line].forEach((c, x) => c !== "." && put(el("div", { className: c === "X" ? "floor" : "night" }), x, y, 1, 1)));
+  put(img, .125, .125, p.size[0] / 128, p.size[1] / 128);
   return box;
 }
-function shape(o) {
-  const box = el("div", { className: "shape" }, ...[...o.shape.join("")].map(c => el("i", { className: { X: "ship", O: "space" }[c] || "" })));
-  box.style.gridTemplateColumns = `repeat(${o.shape[0].length}, auto)`;
+function shape(p) {
+  const box = el("div", { className: "shape" }, ...[...p.shape.join("")].map(c => el("i", { className: { X: "ship", O: "space" }[c] || "" })));
+  box.style.gridTemplateColumns = `repeat(${p.shape[0].length}, auto)`;
   return box;
 }
-function tiles(o) {
+function tiles(p) {
   const line = (letter, type, label) => {
-    const count = o.shape.join("").split(letter).length - 1;
+    const count = p.shape.join("").split(letter).length - 1;
     return count ? [el("div", { className: "key" }, el("i", { className: type }), `${count} ${count === 1 ? "tile" : "tiles"} ${label}`)] : [];
   };
-  return el("div", { className: "tiles" }, shape(o), el("div", {}, ...line("X", "ship", "in the ship"), ...line("O", "space", "in space")));
+  return el("div", { className: "tiles" }, shape(p), el("div", {}, ...line("X", "ship", "in the ship"), ...line("O", "space", "in space")));
+}
+function parts(p) {
+  if (p.states) return [el("div", { className: "bar" }, ...["Off", "On"].map((label, i) => el("button", { textContent: label, className: i === +!!state.full ? "on" : "", onclick: () => show({ full: i }) })))];
+  if (!p.parts.length) return [];
+  const now = stageOf(p);
+  return [...(p.stages ? [el("small", { textContent: p.id.startsWith("storage") ? "Items stored" : "Charges" }),
+      el("div", { className: "bar wrap" }, ...p.stages.map((x, i) => el("button", { textContent: x.count, className: x === now ? "on" : "", onclick: () => show({ full: i / (p.stages.length - 1) }) })))] : []),
+    el("div", { className: "parts" }, ...p.parts.map(part =>
+      el("a", { href: OUT + part.image, target: "_blank", title: part.image }, el("img", { src: OUT + part.image + V, alt: "" }), `${part.kind} × ${part.count}`)))];
 }
 function show(change) {
   Object.assign(state, change);
   const o = objects.find(x => x.name === state.object);
   if (!o.tiers[state.tier]) state.tier = tiersOf(o)[0];
-  history.replaceState(null, "", "#" + [state.view, state.object, state.tier].join(","));
+  history.replaceState(null, "", "#" + [state.view, state.object, state.tier, +state.full.toFixed(3)].join(","));
   drawMenu(); drawList(); drawDetail(o);
 }
 function drawMenu() {
@@ -108,7 +128,11 @@ function drawMenu() {
   let family;
   for (const c of new Set(objects.map(o => o.component))) {
     const next = objects.find(o => o.component === c).familyName;
-    if (next !== family) nodes.push(el("p", { textContent: family = next }));
+    if (next !== family) {
+      const dot = el("i");
+      dot.style.background = objects.find(o => o.component === c).color;
+      nodes.push(el("p", {}, dot, family = next));
+    }
     nodes.push(item(c, nameOf(c)));
   }
   $("menu").replaceChildren(...nodes);
@@ -116,8 +140,8 @@ function drawMenu() {
 function drawList() {
   if (state.view === "ship") return $("list").replaceChildren(el("img", { className: "test", src: OUT + "ship.png" + V, alt: "Test ship with every kind of component" }));
   $("list").replaceChildren(el("section", {}, el("h2", { textContent: nameOf(state.view) }), ...inView().map(o =>
-    el("div", { className: "row" }, el("div", {}, el("strong", { textContent: words(o.name.split("/")[1]) }), ...(o.shape ? [shape(o)] : [])), ...tiersOf(o).map(t =>
-      el("button", { className: o.name === state.object && t === state.tier ? "on" : "", title: `Tier ${t}`, onclick: () => show({ object: o.name, tier: t }) }, picture(o, t)))))));
+    el("div", { className: "row" }, el("div", {}, el("strong", { textContent: words(o.name.split("/")[1]) })), ...tiersOf(o).map(t =>
+      el("button", { className: o.name === state.object && t === state.tier ? "on" : "", title: `Tier ${t}`, onclick: () => show({ object: o.name, tier: t }) }, picture(o, t), ...(o.tiers[t].shape ? [shape(o.tiers[t])] : [])))))));
 }
 function copy(button, text) {
   const area = el("textarea", { value: text }), label = button.textContent;
@@ -130,13 +154,14 @@ function drawDetail(o) {
   $("detail").replaceChildren(
     el("h2", { textContent: p.name }), el("small", { textContent: o.name }),
     el("div", { className: "stage" }, picture(o, state.tier)),
-    ...(o.shape ? [tiles(o)] : []),
+    ...(p.shape ? [tiles(p)] : []),
     el("div", { className: "bar" }, ...(tiersOf(o).length > 1 ? tiersOf(o).map(t => el("button", { textContent: "T" + t, className: t === state.tier ? "on" : "", onclick: () => show({ tier: t }) })) : [])),
+    ...parts(p),
     el("div", { textContent: o.brief }),
     el("ul", { className: "notes" }, ...notes.map((text, i) => el("li", { textContent: text, className: i + 1 === state.tier ? "on" : "" }))),
     el("div", { className: "bar" },
       el("button", { className: "on", textContent: "Copy prompt", onclick: e => copy(e.target, `/redraw ${o.name}\nCurrent drawing: ${o.brief}\n${notes.join("\n")}\nWhat to change: `) }),
-      el("a", { textContent: "Image", href: OUT + p.image, target: "_blank" }), el("a", { textContent: "JSON", href: OUT + p.id + ".json", target: "_blank" })));
+      el("a", { textContent: "Image", href: OUT + stageOf(p).image, target: "_blank" }), el("a", { textContent: "JSON", href: OUT + p.id + ".json", target: "_blank" })));
 }
 addEventListener("keydown", e => {
   const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -147,11 +172,12 @@ addEventListener("keydown", e => {
   document.querySelector(".row .on")?.scrollIntoView({ block: "nearest" });
 });
 function readHash() {
-  const [view, object, tier] = decodeURIComponent(location.hash.slice(1)).split(",");
+  const [view, object, tier, full] = decodeURIComponent(location.hash.slice(1)).split(",");
   if (view === "ship" || objects.some(o => o.component === view)) {
     state.view = view;
     state.object = (objects.find(o => o.name === object) || objects.find(o => o.component === view) || objects[0]).name;
     state.tier = Number(tier) || 1;
+    state.full = Math.min(1, Number(full) || 0);
   }
   show({});
 }

@@ -1,43 +1,38 @@
-"""A long ion lance seen from above, in the shape of an L. A single very long barrel wound with coils, wide at the bottom
-and narrow at the top, ends in a sharp cyan crystal crackling with electricity. It stands on a round mount with a cyan
-bulb. At its foot, to the right, a bank of red capacitors on a cradle feeds it. Only the round mount is in the ship.
-T1: Coils on the lower part only, one capacitor, a repair plate.
-T2: Coils on two thirds of the barrel, two capacitors.
-T3: Coils on the full length with golden collars, three capacitors, a gauge.
-T4: Two rails close to a point; between them, captured stars smaller and smaller toward the tip. A flat spiral coil replaces the capacitors."""
+"""A long ion lance seen from above. A massive red armored casing with a thick metal edge stands in the ship. A very long and
+thick corkscrew coil in the metal of the tier lies on two tiles, wide at the bottom and narrow at the top, and ends in a sharp cyan crystal between two
+metal prongs: only this end sticks out in space. At its foot, a bolted ring around a solid metal cap with a thin cyan ring; on its right, a
+large turbine that cools it. It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill. Separate part: the sparks of the tip, when it fires.
+Painted red, with edges, bolts, turbine and coils in the metal of the tier.
+T1: A long and thin coil alone, a repair plate.
+T2: A thicker coil, a turbine with seven blades.
+T3: A very thick coil with two collars, a turbine with nine blades and a dynamo, a red drum with metal ribs.
+T4: Two obsidian rails close to a point around one very long solid cyan crystal; a turbine, a dynamo and a radiator. A star inlaid on each cap."""
 from kit.shapes import *
 
-SHAPE = ["O.", "O.", "XO"]
+# B: ring, G: coil, T: turbine, D: dynamo, F: radiator
+SHAPE = {
+    1: ["O", "G", "B"],
+    2: ["O.", "G.", "BT"],
+    3: ["O.", "GD", "BT"],
+    4: ["O..", "GD.", "BTF"],
+}
 
 
 def draw(tier):
-    k = Kit(tier)
-    dark, base, light = FAMILY["shield"]
-    s = k.beam(50, 276, 168, 13) + k.beam(50, 324, 168, 13)
-    if tier == 4:
-        s += cable("M176 304Q120 280 60 304", k.K2, 6) + k.spiral(176, 304, 42, 4, 14) + k.bottled_star(176, 304, 12, "shield", 3)
-    else:
-        for x in {1: (166,), 2: (150, 194), 3: (134, 168, 202)}[tier]:
-            s += k.tank(x, 306, {1: 40, 2: 36, 3: 29}[tier], 80, k.paint("weapon")) + k.dome(x, 266, 7, k.trim)
-    s += k.ring(48, 304, 44, 12, 3)
+    k, shape = Kit(tier, "weapon"), SHAPE[tier]
+    s = k.chassis(shape) + "".join(k.radiator(x, y) for x, y in spots(shape, "F")) + "".join(k.turbine(x, y) for x, y in spots(shape, "T"))
+    s += "".join(k.drum(x, y, 60, h, 2) for x, y, h, _ in runs(shape, "D"))
+    x, y = middle(shape, "B")
     if tier < 4:
-        start = {1: 176, 2: 104, 3: 44}[tier]
-        size = lambda y: 26 + 40 * (y - 30) / 236
-        s += k.barrel(48, 3, 276, 14, 40, {1: 4, 2: 2, 3: 0}[tier] and 0, 0, "shield") + k.cone_coil(48, start, 266, size(start), size(266), {1: 7, 2: 12, 3: 16}[tier])
-        for y in {1: (70, 120), 2: (60, 94), 3: (112, 184)}[tier]:
-            w = size(y) + (0 if tier < 3 else 8)
-            s += rect(48 - w / 2, y, w, 11, 4, k.K2, IN) + rect(52 - w / 2, y + 2.5, w * .45, 2.8, 1, k.K3, 0)
-        for side in (-1, 1):
-            s += zigzag([(48 + side * 7, 16), (48 + side * 17, 12), (48 + side * 15, 25), (48 + side * 26, 23)], light, 1.8 + tier * .5)
+        b = {1: 36, 2: 50, 3: 68}[tier]
+        s += k.tesla(x, {1: 54, 2: 28, 3: 5}[tier], y - 34, b, {1: 9, 2: 11, 3: 11}[tier])
+        for t in (120, 190) if tier == 3 else ():
+            w = b * (.4 + .6 * (t - 45) / 221) + 8
+            s += rect(x - w / 2, t, w, 13, 5, k.K2, OUT * .8) + rect(x + 5 - w / 2, t + 3, w * .45, 3, 1, k.K3, 0)
     else:
-        s += path("M48 8L68 270H28Z", base, 0, "none", 'opacity=".45"')
-        for i, y in enumerate((60, 96, 136, 180, 228)):
-            s += burst(48, y, 11 + i * 3.5, 7 + i * 2.5, 8, base, IN) + big_star(48, y, 9 + i * 3.4)
+        s += crystal(x, 24, y - 36, 40, "shield")
         for side in (-1, 1):
-            d = f"M{48+side*38} 270L{48+side*30} 120Q{48+side*24} 50 {48+side*3} 6"
-            s += path(d, w=14) + path(d, w=9.4, stroke=k.M2) + path(d, w=2.4, stroke=k.M3)
-            s += "".join(k.lamp(48 + side * a, y, 4.5, base) for a, y in ((31.5, 150), (35, 212)))
-    s += k.bottled_star(48, 304, 21 + tier, "shield", 5)
-    if tier == 1:
-        s += k.patch(76, 328, 26, 18, -40)
-    return s + (k.gauge(116, 304, 13, 40) if tier == 3 else "")
+            d = f"M{x+side*31} {y-40}L{x+side*27} 130Q{x+side*22} 60 {x+side*5} 14"
+            s += path(d, w=18) + path(d, w=12.6, stroke=k.K2) + path(d, w=6, stroke=k.M2) + path(d, w=2, stroke=k.M3)
+    s += k.ring(x, y, 36 + tier, 12, 2 + tier * .3) + k.hub(x, y, 23 + tier, FAMILY["shield"][1])
+    return s + (k.patch(x + 28, y + 28, 30, 20, -20) if tier == 1 else "")

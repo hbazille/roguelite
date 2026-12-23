@@ -1,42 +1,43 @@
-"""A fusion reactor in the shape of a ring. A thick round tube seen from above, open on top, with green
-plasma turning inside. Thick magnet coils are wrapped around the tube at regular intervals. In the
-center, a solenoid seen from above, joined to the ring by pipes. Below on the left, a round injector
-tank feeds the ring through a thick pipe.
-T1: Six magnets, weak plasma, a repair plate, a hand wheel on the injector.
-T2: Eight magnets, a radiation sign on the injector.
-T3: Ten magnets, bright plasma, a large gauge on the injector.
-T4: A captured star in the center feeds a ring of stars; eight starlight magnets, a second star in the injector."""
+"""A fusion reactor seen from above. A heavy green casing with a thick metal edge; on four of its tiles, a thick metal
+ring, open on top, with thick magnet coils wrapped around it at regular intervals. In the center, a solenoid seen from above, joined to the ring by pipes. Next to it, the injector: a
+large green drum with metal ribs. It has two states only, off and on, and gains one tile per tier. Separate light, when it is on: green plasma turns in the ring and the center shines.
+Painted green, with edges, ribs, ring, bolts and coils in the metal of the tier.
+T1: The ring alone with six magnets, a repair plate.
+T2: Eight magnets, a short injector.
+T3: Ten magnets, an injector two tiles long.
+T4: Eight starlight magnets, a star in each piece of plasma, a large glass in the center for a captured star, a cooling turbine more."""
 from kit.shapes import *
 
-SHAPE = ["XX", "XX", "X."]
+# R: ring, I: injector, T: turbine
+SHAPE = {
+    1: ["RR", "RR"],
+    2: ["RR", "RR", "I."],
+    3: ["RR", "RR", "II"],
+    4: ["RR.", "RRT", "II."],
+}
 
 
 def draw(tier):
-    k = Kit(tier)
+    k, shape = Kit(tier, "power"), SHAPE[tier]
     dark, base, light = FAMILY["power"]
-    c, r = 112, 79
-    # Injector.
-    s = k.pipe("M48 304V170", 24, k.trim) + rect(29, 226, 38, 14, 4, k.M2, IN)
-    if tier == 4:
-        s += k.ring(48, 304, 44, 12, 3, 5) + k.bottled_star(48, 304, 29, "power", 5)
-    else:
-        s += k.dome(48, 304, 44) + k.bolts(around(48, 304, 38, 10), 2.8)
-        s += {1: k.valve(48, 304, 20), 2: trefoil(48, 304, 22), 3: k.gauge(48, 304, 23, 40)}[tier]
+    c, r = 112, 68
+    s = k.chassis(shape) + "".join(k.turbine(x, y) for x, y in spots(shape, "T"))
+    s += "".join(k.drum(x, y, 62, h, 3 if h > 80 else 2, turn) for x, y, h, turn in runs(shape, "I"))
+    s += circle(c, c, 95, k.M1, IN) + circle(c, c, 50, "#1C1218", IN)
     s += "".join(k.pipe(f"M{c} {c}L{n(x)} {n(y)}", 11, k.trim) for x, y, _ in around(c, c, r - 14, 4))
-    # The tube and its plasma.
-    s += circle(c, c, r, "none", 49) + circle(c, c, r, "none", 42.5, k.M1) + circle(c, c, r + 15.5, "none", 4, k.M3)
-    s += circle(c, c, r, "none", 27) + circle(c, c, r, "none", 23.5, dark) + circle(c, c, r, "none", 9 + tier * 3.6, base)
-    if tier > 1:
-        s += circle(c, c, r, "none", 3 + tier * 2, light)
-    if tier == 3:
-        s += circle(c, c, r, "none", 3.4, "#FFFFFF", 'stroke-dasharray="30 18"')
+    s += circle(c, c, r, "none", 45) + circle(c, c, r, "none", 38.5, k.K2) + circle(c, c, r + 14, "none", 3, k.K3)
+    s += circle(c, c, r, "none", 27) + circle(c, c, r, "none", 23.5, empty("power")) + circle(c, c, r + 4, "none", 2, dark)
+    # Plasma, one piece between two magnets.
+    count = {1: 6, 2: 8, 3: 10, 4: 8}[tier]
+    half = 180 / count - 8.5
+    at = lambda q, a: f"{n(q*sin(a*pi/180))} {n(r-q*cos(a*pi/180))}"
+    arc = lambda q: f"M{at(q, -half)}A{n(q)} {n(q)} 0 0 1 {at(q, half)}"
+    plasma = path(arc(r), w=17, stroke=base) + path(arc(r), w=8, stroke=light) + (big_star(0, 0, 13) if tier == 4 else "")
+    for x, y, a in around(c, c, r, count, 180 / count):
+        separate("light", x, y, 2 * r * sin(half * pi / 180) + 26, 46, plasma, a)
+    for x, y, a in around(c, c, r, count):
+        s += group(rect(-10, -25.5, 20, 51, 5, k.C1, OUT * .9) + "".join(rect(d, -24, 8, 48, 3, k.C2, 1.4) + path(f"M{d+2.6} -18V6", w=1.6, stroke=k.C3) for d in (-8.5, .5)), x, y, a)
     if tier == 4:
-        s += "".join(big_star(x, y, 14) for x, y, _ in around(c, c, r, 8, 22.5))
-    # Magnets.
-    for x, y, a in around(c, c, r, {1: 6, 2: 8, 3: 10, 4: 8}[tier]):
-        s += group(rect(-10, -28.5, 20, 57, 5, k.C1, OUT * .9) + "".join(rect(d, -27, 8, 54, 3, k.C2, 1.4) + path(f"M{d+2.6} -21V8", w=1.6, stroke=k.C3) for d in (-8.5, .5)), x, y, a)
-    # Solenoid.
-    if tier == 4:
-        return s + k.ring(c, c, 40, 12, 2.6, 5) + k.bottled_star(c, c, 27, "power", 4)
-    s += k.spiral(c, c, 32 + tier * 2, 2 + tier, 14) + k.bottled_star(c, c, 10, "power", 3)
-    return s + (k.patch(166, 168, 32, 22, -45) if tier == 1 else "")
+        return s + k.bottled_star(c, c, 27, "power", 4, "light")
+    s += k.spiral(c, c, 32 + tier, 2 + tier, 14) + k.bottled_star(c, c, 10, "power", 3, "light")
+    return s + (k.patch(188, 188, 32, 22, -45) if tier == 1 else "")

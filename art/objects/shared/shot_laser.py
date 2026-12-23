@@ -9,7 +9,7 @@ PIXELS = (24, 96)
 
 
 def draw(tier):
-    dark, red, light = FAMILY["weapon"]
+    _, red, light = FAMILY["weapon"]
     h, w = {1: (26, 5), 2: (35, 7), 3: (45, 9), 4: (45, 8)}[tier]
     bolt = lambda w, h: f"M12 {48-h}Q{12+w} {48-h*.75} {12+w} {48-h*.4}V{48+h*.45}Q{12+w} {48+h*.8} 12 {48+h}Q{12-w} {48+h*.8} {12-w} {48+h*.45}V{48-h*.4}Q{12-w} {48-h*.75} 12 {48-h}Z"
     s = path(bolt(w, h), red, OUT * .85) + path(bolt(w * .48, h * .78), light, 0, "none") + rect(12 - w * .2, 48 - h * .5, w * .4, h, w * .2, "#FFFFFF", 0)

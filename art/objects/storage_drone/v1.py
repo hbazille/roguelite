@@ -1,32 +1,25 @@
-"""A drone rack seen from above, on a square of four tiles. Four octagonal charging docks in a thick blue frame, around a round blue glass that
-charges them. Each dock is a dark recess with the outline of a drone and four clamps. It stays empty: the game draws the
-drones. A small lamp next to each dock.
-T1: Worn paint, two dead lamps, a repair plate.
-T2: Clean paint, thick cables from the glass to the docks.
-T3: Golden frame, a gear around the glass, a gauge.
-T4: Obsidian frame with constellations, a captured star in the middle."""
+"""A drone rack seen from above, in a thick blue frame. On each tile, one open octagonal charging dock: a dark recess with the outline of a drone and four clamps. It gains one tile per tier: 1, 2, 3, then 4 drones. It stays empty: the game draws the drones, a separate part. Between two tiles, a metal beam with a leather charging cable.
+T1: One dock. Worn paint, a repair plate.
+T2: Two docks side by side. Clean paint.
+T3: Three docks in an angle. Golden frame, a gauge on each beam.
+T4: Four docks in a square around a captured star. Obsidian frame."""
 from kit.shapes import *
 
-SHAPE = ["XX", "XX"]
+# S: dock
+SHAPE = {
+    1: ["S"],
+    2: ["SS"],
+    3: ["SS", "S."],
+    4: ["SS", "SS"],
+}
 ITEM = "shared/drone"
-SLOTS = [(x, y, 0) for y in (54, 170) for x in (54, 170)]
+SLOTS = places(SHAPE, ((0, 0),))
 
 
 def draw(tier):
-    k = Kit(tier)
-    dark, base, light = k.paint("storage")
-    s = path("M22 3H202L221 22V202L202 221H22L3 202V22Z", base if tier < 4 else k.M2, OUT) + path("M24 6.500H200", w=2, stroke=light)
-    s += path("M24 9H200L215 24V200L200 215H24L9 200V24Z", k.M1, IN) + path("M112 9V215M9 112H215", w=20) + path("M112 10V214M10 112H214", w=16, stroke=k.K2)
-    s += "".join(k.drone_slot(x, y) for x, y, _ in SLOTS)
-    if tier in (2, 3):
-        s += "".join(cable(f"M112 112L{112+a*32} {112+b*32}", LEATHER, 5) for a in (-1, 1) for b in (-1, 1))
-    if tier == 3:
-        s += k.gear(112, 112, 34, 14, .3)
-    s += k.bottled_star(112, 112, 17 + tier, "storage", 6)
-    for i, (x, y) in enumerate(((112, 22), (112, 202), (22, 112), (202, 112))):
-        s += k.lamp(x, y, 5.5, k.K1 if tier == 1 and i > 1 else "#7CF06A" if tier < 4 else "#FFFFFF")
-    if tier == 1:
-        s += k.patch(196, 200, 34, 22, -42)
-    if tier == 4:
-        s += "".join(group(k.constellation([(-8, -76), (6, -62), (-5, -48)], 5), 112, 112, a) for a in (0, 90, 180, 270))
-    return s
+    k, shape = Kit(tier), SHAPE[tier]
+    s = k.frame(shape)
+    for x, y, turn in joints(shape):
+        s += group(rect(-36, -12, 72, 24, 4, k.K2, IN) + path("M-30 -6H16", w=2.4, stroke=k.K3), x, y, turn) + group(cable("M0 -26Q12 0 0 26", LEATHER if tier < 4 else k.K3, 4), x, y, turn) + (k.gauge(x, y, 11, 40) if tier == 3 else "")
+    s += "".join(k.drone_slot(x, y) for x, y, _ in SLOTS[tier])
+    return s + (k.bottled_star(112, 112, 19, "storage", 6) if tier == 4 else k.patch(82, 82, 24, 14, -42) if tier == 1 else "")

@@ -1,45 +1,41 @@
-"""A sniper laser seen from above: one very long barrel, three tiles long, wide at the breech and narrow at the muzzle,
-ending in a sharp red crystal, made to pierce a line of tiles. Glass lenses in thick rings are spaced along the barrel, smaller toward the tip.
-At the bottom, a small red armored breech with a round red glass. On its right, a bank of glass energy cells lying in a metal
-frame, two tiles long, feeds the breech. Only the breech is in the ship.
-T1: One lens, two energy cells, a repair plate on the barrel.
-T2: Two lenses, three cells, a coil near the breech.
-T3: Three lenses, four cells, a longer coil.
-T4: The barrel is open: a beam of starlight between two blades that close to a point, through four lenses,
-fed by two captured stars."""
+"""A sniper laser seen from above, made to pierce a line of tiles. A massive red armored casing with a thick metal edge stands in the
+ship. One very long gun lies on two tiles and points up: a thick red jacket with metal bands, big red focus rings, a long metal
+barrel and a sharp ruby tip; only the barrel sticks out in space. It comes out of a small red armored breech with a solid metal cap.
+On its right, a large red drum with metal ribs.
+It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
+Painted red, with edges, barrels, rings and bolts in the metal of the tier.
+T1: A long and thin gun alone, one focus ring, a repair plate.
+T2: A thicker gun, two focus rings, a short drum.
+T3: A very thick gun, three focus rings, a drum two tiles long.
+T4: Two open obsidian blades close to a point around one long solid ruby. Stars inlaid on the drum, a radiator with metal fins."""
 from kit.shapes import *
 
-SHAPE = ["O.", "OO", "XO"]
+# B: breech, G: gun, D: drum, F: radiator
+SHAPE = {
+    1: ["O", "G", "B"],
+    2: ["O.", "G.", "BD"],
+    3: ["O.", "GD", "BD"],
+    4: ["O..", "GD.", "BDF"],
+}
 
 
 def draw(tier):
-    k = Kit(tier)
-    dark, red, light = FAMILY["weapon"]
-    s = k.pipe("M48 300H138", 14, k.trim) + k.pipe("M48 196H138", 10, k.trim)
-    # Energy bank, cut at an angle toward the front.
-    s += path("M136 168L212 134M136 168V341M212 134V341", w=15) + path("M136 168L212 134M136 168V341M212 134V341", w=10, stroke=k.M2)
+    k, shape = Kit(tier, "weapon"), SHAPE[tier]
+    dark, red, _ = FAMILY["weapon"]
+    s = k.chassis(shape) + "".join(k.radiator(x, y) for x, y in spots(shape, "F"))
+    for x, y, h, turn in runs(shape, "D"):
+        s += k.drum(x, y, 62, h, {2: 2, 3: 4, 4: 2}[tier], turn)
+        if tier == 4:
+            s += k.constellation([(x - 12, y - 48), (x + 12, y - 26), (x - 10, y), (x + 12, y + 26), (x - 8, y + 50)], 7)
+    x, y = middle(shape, "B")
     if tier == 4:
-        s += k.bottled_star(174, 208, 30, "weapon", 7) + k.bottled_star(174, 300, 33, "weapon", 7)
+        s += k.blades(x, 3, y - 28, 84)
     else:
-        count = tier + 1
-        for i in range(count):
-            y, h = 262 + (i - (count - 1) / 2) * 164 / count, 98 / count + 2
-            s += rect(140, y - h / 2, 68, h, 8, dark, OUT) + rect(150, y - h / 2 + 5, 48, h - 10, 4, red, 0) + rect(153, y - h / 2 + 7, 42, 4, 2, light, 0)
-            s += rect(134, y - h / 2 - 2, 14, h + 4, 4, k.K2, IN) + rect(200, y - h / 2 - 2, 14, h + 4, 4, k.K2, IN)
-    s += k.ring(48, 300, 45, 14, 3)
-    if tier == 4:
-        s += path("M48 8L62 264H34Z", red, IN) + path("M48 20L55 260H41Z", light, 0, "none") + path("M48 40L51 256H45Z", "#FFFFFF", 0, "none")
-        for side in (-1, 1):
-            at = lambda pts: polygon([(48 + side * a, b) for a, b in pts])
-            s += path(at([(1, 4), (24, 80), (38, 268), (22, 268), (11, 90)]), k.M2, OUT) + path(at([(10, 44), (20, 90), (31, 256)])[:-1], w=2.4, stroke=k.M3)
-    else:
-        s += k.barrel(48, 3, 268, 18, 42 + tier * 3, 0, {1: 0, 2: 5, 3: 7}[tier])
-        s += rect(33, 30, 30, 10, 4, k.K2, IN)
-    for y in {1: (110,), 2: (78, 142), 3: (64, 106, 152), 4: (76, 122, 170, 222)}[tier]:
-        r = 17 + y * .07
-        s += rect(48 - r - 9, y - 9, 2 * r + 18, 18, 6, k.K2, OUT * .85) + f'<ellipse cx="48" cy="{y}" rx="{n(r)}" ry="{n(r*.62)}" fill="{dark}" stroke="{INK}" stroke-width="{OUT*.85}"/><ellipse cx="48" cy="{y}" rx="{n(r*.78)}" ry="{n(r*.42)}" fill="{red}"/>'
-        s += star(48, y, 13) if tier == 4 else path(f"M{n(48-r*.6)} {y-2}Q{n(48-r*.4)} {n(y-r*.34)} 48 {n(y-r*.34)}", w=2.8, stroke="#FFFFFF")
-    if tier == 1:
-        s += k.patch(49, 186, 38, 26, 6)
-    s += k.hull(48, 300, 86, 92) + k.bottled_star(48, 298, 18 + tier, "weapon", 5)
-    return s + "".join(rect(48 + d - 2.5, 330, 5, 11, 2, INK, 0) for d in (-12, 0, 12))
+        w = {1: 32, 2: 44, 3: 58}[tier]
+        s += k.gun(x, {1: 50, 2: 26, 3: 3}[tier], y - 20, w, 2)
+        for t in {1: (104,), 2: (74, 108), 3: (46, 82, 118)}[tier]:
+            r = w * (.34 + t * .0012)
+            s += rect(x - r - 8, t - 9, 2 * r + 16, 18, 6, k.K2, OUT * .85) + rect(x - r, t - 12, 2 * r, 24, 9, dark, OUT * .85) + rect(x - r + 4, t - 8.5, 2 * r - 8, 17, 6, red, 0)
+            s += path(f"M{n(x-r*.62)} {t-4}H{n(x+r*.2)}", w=3, stroke="#FFFFFF")
+    s += k.hull(x, y, 78, 74) + k.hub(x, y + 4, 17 + tier)
+    return s + (k.patch(x + 4, 206, 32, 22, 6) if tier == 1 else "")

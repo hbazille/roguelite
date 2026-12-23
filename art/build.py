@@ -1,12 +1,13 @@
 """Make everything the game needs from the drawings in objects/, in output/, with index.html to browse it.
 
 Usage: python art/build.py
-Writes, for each object and tier, an image (.png) and its properties (.json),
-and ship.png, a test ship, all in output/; then index.html, next to this file.
+Writes, for each object and tier, an image (.png), its properties (.json) and the images of its
+stages (empty to full, or off and on) and of each part that fills, empties or moves (charge, flame...), and ship.png, a test ship, all in output/; then index.html, next to this file.
 Needs Pillow, and Microsoft Edge or Chrome to turn the drawings into PNG.
 """
 import importlib
 import json
+import math
 import re
 import subprocess
 import sys
@@ -20,19 +21,25 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
-from kit.shapes import TEXTURES  # noqa: E402
+from kit.shapes import FAMILY, PARTS, TEXTURES  # noqa: E402
 
 OUTPUT = HERE / "output"
 TILE, MARGIN = 128, 16
-FAMILIES = {"weapon": "Weapons", "power": "Power", "shield": "Shield", "thruster": "Thrusters", "nerve": "Command and technical",
+FAMILIES = {"weapon": "Weapons", "power": "Power", "shield": "Shield", "thruster": "Thrusters", "life": "Life support", "nerve": "Command and technical",
             "storage": "Storage", "hull": "Hull", "shared": "Shared elements"}
 BROWSERS = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
 ]
+# Components that fill and empty: one image per level, n0 (empty), n1, n2... Those that are only off or on have two images.
+FILLED = {"power_battery", "shield_generator", "storage", "storage_missile", "storage_drone"}
+SWITCHED = {"power_reactor"}
+# Lights that only say that the machine works: on as soon as there is one charge. All the other parts are charges, counted one by one.
+LIGHTS = {"dome"}
 ZOOM = 4      # drawn larger, then reduced: smoother lines
-PAGE = 2200    # width of the sheet used for rendering
+PAGE = 2200   # width of the sheets used for rendering
+AREA = 4_000_000  # drawings on one sheet, in px: a browser cuts an image taller than 16384 px, zoom included
 
 
 class Drawing:
@@ -43,20 +50,27 @@ class Drawing:
         text = " ".join(module.__doc__.split())
         self.brief, *notes = re.split(r"\s*\bT[1-4]: ", text)
         self.notes = dict(enumerate(notes, 1))
-        self.shape = getattr(module, "SHAPE", None)
-        if self.shape:
-            self.cells = [(x, y) for y, line in enumerate(self.shape) for x, c in enumerate(line) if c != "."]
-            self.inside = [(x, y) for x, y in self.cells if self.shape[y][x] == "X"]
-            self.width, self.height = len(self.shape[0]) * TILE - 2 * MARGIN, len(self.shape) * TILE - 2 * MARGIN
-        else:
-            self.width, self.height = module.PIXELS
         self.tiers = getattr(module, "TIERS", (1, 2, 3, 4))
+        # One shape per tier: a letter is a tile in the ship (which one says what is drawn on it), O a tile in space, a dot a free tile.
+        shapes = getattr(module, "SHAPE", None)
+        self.shape = shapes and {t: [re.sub("[^O.]", "X", line) for line in shapes[t]] for t in self.tiers}
+        if self.shape:
+            self.cells = {t: [(x, y) for y, line in enumerate(s) for x, c in enumerate(line) if c != "."] for t, s in self.shape.items()}
+            self.inside = {t: [(x, y) for x, y in self.cells[t] if s[y][x] == "X"] for t, s in self.shape.items()}
+            self.size = {t: (len(s[0]) * TILE - 2 * MARGIN, len(s) * TILE - 2 * MARGIN) for t, s in self.shape.items()}
+        else:
+            self.size = {t: module.PIXELS for t in self.tiers}
+        self.component = name.split("/")[0]
         self.family = name.split("/")[0].split("_")[0]
 
     def file(self, tier):
         """Name of the image and of its properties, without extension."""
         name = self.name.removeprefix("shared/").replace("/", "_")
         return f"{name}_t{tier}" if len(self.tiers) > 1 else name
+
+    def image(self, tier):
+        """Name of the main image: empty, or off, for the machines that change."""
+        return self.file(tier) + ("_n0" if self.component in FILLED else "_off" if self.component in SWITCHED else "")
 
 
 def load():
@@ -66,101 +80,194 @@ def load():
 
 
 def check_fairness(drawings):
-    """All geometries of a component take the same number of tiles, in different shapes."""
+    """At each tier, all geometries of a component take the same number of tiles. A component gets larger at each tier."""
     groups = {}
     for d in drawings:
         if d.shape:
-            groups.setdefault(d.name.split("/")[0], []).append(d)
+            groups.setdefault(d.component, []).append(d)
     for component, group in groups.items():
-        if len({len(d.cells) for d in group}) > 1:
-            raise SystemExit(f"{component}: every geometry must take the same number of tiles, not " + ", ".join(f"{len(d.cells)} ({d.name})" for d in group))
-        if len({len(d.inside) for d in group}) > 1:
-            raise SystemExit(f"{component}: every geometry must take the same number of tiles inside the ship")
-        if len({len(getattr(d.module, "SLOTS", [])) for d in group}) > 1:
-            raise SystemExit(f"{component}: every geometry must have the same number of slots")
+        for tier in (1, 2, 3, 4):
+            for what, count in (("tiles", lambda d: len(d.cells[tier])), ("tiles in the ship", lambda d: len(d.inside[tier])), ("slots", lambda d: len(getattr(d.module, "SLOTS", {}).get(tier, [])))):
+                if len({count(d) for d in group}) > 1:
+                    raise SystemExit(f"{component} T{tier}: every geometry must have the same number of {what}, not " + ", ".join(f"{count(d)} ({d.name})" for d in group))
         seen = {}
         for d in group:
-            if not any((x + a, y + b) not in d.cells for x, y in d.inside for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0))) and len(d.inside) < len(d.cells):
-                raise SystemExit(f"{d.name}: its tile in the ship is surrounded by its own tiles, it cannot touch the ship")
-            turns, rows = [], [line.replace("O", "X") for line in d.shape]
+            for tier in (1, 2, 3, 4):
+                if len(d.shape[tier]) > 3 or {len(line) for line in d.shape[tier]} - {1, 2, 3} or len({len(line) for line in d.shape[tier]}) > 1:
+                    raise SystemExit(f"{d.name} T{tier}: a shape is a rectangle of 3x3 tiles at most")
+                if tier > 1 and len(d.inside[tier]) <= len(d.inside[tier - 1]):
+                    raise SystemExit(f"{d.name}: T{tier} must take more tiles than T{tier - 1}")
+            # Small shapes can be the same: there is only one shape of 1 or 2 tiles. The largest ones must all differ, even rotated.
+            turns, rows = [], d.shape[4]
             for _ in range(4):
                 rows = ["".join(r) for r in zip(*rows[::-1])]
                 turns.append(tuple(rows))
             if min(turns) in seen:
-                raise SystemExit(f"{d.name} has the same shape as {seen[min(turns)]}")
+                raise SystemExit(f"{d.name} has the same T4 shape as {seen[min(turns)]}")
             seen[min(turns)] = d.name
 
 
-def render(tier, drawings, position, height, browser, folder):
-    parts = f'<svg width="0" height="0">{TEXTURES}</svg>'
+def draw_all(drawings):
+    """Every image to make, by tier: {file name: (width, height, drawing, view box)}. Also the parts of each object, see separate() in the kit,
+    as written in the JSON, and one by one in the order in which they fill."""
+    sheets, parts, order = {t: {} for t in (1, 2, 3, 4)}, {}, {}
+    files = {d.name: d for d in drawings}
     for d in drawings:
-        if tier in d.tiers:
-            x, y = position[d.name]
-            parts += f'<svg style="left:{x}px;top:{y}px" width="{d.width}" height="{d.height}" viewBox="0 0 {d.width} {d.height}">{d.module.draw(tier)}</svg>'
-    page = folder / f"t{tier}.html"
-    page.write_text(f"<!DOCTYPE html><style>body{{margin:0}}svg{{position:absolute;overflow:hidden}}</style>{parts}", encoding="utf-8")
-    shot = folder / f"t{tier}.png"
+        for tier in d.tiers:
+            PARTS.clear()
+            name, (width, height) = d.file(tier), d.size[tier]
+            sheets[tier][d.image(tier)] = width, height, d.module.draw(tier), f"0 0 {width} {height}"
+            groups, count, order[name] = {}, {}, []
+            for p in list(PARTS):
+                key = p["kind"], p["svg"], p["asset"]
+                if key not in groups:
+                    if p["asset"]:
+                        image, (w, h) = files[p["asset"]].file(tier), files[p["asset"]].size[tier]
+                    else:
+                        # The size of the image is a whole even number, so that its center is exact.
+                        w, h = (2 * math.ceil(v / 2) for v in (p["w"], p["h"]))
+                        count[p["kind"]] = count.get(p["kind"], 0) + 1
+                        image = f"{name}_{p['kind']}" + (str(count[p["kind"]]) if count[p["kind"]] > 1 else "")
+                        sheets[tier][image] = w, h, p["svg"], f"{-w / 2} {-h / 2} {w} {h}"
+                    groups[key] = {"kind": p["kind"], "image": image + ".png", "size": [w, h], "at": []}
+                groups[key]["at"].append({"x": round(p["x"]), "y": round(p["y"]), "rotation": round(p["turn"], 1) % 360})
+                order[name].append((groups[key], groups[key]["at"][-1]))
+            # Storage slots, with the image of what they hold.
+            slots = [{"x": round(x), "y": round(y), "rotation": a} for x, y, a in getattr(d.module, "SLOTS", {}).get(tier, [])]
+            if slots:
+                item = d.module.ITEM
+                groups["slots"] = {"kind": item.split("/")[1], "image": files[item].file(tier) + ".png", "size": list(files[item].size[files[item].tiers[0]]), "at": slots}
+                order[name] += [(groups["slots"], place) for place in slots]
+            parts[name] = list(groups.values())
+    return sheets, parts, order
+
+
+def split(sheets):
+    """Sheets small enough for the browser."""
+    for items in sheets.values():
+        sheet, area = {}, 0
+        for name, item in items.items():
+            if area > AREA:
+                yield sheet
+                sheet, area = {}, 0
+            sheet[name] = item
+            area += (item[0] + 4) * (item[1] + 4)
+        yield sheet
+
+
+def render(number, items, browser, folder):
+    """Many images drawn on one sheet by the browser, then cut out."""
+    position, x, y, row = {}, 0, 0, 0
+    for name, (w, h, _, _) in sorted(items.items(), key=lambda i: -i[1][1]):
+        if x + w > PAGE:
+            x, y, row = 0, y + row + 4, 0
+        position[name] = x, y
+        x, row = x + w + 4, max(row, h)
+    body = f'<svg width="0" height="0">{TEXTURES}</svg>' + "".join(
+        f'<svg style="left:{position[name][0]}px;top:{position[name][1]}px" width="{w}" height="{h}" viewBox="{box}">{svg}</svg>' for name, (w, h, svg, box) in items.items())
+    if (y + row) * ZOOM > 16000:
+        raise SystemExit("A sheet is too tall for the browser: reduce AREA.")
+    page = folder / f"{number}.html"
+    page.write_text(f"<!DOCTYPE html><style>body{{margin:0}}svg{{position:absolute;overflow:hidden}}</style>{body}", encoding="utf-8")
+    shot = folder / f"{number}.png"
     subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars",
                     "--default-background-color=00000000", f"--force-device-scale-factor={ZOOM}",
-                    f"--user-data-dir={folder / f'browser{tier}'}", f"--window-size={PAGE},{height}",
+                    f"--user-data-dir={folder / f'browser{number}'}", f"--window-size={PAGE},{y + row}",
                     f"--screenshot={shot}", page.as_uri()], check=True, timeout=60, capture_output=True)
     # Edge can return before the image is written.
     for _ in range(150):
         try:
-            return Image.open(shot).convert("RGBA")
+            sheet = Image.open(shot).convert("RGBA")
+            break
         except OSError:
             time.sleep(.2)
-    raise SystemExit("The browser did not produce the image.")
+    else:
+        raise SystemExit("The browser did not produce the image.")
+    images = {name: sheet.crop((x * ZOOM, y * ZOOM, (x + items[name][0]) * ZOOM, (y + items[name][1]) * ZOOM)).resize(items[name][:2], Image.LANCZOS) for name, (x, y) in position.items()}
+    blank = [name for name, image in images.items() if not image.getchannel("A").getbbox()]
+    if blank:
+        raise SystemExit("Nothing is drawn in: " + ", ".join(blank))
+    return images
 
 
 def make_images(drawings):
+    """Images by file name, and the parts of each object."""
     browser = next((b for b in BROWSERS if Path(b).exists()), None)
     if not browser:
         raise SystemExit("Microsoft Edge or Chrome is needed.")
-    position, x, y, row = {}, 0, 0, 0
-    for d in sorted(drawings, key=lambda d: -d.height):
-        if x + d.width > PAGE:
-            x, y, row = 0, y + row + 4, 0
-        position[d.name] = (x, y)
-        x, row = x + d.width + 4, max(row, d.height)
+    sheets, parts, order = draw_all(drawings)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp, ThreadPoolExecutor(4) as pool:
-        sheets = list(pool.map(lambda t: render(t, drawings, position, y + row, browser, Path(temp)), (1, 2, 3, 4)))
-    images = {}
+        images = {name: image for sheet in pool.map(lambda i: render(*i, browser, Path(temp)), enumerate(split(sheets))) for name, image in sheet.items()}
     for d in drawings:
-        x, y = position[d.name]
-        box = (x * ZOOM, y * ZOOM, (x + d.width) * ZOOM, (y + d.height) * ZOOM)
+        for tier in d.tiers if d.shape else ():
+            check_shape(d, tier, images[d.image(tier)])
+    stages = {}
+    for d in drawings:
         for tier in d.tiers:
-            images[d.name, tier] = sheets[tier - 1].crop(box).resize((d.width, d.height), Image.LANCZOS)
-            if d.shape:
-                check_shape(d, tier, images[d.name, tier])
-    return images
+            name = d.file(tier)
+            if d.component in FILLED:
+                stages[name] = make_stages(name, images, order[name])
+            elif d.component in SWITCHED:
+                images[f"{name}_on"] = lit(images[f"{name}_off"], images, order[name])
+                stages[name] = {"off": f"{name}_off.png", "on": f"{name}_on.png"}
+                # The light alone is not used by the game.
+                for part in parts.pop(name):
+                    images.pop(part["image"][:-4])
+                parts[name] = []
+    for component in FILLED:
+        for tier in (1, 2, 3, 4):
+            if len({len(stages[d.file(tier)]) for d in drawings if d.component == component}) > 1:
+                raise SystemExit(f"{component} T{tier}: every geometry must have the same number of charges")
+    return images, parts, stages
+
+
+def lit(image, images, items):
+    """An image with some of its parts on it."""
+    image = image.copy()
+    for group, at in items:
+        part = images[group["image"][:-4]].rotate(-at["rotation"], Image.BICUBIC, expand=True)
+        image.alpha_composite(part, (round(at["x"] - part.width / 2), round(at["y"] - part.height / 2)))
+    return image
+
+
+def make_stages(name, images, items):
+    """One full image per level, from empty to full, as written in the JSON. An object with 6 charges has 7 levels, from n0 to n6.
+    There is no half charge: a charge is there or not."""
+    lights, charges = [i for i in items if i[0]["kind"] in LIGHTS], [i for i in items if i[0]["kind"] not in LIGHTS]
+    for level in range(1, len(charges) + 1):
+        images[f"{name}_n{level}"] = lit(images[f"{name}_n0"], images, lights + charges[:level])
+    return [{"count": level, "image": f"{name}_n{level}.png"} for level in range(len(charges) + 1)]
 
 
 def check_shape(d, tier, image):
     """Warn when a drawing covers a tile that is not in its shape."""
     alpha = image.getchannel("A")
-    for y, line in enumerate(d.shape):
+    for y, line in enumerate(d.shape[tier]):
         for x, c in enumerate(line):
             if c == ".":
                 left, top = x * TILE - MARGIN, y * TILE - MARGIN
-                box = (max(0, left), max(0, top), min(d.width, left + TILE), min(d.height, top + TILE))
+                box = (max(0, left), max(0, top), min(d.size[tier][0], left + TILE), min(d.size[tier][1], top + TILE))
                 if alpha.crop(box).point(lambda a: 255 if a > 40 else 0).getbbox():
                     print(f"Warning: {d.name} T{tier} covers the empty tile {x},{y} of its shape")
 
 
-def properties(d, tier, sources):
+def properties(d, tier, sources, parts, stages):
     """Content of the .json file of an image. Any field of properties.json is copied as it is."""
     folder, geometry = d.name.split("/")
     if folder not in sources:
         sources[folder] = json.loads((HERE / "objects" / folder / "properties.json").read_text(encoding="utf-8"))
-    data = {"id": d.file(tier), "image": d.file(tier) + ".png"}
+    data = {"id": d.file(tier), "image": d.image(tier) + ".png"}
     if d.shape:
         data |= {"component": folder, "geometry": geometry}
     if len(d.tiers) > 1:
         data["tier"] = tier
     data |= sources[folder] if d.shape else sources[folder][geometry]
     if d.shape:
-        data |= {"size": [len(d.shape[0]), len(d.shape)], "tiles": [{"x": x, "y": y, "type": "ship" if (x, y) in d.inside else "space"} for x, y in d.cells]}
+        data |= {"size": [len(d.shape[tier][0]), len(d.shape[tier])], "tiles": [{"x": x, "y": y, "type": "ship" if (x, y) in d.inside[tier] else "space"} for x, y in d.cells[tier]]}
+    if parts:
+        data["parts"] = parts
+    if stages:
+        data["states" if d.component in SWITCHED else "stages"] = stages
     return data
 
 
@@ -172,106 +279,104 @@ def to_json(data):
 
 def page(drawings, data):
     """index.html: every object, its prompt and its properties. The data is inside the page, so it opens without a server."""
-    objects = [{"name": d.name, "family": d.family, "familyName": FAMILIES[d.family], "component": d.name.split("/")[0], "brief": d.brief,
-                "shape": d.shape, "size": [d.width, d.height], "notes": d.notes, "tiers": {t: data[d.file(t)] for t in d.tiers}} for d in drawings]
+    show = lambda d, t, p: {"shape": d.shape and d.shape[t], "size": d.size[t]} | {k: p[k] for k in ("id", "name", "image", "stages", "states") if k in p} | {"parts": [{"kind": x["kind"], "image": x["image"], "count": len(x["at"])} for x in p.get("parts", [])]}
+    objects = [{"name": d.name, "family": d.family, "familyName": FAMILIES[d.family], "color": FAMILY.get(d.family, ("", "#8D8798"))[1], "component": d.component, "brief": d.brief,
+                "notes": d.notes, "tiers": {t: show(d, t, data[d.file(t)]) for t in d.tiers}} for d in drawings]
     content = json.dumps(objects, ensure_ascii=False).replace("<", "\\u003c")
     template = (HERE / "kit" / "page.html").read_text(encoding="utf-8")
     (HERE / "index.html").write_text(template.replace("{{DATA}}", content).replace("{{VERSION}}", str(int(time.time()))), encoding="utf-8")
 
 
-def ship(drawings, images):
-    """Everything together on a small test ship, on a transparent background."""
+def ship(drawings, images, parts):
+    """Everything together on a small test ship, with all its parts, on a transparent background."""
     objects = {d.name: d for d in drawings}
     layout = [  # name, tier, x, y in tiles
-        ("weapon_laser/v1", 3, 12, 0),
-        ("weapon_rocket/v1", 2, 8, 1),
-        ("weapon_rocket/v3", 3, 17, 1),
-        ("weapon_ion/v1", 2, 4, 4),
-        ("weapon_ion/v2", 4, 20, 3),
-        ("weapon_laser/v3", 1, 0, 7),
-        ("weapon_drone_bay/v1", 4, 24, 7),
-        ("hull_reinforcement/v1", 1, 11, 2),
-        ("hull_reinforcement/v1", 3, 15, 2),
-        ("hull_reinforcement/v1", 2, 7, 3),
-        ("hull_reinforcement/v1", 2, 22, 5),
-        ("hull_reinforcement/v1", 4, 3, 8),
-        ("nerve_bridge/v3", 3, 12, 3),
-        ("storage_missile/v1", 2, 8, 4),
-        ("storage_missile/v2", 3, 15, 4),
-        ("nerve_sensors/v1", 3, 18, 4),
-        ("power_battery/v2", 2, 4, 6),
-        ("power_reactor/v1", 1, 5, 6),
-        ("shield_generator/v2", 4, 8, 6),
-        ("nerve_engineering/v3", 3, 11, 6),
-        ("nerve_hacking/v3", 3, 15, 7),
-        ("power_reactor/v2", 4, 18, 6),
-        ("storage_drone/v1", 3, 20, 7),
-        ("storage/v1", 4, 1, 9),
-        ("storage/v3", 3, 5, 9),
-        ("storage/v4", 2, 8, 9),
-        ("shield_generator/v1", 3, 11, 9),
-        ("storage_drone/v2", 4, 15, 9),
-        ("storage/v2", 1, 18, 9),
-        ("power_reactor/v3", 2, 21, 9),
-        ("thruster_engine/v2", 4, 7, 12),
-        ("thruster_engine/v1", 3, 12, 12),
-        ("thruster_engine/v2", 2, 17, 12),
+        ("hull_reinforcement/v3", 2, 1, 2),
+        ("weapon_laser/v3", 1, 3, 2),
+        ("weapon_ion/v2", 2, 5, 1),
+        ("weapon_rocket/v2", 3, 7, 0),
+        ("weapon_laser/v1", 4, 10, 0),
+        ("weapon_ion/v1", 4, 13, 1),
+        ("weapon_drone_bay/v1", 3, 16, 0),
+        ("weapon_rocket/v3", 3, 19, 1),
+        ("hull_reinforcement/v2", 3, 21, 1),
+        ("nerve_bridge/v3", 4, 1, 5),
+        ("shield_generator/v1", 4, 4, 5),
+        ("power_reactor/v2", 3, 8, 5),
+        ("nerve_sensors/v1", 3, 11, 5),
+        ("storage/v1", 4, 14, 5),
+        ("life_oxygen/v3", 4, 17, 5),
+        ("power_reactor/v3", 2, 21, 5),
+        ("storage_missile/v2", 4, 1, 8),
+        ("life_infirmary/v2", 3, 13, 7),
+        ("nerve_hacking/v2", 3, 6, 8),
+        ("storage_drone/v1", 3, 10, 8),
+        ("life_infirmary/v3", 2, 15, 8),
+        ("storage/v4", 3, 19, 7),
+        ("power_battery/v2", 3, 24, 7),
+        ("nerve_sensors/v2", 2, 22, 8),
+        ("shield_generator/v2", 2, 4, 9),
+        ("power_battery/v1", 2, 18, 9),
+        ("storage/v2", 2, 1, 10),
+        ("storage/v3", 1, 8, 10),
+        ("storage_missile/v1", 1, 11, 10),
+        ("storage_drone/v2", 1, 15, 10),
+        ("life_oxygen/v2", 1, 20, 10),
+        ("thruster_engine/v2", 3, 6, 13),
+        ("thruster_engine/v1", 4, 11, 13),
+        ("thruster_engine/v2", 3, 18, 13),
     ]
-    hull = {3: (11, 15), 4: (7, 19), 5: (7, 19), 6: (4, 22), 7: (4, 22), 8: (4, 22), 9: (1, 25), 10: (1, 25), 11: (6, 20)}  # row: first and last tile
+    hull = {3: (7, 18), 4: (3, 22), 5: (1, 24), 6: (1, 24), 7: (1, 24), 8: (1, 24), 9: (1, 24), 10: (1, 24), 11: (1, 24), 12: (4, 21)}  # row: first and last tile
     floor, used = {(x, y) for y, (a, b) in hull.items() for x in range(a, b + 1)}, {}
-    for name, _, x, y in layout:
-        floor |= {(x + cx, y + cy) for cx, cy in objects[name].inside}
-    for name, _, x, y in layout:
-        for cx, cy in objects[name].cells:
+    for name, tier, x, y in layout:
+        floor |= {(x + cx, y + cy) for cx, cy in objects[name].inside[tier]}
+    for name, tier, x, y in layout:
+        for cx, cy in objects[name].cells[tier]:
             tile = x + cx, y + cy
             if tile in used:
                 raise SystemExit(f"Test ship: {name} overlaps {used[tile]} at {tile}")
-            if (cx, cy) not in objects[name].inside and tile in floor:
+            if (cx, cy) not in objects[name].inside[tier] and tile in floor:
                 raise SystemExit(f"Test ship: {name} needs empty space at {tile}")
             used[tile] = name
-    image = Image.new("RGBA", (28 * TILE, 16 * TILE))
+    image = Image.new("RGBA", (26 * TILE, 18 * TILE))
     at = lambda v: v * TILE + 64
     for x, y in floor:
-        image.alpha_composite(images["shared/floor", 1], (at(x), at(y)))
-    stock = ["shared/missile", "weapon_ion/v3", "power_battery/v1", "shared/drone", "nerve_hacking/v2"]
+        image.alpha_composite(images["floor"], (at(x), at(y)))
     for name, tier, x, y in layout:
-        left, top = at(x) + MARGIN, at(y) + MARGIN
-        image.alpha_composite(images[name, tier], (left, top))
-        module = objects[name].module
-        # Some stored items, to show how slots are used.
-        own = getattr(module, "ITEM", None)
-        for i, (sx, sy, _) in enumerate(getattr(module, "SLOTS", [])):
-            if i % 3 != 2:
-                item = images[own or stock[i % len(stock)], tier if own else 1 + i % 4].copy()
-                if not own:
-                    item.thumbnail((29, 29), Image.LANCZOS)
-                image.alpha_composite(item, (round(left + sx - item.width / 2), round(top + sy - item.height / 2)))
-        for px, py in getattr(module, "PADS", [])[:tier]:
-            image.alpha_composite(images["shared/drone", tier], (left + px - 32, top + py - 32))
-    for name, tier, x, y in [("wall", 1, 5, 9), ("door", 2, 6, 9), ("wall", 2, 7, 9), ("wall", 3, 9, 9), ("door_open", 3, 10, 9), ("wall", 4, 13, 9), ("door", 4, 14, 9)]:
-        image.alpha_composite(images["shared/" + name, tier], (at(x), at(y) - 16))
+        d = objects[name]
+        left, top, file = at(x) + MARGIN, at(y) + MARGIN, d.file(tier)
+        image.alpha_composite(images[f"{file}_on" if d.component in SWITCHED else d.image(tier)], (left, top))
+        for part in parts[file]:
+            for i, place in enumerate(part["at"]):
+                if "storage" in name and i % 3 == 2:
+                    continue  # some free slots
+                item = images[part["image"][:-4]].rotate(-place["rotation"], Image.BICUBIC, expand=True)
+                image.alpha_composite(item, (round(left + place["x"] - item.width / 2), round(top + place["y"] - item.height / 2)))
+    for name, tier, x, y in [("wall", 1, 8, 4), ("door", 1, 9, 4), ("wall", 2, 10, 4), ("door", 2, 11, 4), ("wall", 3, 13, 4), ("door_open", 3, 14, 4), ("wall", 4, 15, 4), ("door", 4, 16, 4)]:
+        image.alpha_composite(images[f"{name}_t{tier}"], (at(x), at(y) - 16))
     image.save(OUTPUT / "ship.png")
 
 
 def main():
     drawings = load()
     check_fairness(drawings)
-    images = make_images(drawings)
+    images, parts, stages = make_images(drawings)
     OUTPUT.mkdir(exist_ok=True)
     sources, data = {}, {}
     for d in drawings:
         for tier in d.tiers:
             name = d.file(tier)
-            data[name] = properties(d, tier, sources)
-            images[d.name, tier].save(OUTPUT / f"{name}.png")
+            data[name] = properties(d, tier, sources, parts[name], stages.get(name))
             (OUTPUT / f"{name}.json").write_text(to_json(data[name]), encoding="utf-8")
+    with ThreadPoolExecutor() as pool:
+        list(pool.map(lambda i: i[1].save(OUTPUT / f"{i[0]}.png"), images.items()))
     # Remove the files of objects that no longer exist.
     for old in OUTPUT.iterdir():
-        if old.suffix in (".png", ".json") and old.stem not in data and old.name != "ship.png":
+        if old.suffix in (".png", ".json") and old.stem not in (images if old.suffix == ".png" else data) and old.name != "ship.png":
             old.unlink()
     page(drawings, data)
-    ship(drawings, images)
-    print(f"{len(drawings)} objects, {len(data)} images and their properties in art/output/. Open art/index.html to see them.")
+    ship(drawings, images, parts)
+    print(f"{len(drawings)} objects, {len(images)} images and {len(data)} JSON files in art/output/. Open art/index.html to see them.")
 
 
 if __name__ == "__main__":

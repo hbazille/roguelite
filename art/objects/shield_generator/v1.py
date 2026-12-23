@@ -1,33 +1,33 @@
-"""A light shield projector in the shape of a cross. A cyan glass dome in a bolted collar in the center,
-and one Tesla tower at the end of each arm: a thick flat coil topped by a cyan ball. Arms wound with
-coils join the dome to the towers.
-T1: Two towers, top and bottom; the side arms end in empty sockets.
-T2: Four towers.
-T3: Four larger towers with double coils on the arms, and lightning.
-T4: Four star balls around a captured star, arms of obsidian inlaid with stars."""
+"""A shield projector seen from above, massive. In the center, a blue octagonal block with a metal edge around a
+dark glass dome. Thick blue arms with a metal edge each end in a curved emitter: a wide arc of dark glass in a metal frame, facing outward, like a small piece of shield. It has one charge per tier, and gains one tile per tier. 
+Separate parts: the cyan light of each emitter, one charge each, and of the dome, which is on as soon as there is one charge.
+Painted blue, with trims, bolts and coils in the metal of the tier.
+T1: One emitter in front, a repair plate.
+T2: Two emitters, on the left and on the right.
+T3: Three emitters.
+T4: Four emitters in a cross, a captured star in the dome, a star inlaid on each arm."""
 from kit.shapes import *
 
-SHAPE = [".X.", "XXX", ".X."]
+# G: dome, E: emitter
+SHAPE = {
+    1: ["E", "G"],
+    2: ["EGE"],
+    3: [".E.", "EGE"],
+    4: [".E.", "EGE", ".E."],
+}
 
 
 def draw(tier):
-    k = Kit(tier)
-    dark, base, light = FAMILY["shield"]
-    s = ""
-    for a in (0, 90, 180, 270):
-        works = tier > 1 or a in (0, 180)
-        arm = k.pipe("M0 0V-120", 24)
-        if tier == 4:
-            arm += star(0, -76, 9) + k.bottled_star(0, -128, 34, "shield", 7)
-        elif works:
-            arm += k.coil(0, -84, 22, 46, 3) + (k.coil(0, -78, 34, 52, 4) if tier == 3 else "")
-            arm += k.spiral(0, -128, 38 + tier, 2 + tier, 15) + k.dome(0, -128, 16, FAMILY["shield"])
-        else:
-            arm += circle(0, -128, 30, k.M1, OUT) + circle(0, -128, 18, k.M0, IN) + k.bolts(around(0, -128, 24.5, 6), 2.8)
-        if tier == 3:
-            arm += zigzag([(28, -66), (33, -76), (25, -84), (31, -96)], light, 3)
-        s += group(arm, 176, 176, a)
-    s += k.ring(176, 176, 64, 16, 3.8, 7) + k.bottled_star(176, 176, 38 + tier * 2, "shield", 6)
-    if tier < 4:
-        s += path(polygon([p[:2] for p in around(176, 176, 32 + tier * 2, 6)]), "none", 1.8, light)
-    return s + (k.patch(218, 218, 30, 20, -45) if tier == 1 else "")
+    k, shape = Kit(tier, "shield"), SHAPE[tier]
+    _, base, light = FAMILY["shield"]
+    x, y = middle(shape, "G")
+    s, arc = "", "M-32 -138Q0 -184 32 -138"
+    for a, b in spots(shape, "E"):
+        turn = {(0, -1): 0, (1, 0): 90, (0, 1): 180, (-1, 0): 270}[((a > x) - (a < x), (b > y) - (b < y))]
+        part = k.block(-43, -146, 86, 112, 12) + "".join(rect(d - 6, -84, 12, 40, 3, k.K2, IN) + rect(d - 3, -80, 3, 32, 1.4, k.K3, 0) for d in (-24, 24))
+        part += rect(-14, -80, 28, 34, 3, k.M0, IN) + "".join(path(f"M-14 {v}H14", w=2, stroke=k.K2) for v in (-72, -63, -54)) + (star(0, -106, 14) if tier == 4 else k.hub(0, -106, 13))
+        s += group(part + path(arc, w=25) + path(arc, w=19, stroke=k.K2) + path(arc, w=11, stroke=empty("shield")), x, y, turn)
+        glow = path(arc, w=11, stroke=base) + path(arc, w=4.5, stroke="#FFFFFF" if tier == 4 else light)
+        separate("emitter", (a - x) * 149 / 128 + x, (b - y) * 149 / 128 + y, 80, 52, group(glow, 0, 149), turn)
+    s += k.block(x - 47, y - 47, 94, 94, 24) + k.bottled_star(x, y, 27 + tier, "shield", 6, "dome")
+    return s + (k.patch(x + 28, y + 30, 28, 18, -45) if tier == 1 else "")

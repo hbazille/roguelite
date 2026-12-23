@@ -1,37 +1,44 @@
-"""A large cipher machine on a square of four tiles, like a giant coding typewriter in a wooden box with metal
-corners. Toothed letter rotors at the top spell HOPE, a row of violet lamps in the middle, three rows of big
+"""A large cipher machine seen from above, like a giant coding typewriter in a heavy metal casing
+with cut corners and a thick violet edge. Toothed letter rotors at the top spell HOPE, with a row of violet lamps under them; rows of big
 round keys at the bottom.
-T1: Three rotors, one hidden by a repair plate, dead lamps, missing keys.
-T2: Four rotors, all the lamps and keys.
-T3: Five thin golden rotors, the last one with a star, a small gauge.
-T4: The rotors are three captured stars, joined by a thread of light."""
+The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
+T1: Two rotors, HO, a few keys, a repair plate.
+T2: Four rotors, HOPE, a few keys on the left.
+T3: Four golden rotors, keys on the whole width.
+T4: Three tiles of rotors, replaced by five captured stars joined by a thread of light."""
 from kit.shapes import *
 
-SHAPE = ["XX", "XX"]
+# A: rotors, K: keys
+SHAPE = {
+    1: ["A", "K"],
+    2: ["AA", "K."],
+    3: ["AA", "KK"],
+    4: ["AAA", "KK."],
+}
+
+
+LETTERS = {"H": "M-5 -8V8M5 -8V8M-5 0H5", "O": "M0 -8Q6 -8 6 0T0 8T-6 0T0 -8Z", "P": "M-5 8V-8H1Q6 -8 6 -3.500T1 1H-5", "E": "M5 -8H-5V8H5M-5 0H3"}
 
 
 def draw(tier):
-    k = Kit(tier)
-    dark, base, light = FAMILY["nerve"]
-    s = rect(4, 4, 216, 216, 14, k.wood[1], OUT) + "".join(path(f"M6 {y}H16M208 {y}H218", w=1.7, stroke=k.wood[0]) for y in (60, 112, 164))
-    s += rect(16, 16, 192, 192, 9, k.M2, OUT * .8) + path("M24 21H200", w=2.4, stroke=k.M4 if tier < 4 else k.M3) + rect(26, 30, 172, 62, 6, k.M0, IN)
+    k, shape = Kit(tier, "nerve"), SHAPE[tier]
+    _, base, light = FAMILY["nerve"]
+    s = k.chassis(shape)
+    wide = 128 * len(spots(shape, "A")) - 56
+    s += rect(12, 14, wide, 54, 6, k.M0, IN) + rect(12, 71, wide, 12, 6, k.M0, IN)
+    s += "".join(k.lamp(20 + i * 14, 77, 4, light if i % 2 else base) for i in range(int((wide - 16) / 14) + 1))
     if tier == 4:
-        s += path("M56 61H168", w=5, stroke=light) + "".join(k.bottled_star(x, 61, 21, "nerve", 5) for x in (56, 112, 168))
+        s += path(f"M30 41H{wide-6}", w=5, stroke=light) + "".join(k.bottled_star(12 + wide * (i + .5) / 5, 41, 19, "nerve", 4) for i in range(5))
     else:
-        count = tier + 2
-        pitch = 164 / count
-        w = pitch - 9
+        count = 2 if tier == 1 else 4
+        pitch = (wide - 4) / count
+        w = pitch - 8
         for i in range(count):
-            x = 112 + (i - (count - 1) / 2) * pitch
-            s += "".join(rect(x - w / 2 - 2, 25 + j * 9.6, w + 4, 5.4, 1.5, k.K2, 1.4) for j in range(8))
-            s += rect(x - w / 2, 27, w, 68, 5, k.K2, OUT * .8) + rect(x - w / 2 + 3, 31, 3.4, 60, 1.7, k.K3, 0) + rect(x - w * .32, 48, w * .64, 26, 3, CREAM, IN)
-            s += group([path("M-4 -7V7M4 -7V7M-4 0H4", w=2.4), path("M0 -7Q5 -7 5 0T0 7T-5 0T0 -7Z", w=2.4), path("M-4 7V-7H1Q5 -7 5 -3T1 1H-4", w=2.4), path("M4 -7H-4V7H4M-4 0H2", w=2.4), star(0, 0, 9, INK)][i], x, 61)
-        if tier == 1:
-            s += k.patch(168, 60, 44, 52, 7)
-    s += rect(26, 101, 172, 16, 7, k.M0, IN) + "".join(k.lamp(36 + i * 16.9, 109, 5, k.M0 if tier == 1 and i % 2 else light if i % 2 else base) for i in range(10 if tier != 3 else 8))
-    if tier == 3:
-        s += k.gauge(184, 109, 13, 40)
-    s += k.keys(34, 137, 7, 3, 26)
-    for x, y, a in ((2.5, 2.5, 0), (221.5, 2.5, 90), (221.5, 221.5, 180), (2.5, 221.5, 270)):
-        s += group(path("M2 2H28L2 28Z", k.K2, IN) + k.bolt(9.5, 9.5, 3), x, y, a)
-    return s
+            x = 14 + pitch * (i + .5)
+            s += "".join(rect(x - w / 2 - 2, 12 + j * 9.4, w + 4, 5.4, 1.5, k.K2, 1.4) for j in range(6))
+            s += rect(x - w / 2, 11, w, 60, 5, k.K2, OUT * .8) + rect(x - w / 2 + 3, 15, 3.4, 52, 1.7, k.K3, 0) + rect(x - w * .36, 28, w * .72, 26, 3, CREAM, IN) + group(path(LETTERS["HOPE"[i]], w=2.6), x, 41)
+    for x, y, h, _ in runs(shape, "K"):
+        columns = 3 if h < 80 else 8
+        s += rect(x - h / 2 + 1, y - 36, h - 2, 72, 7, k.M1, IN)
+        s += k.keys(x - 24 if h < 80 else x - 91, y - 23, columns, 3, 24 if h < 80 else 26)
+    return s + (k.patch(80, 208, 28, 18, -14) if tier == 1 else "")

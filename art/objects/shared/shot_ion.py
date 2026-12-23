@@ -9,7 +9,7 @@ PIXELS = (48, 48)
 
 
 def draw(tier):
-    dark, base, light = FAMILY["shield"]
+    _, base, light = FAMILY["shield"]
     big, small, spikes = {1: (15, 8, 5), 2: (19, 10, 8), 3: (22, 13, 10), 4: (22, 14, 8)}[tier]
     s = burst(24, 24, big, small, spikes, base, OUT * .85) + circle(24, 24, small, light, 0)
     if tier < 4:

@@ -1,39 +1,32 @@
-"""A command table in the shape of an L, seen from above, used standing. A thick wooden top with a metal edge and a large rounded
-outer corner. At the top, a round radar screen. Along the side, a long map. In the corner, a wooden
-ship's wheel. At the end of the short side, a round star chart. Gauges and red levers between them.
-T1: Worn wood, a paper map with a red route, a dead star chart, one gauge.
-T2: A long violet screen replaces the paper map, the star chart works, two gauges.
-T3: Polished wood with a golden edge and a golden wheel, four gauges, more levers.
-T4: Obsidian table, a captured star is the hub of the wheel, constellations glow along the edge."""
+"""A command table seen from above, used standing. A thick metal top with a violet edge, with one post per tile, in an angle: a round radar screen, a long map, a wooden
+ship's wheel, a round star chart, a desk with gauges and red levers.
+The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
+T1: A radar and the wheel, a repair plate.
+T2: A paper map with a red route between them.
+T3: A violet map screen with a constellation instead of the paper, a star chart on the right of the wheel.
+T4: A desk with gauges and levers at the end; a captured star is the hub of the wheel."""
 from kit.shapes import *
 
-SHAPE = ["X.", "X.", "XX"]
+# R: radar, M: map, W: wheel, C: star chart, K: gauges and levers
+SHAPE = {
+    1: ["R", "W"],
+    2: ["R", "M", "W"],
+    3: ["R.", "M.", "WC"],
+    4: ["R..", "M..", "WCK"],
+}
 
 
 def draw(tier):
-    k = Kit(tier)
+    k, shape = Kit(tier, "nerve"), SHAPE[tier]
     dark, base, light = FAMILY["nerve"]
-    w0, w1, w2 = k.wood
-    desk = "M5 30Q5 5 30 5H66Q91 5 91 30V232Q91 261 120 261H194Q219 261 219 286V322Q219 347 194 347H80Q5 347 5 272Z"
-    s = path(desk, w1, OUT) + path("M14 90H82M14 222H82M134 270V338", w=1.5, stroke=w0) + path("M15 34Q15 15 34 15H60", w=2, stroke=w2)
-    s += path(desk, "none", 8.5) + path(desk, "none", 5.4, k.M2) + path(desk, "none", 1.4, k.M4)
-    s += k.radar(48, 48, 30)
-    # Long map.
-    if tier == 1:
-        s += group(rect(-25, -52, 50, 104, 2, CREAM, IN) + path("M-14 38Q14 24 0 2T12 -36", w=2.4, stroke=RED, extra='stroke-dasharray="6 4"') + circle(-14, 38, 3.4, RED, 1.2)
-                   + path("M8 -40L16 -32M16 -40L8 -32", w=2.4, stroke=RED) + circle(-12, -22, 6, "none", 1.3) + circle(13, 26, 4, "none", 1.3), 48, 156, 4)
-    else:
-        pts = ((34, 196), (56, 176), (40, 152), (62, 134), (46, 114))
-        s += rect(20, 98, 56, 116, 7, k.K2, OUT * .8) + rect(26, 104, 44, 104, 4, dark, IN) + "".join(path(f"M28 {y}H68", w=1.2, stroke=base) for y in (125, 146, 167, 188))
-        s += path("M" + "L".join(f"{x} {y}" for x, y in pts), w=1.6, stroke=light) + "".join(star(x, y, 7) for x, y in pts)
-    # Short side.
-    s += k.star_chart(178, 304, 30) if tier > 1 else circle(178, 304, 30, k.K2, OUT) + circle(178, 304, 24, k.M0, IN) + path("M166 291L177 303L171 310L189 319", w=2, stroke=k.M3)
-    s += k.gauge(121, 286, 10, -40) + (k.gauge(121, 322, 10, 50) if tier > 1 else "")
-    if tier > 2:
-        s += k.gauge(24, 234, 8, 10) + k.gauge(73, 234, 8, 80)
-    for x in (48,) if tier < 3 else (42, 54):
-        s += rect(x - 4, 226, 8, 18, 3, k.M0, IN) + circle(x, 229, 5, RED, IN)
-    s += k.wheel(62, 291, 24)
-    if tier == 4:
-        s += k.constellation([(18, 262), (24, 288), (20, 306), (34, 328)], 5)
-    return s + (k.patch(196, 268, 28, 16, 12) if tier == 1 else "")
+    s = k.chassis(shape) + "".join(k.radar(x, y, 34) for x, y in spots(shape, "R")) + "".join(k.star_chart(x, y, 34) for x, y in spots(shape, "C"))
+    s += "".join(k.dials(x, y) for x, y in spots(shape, "K"))
+    for x, y in spots(shape, "M"):
+        if tier == 2:
+            s += k.paper_map(x, y, 4)
+            continue
+        pts = [(x - 16, y + 26), (x + 10, y + 12), (x - 10, y - 6), (x + 14, y - 24)]
+        s += rect(x - 33, y - 42, 66, 84, 7, k.K2, OUT * .8) + rect(x - 27, y - 36, 54, 72, 4, dark, IN) + "".join(path(f"M{x-25} {y+v}H{x+25}", w=1.2, stroke=base) for v in (-18, 0, 18))
+        s += path("M" + "L".join(f"{a} {b}" for a, b in pts), w=1.6, stroke=light) + "".join(star(a, b, 8) for a, b in pts)
+    s += k.wheel(*middle(shape, "W"), 25)
+    return s + (k.patch(80, 206, 28, 18, -14) if tier == 1 else "")

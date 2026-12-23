@@ -1,38 +1,31 @@
-"""A heavy shield dome. A big cyan glass dome in a bolted collar, with small Tesla towers around it in a
-hexagon, each a flat coil topped by a cyan ball. Below on the left, a control post joined to the dome
-by a thick pipe wound with a coil, with a hand wheel.
-T1: Three towers only, a repair plate.
-T2: Six towers, joined by pipes.
-T3: Six larger towers with lightning, a gauge on the control post.
-T4: Eight star balls on an orbit ring around a huge captured star, another star in the control post."""
+"""A heavy shield dome seen from above. A blue casing with a thick metal edge; in it, a dark
+glass dome is held by strong metal claws, like a jewel. The energy converter, a large blue drum with metal ribs, feeds it. Small round dark glasses around the dome show the charges. It has one charge per tier, and gains one tile per tier. 
+Separate parts: the cyan light of each small glass, and of the dome, which is on as soon as there is one charge.
+Painted blue, with edges, claws, ribs and coils in the metal of the tier.
+T1: A small dome, a converter with one small glass, a repair plate.
+T2: A small dome, a converter two tiles long with two small glasses.
+T3: A huge dome on four tiles with eight claws, three small glasses in the corners, a gauge.
+T4: The huge dome, four small glasses and a converter; all the lights are captured stars."""
 from kit.shapes import *
 
-SHAPE = ["XX", "XX", "X."]
+# G: dome, K: converter
+SHAPE = {
+    1: ["G", "K"],
+    2: ["G.", "KK"],
+    3: ["GG", "GG"],
+    4: ["GG", "GG", "K."],
+}
 
 
 def draw(tier):
-    k = Kit(tier)
-    dark, base, light = FAMILY["shield"]
-    c, r = 112, 80
-    towers = list(around(c, c, r, {1: 3, 2: 6, 3: 6, 4: 8}[tier]))
-    p = lambda d, a: (c + d * sin(a * pi / 180), c - d * cos(a * pi / 180))
-    # Control post.
-    s = k.pipe("M48 304V176", 20) + k.coil(48, 236, 34, 44, 4)
-    s += k.ring(48, 304, 44, 12, 3)
-    s += k.bottled_star(48, 304, 28, "shield", 5) if tier == 4 else k.gauge(48, 304, 23, 40) if tier == 3 else k.valve(48, 304, 20)
+    k, shape = Kit(tier, "shield"), SHAPE[tier]
+    x, y = middle(shape, "G")
+    s = k.chassis(shape) + "".join(k.drum(a, b, 62, h, 3 if h > 80 else 2, turn) for a, b, h, turn in runs(shape, "K"))
+    r, claws = (62, (8, .62, 22.5)) if tier > 2 else (29, (6, .62, 0))
+    s += circle(x, y, r + 14, k.M1, OUT) + circle(x, y, r + 10, "none", 2, k.M3)
+    s += k.bottled_star(x, y, r, "shield", 7, "dome", k.claws(0, 0, r + 2, *claws) if r > 40 else "") + (k.claws(x, y, r + 2, *claws) if r > 40 else "")
+    for a, b in {1: [(48, 176)], 2: [(72, 176), (152, 176)], 3: [(32, 32), (192, 32), (32, 192)], 4: [(32, 32), (192, 32), (32, 192), (192, 192)]}[tier]:
+        s += k.bottled_star(a, b, 13, "shield", 5, "charge")
     if tier == 4:
-        s += circle(c, c, r, "none", 14) + circle(c, c, r, "none", 9.6, k.K2) + circle(c, c, r + 2, "none", 2, k.K3)
-    elif tier > 1:
-        s += "".join(k.pipe(f"M{n(a[0])} {n(a[1])}L{n(b[0])} {n(b[1])}", 11) for a, b in zip(towers, towers[1:] + towers[:1]))
-    s += "".join(k.pipe(f"M{c} {c}L{n(x)} {n(y)}", 13) for x, y, _ in towers)
-    s += k.ring(c, c, 53, 14, 3, 5) + k.bottled_star(c, c, 34 + tier * 1.5, "shield", 5)
-    if tier < 4:
-        s += path(polygon([q[:2] for q in around(c, c, 29 + tier * 2, 6)]), "none", 1.8, light)
-    for i, (x, y, a) in enumerate(towers):
-        if tier == 4:
-            s += k.bottled_star(x, y, 18 if i % 2 == 0 else 13, "shield", 4)
-            continue
-        s += k.spiral(x, y, 26 + tier, 1 + tier, 11) + k.dome(x, y, 11, FAMILY["shield"])
-        if tier == 3:
-            s += zigzag([p(66, a + 24), p(59, a + 31), p(55, a + 22), p(46, a + 28)], light, 2.4)
-    return s + (k.patch(74, 146, 28, 20, 45) if tier == 1 else "")
+        s += k.constellation([(34, 292), (56, 302), (38, 318)], 7)
+    return s + (k.patch(76, 206, 28, 18, -30) if tier == 1 else k.gauge(192, 192, 16, 40) if tier == 3 else "")

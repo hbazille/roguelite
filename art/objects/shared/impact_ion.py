@@ -9,7 +9,7 @@ PIXELS = (96, 96)
 
 
 def draw(tier):
-    dark, base, light = FAMILY["shield"]
+    _, base, light = FAMILY["shield"]
     size, bolts = {1: (.68, 3), 2: (.84, 5), 3: (1, 7), 4: (1, 8)}[tier]
     s = ""
     for x, y, a in around(48, 48, 1, bolts, 15):

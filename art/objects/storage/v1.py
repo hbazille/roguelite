@@ -1,30 +1,29 @@
-"""A large round rotating store, like a revolver drum seen from above. Metal rim with a toothed edge, blue
-painted turntable, a crank in the center. 16 square storage slots: 11 in the outer ring, 5 in the
-inner ring, all turned toward the center.
-T1: Some teeth are missing, worn paint, a repair plate on the rim.
-T2: Complete teeth, a gunmetal crank.
-T3: Golden rim with lamps, a gear in the center.
-T4: Obsidian turntable, a captured star in the center, small stars between the slots."""
+"""A square cargo container seen from above, open. A thick blue frame with bolted metal corners. Between two tiles, a wide metal bar that locks the cargo, with a round lock in its middle. Four open slots on each tile. It gains one tile per tier: 4, 8, 12, then 16 slots. Separate part: a crate in each slot, for the item kept in it.
+T1: One tile. Worn paint, a repair plate.
+T2: Two tiles. Clean blue frame.
+T3: Three tiles in an angle. Golden container, a hand wheel as the lock.
+T4: Four tiles in a square. Obsidian container, stars on the bars, a captured star as the lock where they cross."""
 from kit.shapes import *
 
-SHAPE = ["XX", "XX"]
-SLOTS = [*around(112, 112, 80, 11), *around(112, 112, 36.5, 5, 36)]
+# S: four slots
+SHAPE = {
+    1: ["S"],
+    2: ["SS"],
+    3: ["SS", "S."],
+    4: ["SS", "SS"],
+}
+ITEM = "shared/crate"
+SLOTS = places(SHAPE, FOUR)
 
 
 def draw(tier):
-    k = Kit(tier)
-    dark, base, light = k.paint("storage")
-    if tier == 4:
-        dark, base = k.M1, k.M2
-    s = "".join(group(rect(-7, -109, 14, 14, 3, k.K2, IN), 112, 112, a) for i, (_, _, a) in enumerate(around(0, 0, 1, 20, 9)) if tier > 1 or i not in (2, 3, 9, 16))
-    s += circle(112, 112, 104, k.M1, OUT) + circle(112, 112, 102, "none", 1.6, k.M3)
-    s += circle(112, 112, 99.5, dark, IN) + circle(112, 112, 98, base, 0) + circle(112, 112, 57.5, "none", 5.5) + circle(112, 112, 57.5, "none", 2.6, k.M2 if tier < 4 else k.K2)
-    s += "".join(k.slot(*p) for p in SLOTS)
-    if tier == 3:
-        s += "".join(k.lamp(x, y, 3.2, YELLOW) for x, y, _ in around(112, 112, 93, 11, 16.36))
-        return s + k.gear(112, 112, 16, 9, .3)
-    if tier == 4:
-        s += "".join(star(x, y, 6) for x, y, _ in around(112, 112, 92, 11, 16.36))
-        return s + k.bottled_star(112, 112, 12, "storage", 3)
-    s += k.dome(112, 112, 15, k.trim) + path("M112 112L122 104", w=8) + path("M112 112L122 104", w=4.8, stroke=k.M3) + circle(123, 103, 5, RED, IN)
-    return s + (k.patch(187, 187, 30, 18, -45) if tier == 1 else "")
+    k, shape = Kit(tier), SHAPE[tier]
+    _, base, _ = k.paint("storage")
+    s = k.frame(shape) + "".join(k.slot(x, y) for x, y, _ in SLOTS[tier])
+    for x, y, turn in joints(shape):
+        part = rect(-39, -13, 78, 26, 3, k.K2, IN) + path("M-33 -7H20", w=2.4, stroke=k.K3) + k.bolts([(-31, 3), (31, 3)], 3.6)
+        part += star(-15, 2, 6) + star(2, -2, 8) + star(16, 4, 5) if tier == 4 else circle(0, 0, 11, k.M2, IN) + (k.valve(0, 0, 8, base) if tier == 3 else k.bolt(0, 0, 4))
+        s += group(part, x, y, turn)
+    s += "".join(group(path("M-45 -45H-27L-45 -27Z", k.K2, IN) + k.bolt(-39.5, -39.5, 2.4), x, y, a) for x, y, a in {1: [(48, 48, 0), (48, 48, 90), (48, 48, 180), (48, 48, 270)], 2: [(48, 48, 0), (176, 48, 90), (176, 48, 180), (48, 48, 270)],
+                 3: [(48, 48, 0), (176, 48, 90), (176, 48, 180), (48, 176, 180), (48, 176, 270)], 4: [(48, 48, 0), (176, 48, 90), (176, 176, 180), (48, 176, 270)]}[tier])
+    return s + (k.bottled_star(112, 112, 17, "storage", 5) if tier == 4 else k.patch(56, 89, 28, 11, -4) if tier == 1 else "")

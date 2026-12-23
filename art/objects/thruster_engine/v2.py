@@ -1,35 +1,27 @@
-"""Two slim engine nacelles seen from above, one on each side of a mount, like those of a fighter. The mount is the only part in
-the ship: a metal block with a round orange glass porthole. Two swept arms carry the nacelles in space. Each nacelle is
-long, orange, with a pointed nose toward the front, and ends toward the back in metal petals around a sharp spike,
-inside a flame that ends in a point.
-T1: Thin nacelles, one of them patched, bare arms.
-T2: Clean nacelles with a band.
-T3: Larger nacelles with a coil around the neck and a gauge, double arms.
-T4: A captured star in the mount and a small one in each nacelle, constellations, white and blue fire."""
+"""A twin engine seen from above. A massive orange armored casing with a metal edge stands in the ship, bent to follow the stern. At the
+back, a metal pump with two round orange glasses feeds two metal nozzles side by side: they are the only parts in space. Next to it, a large metal turbine and lying
+orange fuel drums with metal ribs. Separate part: the flame, ending in a point, behind each nozzle. It gains one tile per tier, and its nozzles get larger.
+Painted orange, with edges, turbine, ribs and nozzles in the metal of the tier.
+T1: A turbine on the left, two small nozzles, a repair plate.
+T2: A fuel drum in front of the pump.
+T3: A fuel drum two tiles long across the front, larger nozzles.
+T4: A fuel drum three tiles long, captured stars in the glasses, huge nozzles with white and blue flames."""
 from kit.shapes import *
 
-SHAPE = ["OXO", "O.O"]
+# A: pump, T: turbine, D: fuel drum, O: exhaust
+SHAPE = {
+    1: ["TA", ".O"],
+    2: [".D", "TA", ".O"],
+    3: ["DD", "TA", ".O"],
+    4: ["DDD", ".TA", "..O"],
+}
 
 
 def draw(tier):
-    k = Kit(tier)
-    paint, w = k.paint("thruster"), {1: 58, 2: 66, 3: 76, 4: 76}[tier]
-    s = ""
-    for side in (-1, 1):
-        x = 176 + side * 128
-        s += path(polygon([(176 + side * a, b) for a, b in ((20, 24), (110, 62), (110, 100), (20, 74))]), k.M1, OUT) + path(polygon([(176 + side * a, b) for a, b in ((24, 32), (106, 68), (106, 80), (24, 48))]), k.M2, 0, "none")
-        if tier >= 3:
-            s += k.pipe(f"M{176+side*30} 70L{176+side*100} 92", 7, k.trim)
-        s += k.nozzle(x, 136, w * .84, 84) + k.nacelle(x, 4, 138, w, paint)
-        s += rect(x - w / 2 - 2, 66, w + 4, 11, 4, k.K2, IN) + rect(x - w / 2 + 3, 68.5, w * .4, 2.6, 1, k.K3, 0)
-        if tier >= 3:
-            s += k.cone_coil(x, 122, 146, w * .93, w * .87, 3)
-        if tier == 4:
-            s += k.bottled_star(x, 98, 12, "thruster", 4) + k.constellation([(x - 10, 56), (x + 2, 34), (x + 12, 52)], 5)
-        elif tier == 3:
-            s += k.gauge(x, 98, 13, 40 * side)
-        else:
-            s += "".join(rect(x - 13, y, 26, 5, 2, k.M0, 1.3) for y in (90, 100, 110))
-    s += path("M142 4H210L220 18V78L206 92H146L132 78V18Z", k.M1, OUT) + path("M145 10H207L214 20V75L203 86H149L138 75V20Z", k.M2, 0, "none")
-    s += k.bottled_star(176, 48, 21 + tier, "thruster", 6) + k.bolts([(145, 17), (207, 17), (145, 79), (207, 79)], 3.6)
-    return s + (k.patch(308, 48, 30, 20, 12) + k.patch(206, 82, 24, 16, -20) if tier == 1 else "")
+    k, shape = Kit(tier, "thruster"), SHAPE[tier]
+    x, y = middle(shape, "A")
+    s = "".join(k.exhaust(x + side * 23, y + 34, 27, {1: 28, 2: 32, 3: 35, 4: 37}[tier], {1: 70, 2: 86, 3: 104, 4: 122}[tier], {1: 50, 2: 66, 3: 82, 4: 94}[tier]) for side in (-1, 1))
+    s += k.chassis(shape) + "".join(k.turbine(a, b, 33, FAMILY["thruster"][0]) for a, b in spots(shape, "T"))
+    s += "".join(k.drum(a, b, 60, h, {1: 0, 2: 2, 3: 3, 4: 4}[tier], turn or 90) for a, b, h, turn in runs(shape, "D"))
+    s += k.block(x - 40, y - 36, 80, 56, 12, False) + "".join(k.bottled_star(x + side * 19, y - 8, 11 + tier * .6, "thruster", 4) for side in (-1, 1)) + k.hazard(x - 30, y + 29, 60, 8)
+    return s + (k.patch(x - 64, y - 28, 28, 18, 14) if tier == 1 else "")

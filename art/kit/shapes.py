@@ -5,6 +5,7 @@ what each tier looks like.
 """
 import colorsys
 import random
+import zlib
 from math import cos, pi, sin
 
 INK = "#2A1A1F"
@@ -13,6 +14,7 @@ LEATHER = "#8A5230"
 RED = "#D8343A"
 YELLOW = "#FFD23F"
 OUT, IN = 3.4, 1.8  # ink widths: outline, inner lines
+PARTS = []           # parts drawn by the game on top of the current object, see separate()
 SLOT = 36           # every storage slot has this size, so that any item fits anywhere
 
 # One metal per tier: copper, silver, gold, obsidian.
@@ -38,7 +40,21 @@ FAMILY = {
     "thruster": ("#B0421A", "#FF7A2E", "#FFC870"),
     "nerve": ("#4F2AA3", "#8E5BEF", "#D2B8FF"),
     "storage": ("#213E94", "#3B63D6", "#8FB0FF"),
+    "life": ("#94285F", "#EE5FA0", "#FFC2DD"),
+    "air": ("#3F7FA6", "#A6E1F5", "#FFFFFF"),  # oxygen, only as a content
 }
+# Body of the machines of each family: shadow, base, light, highlight. Deeper than FAMILY, so that lights and glass stand out.
+BODY = {
+    "weapon": ("#8E1B28", "#D2333B", "#FF8A7A", "#FFE0D6"),
+    "power": ("#14532B", "#2C8B48", "#6FCB7E", "#D2F7D0"),
+    "shield": ("#0E4F70", "#1C86AE", "#6CC8E4", "#DDF8FF"),
+    "thruster": ("#A83C14", "#F07028", "#FFB25E", "#FFE9C2"),
+    "life": ("#842A5B", "#D4528C", "#F79BC4", "#FFE4F0"),
+}  # command machines ("nerve") are in the bare metal of the tier, with a violet edge
+
+
+# Worn paint of tier 1 when the usual fading would look like copper.
+WORN_BODY = {"thruster": ("#A3521A", "#F0913A", "#FFC68A")}
 
 
 # --- Lines and simple shapes -------------------------------------------------
@@ -65,11 +81,6 @@ def group(content, x=0, y=0, turn=0, scale=1):
     return f'<g transform="translate({n(x)} {n(y)}) rotate({n(turn)}) scale({n(scale)})">{content}</g>'
 
 
-def mirror(content, x):
-    """Content drawn around x = 0, flipped left to right and placed at x."""
-    return f'<g transform="translate({n(x)} 0) scale(-1 1)">{content}</g>'
-
-
 def around(cx, cy, r, count, start=0):
     """Points on a circle, with their angle. 0 = top, clockwise."""
     for i in range(count):
@@ -81,16 +92,77 @@ def polygon(points):
     return "M" + "L".join(f"{n(x)} {n(y)}" for x, y in points) + "Z"
 
 
-def cell_slots(shape):
-    """Four storage slots, 2 by 2, in the middle of every tile of a shape."""
-    return [(48 + 128 * x + a, 48 + 128 * y + b, 0) for y, line in enumerate(shape) for x, c in enumerate(line) if c == "X"
-            for b in (-19.5, 19.5) for a in (-19.5, 19.5)]
+def outline(shape, inset=12, cut=16):
+    """Outline of all the tiles of a SHAPE, with cut corners, for a casing that fills them."""
+    cells = {(x, y) for y, line in enumerate(shape) for x, c in enumerate(line) if c != "."}
+    after = {}
+    for x, y in cells:
+        for a, b, p, q in ((0, -1, (x, y), (x + 1, y)), (1, 0, (x + 1, y), (x + 1, y + 1)), (0, 1, (x + 1, y + 1), (x, y + 1)), (-1, 0, (x, y + 1), (x, y))):
+            if (x + a, y + b) not in cells:
+                after[p] = q
+    start = min(after)
+    loop, p = [start], after[start]
+    while p != start:
+        loop.append(p)
+        p = after[p]
+    points = []
+    for i, (x, y) in enumerate(loop):
+        (px, py), (qx, qy) = loop[i - 1], loop[(i + 1) % len(loop)]
+        (a, b), (c, d) = (x - px, y - py), (qx - x, qy - y)
+        if (a, b) != (c, d):
+            vx, vy = 128 * x - 16 + (16 + inset) * -(b + d), 128 * y - 16 + (16 + inset) * (a + c)
+            points += [(vx - a * cut, vy - b * cut), (vx + c * cut, vy + d * cut)]
+    return points
 
 
-def union(boxes, fill, r=6, w=OUT):
-    """Several rectangles (x, y, w, h) merged into one outlined shape."""
-    return ("".join(rect(*b, r, fill, w) for b in boxes)
-            + "".join(rect(x + w / 2, y + w / 2, bw - w, bh - w, max(0, r - w / 2), fill, 0) for x, y, bw, bh in boxes))
+def body(shape, without="O"):
+    """The same shape without its tiles in space, or without other letters: what a casing covers."""
+    return ["".join("." if c in without else c for c in line) for line in shape]
+
+
+def spots(shape, letters):
+    """Centers of the tiles that have one of these letters."""
+    return [(48 + 128 * x, 48 + 128 * y) for y, line in enumerate(shape) for x, c in enumerate(line) if c in letters]
+
+
+def middle(shape, letter):
+    """Center of all the tiles of a letter, for one big part on several tiles."""
+    at = spots(shape, letter)
+    return sum(x for x, _ in at) / len(at), sum(y for _, y in at) / len(at)
+
+
+def runs(shape, letter):
+    """Tiles of a letter merged in straight lines, for long parts: (x, y, length, turn), turn 0 when vertical, 90 when horizontal."""
+    left, found = set(spots(shape, letter)), []
+    for dx, dy, turn in ((0, 128, 0), (128, 0, 90)):
+        for x, y in sorted(left):
+            line = [(x, y)]
+            while (line[-1][0] + dx, line[-1][1] + dy) in left:
+                line.append((line[-1][0] + dx, line[-1][1] + dy))
+            if len(line) > 1 and line[0] in left:
+                left -= set(line)
+                found.append((x + dx * (len(line) - 1) / 2, y + dy * (len(line) - 1) / 2, 128 * len(line) - 56, turn))
+    return found + [(x, y, 72, 0) for x, y in sorted(left)]
+
+
+def joints(shape):
+    """Middle of each side between two tiles of the shape: (x, y, turn), turn 0 when one tile is above the other, 90 when they are side by side."""
+    at = set(spots(shape, "".join(shape).replace(".", "").replace("O", "")))
+    return [(x, y + 64, 0) for x, y in sorted(at) if (x, y + 128) in at] + [(x + 64, y, 90) for x, y in sorted(at) if (x + 128, y) in at]
+
+
+def exposed(shape):
+    """Sides of the tiles in the ship that touch a tile in space: (x, y, turn), turn 0 when space is in front."""
+    space = set(spots(shape, "O"))
+    return [(x, y, turn) for x, y in spots(shape, "A") for a, b, turn in ((-128, 0, 270), (128, 0, 90), (0, -128, 0)) if (x + a, y + b) in space]
+
+
+FOUR = (-19.5, -19.5), (19.5, -19.5), (-19.5, 19.5), (19.5, 19.5)  # ordinary slots of one tile
+
+
+def places(shapes, offsets):
+    """Storage places of each tier: the same ones on every tile."""
+    return {tier: [(x + a, y + b, 0) for x, y in spots(shape, "S") for a, b in offsets] for tier, shape in shapes.items()}
 
 
 def star(x, y, r, fill="#FFFFFF", extra=""):
@@ -135,6 +207,35 @@ def bolt_sign(x, y, k=1.0, fill="#FFFFFF"):
     return group(path("M4 -16L-8 3H-1L-5 16L8 -4H1Z", fill, IN), x, y, 0, k)
 
 
+def cross(x, y, r, fill="#FFFFFF"):
+    """Medical cross."""
+    a = r * .36
+    return path(polygon([(x + p, y + q) for p, q in ((-a, -r), (a, -r), (a, -a), (r, -a), (r, a), (a, a), (a, r), (-a, r), (-a, a), (-r, a), (-r, -a), (-a, -a))]), fill, IN)
+
+
+def crystal(x, top, bottom, w, family):
+    """One long solid crystal pointing up, with two facets."""
+    dark, base, light = FAMILY[family]
+    a = w / 2
+    s = path(polygon([(x, top), (x + a, bottom), (x - a, bottom)]), base, OUT * .85)
+    return s + path(polygon([(x, top + 6), (x, bottom - 1), (x - a + 2, bottom - 1)]), light, 0, "none") + path(polygon([(x, top + 6), (x + a - 2, bottom - 1), (x + a * .45, bottom - 1)]), dark, 0, "none")
+
+
+def separate(kind, x, y, w, h, svg="", turn=0, asset=None):
+    """Something that fills, empties or moves: charge, rod, flame, drone... It is not drawn on the object: it becomes an image of its
+    own, w x h, linked in the JSON of the object with its place. x, y is its center on the object, `svg` is drawn around 0, 0.
+    `asset` uses the image of a shared element instead.
+    Do not call it inside a group(): the place would be wrong."""
+    PARTS.append({"kind": kind, "x": x, "y": y, "w": w, "h": h, "svg": svg, "turn": turn, "asset": asset})
+    return ""
+
+
+def empty(family):
+    """Color of a glass with nothing inside."""
+    d = FAMILY[family][0]
+    return "#" + "".join(f"{round(int(d[i:i + 2], 16) * .34 + 10):02X}" for i in (1, 3, 5))
+
+
 # --- Textures: patina and worn paint (tier 1), obsidian (tier 4) -----------------------------------------
 
 def _blots(seed, tile, count, low, high, color):
@@ -177,16 +278,22 @@ TEXTURES = ("<defs>" + _pattern("metal1a", _COPPER[1], _blots("a", 83, 3, 4, 7, 
             + _pattern("metal1b", _COPPER[2], _blots("b", 71, 3, 3, 6, "#5FA590") + _blots("c", 71, 4, 2, 4, "#A9532B"), 71)
             + _pattern("metal4a", _GLASS[1], _shards("d", 61, 7, ("#241E31", "#0C0A12")), 61)
             + _pattern("metal4b", _GLASS[2], _shards("e", 67, 8, ("#3D3552", "#1C1726", "#4C4268")), 67)
+            + _pattern("metal4c", "#514B6E", _shards("f", 59, 8, ("#67608A", "#3B3652", "#7D76A2")), 59)
             + "".join(_pattern(f"worn-{f}", _worn(c[1]), _blots(f, 59, 4, 1.5, 3.4, _COPPER[2]), 59) for f, c in FAMILY.items())
+            + "".join(_pattern(f"body-{f}", WORN_BODY[f][1] if f in WORN_BODY else _worn(c[1]), _blots(f + "2", 67, 3, 1.5, 3.6, _COPPER[2]), 67) for f, c in BODY.items())
             + "</defs>")
 
 
 # --- Parts, made with the materials of a tier --------------------------------
 
 class Kit:
-    """Materials and parts of one tier. 1 copper, 2 silver, 3 gold, 4 legendary obsidian."""
+    """Materials and parts of one tier. 1 copper, 2 silver, 3 gold, 4 legendary obsidian.
 
-    def __init__(self, tier):
+    Without a family, bodies (M) are in the metal of the tier, and trims (K) in another metal.
+    With a family, bodies are painted in its color, and trims, bolts and coils are in the metal of the tier.
+    """
+
+    def __init__(self, tier, family=None):
         self.tier = tier
         metal, trim = METALS[tier]
         self.M0, self.M1, self.M2, self.M3, self.M4 = metal
@@ -195,8 +302,19 @@ class Kit:
             self.M1, self.M2 = f"url(#metal{tier}a)", f"url(#metal{tier}b)"
         # Coils are in the metal of the tier; obsidian does not conduct, so legendary coils are threads of starlight.
         self.C1, self.C2, self.C3 = (metal[1], metal[2], metal[4]) if tier < 4 else trim
+        self.raw = self.M1, self.M2, self.M4
+        if family in BODY:
+            # Polished obsidian: lighter, to stand out against the ink and the paint.
+            self.raw = self.raw if tier < 4 else (self.M2, "url(#metal4c)", self.M4)
+            self.K1, self.K2, self.K3 = trim = self.raw
+            self.M1, self.M2, self.M3, self.M4 = BODY[family]
+            if tier == 1:
+                faded = WORN_BODY.get(family) or (_worn(self.M1), "", _worn(self.M3))
+                self.M1, self.M2, self.M3 = faded[0], f"url(#body-{family})", faded[2]
         self.metal, self.trim = (self.M1, self.M2, self.M4), trim
-        self.wood = WOODS[tier]
+        # Edge of the casings.
+        self.E2, self.E3 = ("#7A4BDB", "#C9AEFF") if family == "nerve" else (self.K2, self.K3)
+        self.wood = (self.M1, self.M2, self.M3) if family == "nerve" else WOODS[tier]
         self.glow = {1: 0, 2: .2, 3: .4, 4: .6}[tier]
 
     def paint(self, family):
@@ -246,20 +364,20 @@ class Kit:
 
     # Large parts
 
-    def beam(self, x, y, w, h):
-        """Steel girder, long side horizontal or vertical."""
-        s = rect(x, y, w, h, 3, self.M1, OUT)
-        return s + (rect(x + 4, y + h * .2, w - 8, h * .25, 1.5, self.M3, 0) if w > h else rect(x + w * .2, y + 4, w * .25, h - 8, 1.5, self.M3, 0))
-
-    def bottled_star(self, x, y, r, family, ring=4.5):
-        """Signature of the game: a star shining behind a round glass."""
+    def bottled_star(self, x, y, r, family, ring=4.5, kind=None, over=""):
+        """Signature of the game: a star shining behind a round glass. With a `kind`, the glass is empty and its light is a separate part;
+        `over` is what stays above the light, drawn around 0, 0."""
         dark, base, light = FAMILY[family]
-        s = circle(x, y, r + ring + 5, light, 0, extra=f'opacity="{self.glow}"') if self.glow else ""
-        s += circle(x, y, r + ring, self.K2, OUT * .85) + circle(x, y, r + ring * .45, "none", 1.2, self.K3)
-        s += circle(x, y, r, dark, IN) + circle(x, y, r * .8, base, 0) + circle(x, y, r * .52, light, 0)
-        s += big_star(x, y, r * .86) if self.tier == 4 else star(x, y, r * (.5 + .1 * self.tier))
         a = r * .72
-        return s + path(f"M{n(x-a)} {n(y-r*.22)}A{n(a*1.03)} {n(a*1.03)} 0 0 1 {n(x-r*.22)} {n(y-a)}", w=max(1.6, r * .1), stroke="#FFFFFF", extra='opacity=".85"')
+        shine = lambda x, y: path(f"M{n(x-a)} {n(y-r*.22)}A{n(a*1.03)} {n(a*1.03)} 0 0 1 {n(x-r*.22)} {n(y-a)}", w=max(1.6, r * .1), stroke="#FFFFFF", extra='opacity=".85"')
+        halo = lambda x, y: circle(x, y, r + ring + 5, light, 0, extra=f'opacity="{self.glow}"') if self.glow and not kind else ""
+        lit = lambda x, y: (circle(x, y, r, dark, IN) + circle(x, y, r * .8, base, 0) + circle(x, y, r * .52, light, 0)
+                                 + (big_star(x, y, r * .86) if self.tier == 4 else star(x, y, r * (.5 + .1 * self.tier))) + shine(x, y))
+        s = halo(x, y) + circle(x, y, r + ring, self.K2, OUT * .85) + circle(x, y, r + ring * .45, "none", 1.2, self.K3)
+        if not kind:
+            return s + lit(x, y)
+        separate(kind, x, y, 2 * r + 4, 2 * r + 4, lit(0, 0) + over)
+        return s + circle(x, y, r, empty(family), IN) + circle(x, y, r * .62, "none", 1.4, dark) + shine(x, y)
 
     def coil(self, x, y, length, width, turns, turn=0):
         """Winding along a vertical axis, centered on x, y."""
@@ -285,17 +403,6 @@ class Kit:
         tones = tones or self.metal
         return path(d, w=w + OUT) + path(d, w=w, stroke=tones[1]) + path(d, w=w * .26, stroke=tones[2])
 
-    def tank(self, x, y, w, h, tones=None, turn=0, bands=(.22, .78)):
-        """Round-ended pressure tank, long side vertical, centered on x, y."""
-        dark, base, light = tones or self.metal
-        r = w * .46
-        s = rect(-w / 2, -h / 2, w, h, r, dark, OUT)
-        s += rect(-w * .34, -h / 2 + 2.5, w * .68, h - 5, r * .7, base, 0)
-        s += rect(-w * .2, -h / 2 + r * .7, w * .15, h - r * 1.4, w * .07, light, 0)
-        for k in bands:
-            s += rect(-w / 2 - 1.5, -h / 2 + h * k - 3, w + 3, 6, 2, self.K2, IN)
-        return group(s, x, y, turn)
-
     def dome(self, x, y, r, tones=None):
         """Ball or lid seen from above."""
         dark, base, light = tones or self.metal
@@ -313,6 +420,12 @@ class Kit:
         h = SLOT / 2
         edge, face = {1: ("#8F4224", "#EDBE9A"), 2: ("#7683A0", "#E9EEF6"), 3: ("#B8740F", "#FFE7A8"), 4: ("#17131F", "#CFC6EC")}[self.tier]
         return group(rect(-h, -h, SLOT, SLOT, 5, edge, IN) + rect(-h + 3.5, -h + 3.5, SLOT - 7, SLOT - 7, 3, face, 0), x, y, turn)
+
+    def frame(self, shape):
+        """Open storage frame that follows the shape: a painted blue edge around a bare metal floor."""
+        _, base, light = self.paint("storage")
+        return (path(polygon(outline(shape, 3, 8)), base if self.tier < 4 else self.M2, OUT) + path(polygon(outline(shape, 5.5, 7)), w=1.6, stroke=light)
+                + path(polygon(outline(shape, 9, 5)), self.M1, IN))
 
     def rocket(self, x, y, length, width, turn=0, flame=False):
         """Fat rocket pointing up, centered on x, y."""
@@ -343,47 +456,12 @@ class Kit:
             s += self.lamp(x + 11, 18, 5, lamp)
         return s
 
-    def pad(self, x, y, works, scale=1):
-        """Round landing pad for a drone, radius 45. When it does not work, it is closed by shutters."""
-        _, red, light = self.paint("weapon")
-        s = circle(0, 0, 45, red if works else self.M1, OUT) + circle(0, 0, 41, "none", 1.8, light if works else self.M3) + circle(0, 0, 36, self.M2, IN)
-        if not works:
-            for d in (-24, -12, 0, 12, 24):
-                half = (35 ** 2 - d ** 2) ** .5
-                s += path(f"M{n(-half)} {d}H{n(half)}", w=IN)
-            for a in (45, -45):
-                s += group(rect(-37, -6, 74, 12, 2, self.wood[1], IN) + self.bolts([(-30, 0), (30, 0)], 2.4), 0, 0, a)
-            return group(s, x, y, 0, scale)
-        s += circle(0, 0, 28, "none", 3, CREAM) + path("M-9 -13V13M9 -13V13M-9 0H9", w=4.5, stroke=CREAM)
-        if self.tier == 3:
-            s += "".join(self.lamp(px, py, 3, YELLOW) for px, py, _ in around(0, 0, 40.5, 8, 22.5))
-        if self.tier == 4:
-            s += "".join(star(px, py, 6) for px, py, _ in around(0, 0, 40.5, 8, 22.5))
-        for side in (-1, 1):
-            s += rect(side * 37 - 9, -9, 18, 18, 4, self.K2, IN) + rect(side * 29 - 5, -5, 10, 10, 2, self.M3, IN) + self.bolt(side * 38, 0, 3)
-        return group(s, x, y, 0, scale)
-
-    def catwalk(self, x, y, w, h):
-        s = rect(x, y, w, h, 3, self.M1, OUT)
-        if w > h:
-            return s + "".join(path(f"M{i} {y+3}V{y+h-3}", w=1.4, stroke=self.M3) for i in range(int(x) + 8, int(x + w) - 3, 9))
-        return s + "".join(path(f"M{x+3} {i}H{x+w-3}", w=1.4, stroke=self.M3) for i in range(int(y) + 8, int(y + h) - 3, 9))
-
-    def arm(self, reach=78, bend=34, thick=15):
-        """Jointed robot arm with a claw, from 0, 0 toward the right."""
-        joints = f"M0 0L{n(reach*.45)} {bend}L{reach} 8"
-        s = path(joints, w=thick) + path(joints, w=thick * .7, stroke=self.M2) + path(joints, w=thick * .2, stroke=self.M4)
-        claw = f"M{reach} 8L{reach+15} -3M{reach} 8L{reach+16} 17"
-        s += path(claw, w=9) + path(claw, w=5.2, stroke=self.K2)
-        s += self.dome(0, 0, thick * .95, self.trim) + circle(reach * .45, bend, thick * .6, self.K2, IN)
-        return s + circle(reach * .45, bend, 3, self.M0, 0) + circle(reach, 8, thick * .45, self.K2, IN)
-
     def wheel(self, x, y, r):
         """Ship's wheel. Legendary: a captured star is the hub."""
         s = ""
         for i in range(8):
-            s += group(path(f"M0 0V{-r-10}", w=8) + path(f"M0 0V{-r-10}", w=4.8, stroke=self.wood[2]) + circle(0, -r - 11, 3.4, self.K2, 1.4), x, y, i * 45)
-        s += circle(x, y, r, "none", 10) + circle(x, y, r, "none", 6.4, self.K2 if self.tier > 2 else self.wood[1])
+            s += group(path(f"M0 0V{-r-10}", w=8) + path(f"M0 0V{-r-10}", w=4.8, stroke=WOODS[self.tier][2]) + circle(0, -r - 11, 3.4, self.K2, 1.4), x, y, i * 45)
+        s += circle(x, y, r, "none", 10) + circle(x, y, r, "none", 6.4, self.K2 if self.tier > 2 else WOODS[self.tier][1])
         if self.tier == 4:
             return s + self.bottled_star(x, y, r * .52, "nerve", 3)
         return s + circle(x, y, r * .4, self.K2, IN) + circle(x, y, 3, self.K3, 0)
@@ -398,7 +476,7 @@ class Kit:
         s += rect(-40, -42, 80, 82, 18, dark, OUT) + rect(-28, -46, 56, 60, 12, base, IN) + rect(-22, -41, 40, 18, 8, light, 0)
         s += path("M-34 26Q0 8 34 26", w=2, stroke=light) + "".join(circle(v, 30, 2.4, self.K3, 1) for v in (-24, -8, 8, 24)) + "".join(circle(v, -6, 2.2, dark, 0) for v in (-12, 0, 12))
         for v in (-46, 30):
-            s += rect(v, -44, 16, 56, 7, self.wood[1], IN) + rect(v + 4, -39, 3, 44, 1.5, self.wood[2], 0)
+            s += rect(v, -44, 16, 56, 7, WOODS[self.tier][1], IN) + rect(v + 4, -39, 3, 44, 1.5, WOODS[self.tier][2], 0)
         if self.tier == 1:
             s += self.patch(14, 24, 24, 16, 14)
         return group(s, x, y, 0, scale)
@@ -415,21 +493,6 @@ class Kit:
         s = circle(0, 0, 32, self.K2, OUT) + circle(0, 0, 26, dark, IN) + path("M" + "L".join(f"{a} {b}" for a, b in pts), w=1.6, stroke=light)
         return group(s + "".join(star(a, b, 6) for a, b in pts), x, y, 0, r / 32)
 
-    def map_table(self, x, y):
-        """Round table, radius 46. A paper map in tier 1, then a glowing map, then a captured star."""
-        dark, base, light = FAMILY["nerve"]
-        s = self.gear(0, 0, 47, 18, .3) if self.tier == 3 else ""
-        r = 40 if self.tier == 3 else 44
-        s += circle(0, 0, r, self.wood[1], OUT) + circle(0, 0, r - 3, "none", 4, self.K2)
-        if self.tier == 1:
-            s += group(rect(-27, -21, 54, 42, 2, CREAM, IN) + path("M-20 10Q-10 -12 2 0T20 -10", w=2.2, stroke=RED, extra='stroke-dasharray="5 4"') + circle(-20, 10, 3.2, RED, 1.2) + circle(6, 10, 4, "none", 1.3), 0, 0, -8)
-        elif self.tier == 4:
-            s += self.bottled_star(0, 0, 30, "nerve", 4)
-        else:
-            s += circle(0, 0, 32, dark, IN) + circle(0, 0, 22, "none", 1.5, base) + circle(0, 0, 11, "none", 1.5, base) + path("M-22 8L-8 -12L6 6L22 -10", w=1.6, stroke=light)
-            s += "".join(star(a, b, 7) for a, b in ((-22, 8), (-8, -12), (6, 6), (22, -10)))
-        return group(s, x, y)
-
     def reel(self, x, y, r):
         """Tape reel. Legendary: a disc of light."""
         if self.tier == 4:
@@ -439,14 +502,11 @@ class Kit:
         return s + "".join(circle(px, py, r * .09, INK, 0) for px, py, _ in around(x, y, r * .23, 3))
 
     def keys(self, x, y, columns, rows, pitch=14):
-        """Typewriter keys, some missing in tier 1. x, y is the center of the first key."""
+        """Typewriter keys. x, y is the center of the first key."""
         s = ""
         for row in range(rows):
             for col in range(columns):
                 px, py = x + col * pitch, y + row * pitch
-                if self.tier == 1 and (row * 5 + col) % 11 == 3:
-                    s += circle(px, py, pitch * .24, self.M0, 1)
-                    continue
                 violet = (row + col * 2) % 13 == 1
                 s += circle(px, py + 1.4, pitch * .41, INK, 0) + circle(px, py - .3, pitch * .38, FAMILY["nerve"][1] if violet else CREAM, 1.3)
         return s
@@ -460,29 +520,6 @@ class Kit:
         return (path(polygon([(x - a, top), (x + a, top), (x + b, bottom), (x - b, bottom)]), fill or self.M2, OUT)
                 + path(side(.5, .86), self.M1, 0, "none") + path(side(-.6, -.32), self.M4 if self.tier < 4 else self.M3, 0, "none"))
 
-    def barrel(self, x, top, bottom, a, b, rings=3, coil=0, family="weapon"):
-        """Gun barrel pointing up: narrow at the muzzle, wide at the breech, ending in a sharp glowing crystal at `top`."""
-        dark, base, light = FAMILY[family]
-        tip = top + a * 1.5
-        width = lambda y: a + (b - a) * (y - tip) / (bottom - tip)
-        s = path(f"M{n(x)} {n(top)}L{n(x+a*.42)} {n(tip+4)}H{n(x-a*.42)}Z", base, OUT * .85) + path(f"M{n(x-1)} {n(top+7)}V{n(tip+2)}H{n(x-a*.24)}Z", light, 0, "none")
-        s += self.taper(x, tip, bottom, a, b)
-        if coil:
-            s += self.cone_coil(x, bottom - (bottom - tip) * .42, bottom - 6, width(bottom - (bottom - tip) * .42) + 7, b + 9, coil)
-        span = (bottom - tip) * (.55 if coil else .9)
-        for i in range(rings):
-            y = tip + 1 + span * i / rings
-            s += rect(x - width(y) / 2 - 4, y, width(y) + 8, 9, 3, self.K2, IN) + rect(x - width(y) / 2, y + 2, width(y) * .5, 2.2, 1, self.K3, 0)
-        return s
-
-    def cone_coil(self, x, top, bottom, a, b, turns):
-        """Winding that gets narrower toward the top."""
-        step, s = (bottom - top) / turns, ""
-        for i in range(turns):
-            w, y = a + (b - a) * (i + .5) / turns, top + i * step
-            s += rect(x - w / 2, y, w, step, step / 2, self.C2, IN) + path(f"M{n(x-w*.32)} {n(y+step*.38)}H{n(x+w*.1)}", w=max(1.2, step * .16), stroke=self.C3)
-        return s
-
     def hull(self, x, y, w, h, family="weapon"):
         """Armored housing seen from above, narrow at the front (top), centered on x, y."""
         dark, base, light = self.paint(family)
@@ -492,24 +529,356 @@ class Kit:
         s += path(f"M{n(x-w*.2)} {n(y-h*.5)}L{n(x-w*.13)} {n(y-h*.2)}M{n(x+w*.2)} {n(y-h*.5)}L{n(x+w*.13)} {n(y-h*.2)}M{n(x-w*.5)} {n(y+h*.3)}L{n(x-w*.26)} {n(y+h*.2)}M{n(x+w*.5)} {n(y+h*.3)}L{n(x+w*.26)} {n(y+h*.2)}")
         return s + path(f"M{n(x-w*.21)} {n(y-h*.36)}L{n(x-w*.4)} {n(y+h*.05)}", w=3, stroke=light)
 
-    def nozzle(self, x, y, w, length):
-        """Engine nozzle seen from above, pointing down: metal petals around a sharp spike, inside a flame that ends in a point."""
-        fire, core = ("#FF7A2E", "#FFF0B0") if self.tier < 4 else ("#35C9EE", "#FFFFFF")
-        h, e, out = w / 2, w * .36, y + length * .46
-        flame = lambda k, end: f"M{n(x-e*k)} {n(out-2)}C{n(x-e*k*1.15)} {n(out+length*.2)} {n(x-e*k*.45)} {n(out+length*.3)} {n(x)} {n(end)}C{n(x+e*k*.45)} {n(out+length*.3)} {n(x+e*k*1.15)} {n(out+length*.2)} {n(x+e*k)} {n(out-2)}Z"
-        s = path(flame(.92, y + length), fire, OUT) + path(flame(.66, y + length * .88), core, 0, "none")
-        s += path(f"M{n(x-e*.42)} {n(out)}L{n(x)} {n(y+length*.76)}L{n(x+e*.42)} {n(out)}Z", self.K2, IN)
-        s += self.taper(x, y, out, w, e * 2)
-        s += "".join(path(f"M{n(x+h*k)} {n(y+4)}L{n(x+e*k)} {n(out-1)}", w=IN) for k in (-.3, .3))
-        return s + rect(x - h - 4, y - 5, w + 8, 11, 4, self.K2, IN) + rect(x - h, y - 2.5, w * .55, 2.6, 1, self.K3, 0)
+    # Heavy housings and what is fixed on them.
 
-    def nacelle(self, x, top, neck, w, tones=None):
-        """Engine body with a pointed nose, narrower at the neck, where the nozzle starts."""
-        dark, base, light = tones or self.metal
-        def shape(k):
-            h, t, q = w / 2 * k, top + (1 - k) * w * .8, w * .42 * k
-            return f"M{n(x)} {n(t)}Q{n(x+h)} {n(t+w*.5)} {n(x+h)} {n(t+w*1.05)}L{n(x+q)} {n(neck)}H{n(x-q)}L{n(x-h)} {n(t+w*1.05)}Q{n(x-h)} {n(t+w*.5)} {n(x)} {n(t)}Z"
-        return path(shape(1), dark, OUT) + path(shape(.78), base, 0, "none") + path(f"M{n(x-w*.22)} {n(top+w*.72)}V{n(neck-10)}", w=w * .08, stroke=light)
+    def casing(self, points, edge=5):
+        """Thick painted housing with a metal edge, seen from above: lit at the top, in the shade at the bottom.
+        `points` is the outline of the paint; the metal and the ink add edge + 3.4 px around it."""
+        d = polygon(points)
+        name = f"clip{zlib.crc32(d.encode()):x}"
+        s = f'<clipPath id="{name}"><path d="{d}"/></clipPath>' + path(d, w=2 * (edge + OUT))
+        if edge:
+            s += path(d, w=2 * edge, stroke=self.E2) + path(d, w=edge * .95, stroke=self.E3)
+        s += (f'<g clip-path="url(#{name})"><path d="{d}" fill="{self.M1}"/><g transform="translate(0 -8)"><path d="{d}" fill="{self.M3}"/>'
+              f'<g clip-path="url(#{name})"><path d="{d}" fill="{self.M2}" transform="translate(0 11.5)"/></g></g></g>')
+        return s + path(d, w=IN)
+
+    def chassis(self, shape, without="O"):
+        """Casing of all the tiles of a shape, with a braced panel between two tiles and a bolted plate where four tiles meet, so that no large plate stays empty.
+        Draw it first: the long parts lie on it."""
+        shape = body(shape, "O" + without)
+        s, at = self.casing(outline(shape)), set(spots(shape, "".join(shape).replace(".", "")))
+        for x, y, turn in joints(shape):
+            panel = rect(-27, -21, 54, 42, 5, self.M1, IN) + rect(-10, -15, 20, 30, 3, self.M0, 1.4) + "".join(path(f"M-10 {v}H10", w=1.6, stroke=self.K2) for v in (-8, 0, 8))
+            panel += "".join(rect(d - 5, -25, 10, 50, 3.5, self.K2, IN) + rect(d - 2.6, -20, 2.6, 40, 1.2, self.K3, 0) for d in (-19, 19))
+            s += group(panel, x, y, turn)
+        for x, y in sorted(at):
+            if {(x + 128, y), (x, y + 128), (x + 128, y + 128)} <= at:
+                s += circle(x + 64, y + 64, 21, self.K2, OUT * .85) + circle(x + 64, y + 64, 15, self.M2, IN) + self.bolt(x + 64, y + 64, 6)
+        return s
+
+    def block(self, x, y, w, h, cut=14, edge=True):
+        """Casing with four cut corners, from its top left corner."""
+        e = 6.7 if edge else 1.7
+        x, y, w, h, c = x + e, y + e, w - 2 * e, h - 2 * e, max(4, cut - e * .5)
+        return self.casing([(x + c, y), (x + w - c, y), (x + w, y + c), (x + w, y + h - c), (x + w - c, y + h), (x + c, y + h), (x, y + h - c), (x, y + c)], 5 if edge else 0)
+
+    def bay(self, x, y, w, h, r=6):
+        """Dark recess in a casing, where parts are visible."""
+        return rect(x, y, w, h, r, self.K2, IN) + rect(x + 4, y + 4, w - 8, h - 8, max(2, r - 2), "#1C1218", IN)
+
+    def grille(self, x, y, w, h, bars=4):
+        """Vent: dark slots, side by side along the longest side."""
+        if w > h:
+            step = w / bars
+            return "".join(rect(x + i * step + step * .2, y, step * .6, h, step * .28, "#1C1218", 1.4) for i in range(bars))
+        step = h / bars
+        return "".join(rect(x, y + i * step + step * .2, w, step * .6, step * .28, "#1C1218", 1.4) for i in range(bars))
+
+    def fins(self, x, y, w, h, count=4):
+        """Metal cooling fins, side by side along the longest side."""
+        s = ""
+        for i in range(count):
+            a, b, c, d = (x + i * w / count, y, w / count - 3, h) if w > h else (x, y + i * h / count, w, h / count - 3)
+            s += rect(a, b, c, d, 2.5, self.K2, 1.5) + (rect(a + 2.4, b + 3, 2, d - 6, 1, self.K3, 0) if w > h else rect(a + 3, b + 2.2, c - 6, 2, 1, self.K3, 0))
+        return s
+
+    def hazard(self, x, y, w, h):
+        """Warning stripes, cream and ink."""
+        count = max(2, round(w / h))
+        step = w / count
+        s = rect(x, y, w, h, 1, CREAM, 0)
+        s += "".join(path(polygon([(x + i * step, y + h), (x + (i + .5) * step, y), (x + (i + 1) * step, y), (x + (i + .5) * step, y + h)]), INK, 0, "none") for i in range(count))
+        return s + rect(x, y, w, h, 1.5, "none", IN)
+
+    def hub(self, x, y, r, accent=None):
+        """Solid bolted cap of a turret or an axle, all in metal: nothing that shines or could be filled. `accent` is the color of a thin painted ring."""
+        s = circle(x, y, r, self.K2, OUT * .85) + circle(x, y, r * .86, "none", 1.6, self.K3)
+        s += circle(x, y, r * .66, self.M1, IN) + (circle(x, y, r * .66, "none", r * .13, accent) if accent else "")
+        if self.tier > 1 and r > 15:
+            s += self.bolts(around(x, y, r * .8, 6 + 2 * (self.tier > 2)), r * .085)
+        s += self.dome(x, y, r * .4, self.trim)
+        if self.tier == 1:
+            return s + path(f"M{n(x-r*.22)} {n(y+r*.12)}L{n(x+r*.22)} {n(y-r*.12)}", w=max(2, r * .1))
+        return s + (star(x, y, r * .36) if self.tier == 4 else "")
+
+    def cell(self, x, y, w, h, family, spans=None, full=False):
+        """Big empty battery cell: metal caps, a terminal at the top, a dark glass. Its glowing charge is a separate part, or several when `spans`
+        gives the visible lengths of the glass, from top to bottom: (y1, y2). `full`: the content never changes, it is drawn in the cell. Centered on x, y."""
+        dark, base, light = FAMILY[family]
+        cap, t = max(7, h * .13) if h < 150 else 22, -h / 2 + 6
+        bubbles = lambda m: "".join(circle(w * a, m / 2 - m * b, w * c, "#FFFFFF", 1.2, dark) for a, b, c in ((.24, .2, .08), (-.1, .42, .06), (.18, .62, .1), (-.02, .82, .07))) if family == "air" else ""
+        glass, inner = t + cap, h - 6 - 2 * cap
+        s = rect(-w * .22, -h / 2, w * .44, 10, 2, self.K3, IN) + rect(-w / 2, t, w, h - 6, w * .18, empty(family), OUT * .85)
+        s += rect(-w * .36, glass + 3, max(2, w * .1), inner - 6, 1.5, "#FFFFFF", 0, 'opacity=".45"')
+        for y1, y2 in spans or [(y + glass, y + glass + inner)]:
+            m = y2 - y1
+            glow = (rect(-w / 2 + 2, -m / 2, w - 4, m, 2, base, 0) + rect(-w * .16, -m / 2 + 3, w * .32, m - 6, w * .1, light, 0)
+                     + bubbles(m) + rect(-w * .36, -m / 2 + 3, max(2, w * .1), m - 6, 1.5, "#FFFFFF", 0, 'opacity=".8"')
+                    + (big_star(0, 0, w * .62) if self.tier == 4 else ""))
+            if full:
+                s += group(glow, 0, (y1 + y2) / 2 - y)
+            else:
+                separate("charge", x, (y1 + y2) / 2, w - 4, m, glow)
+        for top in (t, -h / 2 + h - cap):
+            s += rect(-w / 2 - 1, top, w + 2, cap, 3, self.K2, IN) + rect(-w * .34, top + cap * .25, w * .34, min(4, cap * .24), 1, self.K3, 0)
+        return group(s, x, y)
+
+    def drum(self, x, y, w, h, ribs=2, turn=0):
+        """Large horizontal boiler or generator seen from above: painted barrel, metal ribs and end caps. Long side h, centered on x, y."""
+        s = rect(-w * .34, -h / 2, w * .68, h, 5, self.K2, OUT) + rect(-w * .22, -h / 2 + 2.6, w * .2, h - 5, 2, self.K3, 0)
+        t, b = -h / 2 + 8, h - 16
+        s += rect(-w / 2, t, w, b, 11, self.M1, OUT) + rect(-w * .43, t + 2, w * .72, b - 4, 9, self.M2, 0) + rect(-w * .31, t + 6, w * .13, b - 12, w * .06, self.M4 if self.tier < 4 else self.M3, 0)
+        for i in range(ribs):
+            py = t + b * ((i + .5) / ribs if ribs > 1 else .5)
+            if ribs > 1:
+                py = t + 9 + (b - 18) * i / (ribs - 1)
+            s += rect(-w / 2 - 1.5, py - 5, w + 3, 10, 3.5, self.K2, IN) + rect(-w * .38, py - 2.6, w * .42, 2.8, 1.4, self.K3, 0)
+        return group(s, x, y, turn)
+
+    def claws(self, x, y, r, count, reach=.5, start=0):
+        """Metal claws that hold a glass dome of radius r."""
+        claw = path(polygon([(-9, -r - 7), (9, -r - 7), (6, -r * .86), (0, -r * reach), (-6, -r * .86)]), self.K2, IN * 1.2) + path(f"M-3 {n(-r-3)}L-1 {n(-r*.72)}", w=2, stroke=self.K3) + circle(0, -r - 1, 2, INK, 0)
+        return "".join(group(claw, x, y, start + 360 * i / count) for i in range(count))
+
+    def hangar(self, x, y):
+        """Closed hangar doors of a drone bay, centered on x, y: two armored leaves in a metal frame, with a warning strip."""
+        s = rect(x - 34, y - 34, 68, 68, 8, self.K2, OUT * .85) + rect(x - 30, y - 31, 40, 2.6, 1.2, self.K3, 0) + rect(x - 28, y - 27, 56, 54, 4, self.M1, IN)
+        for side in (-1, 1):
+            s += rect(x - 26 if side < 0 else x + 2, y - 25, 24, 37, 3, self.M2, IN) + rect(x + side * 14 - 8, y - 20, 16, 4, 2, self.M3, 0) + rect(x + side * 7 - 2.5, y - 10, 5, 15, 2, self.K2, 1.4)
+        return s + self.hazard(x - 26, y + 15, 52, 10)
+
+    def ramp(self, x, top, bottom):
+        """Launch ramp of the drones, sticking out toward the front: two metal rails and cream chevrons."""
+        s = self.casing([(x - 26, top + 26), (x - 12, top + 9), (x + 12, top + 9), (x + 26, top + 26), (x + 26, bottom), (x - 26, bottom)])
+        s += rect(x - 17, top + 24, 34, bottom - top - 30, 4, "#4A2028", IN)
+        count = int((bottom - top - 40) / 19)
+        s += "".join(path(f"M{x-9} {top+40+i*19}L{x} {top+31+i*19}L{x+9} {top+40+i*19}", w=4.6, stroke=CREAM if i % 2 == 0 else FAMILY["weapon"][2]) for i in range(count))
+        for d in (-26, 26):
+            s += rect(x + d - 5, top + 16, 10, bottom - top - 20, 4, self.K2, IN) + rect(x + d - 2.5, top + 21, 2.6, bottom - top - 32, 1.2, self.K3, 0)
+        return s
+
+    # Machines that fill one tile, centered on x, y.
+
+    def radiator(self, x, y):
+        """Thick cooling fins in a dark bay."""
+        return self.bay(x - 33, y - 29, 66, 58) + self.fins(x - 25, y - 21, 53, 42, 4)
+
+    def turbine(self, x, y, r=32, glow=None):
+        """Fan with more blades at each tier; a star on its hub in legendary."""
+        return self.fan(x, y, r, {1: 5, 2: 7, 3: 9, 4: 8}[self.tier], glow) + (star(x, y, r * .3) if self.tier == 4 else "")
+
+    def cog(self, x, y, r=33):
+        """Big gear on its axle."""
+        return self.gear(x, y, r, 12, .3) + self.hub(x, y, r * .42)
+
+    def spring(self, x, y, length, w):
+        """Recoil spring between two armored blocks."""
+        s = self.coil(x, y, length - 26, w, max(3, round(length / 17)))
+        return s + "".join(self.block(x - w / 2 - 7, y + d * (length / 2 - 9) - 11, w + 14, 22, 7, False) for d in (-1, 1))
+
+    def dish(self, x, y, r):
+        """Radar dish: ribs, rings, a violet receiver on three struts. Legendary: orbits around a captured star."""
+        light, last = FAMILY["nerve"][2], self.tier == 4
+        rib = self.M3 if last else self.M1
+        s = circle(x, y, r, self.M2, OUT) + circle(x, y, r * .87, self.M2 if last else self.M3, IN)
+        s += "".join(group(path(f"M0 {n(-r*.2)}V{n(-r*.94)}", w=1.8, stroke=rib), x, y, a) for a in range(0, 360, 30 if r > 50 else 45))
+        s += circle(x, y, r * .62, "none", 2, rib) + circle(x, y, r * .94, "none", 2.8, self.K2 if last else self.M4)
+        if self.tier == 3:
+            s += circle(x, y, r * .52, "none", r * .085 + 2.4) + circle(x, y, r * .52, "none", r * .06, self.K2)
+        if last:
+            for a, side in ((28, 1), (-38, -1)):
+                ring = f'cx="0" cy="0" rx="{n(r*.83)}" ry="{n(r*.32)}" fill="none"'
+                s += group(f'<ellipse {ring} stroke="{INK}" stroke-width="{n(r*.04+4)}"/><ellipse {ring} stroke="{self.K2}" stroke-width="{n(r*.03+1.6)}"/>' + circle(side * r * .83, 0, r * .06 + 3, light, IN), x, y, a)
+        else:
+            s += "".join(group(path(f"M0 0V{n(-r*.88)}", w=r * .05 + 4) + path(f"M0 0V{n(-r*.88)}", w=r * .04 + 1.4, stroke=self.K2) + self.bolt(0, -r * .88, r * .03 + 2), x, y, a) for a in (60, 180, 300))
+        return s + self.bottled_star(x, y, r * .15 + 3 + self.tier * .6, "nerve", 4)
+
+    def reels(self, x, y):
+        """Two tape reels and the tape between them."""
+        d = f"M{x-17} {y-30}L{x+17} {y-12}M{x-17} {y+12}L{x+17} {y+30}"
+        return path(d, w=4.4) + path(d, w=2, stroke=LEATHER if self.tier < 4 else FAMILY["nerve"][2]) + self.reel(x - 14, y - 14, 20) + self.reel(x + 14, y + 14, 20)
+
+    def switchboard(self, x, y):
+        """Telephone switchboard with plugged cables. Legendary: a constellation."""
+        _, base, light = FAMILY["nerve"]
+        s = rect(x - 33, y - 31, 66, 62, 5, self.M0, IN)
+        if self.tier == 4:
+            pts = [(x + a, y + b) for a, b in ((-24, 20), (-14, -4), (-22, -20), (2, -22), (20, -12), (10, 8), (24, 22))]
+            return s + path("M" + "L".join(f"{n(a)} {n(b)}" for a, b in pts), w=2, stroke=light) + "".join(star(a, b, 8) for a, b in pts)
+        s += "".join(circle(x - 24 + c * 12, y - 22 + q * 11, 3, self.K2, 1) for q in range(5) for c in range(5))
+        for i, (a, b, c, d) in enumerate(((-24, -22, 0, 0), (24, -22, 12, 22), (-12, 22, 12, -11))[:self.tier]):
+            s += cable(f"M{x+a} {y+b}Q{x+(a+c)/2} {y+max(b,d)+18} {x+c} {y+d}", (RED, base, YELLOW)[i], 3.2)
+        return s
+
+    def typewriter(self, x, y):
+        """Three rows of round keys under a strip of printed paper."""
+        s = rect(x - 24, y - 37, 48, 30, 2, CREAM, IN) + path(f"M{x-17} {y-29}H{x+17}M{x-17} {y-22}H{x+8}M{x-17} {y-15}H{x+13}", w=1.7, stroke=INK if self.tier < 4 else FAMILY["nerve"][1])
+        return s + rect(x - 32, y - 11, 64, 8, 4, self.K2, IN) + self.keys(x - 28, y + 5, 5, 3, 14)
+
+    def paper_map(self, x, y, turn=0):
+        return group(rect(-27, -30, 54, 60, 2, CREAM, IN) + path("M-17 18Q-8 -6 2 2T14 -16", w=2.4, stroke=RED, extra='stroke-dasharray="5 4"') + circle(-17, 18, 3.4, RED, 1.2)
+                     + path("M10 -22L18 -14M18 -22L10 -14", w=2.4, stroke=RED) + circle(-13, -16, 5, "none", 1.3) + circle(13, 17, 3.6, "none", 1.3), x, y, turn)
+
+    def dials(self, x, y):
+        """Two gauges and two red levers."""
+        s = self.gauge(x - 18, y - 15, 13, -40) + self.gauge(x + 18, y - 15, 13, 50)
+        return s + "".join(rect(x + a - 5, y + 8, 10, 24, 3, self.M0, IN) + circle(x + a, y + 12 + b, 6.5, RED, IN) for a, b in ((-16, 0), (0, 13), (16, 3)))
+
+    # Guns.
+
+    def screw(self, x, top, bottom, a, b, turns):
+        """Thick slanted winding, narrower toward the top, like a corkscrew."""
+        step, s = (bottom - top) / turns, ""
+        for i in range(turns):
+            w, y = (a + (b - a) * (i + .5) / turns - step) / 2, top + (i + .5) * step
+            d = f"M{n(x-w)} {n(y+step*.22)}L{n(x+w)} {n(y-step*.22)}"
+            s += path(d, w=step + 2.4) + path(d, w=step - 1, stroke=self.C2) + path(f"M{n(x-w*.7)} {n(y-step*.02)}L{n(x+w*.1)} {n(y-step*.2)}", w=max(1.4, step * .2), stroke=self.C3)
+        return s
+
+    def tesla(self, x, top, bottom, b, turns):
+        """Ion gun pointing up: a corkscrew coil that gets narrower, and a sharp cyan crystal between two metal prongs."""
+        dark, base, light = FAMILY["shield"]
+        a = b * .4
+        s = self.taper(x, top + 24, bottom, a * .7, b * .72)
+        s += self.screw(x, top + 40, bottom, a, b, turns)
+        s += path(f"M{x} {top}L{x+8} {top+28}H{x-8}Z", base, OUT * .85) + path(f"M{x-1} {top+8}V{top+25}H{x-5}Z", light, 0, "none")
+        s += rect(x - a / 2 - 5, top + 27, a + 10, 11, 4, self.K2, IN) + rect(x - a / 2, top + 29.5, a * .5, 2.6, 1, self.K3, 0)
+        for side in (-1, 1):
+            d = f"M{x+side*(a/2+1)} {top+30}L{x+side*(a/2+4)} {top+19}L{x+side*9} {top+9}"
+            s += path(d, w=8) + path(d, w=4.6, stroke=self.K2)
+        separate("spark", x, top + 13, 70, 26, "".join(zigzag([(v * 14, 1), (v * 22, -6), (v * 21, 6), (v * 30, 2)], light, 1.6 + self.tier * .5) for v in (-1, 1)))
+        return s
+
+    def gun(self, x, top, bottom, w, bands):
+        """Laser gun pointing up: ruby tip, metal barrel, then a thick painted jacket with metal bands."""
+        dark, base, light = FAMILY["weapon"]
+        tip, mid = top + w * .55, top + (bottom - top) * .4
+        s = path(f"M{x} {top}L{n(x+w*.2)} {n(tip+3)}H{n(x-w*.2)}Z", base, OUT * .85) + path(f"M{x-1} {n(top+7)}V{n(tip)}H{n(x-w*.12)}Z", light, 0, "none")
+        s += rect(x - w * .25, tip, w * .5, mid - tip + 8, 3, self.K2, OUT) + rect(x - w * .14, tip + 5, w * .1, mid - tip, 1.5, self.K3, 0)
+        s += "".join(path(f"M{n(x-w*.25)} {n(y)}H{n(x+w*.25)}", w=IN) for y in (tip + 17, tip + 23, tip + 29))
+        s += rect(x - w * .34, tip, w * .68, 11, 4, self.K2, IN * 1.2) + rect(x - w * .24, tip + 3, w * .3, 2.6, 1, self.K3, 0)
+        jacket = lambda q, y: polygon([(x - w * .32 * q, mid + y), (x + w * .32 * q, mid + y), (x + w * .5 * q, mid + w * .34), (x + w * .5 * q, bottom - y), (x - w * .5 * q, bottom - y), (x - w * .5 * q, mid + w * .34)])
+        s += path(jacket(1, 0), self.M1, OUT) + path(jacket(.76, 4), self.M2, 0, "none") + path(f"M{n(x-w*.33)} {n(mid+w*.42)}V{n(bottom-8)}", w=w * .08, stroke=self.M4 if self.tier < 4 else self.M3)
+        room = bottom - mid - w * .4 - 12
+        for i in range(bands):
+            y = mid + w * .4 + room * (i + .5) / bands
+            s += rect(x - w * .53, y - 5, w * 1.06, 10, 3.5, self.K2, IN) + rect(x - w * .4, y - 2.6, w * .45, 2.8, 1.3, self.K3, 0)
+        return s + rect(x - w * .56, bottom - 12, w * 1.12, 13, 4, self.K2, IN) + rect(x - w * .44, bottom - 9, w * .5, 3, 1.4, self.K3, 0)
+
+    def blades(self, x, top, bottom, w):
+        """Legendary laser: two open blades that close to a point around one long solid ruby."""
+        dark, base, light = FAMILY["weapon"]
+        h = bottom - top
+        s = path(polygon([(x, top + 6), (x + w * .28, bottom), (x - w * .28, bottom)]), dark, IN)
+        s += path(polygon([(x, top + 6), (x, bottom), (x - w * .28, bottom)]), light, 0, "none") + path(polygon([(x, top + h * .16), (x + w * .1, bottom), (x - w * .1, bottom)]), base, IN)
+        for side in (-1, 1):
+            at = lambda pts: polygon([(x + side * w * a, top + h * b) for a, b in pts])
+            s += path(at([(.01, 0), (.34, .3), (.5, 1), (.27, 1), (.17, .38)]), self.M2, OUT) + path(at([(.3, .3), (.34, .3), (.5, 1), (.42, 1)]), self.K2, IN)
+            s += self.constellation([(x + side * w * a, top + h * b) for a, b in ((.25, .42), (.3, .6), (.34, .8))], 5)
+        return s
+
+    def fan(self, x, y, r, blades=7, glow=None):
+        """Turbine seen from above."""
+        s = circle(x, y, r, self.K2, OUT) + circle(x, y, r * .82, "#1C1218", IN) + (circle(x, y, r * .55, glow, 0) if glow else "")
+        blade = path(f"M0 0Q{n(-r*.42)} {n(-r*.36)} {n(-r*.2)} {n(-r*.76)}Q{n(r*.12)} {n(-r*.82)} {n(r*.26)} {n(-r*.7)}Q0 {n(-r*.4)} 0 0Z", self.K3 if self.tier < 4 else self.trim[1], IN)
+        return s + "".join(group(blade, x, y, 360 * i / blades) for i in range(blades)) + self.dome(x, y, r * .26, self.trim)
+
+    def launcher(self, x, top, bottom, w, bands):
+        """Big launch tube lying flat, seen from straight above, pointing up. The top of the tube is cut away at the front: one looks down into the black bore."""
+        a = w / 2
+        s = rect(x - a, top + 4, w, bottom - top - 4, 5, self.M1, OUT) + rect(x - a + 4, top + 6, w * .72, bottom - top - 10, 3, self.M2, 0) + rect(x - w * .33, top + 8, w * .13, bottom - top - 14, 3, self.M4 if self.tier < 4 else self.M3, 0)
+        start = top + w * .95
+        for i in range(bands):
+            y = start + (bottom - start) * (i + .35) / bands
+            s += rect(x - a - 4, y, w + 8, 13, 4, self.K2, IN) + rect(x - a + 3, y + 3, w * .5, 3, 1.4, self.K3, 0)
+        arch = lambda q, t, low: f"M{n(x-q)} {n(t)}H{n(x+q)}V{n(low)}A{n(q)} {n(q)} 0 0 1 {n(x-q)} {n(low)}Z"
+        s += path(arch(a + 4, top, top + w * .42), self.K2, OUT) + path(f"M{n(x-a+1)} {n(top+6)}V{n(top+w*.42)}A{n(a-1)} {n(a-1)} 0 0 0 {n(x)} {n(top+w*.42+a-1)}", w=2.4, stroke=self.K3)
+        s += path(arch(a - 9, top, top + w * .42), "#0E080D", IN * 1.3)
+        s += path(f"M{n(x-a+17)} {n(top+4)}V{n(top+w*.44)}", w=4, stroke="#3B262E") + path(f"M{n(x-a+13)} {n(top+w*.2)}H{n(x+a-13)}", w=2.4, stroke="#3B262E")
+        return s
+
+    def exhaust(self, x, y, neck, mouth, h, flame):
+        """Massive metal exhaust pointing down, wider at the mouth. Its flame, `flame` px long and ending in a point, is a separate part."""
+        colors = ("#FF5A1F", "#FFC23A", "#FFF7D6") if self.tier < 4 else ("#1C86E0", "#5FE0FF", "#FFFFFF")
+        out, m, top = y + h, mouth / 2, 3 - flame / 2
+        fire = ""
+        for q, color, tip in ((.86, colors[0], 1), (.58, colors[1], .8), (.3, colors[2], .56)):
+            e = (flame - 7) * tip
+            fire += path(f"M{n(-m*q)} {n(top)}C{n(-m*q*1.1)} {n(top+e*.45)} {n(-m*q*.4)} {n(top+e*.6)} 0 {n(top+e)}C{n(m*q*.4)} {n(top+e*.6)} {n(m*q*1.1)} {n(top+e*.45)} {n(m*q)} {n(top)}Z", color, OUT if q > .8 else 0, INK if q > .8 else "none")
+        separate("flame", x, out + 6 + flame / 2, mouth + 10, flame, fire)
+        d1, d2, d3 = self.raw
+        p = neck / 2
+        s = path(polygon([(x - p, y), (x + p, y), (x + m, out), (x - m, out)]), d2, OUT) + path(polygon([(x + p * .4, y + 3), (x + p * .85, y + 3), (x + m * .85, out - 3), (x + m * .4, out - 3)]), d1, 0, "none")
+        s += path(f"M{n(x-p*.6)} {n(y+5)}L{n(x-m*.6)} {n(out-5)}", w=max(3, mouth * .07), stroke=d3)
+        for t in (.22, .52):
+            q = p + (m - p) * t + 4
+            s += rect(x - q, y + h * t, 2 * q, max(7, h * .1), 3, d2, IN * 1.2) + rect(x - q * .75, y + h * t + 2.4, q * .8, 2.4, 1, d3, 0)
+        return s + rect(x - m - 4, out - 7, mouth + 8, 13, 5, d2, OUT * .85) + rect(x - m + 2, out - 4, mouth * .5, 3, 1.4, d3, 0)
+
+    # Life support.
+
+    def bed(self, x, y, w, h):
+        """Hospital bed seen from above, pillow at the top, centered on x, y."""
+        dark, base, light = self.paint("life")
+        a, t = w / 2, y - h / 2
+        s = rect(x - a, t, w, h, 9, self.K2, OUT) + rect(x - a + 3.5, t + 3, w - 7, 3, 1.5, self.K3, 0) + rect(x - a + 6, t + 9, w - 12, h - 17, 6, CREAM, IN)
+        s += rect(x - a + 11, t + 13, w - 22, h * .17, 6, "#FFFFFF", IN)
+        s += rect(x - a + 6, t + h * .46, w - 12, h * .54 - 8, 6, base, IN) + rect(x - a + 6, t + h * .46, w - 12, 8, 3, light, IN)
+        s += cross(x, t + h * .74, w * .17) if self.tier < 4 else big_star(x, t + h * .74, w * .26)
+        return s
+
+    def monitor(self, x, y, w, h, beats=2):
+        """Screen with the line of a heartbeat, from its top left corner."""
+        light = FAMILY["life"][2] if self.tier < 4 else "#FFFFFF"
+        s = rect(x, y, w, h, 7, self.K2, OUT * .8) + rect(x + 5, y + 5, w - 10, h - 10, 4, "#2A1024", IN)
+        m, step = y + h / 2, (w - 20) / beats
+        pts = [(x + 10, m)]
+        for i in range(beats):
+            at = x + 10 + i * step
+            pts += [(at + step * .3, m), (at + step * .42, m - h * .27), (at + step * .58, m + h * .25), (at + step * .7, m), (at + step, m)]
+        return s + path("M" + "L".join(f"{n(a)} {n(b)}" for a, b in pts), w=2.8, stroke=light)
+
+    def serum(self, x, y):
+        """Dark bay with two bottles of glowing serum. Legendary: two glasses of starlight."""
+        s = self.bay(x - 34, y - 32, 68, 64)
+        if self.tier == 4:
+            return s + "".join(self.bottled_star(x + d, y, 11, "life", 3) for d in (-15, 15))
+        return s + "".join(self.cell(x + d, y - 1, 26, 54, "life", full=True) for d in (-14, 14))
+
+    def plants(self, x, y, spots):
+        """Plants of a greenhouse seen from above, around x, y. `spots`: (x, y, radius) of each plant. In bloom from tier 3."""
+        dark, base, light = ("#256B3A", "#4DB356", "#A6E37A") if self.tier < 4 else ("#6A6490", "#BDB4E6", "#FFFFFF")
+        leaf = lambda r, color: path(f"M0 0C{n(-r*.42)} {n(-r*.3)} {n(-r*.34)} {n(-r*.8)} 0 {n(-r)}C{n(r*.34)} {n(-r*.8)} {n(r*.42)} {n(-r*.3)} 0 0Z", color, IN) + path(f"M0 {n(-r*.2)}V{n(-r*.72)}", w=1.2)
+        s = ""
+        for i, (a, b, r) in enumerate(spots):
+            s += "".join(group(leaf(r, dark if j % 2 else base), a, b, j * 60 + i * 25) for j in range(6))
+            s += "".join(group(leaf(r * .66, light), a, b, j * 90 + 20 + i * 25) for j in range(4))
+            if self.tier > 2:
+                s += big_star(a, b, r * .5) if self.tier == 4 else circle(a, b, r * .2, FAMILY["life"][1], IN) + circle(a, b, r * .07, "#FFFFFF", 0)
+        return group(s, x, y)
+
+    def armor(self, x, y, turn):
+        """Armored plate on one side of the tile centered on x, y, facing space: a wide blunt arrowhead with huge rivets, in more layers at each tier."""
+        s, top = "", -46
+        layers, step, deep = {1: (1, 0, 26), 2: (2, 10, 22), 3: (3, 8, 19), 4: (1, 0, 34)}[self.tier]
+        for i in reversed(range(layers)):
+            t, h = top + i * step, 45 - i * 4
+            s += path(f"M0 {t}L{h} {t+10}V{t+deep}L{h-10} {t+deep+6}L0 {t+deep-4}L{10-h} {t+deep+6}L{-h} {t+deep}V{t+10}Z", self.M1, OUT)
+            s += path(f"M0 {t+5}L{h-6} {t+14}V{t+deep-5}L0 {t+deep-13}L{6-h} {t+deep-5}V{t+14}Z", self.M2, 0, "none") + path(f"M{7-h} {t+14}L0 {t+5}L{h-7} {t+14}", w=2.4, stroke=self.M4 if self.tier < 4 else self.M3)
+        s += self.constellation([(-34, top + 22), (-20, top + 13), (0, top + 18), (20, top + 13), (34, top + 22)], 6) if self.tier == 4 else self.bolts([(-34, top + 17), (34, top + 17), (0, top + 11)], 4)
+        return group(s, x, y, turn)
+
+    def slab(self, x, y, turn, spikes=False):
+        """Thick straight armored slab on one side of the tile centered on x, y, cut at 45 degrees so that two slabs meet at a corner of the tile. With `spikes`, teeth stick out of it."""
+        t, d = -36 if spikes else -46, {1: 17, 2: 20, 3: 23, 4: 23}[self.tier]
+        a, b = -t, -t - d
+        s = "".join(path(f"M{v-10} {t+3}L{v} -47L{v+10} {t+3}Z", self.K2, OUT * .8) for v in (-24, 0, 24)) if spikes else ""
+        s += path(polygon([(-a, t), (a, t), (b, t + d), (-b, t + d)]), self.M1, OUT) + path(polygon([(-a + 7, t + 4), (a - 7, t + 4), (b + 4, t + d - 5), (-b - 4, t + d - 5)]), self.M2, 0, "none")
+        s += path(f"M{8-a} {t+4}H{a-8}", w=2.4, stroke=self.M4 if self.tier < 4 else self.M3)
+        if self.tier == 3:
+            s += path(f"M{7-a} {t+d*.62:.1f}H{a-7}", w=2)
+        return group(s + (star(-14, t + d / 2, 8) + star(14, t + d / 2, 8) if self.tier == 4 else self.bolts([(-15, t + d * .5), (15, t + d * .5)], 4)), x, y, turn)
 
     # Storage places for large items, with the outline of the item, so that an empty rack is recognizable.
 
