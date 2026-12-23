@@ -51,6 +51,11 @@ export function cellsOf(object: GameObject, { position: [left, top], rotation }:
   });
 }
 
+/** A direction of the drawing of a component, on the grid of the ship. */
+export function turnedBy([x, y]: Position, rotation: Rotation): Position {
+  return { 0: [x, y], 90: [-y, x], 180: [-x, -y], 270: [y, -x] }[rotation] as Position;
+}
+
 /** Width and height of a component once turned, in tiles. */
 export function sizeOf(object: GameObject, rotation: Rotation): [width: number, height: number] {
   const [w, h] = object.size ?? [1, 1];

@@ -47,7 +47,7 @@ Read the relevant document before working on its subject.
 
 ## Game rules not to break
 
-- All tiles are identical and white. Corridors and living spaces are plain tiles, with no dedicated image.
+- All tiles are identical and white, so that machines stand out. Corridors and living spaces are plain tiles, with no dedicated image.
 - No matching puzzle between pieces. Only space and money limit construction.
 - Shop offers change at each jump. Nothing can be reserved.
 - Ordinary storage is generic: a slot holds any item. Only missiles and drones also have their own storage. Each tile holds 4 slots, 2 missiles or 1 drone, all open: 1 tile in T1, 4 in T4.
@@ -69,7 +69,7 @@ Read the relevant document before working on its subject.
 - The body is painted in the color of the family (weapons red, power green, shields cyan, engines orange, life support pink, storage blue frame); the metal of the trims gives the tier: copper (T1), silver (T2), gold (T3), obsidian with a captured star (T4, legendary). The metal of a tier never appears in another one. Command machines are the exception: their body is in the metal of the tier, violet is only an accent (edge, screens, leather).
 - A geometry must make sense for its machine, in a combat spaceship seen from above: a telescope is long, a dome is round. Everything is seen from straight above: a lying cylinder (gun, launcher, telescope) is a rectangle, never a circle at its end.
 - Ion cannons and lasers end in a point toward the front. Missile launchers are lying tubes: seen from above, a plain rectangle with a flat collar, never a mouth nor a hole. Engines have large nozzles toward the back.
-- The plain hull is a thick, rounded ivory body around the ship, with no tier (`shared/hull*.py`). Never in front of the nozzles of an engine.
+- The plain hull is a thick dark steel body with a bright edge around the ship, with no tier (`shared/hull*.py`), that gives it a silhouette: prow, flanks, stern, fins, slopes at 45°. All its pieces share the same outer line (`DEEP`), and each depends only on the tiles next to it (`sim/ship/hull.ts`). It takes no tile and gives no bonus. Never in front of the nozzles of an engine, and only a low rim where a gun comes out: a gun must point into space, never over the hull.
 - Draw objects empty and still. What fills, empties or moves (charges, fans, bubbles, flames, stored items) is a separate image, made with `separate()` in the kit and linked in the catalog (`parts`): its places, when it is `visible`, and its `animation` with the `trigger` that starts it. **The game puts the machine together**: the main image alone has no fan, no plant, no charge. How each kind of part moves is in `art/kit/motion.py`; the `trigger` of a component (`shoot`, `thrust`, `scan`... or `always`) is in its `properties.json`.
 - Every machine has at least one moving part in each tier, taken from its family (the build checks it). Storages and reinforcements are the exceptions.
 - `catalog.json` holds everything about the images, one line per object: never a second file for the animations.

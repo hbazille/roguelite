@@ -1,15 +1,16 @@
 import { expect, test } from "vitest";
 import starterShip from "../src/data/starterShip.json";
 import testShip from "../src/data/testShip.json";
+import boxShip from "./boxShip.json";
 import { objectOf } from "../src/sim/objects";
-import { addComponent, addTile, BOARD, cellsOf, effectOf, hullAround, needed, newProblems, type PlacedComponent, problems, removeTile, type Rotation, setUpgrade, type Ship, tilesAround } from "../src/sim/ship";
+import { addComponent, addTile, BOARD, cellsOf, effectOf, hullAround, hullOf, needed, newProblems, type PlacedComponent, type Position, problems, removeTile, type Rotation, setUpgrade, type Ship, tilesAround } from "../src/sim/ship";
 import { objects } from "./objects";
 
 const ship = testShip as Ship;
 const names = (pieces: { id: string }[]) => pieces.map((p) => p.id).sort();
 
 test("the ships of the game follow the building rules", () => {
-  for (const s of [ship, starterShip as Ship]) {
+  for (const s of [ship, starterShip as Ship, boxShip as Ship]) {
     expect(problems(s, objects)).toEqual([]);
     expect(needed(s, objects).filter((n) => !n.found)).toEqual([]);
   }
@@ -97,15 +98,48 @@ test("a component turns around inside its rectangle", () => {
   expect(tip(270)).toMatchObject({ x: 10, y: 11 });
 });
 
-test("one tile has a side and a corner on each side", () => {
-  const pieces = hullAround([[1, 0]], new Map());
-  expect(names(pieces)).toEqual([...Array(4).fill("hull"), ...Array(4).fill("hull_corner")]);
+const none = new Map<string, string>();
+
+test("one tile has a prow, two flanks, a stern and two fins", () => {
+  const pieces = hullAround([[1, 0]], none);
+  expect(names(pieces).filter((p) => /nose|fin|back/.test(p))).toEqual(["hull_back", "hull_fin", "hull_fin", "hull_nose"]);
+  expect(pieces).toHaveLength(6);
+  expect(pieces.filter((p) => p.flip)).toMatchObject([{ id: "hull_fin", x: 1 }]);
+});
+
+test("a step is filled by a slope, a gap by a plate", () => {
+  const filling = (tiles: Position[], outside = none) => hullAround(tiles, outside).filter((p) => /slope|notch/.test(p.id)).map(({ id, x, y, turn }) => [id, x, y, turn]);
+  expect(filling([[0, 0], [0, 1], [1, 1]])).toEqual([["hull_slope", 1.5, .5, 0]]);
+  expect(filling([[0, 0], [1, 0], [0, 1]])).toEqual([["hull_slope", 1.5, 1.5, 1]]);
+  expect(filling([[0, 0], [1, 0], [1, 1]])).toEqual([["hull_slope", .5, 1.5, 2]]);
+  expect(filling([[1, 0], [0, 1], [1, 1]])).toEqual([["hull_slope", .5, .5, 3]]);
+  expect(filling([[0, 0], [0, 1], [1, 1], [2, 1], [2, 0]])).toEqual([["hull_notch", 1.5, .5, 0]]);
+  // Never where a nozzle blows, where a gun comes out, nor right in front of it.
+  for (const what of ["thruster", "weapon", "aim"]) expect(filling([[0, 0], [1, 0], [0, 1]], new Map([["1,1", what]]))).toEqual([]);
+});
+
+test("a new tile only changes the hull next to it", () => {
+  const box: Position[] = Array.from({ length: 40 }, (_, i) => [i % 10, Math.floor(i / 10)]);
+  const far = (tiles: Position[]) => hullAround(tiles, none).filter((p) => p.x > 4).map((p) => JSON.stringify(p)).sort();
+  expect(far([...box, [0, -1]])).toEqual(far(box));
+  expect(far([...box, [0, 4]])).toEqual(far(box));
 });
 
 test("the hull stops on each side of a nozzle", () => {
   const pieces = names(hullAround([[0, 0], [1, 0], [2, 0]], new Map([["1,1", "thruster"]])));
   expect(pieces.filter((p) => p === "hull_lip")).toHaveLength(1);
   expect(pieces.filter((p) => p === "hull_end")).toHaveLength(2);
+});
+
+test("the hull opens around a gun, whatever its direction", () => {
+  const at = (x: number, y: number) => (p: { x: number; y: number }) => Math.abs(p.x - x - .5) <= .5 && Math.abs(p.y - y - .5) <= .5;
+  const step = [[13, 5], [14, 5], [15, 5], [15, 4]].reduce((s, [x, y]) => addTile(s, [x!, y!]), plain);
+  const armed = addComponent(step, put("weapon_laser_v1_t1", 13, 4)); // its tip is at 14,4, in a hollow
+  expect(problems(armed, objects)).toEqual([]);
+  expect(hullOf(armed, objects).filter((p) => p.id === "hull_port")).toHaveLength(2);
+  expect(hullOf(armed, objects).filter(at(14, 4)).map((p) => p.id)).not.toContain("hull_slope");
+  const side = addComponent(plain, put("weapon_laser_v2_t1", 14, 7, 90)); // to the right
+  expect(hullOf(side, objects).filter((p) => p.id === "hull_port")).toMatchObject([{ x: 16, y: 7.5, turn: 1 }]);
 });
 
 test("effect tiles grow with the tier, up to the whole ship", () => {

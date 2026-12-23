@@ -1,7 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import type { Ship } from "../src/sim/ship";
+import boxShip from "../tests/boxShip.json" with { type: "json" };
 
-/** Middle of a tile on the screen, when the starter ship is in the middle of a 1440x900 view. */
+/** Middle of a tile on the screen, when the box ship is in the middle of a 1440x900 view. */
 const at = (x: number, y: number): [number, number] => [750 + (x + .5 - 13.5) * 680 / 11, 430 + (y + .5 - 9) * 680 / 11];
 const saved = (page: Page): Promise<Ship> => page.evaluate(() => JSON.parse(localStorage.getItem("last-hope.dev.ship") ?? "null"));
 const shot = (page: Page, name: string) => page.waitForTimeout(250).then(() => page.screenshot({ path: `e2e/output/ship-${name}.png` }));
@@ -13,10 +14,17 @@ test("build a ship by hand", async ({ page }) => {
   await page.goto("/#/dev/ship");
   const status = page.getByRole("status"), { mouse, keyboard } = page;
   await expect(page.locator(".card").first()).toBeVisible();
+  await expect(status).toHaveText("Ready to fly");
+  await shot(page, "start");
+
+  // The test works on a plain rectangle, whose places are easy to know.
+  await page.evaluate((ship) => localStorage.setItem("last-hope.dev.ship", ship), JSON.stringify(boxShip));
+  await page.reload();
+  await expect(page.locator(".card").first()).toBeVisible();
   await expect(page.locator(".family")).toHaveCount(8);
   await expect(page.locator(".kind:visible")).toHaveCount(4);
   await expect(status).toHaveText("Ready to fly");
-  await shot(page, "start");
+  await shot(page, "box");
 
   // Drag a battery from the panel to the ship.
   await page.getByRole("button", { name: "Power", exact: true }).click();

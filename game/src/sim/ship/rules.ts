@@ -1,6 +1,6 @@
 import building from "../../data/building.json";
 import { type GameObject, type Objects, objectOf } from "../objects";
-import { type Cell, cellsOf, edgeKey, key, type PlacedComponent, type Position, type Rotation, type Ship, tilesOf, type Upgrade } from "./ship";
+import { type Cell, cellsOf, edgeKey, key, type PlacedComponent, type Position, type Ship, tilesOf, turnedBy, type Upgrade } from "./ship";
 
 /** The largest ship: everything stands on this board, guns and nozzles too. In tiles, from 0, 0. */
 export const BOARD = building.board as [width: number, height: number];
@@ -50,7 +50,7 @@ const RULES: Record<string, (plan: Plan) => Broken[]> = {
   "Needs empty space": ({ floor, uses }) => uses.filter(({ cell }) => cell.type === "space" && floor.has(key(cell.x, cell.y))).map(at),
 
   "Must be fixed on the outside of the hull": ({ floor, uses }) => uses.filter(({ component, object, cell }) => {
-    const [dx, dy] = turn([0, 1], component.rotation);
+    const [dx, dy] = turnedBy([0, 1], component.rotation);
     return object.family === "hull" && !floor.has(key(cell.x + dx, cell.y + dy));
   }).map(at),
 
@@ -60,7 +60,7 @@ const RULES: Record<string, (plan: Plan) => Broken[]> = {
   "Blocks a gun or a nozzle": ({ floor, uses, taken }) => uses.flatMap(({ component, object, cell }) => {
     const ahead = { weapon: -1, thruster: 1 }[object.family];
     if (!ahead || cell.type !== "space") return [];
-    const [dx, dy] = turn([0, ahead], component.rotation), tile: Position = [cell.x + dx, cell.y + dy];
+    const [dx, dy] = turnedBy([0, ahead], component.rotation), tile: Position = [cell.x + dx, cell.y + dy];
     return floor.has(key(...tile)) || taken.has(key(...tile)) ? [{ component, tile }] : [];
   }),
 
@@ -84,10 +84,6 @@ const RULES: Record<string, (plan: Plan) => Broken[]> = {
     return ship.upgrades.filter((u) => used.has(edgeKey(u)) || !used.add(edgeKey(u))).map((upgrade) => ({ upgrade, tile: upgrade.position }));
   },
 };
-
-function turn([x, y]: Position, rotation: Rotation): Position {
-  return { 0: [x, y], 90: [-y, x], 180: [-x, -y], 270: [y, -x] }[rotation] as Position;
-}
 
 /** Tiles that hold together by their sides. */
 function largestGroup(ship: Ship, floor: ReadonlySet<string>) {

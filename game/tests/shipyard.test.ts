@@ -1,10 +1,10 @@
 import { beforeEach, expect, test } from "vitest";
-import starterShip from "../src/data/starterShip.json";
+import boxShip from "./boxShip.json";
 import { Editor, type Point } from "../src/screens/shipyard/editor";
 import { problems, type Ship } from "../src/sim/ship";
 import { objects } from "./objects";
 
-const start = starterShip as Ship;
+const start = boxShip as Ship;
 let editor: Editor;
 beforeEach(() => { editor = new Editor(objects, start, () => {}); });
 const click = (point: Point) => editor.apply(editor.intent(point));

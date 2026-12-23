@@ -38,12 +38,18 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 
 Both exist in T1, T2, T3 and T4 (legendary). A higher tier resists more damage. By default, tiles are open to each other and the outside of the ship is a plain hull.
 
-**The plain hull** is drawn automatically around the ship, on every side of a tile that faces space: a thick ivory body with rounded corners, which sticks out 40 px in space. It has no tier, no price and no protection. It is drawn under the components: guns pass over it. **There is no hull in front of the nozzles of an engine**: it stops on each side, and only the thin edge of the floor remains. Only a reinforcement protects a side.
+**The plain hull** is drawn automatically around the ship, on every side of a tile that faces space: a thick dark steel body with a bright edge, that sticks out 48 px in space. It gives the ship its silhouette **(proposal)**: a tapered front, armored flanks, a stern with its pipes. Each piece depends only on the tiles next to it, so a new tile changes nothing further away. It gives no bonus, and takes no place: a tile, a gun or a reinforcement can always be built there. **It opens around the tip of a gun**, which must really point into space. It has no tier, no price and no protection. It is drawn under the components. **There is no hull in front of the nozzles of an engine**: it stops on each side, and only the thin edge of the floor remains. Only a reinforcement protects a side.
 
 | Image | Use |
 |---|---|
-| `hull`, `hull_window`, `hull_vent` | One side of a tile; plain next to an inner corner or under a gun, else mixed |
-| `hull_corner`, `hull_corner_inner` | Corner that sticks out, corner that goes in |
+| `hull_front`, `hull_flank`, `hull_back` | One side of a tile: front, left or right, stern. `hull_window` and `hull_vent` alternate with them |
+| `hull` | The same, plain, under a reinforcement |
+| `hull_port` | Low rim where a gun comes out |
+| `hull_corner` | Corner that sticks out, cut at 45° |
+| `hull_slope` | Hollow of a step, filled on one tile: a staircase becomes a straight slope |
+| `hull_notch` | Gap one tile wide between two parts of the ship, plated |
+| `hull_nose` | Prow, on a front of a single tile |
+| `hull_fin` | Tail fin, on a rear corner with free space around it |
 | `hull_end` | Where the hull stops, next to a nozzle |
 | `hull_lip`, `hull_post` | Edge of the floor behind a nozzle, and its corners |
 
@@ -179,7 +185,7 @@ The body of a machine is painted in the color of its family, in every tier. It m
 | `nerve` | Metal of the tier, violet edge and glass | Desks, screens, dishes, keyboards |
 | `storage` | Royal blue frame | Visible slots |
 | Reinforcements, walls, doors | Bare metal of the tier | Thick plates |
-| Plain hull | Ivory with a wine red stripe, iron frame, no tier | Thick rounded plates, windows, vents |
+| Plain hull | Dark steel, bright edge, wine red stripe, no tier | Thick plates cut at 45°, windows, vents, prow, fins |
 
 Ion weapons are red like the other weapons; only their crystal is cyan, because they act on shields.
 
@@ -261,8 +267,10 @@ Both must be read at first sight, and neither may hide the other.
 | Tile | 128x128 px |
 | Component | 128 px per tile, minus 32 px, for each side of its rectangle: 96, 224 or 352 px, and 480 px for the widest engines and reinforcements |
 | Wall, door | 128x32 px, centered on the side of the tile |
-| Side of the plain hull | 128x96 px, centered on the side of the tile, the outside at the top |
-| Corners of the plain hull | Centered on the corner of the tiles. Outer corner: 96x96 px, ship at the bottom left. Inner corner: 144x144 px, space at the top right. End: 32x104 px, the outside at the top. Post: 32x32 px |
+| Side of the plain hull | 128x112 px, centered on the side of the tile, the outside at the top |
+| Corners of the plain hull | Centered on the corner of the tiles. Corner: 112x112 px, ship at the bottom left. Fin: 224x224 px, ship at the top left, mirrored on the left side. End: 32x120 px, the outside at the top. Post: 32x32 px |
+| Slope and gap of the plain hull | 176x176 px, centered on the tile in space. Slope: ship on the left and at the bottom. Gap: opening at the top |
+| Prow | 256x224 px, centered on the front side of the tile |
 
 - A separate part has its own size, given in the JSON. A flame can go beyond the square of its engine.
 - 16 px of floor stay visible around each component. The tiles outside its shape stay fully transparent.

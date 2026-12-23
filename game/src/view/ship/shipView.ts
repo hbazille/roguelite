@@ -29,11 +29,11 @@ export class ShipView extends Container {
 
   constructor(ship: Ship, hull: HullPiece[], objects: Objects) {
     super();
-    const centered = (id: string, x: number, y: number, angle: number) =>
-      this.addChild(new Sprite({ texture: texture(objectOf(objects, id).image), anchor: .5, x: x * TILE, y: y * TILE, angle }));
+    const centered = (id: string, x: number, y: number, angle: number, flip = false) =>
+      this.addChild(new Sprite({ texture: texture(objectOf(objects, id).image), anchor: .5, x: x * TILE, y: y * TILE, angle, scale: { x: flip ? -1 : 1, y: 1 } }));
 
     for (const { position: [x, y] } of ship.tiles) centered("floor", x + .5, y + .5, 0);
-    for (const { id, x, y, turn } of hull) centered(id, x, y, turn * 90);
+    for (const { id, x, y, turn, flip } of hull) centered(id, x, y, turn * 90, flip);
     for (const component of ship.components) {
       const object = objectOf(objects, component.id), view = new ObjectView(object);
       this.addChild(turned(view, object, component.position, component.rotation));

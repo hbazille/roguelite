@@ -7,4 +7,4 @@ TIERS = (1,)
 
 
 def draw(tier):
-    return rect(4.5, 4.5, 23, 23, 6, HULL[5], OUT * .85) + circle(16, 16, 5, HULL[6], IN)
+    return hull_post(16, 16)

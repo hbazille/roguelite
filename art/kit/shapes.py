@@ -190,22 +190,34 @@ def heart(shape):
 
 
 # The plain hull: bright edge, plate, shadow, stripe, then dark, middle and light iron.
-HULL = ("#FFF6E0", "#DDCBA8", "#B59E7B", "#7C3B4A", "#38313F", "#5B5365", "#9A92A6")
-HULL_BANDS = ((40, HULL[2]), (36, HULL[0]), (32, HULL[1]), (13, HULL[3]), (7, HULL[1]))  # distance to the side of the tile, color up to there
-HULL_LINES = ((40, OUT), (13, IN), (7, IN))
+HULL = ("#C9C0D6", "#625A75", "#443D55", "#9C3F52", "#231F2E", "#4A4358", "#A39BB0")
+DEEP = 48  # how far the hull goes in space. All the pieces share this outer line, and the 45 degree ones continue each other.
+HULL_BANDS = ((DEEP, HULL[2]), (44, HULL[0]), (39, HULL[1]), (15, HULL[3]), (8, HULL[1]))  # distance to the side of the tile, color up to there
+HULL_LINES = ((DEEP, OUT), (15, IN), (8, IN))
 
 
 def hull_seam(x, y, turn=0):
     """The joint between two plates, with its rivets. (x, y) is on the side of the tile, the outside is at the top."""
-    s = path("M0 -39V-1", w=IN) + path("M2.6 -36V-15", w=1.8, stroke=HULL[0])
-    return group(s + "".join(circle(a, b, 2.3, HULL[2], 1.4) for a in (-8, 9) for b in (-28, -19)), x, y, turn)
+    s = path(f"M0 {1 - DEEP}V-1", w=IN) + path("M2.6 -43V-17", w=1.8, stroke=HULL[0])
+    return group(s + "".join(circle(a, b, 2.3, HULL[2], 1.4) for a in (-8, 9) for b in (-34, -22)), x, y, turn)
 
 
 def hull_side():
-    """A straight piece of plain hull, 128x96, centered on the side of its tile."""
-    s = "".join(rect(-4, 48 - d, 136, d, 0, color, 0) for d, color in HULL_BANDS) + rect(-4, 48, 136, 9, 0, HULL[5], 0)
-    s += "".join(path(f"M-4 {48 - d}H132", w=w) for d, w in HULL_LINES + ((0, OUT), (-9, OUT * .85)))
-    return s + hull_seam(0, 48) + hull_seam(128, 48)
+    """A straight piece of plain hull, 128x112, centered on the side of its tile."""
+    s = "".join(rect(-4, 56 - d, 136, d, 0, color, 0) for d, color in HULL_BANDS) + rect(-4, 56, 136, 9, 0, HULL[5], 0)
+    s += "".join(path(f"M-4 {56 - d}H132", w=w) for d, w in HULL_LINES + ((0, OUT), (-9, OUT * .85)))
+    return s + hull_seam(0, 56) + hull_seam(128, 56)
+
+
+def hull_layers(edge, base):
+    """Hull of any outline: `edge(d)` gives the points of the line at a distance d from the ship, `base` closes them on the ship side."""
+    s = "".join(path(polygon(edge(d) + base), color, 0, "none") for d, color in HULL_BANDS)
+    return s + "".join(path("M" + "L".join(f"{n(x)} {n(y)}" for x, y in edge(d)), w=w) for d, w in HULL_LINES)
+
+
+def hull_post(x, y):
+    """Square iron post with a rivet, on a corner of a tile."""
+    return rect(x - 11.5, y - 11.5, 23, 23, 6, HULL[5], OUT * .85) + circle(x, y, 5, HULL[6], IN)
 
 
 def star(x, y, r, fill="#FFFFFF", extra=""):

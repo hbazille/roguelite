@@ -1,5 +1,5 @@
 import { type Objects, objectOf } from "../objects";
-import { cellsOf, key, type Position, type Ship } from "./ship";
+import { cellsOf, key, type Position, type Ship, turnedBy } from "./ship";
 
 /** One image of the plain hull. `x`, `y` is its center, in tiles. The top of the image faces space before the turn. */
 export interface HullPiece {
@@ -8,54 +8,98 @@ export interface HullPiece {
   y: number;
   /** Quarter turns, clockwise. */
   turn: number;
+  /** Mirrored, left and right. */
+  flip?: boolean;
 }
 
 /** North, east, south, west: the index is the number of quarter turns. */
 const SIDES: Position[] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const [NORTH, EAST, SOUTH, WEST] = [0, 1, 2, 3];
+/** What a straight side looks like, in turn along the ship. The front, the flanks and the stern do not look the same: the ship has a direction. */
+const LOOKS = [["hull_front", "hull_window"], ["hull_flank", "hull_window", "hull_flank", "hull_vent"], ["hull_back"], ["hull_flank", "hull_window", "hull_flank", "hull_vent"]];
 const modulo = (a: number, b: number) => ((a % b) + b) % b;
 
-/** The plain hull around a ship, from bottom to top. There is none in front of the nozzles of an engine. */
+/** The plain hull around a ship, from bottom to top. It opens where a gun or a nozzle comes out. */
 export function hullOf(ship: Ship, objects: Objects): HullPiece[] {
   const outside = new Map<string, string>();
   for (const component of ship.components) {
     const object = objectOf(objects, component.id);
     for (const { x, y, type } of cellsOf(object, component)) if (type === "space") outside.set(key(x, y), object.family);
   }
+  // Nothing sticks out in the line of a gun either.
+  for (const component of ship.components) {
+    const object = objectOf(objects, component.id), [dx, dy] = turnedBy([0, -1], component.rotation);
+    if (object.family === "weapon") for (const { x, y, type } of cellsOf(object, component)) {
+      if (type === "space" && !outside.has(key(x + dx, y + dy))) outside.set(key(x + dx, y + dy), "aim");
+    }
+  }
   return hullAround(ship.tiles.map((t) => t.position), outside);
 }
 
-/** `outside`: family of the component on each used tile in space. */
+/**
+ * Each piece only depends on the tiles next to it: a new tile changes nothing further away. The hull takes no tile, and gives way to what is built.
+ * `outside`: family of the component on each used tile in space, or `aim` for a tile right in front of a gun.
+ */
 export function hullAround(tiles: Position[], outside: ReadonlyMap<string, string>): HullPiece[] {
-  const floor = new Set(tiles.map(([x, y]) => key(x, y))), pieces: HullPiece[] = [];
-  const isFloor = (x: number, y: number) => floor.has(key(x, y));
-  const put = (id: string, x: number, y: number, turn: number) => pieces.push({ id, x, y, turn });
+  const floor = new Set(tiles.map(([x, y]) => key(x, y))), sides: HullPiece[] = [], hollows: HullPiece[] = [], corners: HullPiece[] = [], tops: HullPiece[] = [];
+  const isFloor = (x: number, y: number) => floor.has(key(x, y)), used = (x: number, y: number) => outside.get(key(x, y));
+  /** The hull opens: a gun or a nozzle needs the whole tile. */
+  const opens = (x: number, y: number) => ["thruster", "weapon"].includes(used(x, y) ?? "");
+  const free = (...spots: Position[]) => spots.every(([x, y]) => !isFloor(x, y) && !used(x, y));
+  const sorted = [...tiles].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 
-  // At each corner of a tile, the sides that start there: those with a hull, and those left open behind a nozzle.
+  // A tile in space between two parts of the ship is filled: a slope in the hollow of a step, a plate in a gap.
+  const filled = new Set<string>();
+  for (const [a, b] of sorted) for (const [dx, dy] of SIDES) {
+    const x = a + dx, y = b + dy;
+    if (isFloor(x, y) || filled.has(key(x, y)) || opens(x, y) || used(x, y) === "aim") continue;
+    const around = SIDES.map(([p, q]) => isFloor(x + p, y + q)), count = around.filter(Boolean).length;
+    if (count < 2 || count === 2 && around[NORTH] === around[SOUTH]) continue;
+    filled.add(key(x, y));
+    // The slope is drawn with the ship on its left and below, the plate with its opening above.
+    const turn = count === 2 ? around.findIndex((there, i) => there && around[modulo(i + 1, 4)]) - SOUTH : around.indexOf(false);
+    hollows.push({ id: count === 2 ? "hull_slope" : "hull_notch", x: x + .5, y: y + .5, turn: modulo(turn, 4) });
+  }
+
+  // A front of a single tile is a prow, with its two corners.
+  const isNose = ([x, y]: Position) => free([x, y - 1], [x - 1, y - 1], [x + 1, y - 1]) && !isFloor(x, y - 2) && [x - 1, x + 1].every((a) => !isFloor(a, y) && !opens(a, y));
+
+  // At each corner of a tile, the sides that start there: those with a hull, and those left open for a gun or a nozzle.
   interface Corner { x: number; y: number; turns: number[] }
   const ends = new Map<string, Corner>(), posts = new Map<string, Corner>();
 
-  for (const [x, y] of [...tiles].sort((a, b) => a[0] - b[0] || a[1] - b[1])) SIDES.forEach(([dx, dy], turn) => {
+  for (const [x, y] of sorted) SIDES.forEach(([dx, dy], turn) => {
     if (isFloor(x + dx, y + dy)) return;
-    const neighbor = outside.get(key(x + dx, y + dy)), open = neighbor === "thruster";
-    // An inner corner covers a part of the side: no window there, nor under a gun.
-    const bend = [-1, 1].some((side) => isFloor(x + dx - side * dy, y + dy + side * dx));
-    const decor = { 0: "hull_window", 2: "hull_vent" }[modulo(x + y, 4)] ?? "hull";
-    put(open ? "hull_lip" : bend || neighbor ? "hull" : decor, x + .5 + dx / 2, y + .5 + dy / 2, turn);
-    for (const side of [-1, 1]) {
-      const cx = x + (1 + dx - side * dy) / 2, cy = y + (1 + dy + side * dx) / 2, corners = open ? posts : ends;
-      const corner = corners.get(key(cx, cy)) ?? { x: cx, y: cy, turns: [] };
+    const neighbor = used(x + dx, y + dy), open = opens(x + dx, y + dy), nose = turn === NORTH && isNose([x, y]);
+    const side = { x: x + .5 + dx / 2, y: y + .5 + dy / 2, turn }, looks = LOOKS[turn]!;
+    if (nose) tops.push({ id: "hull_nose", ...side });
+    else if (!filled.has(key(x + dx, y + dy))) sides.push({ id: neighbor === "weapon" ? "hull_port" : open ? "hull_lip" : neighbor ? "hull" : looks[modulo(turn % 2 ? y : x, looks.length)]!, ...side });
+    for (const end of [-1, 1]) {
+      const cx = x + (1 + dx - end * dy) / 2, cy = y + (1 + dy + end * dx) / 2, group = open ? posts : ends;
+      const corner = group.get(key(cx, cy)) ?? { x: cx, y: cy, turns: [] };
       corner.turns.push(turn);
-      corners.set(key(cx, cy), corner);
+      group.set(key(cx, cy), corner);
     }
   });
 
-  for (const { x, y, turns } of posts.values()) if (new Set(turns).size > 1) put("hull_post", x, y, 0);
+  for (const { x, y, turns } of posts.values()) if (new Set(turns).size > 1) tops.push({ id: "hull_post", x, y, turn: 0 });
   for (const { x, y, turns } of ends.values()) {
     // The four tiles around the corner, from the bottom left, clockwise.
-    const around = [isFloor(x - 1, y), isFloor(x - 1, y - 1), isFloor(x, y - 1), isFloor(x, y)];
-    if (turns.length === 1) put("hull_end", x, y, turns[0]!);
-    else if (around.filter(Boolean).length === 3) put("hull_corner_inner", x, y, modulo(around.indexOf(false) - 2, 4));
-    else if (turns[0] !== turns[1] || turns.length > 2) around.forEach((there, i) => there && put("hull_corner", x, y, i));
+    const around = [isFloor(x - 1, y), isFloor(x - 1, y - 1), isFloor(x, y - 1), isFloor(x, y)], turn = around.indexOf(true);
+    if (around.filter(Boolean).length === 1) {
+      const tile: Position = [turn < 2 ? x - 1 : x, turn === 1 || turn === 2 ? y - 1 : y];
+      if (turn === 0 && isNose(tile) || turn === 3 && isNose(tile)) continue;
+      const out = turn === 1 ? 1 : -1; // toward the outside, for a rear corner
+      if ((turn === 1 || turn === 2) && turns.includes(out > 0 ? EAST : WEST) && isTail(tile, out)) tops.push({ id: "hull_fin", x, y, turn: 0, ...(out < 0 && { flip: true }) });
+      else corners.push(turns.length === 1 ? { id: "hull_end", x, y, turn: turns[0]! } : { id: "hull_corner", x, y, turn });
+    } else if (turns.length === 1) corners.push({ id: "hull_end", x, y, turn: turns[0]! });
   }
-  return pieces;
+
+  /** A rear corner with room for a fin, which is not a step of a staircase. */
+  function isTail([x, y]: Position, out: number) {
+    const behind = used(x, y + 1);
+    return free([x + out, y], [x + out, y + 1]) && (!behind || behind === "thruster")
+      && ![[out, -1], [-out, 1], [2 * out, 0], [2 * out, 1], [0, 2], [out, 2]].some(([a, b]) => isFloor(x + a!, y + b!));
+  }
+  return [...sides, ...hollows, ...corners, ...tops];
 }
