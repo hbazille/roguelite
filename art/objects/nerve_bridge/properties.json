@@ -1,3 +1,4 @@
 {
-  "name": "Bridge"
+  "name": "Bridge",
+  "trigger": "scan"
 }

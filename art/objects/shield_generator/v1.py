@@ -30,7 +30,7 @@ def draw(tier, shape):
         turn = {(0, -1): 0, (1, 0): 90, (0, 1): 180, (-1, 0): 270}[dx, dy]
         s += group(path(arc, w=25) + path(arc, w=19, stroke=k.K2) + path(arc, w=11, stroke=empty("shield")), a, b, turn)
         glow = path(arc, w=11, stroke=base) + path(arc, w=4.5, stroke="#FFFFFF" if tier == 4 else light)
-        separate("emitter", a + dx * 21, b + dy * 21, 80, 52, group(glow, 0, 21), turn)
+        s += separate("emitter", a + dx * 21, b + dy * 21, 80, 52, group(glow, 0, 21), turn)
         p = a - dx * 23, b - dy * 23
         s += k.sign("shield", *p, 21) if i == 0 else star(*p, 14) if tier == 4 else k.hub(*p, 14)
     s += k.block(x - 47, y - 47, 94, 94, 24) + k.bottled_star(x, y, 27 + tier, "shield", 6, "dome")

@@ -2,6 +2,7 @@
 pool with a honeycomb of fuel rods. Around it, big electromagnets: a fat metal coil between two green armored blocks. Two
 large green cooling drums with metal ribs, one with the round radioactivity sign, black on yellow, the other with a red hand wheel. It has two states only, off and on, and gains one tile per tier. Separate light, when it is on: every rod glows green.
 Painted green, with edges, ribs, bolts and coils in the metal of the tier.
+Separate parts: the green light, and the blades of the turbine, which turn when it is on.
 T1: One electromagnet, two drums, 7 rods, a repair plate.
 T2: Two electromagnets, 13 rods.
 T3: A cooling turbine more, 19 rods.

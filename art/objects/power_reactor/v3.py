@@ -2,6 +2,7 @@
 long. In its middle, a thick bolted metal collar opens on a dark pool with fuel rods; next to it, the round radioactivity sign, black on yellow. On its sides, towers with a big cooling turbine seen from above and warning
 stripes. It has two states only, off and on, and gains one tile per tier. Separate light, when it is on: every rod glows green.
 Painted green, with edges, ribs, blades and bolts in the metal of the tier.
+Separate parts: the green light, and the blades of the turbines, which turn when it is on.
 T1: One tower, 3 rods, a repair plate.
 T2: Two towers, 7 rods.
 T3: Three towers, 14 rods, more ribs, a gauge.

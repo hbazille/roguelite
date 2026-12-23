@@ -1,4 +1,5 @@
 {
   "name": "Infirmary",
+  "trigger": "always",
   "effect": {"does": "Heals the crew", "range": [1, 2, 3, "ship"]}
 }

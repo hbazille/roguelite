@@ -1,6 +1,7 @@
 """A group of radar dishes seen from above, to watch every direction at once. One heavy metal casing with a thick violet edge. The operator's round radar screen, and one dish per
 other tile, with ribs, a ring and a small violet receiver on three metal struts.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
+Separate parts, which turn when scanning: the beam of the radar, the struts or orbits of the dishes.
 T1: The screen and one dish, a repair plate.
 T2: Two dishes.
 T3: Three dishes with an inner ring.
@@ -19,5 +20,5 @@ SHAPES = {
 def draw(tier, shape):
     k = Kit(tier, "nerve")
     x, y = middle(shape, "R")
-    s = k.chassis(shape) + k.radar(x, y, 36) + (star(x, y, 18) if tier == 4 else "") + "".join(k.dish(a, b, 39) for a, b in spots(shape, "D"))
+    s = k.chassis(shape) + k.radar(x, y, 36) + (cover(x, y, 38, 38, star(0, 0, 18)) if tier == 4 else "") + "".join(k.dish(a, b, 39) for a, b in spots(shape, "D"))
     return s + (k.repair(shape) if tier == 1 else "")

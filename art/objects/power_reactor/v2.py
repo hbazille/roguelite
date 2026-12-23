@@ -2,6 +2,7 @@
 ring, open on top, with thick magnet coils wrapped around it at regular intervals. In the center, a solenoid seen from above, joined to the ring by pipes. Next to it, the injector: a
 large green drum with metal ribs and the round radioactivity sign, black on yellow. It has two states only, off and on, and gains one tile per tier. Separate light, when it is on: green plasma turns in the ring and the center shines.
 Painted green, with edges, ribs, ring, bolts and coils in the metal of the tier.
+Separate parts: the green light, and the blades of the turbine, which turn when it is on.
 T1: The ring alone with six magnets, the sign in a corner, a repair plate.
 T2: Eight magnets, a short injector.
 T3: Ten magnets, a longer injector.
@@ -35,7 +36,7 @@ def draw(tier, shape):
     arc = lambda q: f"M{at(q, -half)}A{n(q)} {n(q)} 0 0 1 {at(q, half)}"
     plasma = path(arc(r), w=17, stroke=base) + path(arc(r), w=8, stroke=light) + (big_star(0, 0, 13) if tier == 4 else "")
     for x, y, a in around(c, d, r, count, 180 / count):
-        separate("light", x, y, 2 * r * sin(half * pi / 180) + 26, 46, plasma, a)
+        s += separate("light", x, y, 2 * r * sin(half * pi / 180) + 26, 46, plasma, a)
     for x, y, a in around(c, d, r, count):
         s += group(rect(-10, -25.5, 20, 51, 5, k.C1, OUT * .9) + "".join(rect(v, -24, 8, 48, 3, k.C2, 1.4) + path(f"M{v+2.6} -18V6", w=1.6, stroke=k.C3) for v in (-8.5, .5)), x, y, a)
     if tier == 4:

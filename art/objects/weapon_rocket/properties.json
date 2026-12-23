@@ -1,3 +1,4 @@
 {
-  "name": "Missile Launcher"
+  "name": "Missile Launcher",
+  "trigger": "shoot"
 }

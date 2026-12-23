@@ -2,6 +2,7 @@
 orange glass and warning stripes; in front of them, a large metal turbine. Only the nozzles stick out in space, at the back: large
 metal exhausts, wider at the mouth, one per tile. It has one more nozzle, on its own tile, at each tier. Separate part: the flame of each nozzle, long and ending in a point.
 Painted orange, with edges, turbine and nozzles in the metal of the tier.
+Separate parts: the flames, and the blades of the turbine, which turn when it thrusts.
 T1: One nozzle, a repair plate.
 T2: Two nozzles.
 T3: Three nozzles.

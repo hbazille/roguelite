@@ -3,6 +3,7 @@ with a white pillow and a pink sheet, more than one tile long. At its foot, a ro
 a screen with the line of a heartbeat and dark bays with bottles of glowing pink serum. It always runs: it heals the crew on its effect tiles. Nothing fills or empties. It gains one tile per tier.
 
 Painted pink, with edges, table frame, arms and caps in the metal of the tier.
+Separate part, always moving: the line of the heartbeat.
 T1: The table and its arms, a repair plate.
 T2: A screen more.
 T3: A bay of serum more.

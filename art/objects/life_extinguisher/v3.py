@@ -1,6 +1,7 @@
 """A foam pump seen from above, in one heavy pink casing with a thick metal edge. A large metal turbine pumps; a water turret with metal arms and nozzles over blue drops of water
 stands next to it; then a fire hose rolled on a metal reel, and bays with red pressure bottles. Between the turbine and the turret, the round fire sign: an orange flame on dark red. It always runs: it puts out the fires on its effect tiles. Nothing fills or empties. It gains one tile per tier.
 Painted pink, with edges, reel, arms and necks in the metal of the tier.
+Separate parts: the arms of the sprinkler and the blades of the turbine, which turn when it puts out a fire.
 T1: The turbine and the turret, a repair plate.
 T2: The hose reel more.
 T3: A bay of bottles more.

@@ -1,3 +1,4 @@
 {
-  "name": "Ion Cannon"
+  "name": "Ion Cannon",
+  "trigger": "shoot"
 }

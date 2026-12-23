@@ -1,3 +1,4 @@
 {
-  "name": "Drone Bay"
+  "name": "Drone Bay",
+  "trigger": "launch"
 }

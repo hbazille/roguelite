@@ -1,6 +1,7 @@
 """A fire station seen from above, in one heavy pink casing with a thick metal edge. In a long dark bay, red pressure bottles with metal necks stand side by side; next to
 them, a fire hose rolled on a metal reel, and a water turret: metal arms with nozzles over blue drops of water. Between them, the round fire sign: an orange flame on dark red. It always runs: it puts out the fires on its effect tiles. Nothing fills or empties. It gains one tile per tier.
 Painted pink, with edges, reel, arms and necks in the metal of the tier.
+Separate part: the arms of the sprinkler, which turn when it puts out a fire.
 T1: Two short bottles and the reel, a repair plate.
 T2: Longer bottles.
 T3: A water turret more.

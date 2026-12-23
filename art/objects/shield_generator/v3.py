@@ -25,8 +25,8 @@ def draw(tier, shape):
         s += path(hexagon(x, y, 47), k.K2, OUT) + path(hexagon(x, y, 41), k.M2, IN) + path(hexagon(x, y, 34), empty("shield"), IN * 1.3)
         glow = path(hexagon(0, 0, 32), base, 0, "none") + path(hexagon(0, 0, 21), light, 0, "none") + (path(hexagon(0, 0, 26), "none", 2.4, "#FFFFFF") if tier == 3 else "")
         glow += big_star(0, 0, 25) if tier == 4 else star(0, 0, 11 + tier * 2)
-        separate("charge", x, y, 66, 66, glow + path("M-24 -4L-14 -22H-2", w=4, stroke="#FFFFFF", extra='opacity=".85"'))
-        s += path(hexagon(x, y, 21), "none", 1.6, dark) + path(f"M{x-24} {y-4}L{x-14} {y-22}H{x-2}", w=4, stroke="#FFFFFF", extra='opacity=".5"')
+        light_part = separate("charge", x, y, 66, 66, glow + path("M-24 -4L-14 -22H-2", w=4, stroke="#FFFFFF", extra='opacity=".85"'))
+        s += path(hexagon(x, y, 21), "none", 1.6, dark) + path(f"M{x-24} {y-4}L{x-14} {y-22}H{x-2}", w=4, stroke="#FFFFFF", extra='opacity=".5"') + light_part
     x, y = middle(shape, "G")
     s += k.ring(x, y, 40, 12, 2.6) + k.bottled_star(x, y, 22 + tier, "shield", 4, "dome")
     s += k.sign("shield", *between(shape, "H", "G"), 21)

@@ -1,3 +1,4 @@
 {
-  "name": "Reactor"
+  "name": "Reactor",
+  "trigger": "powered"
 }

@@ -32,8 +32,24 @@
   .place > * { position: absolute; }
   .place .floor { background: url("output/floor.png") center / 100% 100%; }
   .place .night { background: var(--space); box-shadow: inset 0 0 0 1px #3A3552; }
+  /* An object put together from its JSON: its image, then its parts. The outer element of a part gives its place, the inner one moves. */
+  .object > img { width: 100%; height: 100%; display: block; }
+  .part { position: absolute; } .part > i { display: block; width: 100%; height: 100%; background: 0 0 / 100% 100% no-repeat; }
+  .part > i.run { animation: var(--time) linear var(--late) infinite; }
+  .part > i.run.spin { animation-name: spin; } .part > i.run.sway { animation-name: sway; animation-timing-function: ease-in-out; } .part > i.run.pulse { animation-name: pulse; animation-timing-function: ease-in-out; }
+  .part > i.run.chase { animation-name: chase; } .part > i.run.blink { animation-name: blink; animation-timing-function: step-end; }
+  .part > .flicker { transform-origin: 50% 0; } .part > i.run.flicker { animation-name: flicker; }
+  .part > i.run.rise { animation-name: rise; } .part > i.run.frames { animation-name: frames; animation-timing-function: steps(var(--count), jump-none); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes sway { 0%, 100% { transform: rotate(calc(-1 * var(--angle))); } 50% { transform: rotate(var(--angle)); } }
+  @keyframes pulse { 0%, 100% { opacity: var(--high); } 50% { opacity: var(--low); } }
+  @keyframes chase { 0% { opacity: var(--low); } 15% { opacity: var(--high); } 70%, 100% { opacity: var(--low); } }
+  @keyframes blink { 0% { opacity: 1; } 22% { opacity: 0; } 34% { opacity: 1; transform: scaleX(-1); } 58% { opacity: 0; } }
+  @keyframes flicker { 0%, 100% { transform: scaleY(var(--high)); } 20% { transform: scaleY(var(--low)); } 45% { transform: scaleY(1); } 70% { transform: scaleY(calc((1 + var(--low)) / 2)); } }
+  @keyframes rise { 0% { transform: none; opacity: 0; } 12%, 85% { opacity: 1; } 100% { transform: translateY(var(--far)); opacity: 0; } }
+  @keyframes frames { from { background-position: 0 0; } to { background-position: 100% 0; } }
   /* Tiles taken by an object: white in the ship, black in space. */
-  .shape { display: grid; width: max-content; gap: 3px; margin-top: 8px; }
+  .shape { display: grid; width: max-content; gap: 3px; margin-top: 8px; position: relative; z-index: 1; }
   .shape i { width: var(--s, 10px); height: var(--s, 10px); border-radius: 3px; }
   i.ship, i.space { border: 1.5px solid var(--ink); background: #fff; } i.space { background: var(--ink); }
   .tiles { display: flex; align-items: center; gap: 20px; --s: 24px; }
@@ -51,7 +67,7 @@
   .bar > .on { background: var(--ink); border-color: var(--ink); color: #fff; }
   .parts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
   .parts > * { display: flex; align-items: center; gap: 7px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; color: inherit; text-decoration: none; }
-  .parts img { max-width: 40px; max-height: 40px; }
+  .parts .thumb { width: 34px; height: 34px; background: center / contain no-repeat; } .parts small { display: block; line-height: 1.2; }
   .notes { padding: 0; list-style: none; } .notes li { margin: 4px 0; color: var(--soft); } .notes li.on { color: var(--ink); font-weight: 600; }
   .test { max-width: 100%; border-radius: 10px; background: var(--space); }
   @media (max-width: 1000px) { body { display: block; height: auto; } nav, main, aside { overflow: visible; border: 0; } }
@@ -63,8 +79,8 @@
 <aside id="detail"></aside>
 <script id="data" type="application/json">{{DATA}}</script>
 <script>
-const objects = JSON.parse(document.getElementById("data").textContent), V = "?v={{VERSION}}", OUT = "output/", $ = id => document.getElementById(id);
-const state = { view: objects[0].component, object: objects[0].name, tier: 1, count: 0 };
+const objects = JSON.parse(document.getElementById("data").textContent), V = "?v={{VERSION}}", OUT = "output/", TRIGGERS = {{TRIGGERS}}, $ = id => document.getElementById(id);
+const state = { view: objects[0].component, object: objects[0].name, tier: 1, count: 99, on: 1, overlay: "" };
 const words = text => text.replace(/^v(\d+)$/, "V$1").replaceAll("_", " ");
 const tiersOf = o => Object.keys(o.tiers).map(Number);
 const nameOf = c => c === "shared" ? "Hull, walls, doors, shots" : Object.values(objects.find(o => o.component === c).tiers)[0].name;
@@ -75,21 +91,39 @@ function el(tag, options = {}, ...children) {
   node.append(...children);
   return node;
 }
-function stageOf(p) {
-  // The same number of charges or items on every object, counted one by one, up to what each one can hold.
-  if (p.states) return { image: p.states[state.count ? "on" : "off"] };
-  return p.stages ? p.stages[Math.min(state.count, p.stages.length - 1)] : p;
+const levelOf = p => Math.min(state.count, p.levels || 0);
+const isOn = trigger => trigger === "always" || trigger !== "level" && !!state.on;
+function assemble(p) {
+  // The same work as in the game, only from the JSON: each part at its place, visible or not, moving or not.
+  const box = el("div", { className: "object" }, el("img", { src: OUT + p.image + V, alt: "", loading: "lazy" }));
+  for (const part of p.parts) for (const at of part.at) {
+    if (part.visible === "level" ? at.level > levelOf(p) : !isOn(part.visible)) continue;
+    const move = part.animation || {}, [w, h] = part.size, inner = el("i"), outer = el("div", { className: "part" }, inner);
+    outer.style.cssText = `left: ${(at.x - w / 2) / p.size[0] * 100}%; top: ${(at.y - h / 2) / p.size[1] * 100}%; width: ${w / p.size[0] * 100}%; height: ${h / p.size[1] * 100}%; transform: rotate(${at.rotation}deg)`;
+    inner.style.backgroundImage = `url("${OUT + part.image + V}")`;
+    if (move.type === "frames") inner.style.backgroundSize = move.count * 100 + "% 100%";
+    if (move.type) {
+      const [low, high] = move.opacity || move.scale || [0, 1];
+      inner.className = move.type + (isOn(move.trigger) ? " run" : "");
+      for (const [name, value] of Object.entries({ time: move.period + "s", late: -(at.phase || 0) * move.period + "s", low, high, angle: (move.angle || 0) + "deg", far: -(move.distance || 0) / h * 100 + "%", count: move.count || 1 })) inner.style.setProperty("--" + name, value);
+    }
+    box.append(outer);
+  }
+  return box;
 }
 function picture(o, tier) {
   // Same scale for every component: a tile is always a quarter of the width.
-  const p = o.tiers[tier];
-  const img = el("img", { src: OUT + stageOf(p).image + V, alt: `${words(o.name)} tier ${tier}`, loading: "lazy" });
-  if (!p.shape) return el("div", { className: "plain" }, img);
-  const cols = p.shape[0].length, rows = p.shape.length, box = el("div", { className: "place" });
+  const p = o.tiers[tier], lines = p.shape || (p.overlay ? ["X"] : null);
+  if (!lines) return el("div", { className: "plain" }, el("img", { src: OUT + p.image + V, alt: `${words(o.name)} tier ${tier}`, loading: "lazy" }));
+  const cols = lines[0].length, rows = lines.length, box = el("div", { className: "place" });
   box.style.cssText = `width: ${cols / 4 * 100}%; aspect-ratio: ${cols} / ${rows}`;
   const put = (node, x, y, w, h) => { node.style.cssText = `left: ${x / cols * 100}%; top: ${y / rows * 100}%; width: ${w / cols * 100}%; height: ${h / rows * 100}%`; box.append(node); };
-  p.shape.forEach((line, y) => [...line].forEach((c, x) => c !== "." && put(el("div", { className: c === "X" ? "floor" : "night" }), x, y, 1, 1)));
-  put(img, .125, .125, p.size[0] / 128, p.size[1] / 128);
+  const cells = lines.flatMap((line, y) => [...line].map((c, x) => [c, x, y])).filter(([c]) => c !== ".");
+  cells.forEach(([c, x, y]) => put(el("div", { className: c === "X" ? "floor" : "night" }), x, y, 1, 1));
+  const edge = p.overlay ? 0 : .125;
+  put(assemble(p), edge, edge, p.size[0] / 128, p.size[1] / 128);
+  const over = p.shape && objects.find(x => x.name === state.overlay);
+  if (over) { const [, x, y] = cells.find(([c]) => c === "X"); put(assemble(over.tiers[1]), x, y, 1, 1); }
   return box;
 }
 function shape(p) {
@@ -104,20 +138,28 @@ function tiles(p) {
   };
   return el("div", { className: "tiles" }, shape(p), el("div", {}, ...line("X", "ship", "in the ship"), ...line("O", "space", "in space")));
 }
+const buttons = (items, now, key) => el("div", { className: "bar wrap" }, ...items.map(([value, label]) => el("button", { textContent: label, className: value === now ? "on" : "", onclick: () => show({ [key]: value }) })));
 function parts(p) {
-  if (p.states) return [el("div", { className: "bar" }, ...["Off", "On"].map((label, i) => el("button", { textContent: label, className: i === +!!state.count ? "on" : "", onclick: () => show({ count: i }) })))];
-  if (!p.parts.length) return [];
-  const now = stageOf(p);
-  return [...(p.stages ? [el("small", { textContent: `${p.id.startsWith("storage") ? "Items stored" : "Charges"}: ${now.count} of ${p.stages.length - 1}` }),
-      el("div", { className: "bar wrap" }, ...p.stages.map(x => el("button", { textContent: x.count, className: x === now ? "on" : "", onclick: () => show({ count: x.count }) })))] : []),
-    el("div", { className: "parts" }, ...p.parts.map(part =>
-      el("a", { href: OUT + part.image, target: "_blank", title: part.image }, el("img", { src: OUT + part.image + V, alt: "" }), `${part.kind} × ${part.count}`)))];
+  const stored = p.id.startsWith("storage"), now = levelOf(p), overlays = objects.filter(o => o.tiers[1]?.overlay);
+  const about = part => {
+    const move = part.animation, when = move && (move.trigger === "always" ? part.visible === "level" ? "when charged" : "always" : "on " + move.trigger);
+    return move ? `${move.type}, ${when}` : part.visible === "level" ? "still, by level" : "still";
+  };
+  return [
+    ...(TRIGGERS[p.trigger] ? [el("small", { textContent: `Trigger: ${p.trigger}` }), buttons([[0, "At rest"], [1, TRIGGERS[p.trigger]]], state.on, "on")] : []),
+    ...(p.levels ? [el("small", { textContent: `${stored ? "Items stored" : "Charges"}: ${now} of ${p.levels}` }), buttons(Array.from({ length: p.levels + 1 }, (_, i) => [i, i]), now, "count")] : []),
+    ...(p.shape ? [el("small", { textContent: "On the first tile" }), buttons([["", "Nothing"], ...overlays.map(o => [o.name, words(o.name.split("/")[1])])], state.overlay, "overlay")] : []),
+    ...(p.parts.length ? [el("div", { className: "parts" }, ...p.parts.map(part => {
+      const thumb = el("span", { className: "thumb" });
+      thumb.style.backgroundImage = `url("${OUT + part.image + V}")`;
+      return el("a", { href: OUT + part.image, target: "_blank", title: part.image }, thumb, el("span", {}, `${part.kind} × ${part.at.length}`, el("small", { textContent: about(part) })));
+    }))] : [])];
 }
 function show(change) {
   Object.assign(state, change);
   const o = objects.find(x => x.name === state.object);
   if (!o.tiers[state.tier]) state.tier = tiersOf(o)[0];
-  history.replaceState(null, "", "#" + [state.view, state.object, state.tier, state.count].join(","));
+  history.replaceState(null, "", "#" + [state.view, state.object, state.tier, state.count, state.on, state.overlay].join(","));
   drawMenu(); drawList(); drawDetail(o);
 }
 function drawMenu() {
@@ -161,7 +203,7 @@ function drawDetail(o) {
     el("ul", { className: "notes" }, ...notes.map((text, i) => el("li", { textContent: text, className: i + 1 === state.tier ? "on" : "" }))),
     el("div", { className: "bar" },
       el("button", { className: "on", textContent: "Copy prompt", onclick: e => copy(e.target, `/redraw ${o.name}${o.source === o.name ? "" : ` (drawn in ${o.source}.py)`}\nCurrent drawing: ${o.brief}\n${notes.join("\n")}\nWhat to change: `) }),
-      el("a", { textContent: "Image", href: OUT + stageOf(p).image, target: "_blank" }), el("a", { textContent: "JSON", href: OUT + p.id + ".json", target: "_blank" })));
+      el("a", { textContent: "Image", href: OUT + p.image, target: "_blank" }), el("a", { textContent: "JSON", href: OUT + p.id + ".json", target: "_blank" })));
 }
 addEventListener("keydown", e => {
   const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -172,12 +214,14 @@ addEventListener("keydown", e => {
   document.querySelector(".row .on")?.scrollIntoView({ block: "nearest" });
 });
 function readHash() {
-  const [view, object, tier, count] = decodeURIComponent(location.hash.slice(1)).split(",");
+  const [view, object, tier, count, on, overlay] = decodeURIComponent(location.hash.slice(1)).split(",");
   if (view === "ship" || objects.some(o => o.component === view)) {
     state.view = view;
     state.object = (objects.find(o => o.name === object) || objects.find(o => o.component === view) || objects[0]).name;
     state.tier = Number(tier) || 1;
-    state.count = Math.max(0, parseInt(count) || 0);
+    state.count = Math.max(0, parseInt(count ?? 99) || 0);
+    state.on = on === "0" ? 0 : 1;
+    state.overlay = overlay || "";
   }
   show({});
 }

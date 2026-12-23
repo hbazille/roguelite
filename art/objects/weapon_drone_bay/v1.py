@@ -3,6 +3,7 @@ ship. A launch runway with two metal rails and cream chevrons sticks out in spac
 one hangar per drone to launch, each on its own tile: two closed armored red doors in a metal frame, with a warning strip. No drone is visible: the game shows them once they fly.
 It gains one hangar, and one tile, per tier. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, rails, door frames and bolts in the metal of the tier.
+Separate part: the chevrons of the runway, which light up one after the other at a launch.
 T1: One hangar, a repair plate.
 T2: Two hangars.
 T3: Three hangars.

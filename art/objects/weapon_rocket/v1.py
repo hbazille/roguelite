@@ -3,6 +3,7 @@ red launch tube with metal bands lies on it and points up; only its end sticks o
 seen from above, the cylinder is a plain rectangle, closed by a flat metal collar, with a warning strip behind it. No mouth and no hole. Around it, big lying recoil dampers: red drums with metal ribs. Behind it, a solid metal cap between bolts. No missile is visible: they wait in the storages.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, collar, bands, ribs and bolts in the metal of the tier.
+Separate part: the gears, which turn when it fires.
 T1: A short tube, one damper, a repair plate.
 T2: A wider tube, two dampers.
 T3: A very wide tube, more dampers or a gear.

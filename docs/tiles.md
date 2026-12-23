@@ -211,28 +211,35 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 | Tier | Metal |
 | Energy used | Small round lamps, one per unit, lit or dark |
 | No power | Glass dark, colors faded |
-| Turned off by an ion shot | Cyan sparks |
-| Damaged, on fire, breached | Cracks, flames, hole showing space |
+| On fire, breached, ionized | See-through image laid over the tile: flames, hole showing space, cyan lightning |
 
-### Everything is drawn empty
+### Still image and moving parts
 
-An object is drawn empty and still. What fills, empties or moves is a **separate image**, linked in the JSON with its place, so that the game can show it, hide it, or animate it.
+An object is drawn empty and still. What fills, empties or moves is a **separate image**, linked in the JSON with its place. The game puts the machine together: the main image alone has no fan, no plant and no charge.
 
-| Kind | Where |
-|---|---|
-| `charge` | Battery cells, small glasses and hexagons of the shields |
-| `dome`, `emitter` | Light of the shields: center, and one charge per emitter |
-| `crate`, `missile`, `drone` | Storage slots, a crate stands for any item |
-| `flame`, `spark` | Engines, tip of the ion cannons |
+| Kind | Where | Movement | When |
+|---|---|---|---|
+| `fan`, `gear`, `wheel`, `arms` | Turbines, gears, ring of the ion cannons, sprinklers | Turn | Trigger of the machine |
+| `coil` | Winding of the ion cannons | Climbs | Shooting |
+| `spark`, `crystal` | Tip of the ion cannons | Blink, pulse | Visible when shooting |
+| `chevron` | Runway of the drone bays | Light up one after the other | Launching |
+| `flame` | Engines | Flickers | Visible when thrusting |
+| `light` | Reactors | Pulses | Visible when powered |
+| `charge`, `emitter`, `dome` | Batteries, shields | Pulse | Visible by level |
+| `bubble`, `plant`, `star` | Oxygen generators, healing pods | Rise, sway, pulse | Always |
+| `trace` | Heartbeat of the infirmaries | Runs | Always |
+| `sweep`, `orbit` | Radars, dishes | Turn | Scanning |
+| `reel`, `lens`, `lamp`, `rotor` | Hacking stations | Turn, pulse, light up in sequence, letters roll | Hacking |
+| `crate`, `missile`, `drone` | Storage slots, a crate stands for any item | None | Visible by level |
+| `cover` | Sign, collar or plate above a moving part | None | Always |
 
-**Levels.** Batteries, shields and all storages also have one full image per level, from empty (`n0`) to full. Their content is made of **charges that are counted**, never of a percentage or a brighter light:
-- One level per charge: 6 battery cells give `n0` to `n6`. A charge is there or not, never half full.
-- `dome` is not a charge: it lights up as soon as there is one charge.
-- **Reactors have no levels**: two images, `off` and `on`.
-- **Weapons and engines have no charges**: their only separate parts are sparks and flames. A **weapon** must not even suggest a charge: no cell, no lit glass, no gauge, no row of lights, no slot, no visible ammunition or drone. It is a solid machine, whose legendary version has stars inlaid in the metal and a solid crystal.
-- **Life support does not fill either**: oxygen generators, infirmaries and fire extinguishers have a permanent effect. They are drawn running, in a single image, with no parts.
+- One image that turns, fades or stretches is enough most of the time. A shape that changes (`coil`, `trace`, `rotor`, `fire`) is a strip of drawings.
+- **Levels** are charges or items that are counted, never a percentage: a charge is there or not. `dome` is not a charge: it lights up with the first one.
+- **Weapons and engines have no charges.** A weapon must not even suggest one: no cell, no lit glass, no gauge, no row of lights, no slot, no visible ammunition or drone. It is a solid machine, whose legendary version has stars inlaid in the metal and a solid crystal.
 
-Small lamps and round glasses that only give the color of the family stay in the drawing.
+### Fire, breach, ionization
+
+`fire`, `breached` and `ionized` are images of one tile, 128x128, to lay over the floor or over any machine. They have their own parts (flames, arcs). There is no damaged version of the objects.
 
 ### Balance between family and tier
 
@@ -263,17 +270,16 @@ Both must be read at first sight, and neither may hide the other.
 
 ## 7. Component data
 
-`art/build.py` writes one JSON file per object and tier in `art/output/`. For now it only says what the object is, which tiles it takes, which separate parts go on it, and its stages. Prices, energy and the strength of effects will be added later.
+`art/build.py` writes one JSON file per object and tier in `art/output/`. For now it only says what the object is, which tiles it takes, which separate parts go on it, when they are visible and how they move. Prices, energy and the strength of effects will be added later.
 
-**File names** say everything: `power_battery_v1_t2_n3.png` is the battery, geometry `v1`, tier 2, level 3.
+**File names** say everything: `storage_v1_t2_n3.png` is the storage, geometry `v1`, tier 2, level 3.
 
 | Part of the name | Meaning |
 |---|---|
 | `v1`, `v2`... | Version (geometry) |
 | `t1` to `t4` | Tier |
-| `n0`, `n1`... | Filling level: number of charges or items. Only for batteries, shields and storages |
-| `off`, `on` | State of a reactor |
-| `charge`, `flame`... | Separate part |
+| `n0`, `n1`... | Filling level: number of charges or items. Only for storages |
+| `charge`, `flame`... | Separate part. `part_` at the start: shared by several objects |
 
 ```json
 {
@@ -300,31 +306,42 @@ Both must be read at first sight, and neither may hide the other.
 "effect": { "does": "Heals the crew", "area": "ship" }
 ```
 
+- `trigger` is what sets the machine in motion: `powered`, `shoot`, `launch`, `thrust`, `scan`, `hack`, `extinguish`, or `always`. The game starts and stops it. It comes from `properties.json`.
 - `parts` lists the separate images, when there are any:
 
 ```json
+"trigger": "shoot",
 "parts": [
-  { "kind": "charge", "image": "power_battery_v1_t2_charge.png", "size": [20, 34],
-    "at": [{ "x": 34, "y": 48, "rotation": 0 }, { "x": 62, "y": 48, "rotation": 0 }] },
-  { "kind": "crate", "image": "crate.png", "size": [32, 32],
-    "at": [{ "x": 28, "y": 28, "rotation": 0 }] }
+  { "kind": "fan", "image": "part_fan_t3.png", "size": [54, 54], "visible": "always",
+    "animation": { "type": "spin", "trigger": "shoot", "period": 1.4 },
+    "at": [{ "x": 176, "y": 304, "rotation": 0 }] },
+  { "kind": "spark", "image": "part_spark_t3.png", "size": [70, 26], "visible": "shoot",
+    "animation": { "type": "blink", "trigger": "shoot", "period": 0.3 },
+    "at": [{ "x": 48, "y": 18, "rotation": 0 }] }
 ]
 ```
 
   - `at` has one entry per copy. `x`, `y` is the center of the part, in pixels from the top-left corner of the component image, before the component is rotated. `rotation` is in degrees, clockwise.
-  - In an ordinary storage, the crate stands for any item. The game can draw the item itself instead, at the same place, in a slot of 36x36 px.
+  - `visible`: `always`, the name of a trigger (only while it lasts), or `level`: when the number of charges or items reaches the `level` of the place.
+  - `animation.trigger`: `always` for an endless movement, or the trigger that starts it. Without the trigger, the part stays still. No `animation`: it never moves.
+  - `phase` (0 to 1), in `at`, shifts one copy in the loop.
   - Parts are drawn above the component, in the order of the list.
-- `stages` lists the full images, from empty to full, for the machines that fill. `count` is the number of charges, or of items in a storage. `image` is the empty one. The game can show a level, or place the `parts` itself, for example to animate them. A reactor has `states` instead:
+  - In an ordinary storage, the crate stands for any item. The game can draw the item itself instead, at the same place, in a slot of 36x36 px.
 
-```json
-"stages": [
-  { "count": 0, "image": "power_battery_v1_t1_n0.png" },
-  { "count": 1, "image": "power_battery_v1_t1_n1.png" },
-  { "count": 2, "image": "power_battery_v1_t1_n2.png" }
-]
-"states": { "off": "power_reactor_v1_t1_off.png", "on": "power_reactor_v1_t1_on.png" }
-```
+| `type` | Movement, in a loop of `period` seconds |
+|---|---|
+| `spin` | One turn, clockwise |
+| `sway` | Swings `angle` degrees on each side |
+| `pulse` | Opacity goes between the two values of `opacity` |
+| `chase` | The same, one copy after the other, with their `phase` |
+| `blink` | Appears and disappears by jerks |
+| `flicker` | Length goes between the two values of `scale`; the top edge stays in place |
+| `rise` | Goes up `distance` px, along its own rotation, fading in and out. `x`, `y` is the start |
+| `frames` | The image is a strip of `count` drawings side by side; `size` is one of them |
 
+- `levels` is the number of charges or items of a full machine.
+- `stages` lists the full images of a storage, from empty to full: `{ "count": 1, "image": "storage_v1_t1_n1.png" }`. `image` is the empty one. The game can show one, or place the `parts` itself.
+- `overlay` marks the images to lay over a tile: `fire`, `breached`, `ionized`.
 - The plain hull, walls, doors and shots have no geometry and no tiles.
 - Any field added to `art/objects/<component>/properties.json` is copied into the JSON files of this component.
 

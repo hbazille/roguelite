@@ -2,6 +2,7 @@
 cylinder with metal ribs, lying toward the back. In front, a large metal turbine takes in the air. Only the nozzles stick out in space, at the back: square
 metal nozzles made of three steering flaps with pointed ends, one per tile. It has one more nozzle, on its own tile, at each tier. Separate part: the flame of each nozzle, long and ending in a point.
 Painted orange, with edges, ribs, turbine and nozzles in the metal of the tier.
+Separate parts: the flames, and the blades of the turbine, which turn when it thrusts.
 T1: One nozzle, a repair plate.
 T2: Two nozzles.
 T3: Three nozzles.

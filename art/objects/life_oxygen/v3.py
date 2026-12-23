@@ -3,6 +3,7 @@ A very large round glass over green plants in dark soil, on a bolted metal ring.
 blows the air into the ship. Beside the glass, the round oxygen sign: O2 in white on blue. It always runs: nothing fills or empties. It gains one tile per tier.
 
 Painted pink, with edges, glass frames, bolts and turbine in the metal of the tier.
+Separate parts, always moving: the plants, which sway, and the blades of the turbine.
 T1: The round glass and one planter, a repair plate.
 T2: Two planters.
 T3: A turbine more; the plants are in bloom.
@@ -28,6 +29,6 @@ def draw(tier, shape):
         s += k.plants(x, y, [(-14, -11, 18), (15, -9, 17), (-10, 13, 17), (15, 13, 18)])
     x, y = middle(shape, "G")
     s += circle(x, y, 46, k.K2, OUT) + circle(x, y, 43, "none", 2, k.K3) + k.bolts(around(x, y, 41, 8, 22.5), 3) + circle(x, y, 36, SOIL, IN)
-    s += k.plants(x, y, [(-15, -11, 19), (15, -11, 19), (0, 16, 20), (0, -2, 16)]) + path(f"M{x-28} {y-10}A30 30 0 0 1 {x-10} {y-28}", w=4, stroke="#FFFFFF", extra='opacity=".85"')
+    s += k.plants(x, y, [(-15, -11, 19), (15, -11, 19), (0, 16, 20), (0, -2, 16)]) + cover(x - 19, y - 19, 26, 26, path("M-9 9A30 30 0 0 1 9 -9", w=4, stroke="#FFFFFF", extra='opacity=".85"'))
     s += k.sign("oxygen", *between(shape, "G", "P"), 21)
     return s + (k.repair(shape) if tier == 1 else "")

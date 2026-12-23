@@ -3,6 +3,7 @@ mattress, white pillow, pink blanket with a white cross. Next to them, a screen 
 glowing pink serum. Between a bed and the screen, the round health sign: a pink heart with a white cross. It always runs: it heals the crew on its effect tiles. Nothing fills or empties. It gains one tile per tier.
 
 Painted pink, with edges, bed frames, screen frame and caps in the metal of the tier.
+Separate part, always moving: the line of the heartbeat.
 T1: One bed and its screen, a repair plate.
 T2: Two beds, one screen.
 T3: Two beds, a screen, a bay of serum.

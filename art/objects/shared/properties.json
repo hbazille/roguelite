@@ -18,5 +18,8 @@
   "impact_ion": {"name": "Ion impact"},
   "impact_explosion": {"name": "Explosion"},
   "missile": {"name": "Missile"},
-  "crate": {"name": "Stored item"}
+  "crate": {"name": "Stored item"},
+  "fire": {"name": "Tile on fire", "overlay": "tile"},
+  "breached": {"name": "Breached tile", "overlay": "tile"},
+  "ionized": {"name": "Ionized tile", "overlay": "tile"}
 }

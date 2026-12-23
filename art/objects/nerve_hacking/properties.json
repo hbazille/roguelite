@@ -1,3 +1,4 @@
 {
-  "name": "Hacking Station"
+  "name": "Hacking Station",
+  "trigger": "hack"
 }

@@ -4,6 +4,7 @@ seen from above, the cylinder is a plain rectangle, closed by a flat metal colla
 metal gears aim the tube. No missile is visible: they wait in the storages.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, collar, bands, gears and bolts in the metal of the tier.
+Separate part: the gears, which turn when it fires.
 T1: A long and narrow tube alone, two bands, a repair plate.
 T2: A wider tube, three bands, one gear.
 T3: A very wide tube, four bands, two gears.

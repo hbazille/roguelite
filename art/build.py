@@ -1,8 +1,9 @@
 """Make everything the game needs from the drawings in objects/, in output/, with index.html to browse it.
 
 Usage: python art/build.py
-Writes, for each object and tier, an image (.png), its properties (.json) and the images of its
-stages (empty to full, or off and on) and of each part that fills, empties or moves (charge, flame...), and ship.png, a test ship, all in output/; then index.html, next to this file.
+Writes, for each object and tier, an image (.png) and its properties (.json), and the image of each part that fills, empties or moves
+(charge, fan, flame...): the JSON says where it goes, when it is visible and how it moves. Storages also get one image per stage. Then ship.png,
+a test ship, all in output/, and index.html, next to this file.
 Needs Pillow, and Microsoft Edge or Chrome to turn the drawings into PNG.
 """
 import importlib
@@ -13,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -21,6 +23,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
+from kit.motion import LIGHTS, TRIGGERS, behavior  # noqa: E402
 from kit.shapes import FAMILY, PARTS, TEXTURES, places  # noqa: E402
 
 OUTPUT = HERE / "output"
@@ -32,11 +35,8 @@ BROWSERS = [
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
 ]
-# Components that fill and empty: one image per level, n0 (empty), n1, n2... Those that are only off or on have two images.
-FILLED = {"power_battery", "shield_generator", "storage", "storage_missile", "storage_drone"}
-SWITCHED = {"power_reactor"}
-# Lights that only say that the machine works: on as soon as there is one charge. All the other parts are charges, counted one by one.
-LIGHTS = {"dome"}
+# Storages: one full image per level, n0 (empty), n1, n2... The other machines are put together by the game, from their parts.
+STORED = {"storage", "storage_missile", "storage_drone"}
 ZOOM = 4      # drawn larger, then reduced: smoother lines
 PAGE = 2200   # width of the sheets used for rendering
 AREA = 4_000_000  # drawings on one sheet, in px: a browser cuts an image taller than 16384 px, zoom included
@@ -92,8 +92,8 @@ class Drawing:
         return f"{name}_t{tier}" if len(self.tiers) > 1 else name
 
     def image(self, tier):
-        """Name of the main image: empty, or off, for the machines that change."""
-        return self.file(tier) + ("_n0" if self.component in FILLED else "_off" if self.component in SWITCHED else "")
+        """Name of the main image, without its parts. Empty, for a storage."""
+        return self.file(tier) + ("_n0" if self.component in STORED else "")
 
 
 def load():
@@ -163,39 +163,86 @@ def check_fairness(drawings):
             seen[min(turns)] = d.name
 
 
+def find_places(svg, name):
+    """Take the marks left by separate() out of a drawing. Returns the drawing, and for each mark: number of the part, x, y, turn, scale."""
+    found = []
+
+    def walk(node, x, y, turn, scale):
+        for what, values in re.findall(r"(\w+)\(([^)]*)\)", node.get("transform", "")):
+            v = [float(i) for i in values.replace(",", " ").split()]
+            if what == "translate":
+                a, (dx, dy) = math.radians(turn), (v + [0])[:2]
+                x, y = x + scale * (dx * math.cos(a) - dy * math.sin(a)), y + scale * (dx * math.sin(a) + dy * math.cos(a))
+            elif what == "rotate":
+                turn += v[0]
+            elif what == "scale":
+                scale *= v[0]
+        if node.tag == "part":
+            found.append((int(node.get("n")), x, y, turn, scale))
+        for child in node:
+            walk(child, x, y, turn, scale)
+
+    walk(ET.fromstring(f"<svg>{svg}</svg>"), 0, 0, 0, 1)
+    missing = set(range(len(PARTS))) - {f[0] for f in found}
+    if missing:
+        raise SystemExit(f"{name}: add what separate() returns to the drawing, for " + ", ".join(sorted({PARTS[i]["kind"] for i in missing})))
+    return re.sub(r'<part n="\d+"/>', "", svg), sorted(found, key=lambda f: f[0])
+
+
 def draw_all(drawings):
     """Every image to make, by tier: {file name: (width, height, drawing, view box)}. Also the parts of each object, see separate() in the kit,
-    as written in the JSON, and one by one in the order in which they fill."""
-    sheets, parts, order = {t: {} for t in (1, 2, 3, 4)}, {}, {}
+    as written in the JSON. The same part on several objects is one image, whose name starts with `part_`."""
+    sheets, parts, used = {t: {} for t in (1, 2, 3, 4)}, {}, {}
     files = {d.name: d for d in drawings}
     for d in drawings:
         for tier in d.tiers:
             PARTS.clear()
             name, (width, height) = d.file(tier), d.size[tier]
-            sheets[tier][d.image(tier)] = width, height, (d.module.draw(tier, d.letters[tier]) if d.shape else d.module.draw(tier)), f"0 0 {width} {height}"
-            groups, count, order[name] = {}, {}, []
-            for p in list(PARTS):
-                key = p["kind"], p["svg"], p["asset"]
-                if key not in groups:
-                    if p["asset"]:
-                        image, (w, h) = files[p["asset"]].file(tier), files[p["asset"]].size[tier]
-                    else:
-                        # The size of the image is a whole even number, so that its center is exact.
-                        w, h = (2 * math.ceil(v / 2) for v in (p["w"], p["h"]))
-                        count[p["kind"]] = count.get(p["kind"], 0) + 1
-                        image = f"{name}_{p['kind']}" + (str(count[p["kind"]]) if count[p["kind"]] > 1 else "")
-                        sheets[tier][image] = w, h, p["svg"], f"{-w / 2} {-h / 2} {w} {h}"
-                    groups[key] = {"kind": p["kind"], "image": image + ".png", "size": [w, h], "at": []}
-                groups[key]["at"].append({"x": round(p["x"]), "y": round(p["y"]), "rotation": round(p["turn"], 1) % 360})
-                order[name].append((groups[key], groups[key]["at"][-1]))
+            svg, marks = find_places(d.module.draw(tier, d.letters[tier]) if d.shape else d.module.draw(tier), name)
+            sheets[tier][d.image(tier)] = width, height, svg, f"0 0 {width} {height}"
+            trigger = d.properties.get("trigger", "always") if d.shape else "always"
+            groups, level = {}, 0
+            for number, x, y, turn, scale in marks:
+                p = PARTS[number]
+                w, h, drawing = p["w"], p["h"], p["svg"]
+                if "<part" in drawing:
+                    raise SystemExit(f"{name}: the part {p['kind']} holds another part")
+                if abs(scale - 1) > 1e-6:
+                    if "count" in p["motion"]:
+                        raise SystemExit(f"{name}: a part with several drawings cannot be in a scaled group")
+                    w, h, drawing = 2 * math.ceil(w * scale / 2), 2 * math.ceil(h * scale / 2), f'<g transform="scale({scale:.4f})">{drawing}</g>'
+                key = tier, p["kind"], w, h, drawing
+                used.setdefault(key, []).append(name)
+                full = key + (str(p["motion"]),)
+                if full not in groups:
+                    groups[full] = {"kind": p["kind"], "image": key, "size": [w, h]} | behavior(p["kind"], trigger, p["motion"]) | {"at": []}
+                place = {"x": round(x), "y": round(y), "rotation": round(turn, 1) % 360}
+                if p["phase"] is not None:
+                    place["phase"] = p["phase"] % 1
+                if groups[full]["visible"] == "level":
+                    level += p["kind"] not in LIGHTS
+                    place["level"] = 1 if p["kind"] in LIGHTS else level
+                groups[full]["at"].append(place)
             # Storage slots, with the image of what they hold.
-            slots = [{"x": round(x), "y": round(y), "rotation": a} for x, y, a in (places(d.letters[tier], d.module.SLOTS) if hasattr(d.module, "SLOTS") else [])]
-            if slots:
-                item = d.module.ITEM
-                groups["slots"] = {"kind": item.split("/")[1], "image": files[item].file(tier) + ".png", "size": list(files[item].size[files[item].tiers[0]]), "at": slots}
-                order[name] += [(groups["slots"], place) for place in slots]
+            if hasattr(d.module, "SLOTS"):
+                item = files[d.module.ITEM]
+                slots = [{"x": round(x), "y": round(y), "rotation": a, "level": i} for i, (x, y, a) in enumerate(places(d.letters[tier], d.module.SLOTS), 1)]
+                kind = d.module.ITEM.split("/")[1]
+                groups["slots"] = {"kind": kind, "image": item.file(tier) + ".png", "size": list(item.size[item.tiers[0]])} | behavior(kind, trigger, {}) | {"at": slots}
             parts[name] = list(groups.values())
-    return sheets, parts, order
+    # Names, once we know which parts are shared.
+    names, count = {}, {}
+    for key, owners in used.items():
+        tier, kind, w, h, drawing = key
+        stem = f"part_{kind}_t{tier}" if len(set(owners)) > 1 else f"{owners[0]}_{kind}"
+        count[stem] = count.get(stem, 0) + 1
+        names[key] = stem + (f"_{count[stem]}" if count[stem] > 1 else "")
+        wide = w * next(p.get("animation", {}).get("count", 1) for p in parts[owners[0]] if p["image"] == key)
+        sheets[tier][names[key]] = wide, h, drawing, f"{-wide / 2} {-h / 2} {wide} {h}"
+    for part in (p for group in parts.values() for p in group):
+        if isinstance(part["image"], tuple):
+            part["image"] = names[part["image"]] + ".png"
+    return sheets, parts
 
 
 def split(sheets):
@@ -251,48 +298,39 @@ def make_images(drawings):
     browser = next((b for b in BROWSERS if Path(b).exists()), None)
     if not browser:
         raise SystemExit("Microsoft Edge or Chrome is needed.")
-    sheets, parts, order = draw_all(drawings)
+    sheets, parts = draw_all(drawings)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp, ThreadPoolExecutor(8) as pool:
         images = {name: image for sheet in pool.map(lambda i: render(*i, browser, Path(temp)), enumerate(split(sheets))) for name, image in sheet.items()}
     for d in drawings:
         for tier in d.tiers if d.shape else ():
             check_shape(d, tier, images[d.image(tier)])
+    levels = {name: max((at.get("level", 0) for p in group for at in p["at"]), default=0) for name, group in parts.items()}
     stages = {}
     for d in drawings:
-        for tier in d.tiers:
+        for tier in d.tiers if d.component in STORED else ():
             name = d.file(tier)
-            if d.component in FILLED:
-                stages[name] = make_stages(name, images, order[name])
-            elif d.component in SWITCHED:
-                images[f"{name}_on"] = lit(images[f"{name}_off"], images, order[name])
-                stages[name] = {"off": f"{name}_off.png", "on": f"{name}_on.png"}
-                # The light alone is not used by the game.
-                for part in parts.pop(name):
-                    images.pop(part["image"][:-4])
-                parts[name] = []
-    for component in FILLED:
+            # One full image per level, as written in the JSON. An item is there or not.
+            for level in range(1, levels[name] + 1):
+                images[f"{name}_n{level}"] = images[f"{name}_n0"].copy()
+                add_parts(images[f"{name}_n{level}"], 0, 0, images, parts[name], lambda at: at["level"] <= level)
+            stages[name] = [{"count": level, "image": f"{name}_n{level}.png"} for level in range(levels[name] + 1)]
+    for component in {d.component for d in drawings if d.shape}:
         for tier in (1, 2, 3, 4):
-            if len({len(stages[d.file(tier)]) for d in drawings if d.component == component}) > 1:
+            if len({levels[d.file(tier)] for d in drawings if d.component == component}) > 1:
                 raise SystemExit(f"{component} T{tier}: every geometry must have the same number of charges")
-    return images, parts, stages
+    return images, parts, levels, stages
 
 
-def lit(image, images, items):
-    """An image with some of its parts on it."""
-    image = image.copy()
-    for group, at in items:
-        part = images[group["image"][:-4]].rotate(-at["rotation"], Image.BICUBIC, expand=True)
-        image.alpha_composite(part, (round(at["x"] - part.width / 2), round(at["y"] - part.height / 2)))
-    return image
-
-
-def make_stages(name, images, items):
-    """One full image per level, from empty to full, as written in the JSON. An object with 6 charges has 7 levels, from n0 to n6.
-    There is no half charge: a charge is there or not."""
-    lights, charges = [i for i in items if i[0]["kind"] in LIGHTS], [i for i in items if i[0]["kind"] not in LIGHTS]
-    for level in range(1, len(charges) + 1):
-        images[f"{name}_n{level}"] = lit(images[f"{name}_n0"], images, lights + charges[:level])
-    return [{"count": level, "image": f"{name}_n{level}.png"} for level in range(len(charges) + 1)]
+def add_parts(image, left, top, images, parts, shown=lambda at: True):
+    """Draw the parts of an object, at rest, on an image where this object is at left, top. The game does the same, with movement."""
+    for part in parts:
+        source, (w, h), motion = images[part["image"][:-4]], part["size"], part.get("animation", {})
+        if motion.get("type") == "frames":
+            source = source.crop((0, 0, w, h))
+        for at in filter(shown, part["at"]):
+            up, a = motion["distance"] * at.get("phase", 0) if motion.get("type") == "rise" else 0, math.radians(at["rotation"])
+            piece = source.rotate(-at["rotation"], Image.BICUBIC, expand=True) if at["rotation"] else source
+            image.alpha_composite(piece, (round(left + at["x"] + up * math.sin(a) - piece.width / 2), round(top + at["y"] - up * math.cos(a) - piece.height / 2)))
 
 
 def check_shape(d, tier, image):
@@ -307,7 +345,7 @@ def check_shape(d, tier, image):
                     print(f"Warning: {d.name} T{tier} covers the empty tile {x},{y} of its shape")
 
 
-def properties(d, tier, parts, stages):
+def properties(d, tier, parts, levels, stages):
     """Content of the .json file of an image. Any field of properties.json is copied as it is."""
     folder, geometry = d.name.split("/")
     data = {"id": d.file(tier), "image": d.image(tier) + ".png"}
@@ -324,8 +362,10 @@ def properties(d, tier, parts, stages):
         data["tiles"] += [{"x": x, "y": y, "type": "effect"} for x, y in d.around(tier)]
     if parts:
         data["parts"] = parts
+    if levels:
+        data["levels"] = levels
     if stages:
-        data["states" if d.component in SWITCHED else "stages"] = stages
+        data["stages"] = stages
     return data
 
 
@@ -337,12 +377,12 @@ def to_json(data):
 
 def page(drawings, data):
     """index.html: every object, its prompt and its properties. The data is inside the page, so it opens without a server."""
-    show = lambda d, t, p: {"shape": d.shape and d.shape[t], "size": d.size[t]} | {k: p[k] for k in ("id", "name", "image", "stages", "states") if k in p} | {"parts": [{"kind": x["kind"], "image": x["image"], "count": len(x["at"])} for x in p.get("parts", [])]}
+    show = lambda d, t, p: {"shape": d.shape and d.shape[t], "size": d.size[t]} | {k: p[k] for k in ("id", "name", "image", "trigger", "levels", "overlay") if k in p} | {"parts": p.get("parts", [])}
     objects = [{"name": d.name, "source": d.source, "family": d.family, "familyName": FAMILIES[d.family], "color": FAMILY.get(d.family, ("", "#8D8798"))[1], "component": d.component, "brief": d.brief,
                 "notes": d.notes, "tiers": {t: show(d, t, data[d.file(t)]) for t in d.tiers}} for d in drawings]
     content = json.dumps(objects, ensure_ascii=False).replace("<", "\\u003c")
     template = (HERE / "kit" / "page.html").read_text(encoding="utf-8")
-    (HERE / "index.html").write_text(template.replace("{{DATA}}", content).replace("{{VERSION}}", str(int(time.time()))), encoding="utf-8")
+    (HERE / "index.html").write_text(template.replace("{{DATA}}", content).replace("{{TRIGGERS}}", json.dumps(TRIGGERS)).replace("{{VERSION}}", str(int(time.time()))), encoding="utf-8")
 
 
 def draw_hull(image, images, floor, outside, at):
@@ -437,13 +477,12 @@ def ship(drawings, images, parts):
     for name, tier, x, y in layout:
         d = objects[name]
         left, top, file = at(x) + MARGIN, at(y) + MARGIN, d.file(tier)
-        image.alpha_composite(images[f"{file}_on" if d.component in SWITCHED else d.image(tier)], (left, top))
-        for part in parts[file]:
-            for i, place in enumerate(part["at"]):
-                if "storage" in name and i % 3 == 2:
-                    continue  # some free slots
-                item = images[part["image"][:-4]].rotate(-place["rotation"], Image.BICUBIC, expand=True)
-                image.alpha_composite(item, (round(left + place["x"] - item.width / 2), round(top + place["y"] - item.height / 2)))
+        image.alpha_composite(images[d.image(tier)], (left, top))
+        # Everything works at once, and storages have some free slots.
+        add_parts(image, left, top, images, parts[file], lambda at: "storage" not in name or at["level"] % 3)
+    for name, x, y in [("fire", 6, 6), ("breached", 7, 6), ("ionized", 6, 7), ("fire", 11, 6), ("breached", 23, 8), ("ionized", 5, 6)]:
+        image.alpha_composite(images[name], (at(x), at(y)))
+        add_parts(image, at(x), at(y), images, parts[name])
     for name, tier, x, y in [("wall", 1, 8, 4), ("door", 1, 9, 4), ("wall", 2, 10, 4), ("door", 2, 11, 4), ("wall", 3, 13, 4), ("door_open", 3, 14, 4), ("wall", 4, 15, 4), ("door", 4, 16, 4)]:
         image.alpha_composite(images[f"{name}_t{tier}"], (at(x), at(y) - 16))
     image.save(OUTPUT / "ship.png")
@@ -452,14 +491,18 @@ def ship(drawings, images, parts):
 def main():
     drawings = load()
     check_fairness(drawings)
-    images, parts, stages = make_images(drawings)
+    images, parts, levels, stages = make_images(drawings)
     OUTPUT.mkdir(exist_ok=True)
     data = {}
     for d in drawings:
         for tier in d.tiers:
             name = d.file(tier)
-            data[name] = properties(d, tier, parts[name], stages.get(name))
+            data[name] = properties(d, tier, parts[name], levels[name], stages.get(name))
             (OUTPUT / f"{name}.json").write_text(to_json(data[name]), encoding="utf-8")
+    # Every link of the JSON files must lead to an image.
+    lost = {(name, link) for name, d in data.items() for link in [d["image"]] + [x["image"] for x in d.get("parts", []) + d.get("stages", [])] if link[:-4] not in images}
+    if lost:
+        raise SystemExit("Links to missing images: " + ", ".join(f"{a} -> {b}" for a, b in sorted(lost)))
     with ThreadPoolExecutor() as pool:
         list(pool.map(lambda i: i[1].save(OUTPUT / f"{i[0]}.png"), images.items()))
     # Remove the files of objects that no longer exist.

@@ -1,3 +1,4 @@
 {
-  "name": "Laser"
+  "name": "Laser",
+  "trigger": "shoot"
 }
