@@ -2,7 +2,7 @@
 with cut corners and a thick violet edge. Toothed letter rotors at the top spell HOPE, with a row of violet lamps under them; rows of big
 round keys at the bottom.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
-Separate parts, when hacking: the letters of the rotors roll by, the lamps light up one after the other, the stars pulse.
+Separate parts, when hacking: the lamps light up one after the other, the stars pulse.
 T1: Two rotors, HO, a few keys, a repair plate.
 T2: Four rotors, HOPE, a few keys.
 T3: Four golden rotors, more keys.
@@ -38,9 +38,7 @@ def draw(tier, shape):
             x = 14 + pitch * (i + .5)
             s += "".join(rect(x - w / 2 - 2, 12 + j * 9.4, w + 4, 5.4, 1.5, k.K2, 1.4) for j in range(6))
             s += rect(x - w / 2, 11, w, 60, 5, k.K2, OUT * .8) + rect(x - w / 2 + 3, 15, 3.4, 52, 1.7, k.K3, 0) + rect(x - w * .36, 28, w * .72, 26, 3, CREAM, IN)
-            # The letters roll by, three drawings for each, and start from the right one.
-            word = "HOPE"[i:] + "HOPE"[:i]
-            s += separate("rotor", x, 41, w * .72 - 4, 22, frames=[group(path(LETTERS[word[j // 3]], w=2.6), 0, -24 * (j % 3) / 3) + group(path(LETTERS[word[(j // 3 + 1) % 4]], w=2.6), 0, 24 - 24 * (j % 3) / 3) for j in range(12)])
+            s += group(path(LETTERS["HOPE"[i]], w=2.6), x, 41)
     s = k.chassis(shape) + group(s, left - 48, top - 48)
     for row in lines(shape, "K", 128, 0):
         x, y, h = (row[0][0] + row[-1][0]) / 2, row[0][1], 128 * len(row) - 56

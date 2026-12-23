@@ -80,7 +80,7 @@
 <script id="data" type="application/json">{{DATA}}</script>
 <script>
 const objects = JSON.parse(document.getElementById("data").textContent), V = "?v={{VERSION}}", OUT = "output/", TRIGGERS = {{TRIGGERS}}, $ = id => document.getElementById(id);
-const state = { view: objects[0].component, object: objects[0].name, tier: 1, count: 99, on: 1, overlay: "" };
+const state = { view: objects[0].component, object: objects[0].name, tier: 1, count: 99, on: 1 };
 const words = text => text.replace(/^v(\d+)$/, "V$1").replaceAll("_", " ");
 const tiersOf = o => Object.keys(o.tiers).map(Number);
 const nameOf = c => c === "shared" ? "Hull, walls, doors, shots" : Object.values(objects.find(o => o.component === c).tiers)[0].name;
@@ -122,8 +122,6 @@ function picture(o, tier) {
   cells.forEach(([c, x, y]) => put(el("div", { className: c === "X" ? "floor" : "night" }), x, y, 1, 1));
   const edge = p.overlay ? 0 : .125;
   put(assemble(p), edge, edge, p.size[0] / 128, p.size[1] / 128);
-  const over = p.shape && objects.find(x => x.name === state.overlay);
-  if (over) { const [, x, y] = cells.find(([c]) => c === "X"); put(assemble(over.tiers[1]), x, y, 1, 1); }
   return box;
 }
 function shape(p) {
@@ -140,7 +138,7 @@ function tiles(p) {
 }
 const buttons = (items, now, key) => el("div", { className: "bar wrap" }, ...items.map(([value, label]) => el("button", { textContent: label, className: value === now ? "on" : "", onclick: () => show({ [key]: value }) })));
 function parts(p) {
-  const stored = p.id.startsWith("storage"), now = levelOf(p), overlays = objects.filter(o => o.tiers[1]?.overlay);
+  const stored = p.id.startsWith("storage"), now = levelOf(p);
   const about = part => {
     const move = part.animation, when = move && (move.trigger === "always" ? part.visible === "level" ? "when charged" : "always" : "on " + move.trigger);
     return move ? `${move.type}, ${when}` : part.visible === "level" ? "still, by level" : "still";
@@ -148,7 +146,6 @@ function parts(p) {
   return [
     ...(TRIGGERS[p.trigger] ? [el("small", { textContent: `Trigger: ${p.trigger}` }), buttons([[0, "At rest"], [1, TRIGGERS[p.trigger]]], state.on, "on")] : []),
     ...(p.levels ? [el("small", { textContent: `${stored ? "Items stored" : "Charges"}: ${now} of ${p.levels}` }), buttons(Array.from({ length: p.levels + 1 }, (_, i) => [i, i]), now, "count")] : []),
-    ...(p.shape ? [el("small", { textContent: "On the first tile" }), buttons([["", "Nothing"], ...overlays.map(o => [o.name, words(o.name.split("/")[1])])], state.overlay, "overlay")] : []),
     ...(p.parts.length ? [el("div", { className: "parts" }, ...p.parts.map(part => {
       const thumb = el("span", { className: "thumb" });
       thumb.style.backgroundImage = `url("${OUT + part.image + V}")`;
@@ -159,7 +156,7 @@ function show(change) {
   Object.assign(state, change);
   const o = objects.find(x => x.name === state.object);
   if (!o.tiers[state.tier]) state.tier = tiersOf(o)[0];
-  history.replaceState(null, "", "#" + [state.view, state.object, state.tier, state.count, state.on, state.overlay].join(","));
+  history.replaceState(null, "", "#" + [state.view, state.object, state.tier, state.count, state.on].join(","));
   drawMenu(); drawList(); drawDetail(o);
 }
 function drawMenu() {
@@ -214,14 +211,13 @@ addEventListener("keydown", e => {
   document.querySelector(".row .on")?.scrollIntoView({ block: "nearest" });
 });
 function readHash() {
-  const [view, object, tier, count, on, overlay] = decodeURIComponent(location.hash.slice(1)).split(",");
+  const [view, object, tier, count, on] = decodeURIComponent(location.hash.slice(1)).split(",");
   if (view === "ship" || objects.some(o => o.component === view)) {
     state.view = view;
     state.object = (objects.find(o => o.name === object) || objects.find(o => o.component === view) || objects[0]).name;
     state.tier = Number(tier) || 1;
     state.count = Math.max(0, parseInt(count ?? 99) || 0);
     state.on = on === "0" ? 0 : 1;
-    state.overlay = overlay || "";
   }
   show({});
 }

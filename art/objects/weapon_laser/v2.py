@@ -1,29 +1,30 @@
 """A sniper laser seen from above, made to pierce a line of tiles. A massive red armored casing with a thick metal edge stands in the
 ship. One very long gun lies on two tiles and points up: a thick red jacket with metal bands, big red focus rings, a long metal
 barrel and a sharp ruby tip; only the barrel sticks out in space. It comes out of a small red armored breech with the round laser sign: a red beam on cream.
-Beside it, a large red drum with metal ribs.
+Beside it, a cooling turbine and a large red drum with metal ribs.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, barrels, rings and bolts in the metal of the tier.
+Separate parts, when it fires: the blades of the turbine, which turn, and the ruby tip, which flashes.
 T1: A long and thin gun alone, one focus ring, a repair plate.
-T2: A thicker gun, two focus rings, a short drum.
-T3: A very thick gun, three focus rings, a longer drum.
+T2: A thicker gun, two focus rings, a turbine.
+T3: A very thick gun, three focus rings, a turbine and a drum.
 T4: Two open obsidian blades close to a point around one long solid ruby. Stars inlaid on the drum, a radiator with metal fins."""
 from kit.shapes import *
 
-# B: breech, G: gun, D: drum, F: radiator
+# B: breech, G: gun, T: turbine, D: drum, F: radiator
 SHAPES = {
-    "v2":  ("O/G/B", "O./G./BD", "O./GD/BD",    "O../GD./BDF"),
-    "v7":  ("O/G/B", "O./GD/B.", "O../GDD/B..", "O../GDF/BD."),
-    "v8":  ("O/G/B", "O./G./BD", "O../G../BDD", "O../GFD/B.D"),
-    "v11": ("O/G/B", ".O/DG/.B", "..O/DDG/..B", "..O/DFG/D.B"),
-    "v14": ("O/G/B", ".O/.G/DB", ".O./.GD/DB.", ".O./.GD/FBD"),
+    "v2":  ("O/G/B", "O./G./BT", "O./GT/BD",    "O../GT./BDF"),
+    "v7":  ("O/G/B", "O./GT/B.", "O../GTD/B..", "O../GTF/BD."),
+    "v8":  ("O/G/B", "O./G./BT", "O../G../BTD", "O../GFT/B.D"),
+    "v11": ("O/G/B", ".O/TG/.B", "..O/TDG/..B", "..O/TFG/D.B"),
+    "v14": ("O/G/B", ".O/.G/TB", ".O./.GT/DB.", ".O./.GT/FBD"),
 }
 
 
 def draw(tier, shape):
     k = Kit(tier, "weapon")
     dark, red, _ = FAMILY["weapon"]
-    s = k.chassis(shape) + "".join(k.radiator(x, y) for x, y in spots(shape, "F"))
+    s = k.chassis(shape) + "".join(k.radiator(x, y) for x, y in spots(shape, "F")) + "".join(k.turbine(x, y) for x, y in spots(shape, "T"))
     for x, y, h, turn in runs(shape, "D"):
         s += k.drum(x, y, 62, h, 4 if h > 80 and tier == 3 else 2, turn) + (k.inlay(x, y, h, turn) if tier == 4 else "")
     x, y = middle(shape, "B")

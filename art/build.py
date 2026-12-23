@@ -299,6 +299,7 @@ def make_images(drawings):
     if not browser:
         raise SystemExit("Microsoft Edge or Chrome is needed.")
     sheets, parts = draw_all(drawings)
+    check_motion(drawings, parts)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp, ThreadPoolExecutor(8) as pool:
         images = {name: image for sheet in pool.map(lambda i: render(*i, browser, Path(temp)), enumerate(split(sheets))) for name, image in sheet.items()}
     for d in drawings:
@@ -319,6 +320,13 @@ def make_images(drawings):
             if len({levels[d.file(tier)] for d in drawings if d.component == component}) > 1:
                 raise SystemExit(f"{component} T{tier}: every geometry must have the same number of charges")
     return images, parts, levels, stages
+
+
+def check_motion(drawings, parts):
+    """Every machine has something that moves, in each tier. Storages only fill, and reinforcements are plain armor."""
+    still = [d.file(tier) for d in drawings if d.shape and d.family not in ("storage", "hull") for tier in d.tiers if not any("animation" in p for p in parts[d.file(tier)])]
+    if still:
+        raise SystemExit("Nothing moves on: " + ", ".join(still))
 
 
 def add_parts(image, left, top, images, parts, shown=lambda at: True):

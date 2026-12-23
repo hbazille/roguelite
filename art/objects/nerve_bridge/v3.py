@@ -1,7 +1,7 @@
 """A captain's post seen from above. A single violet leather armchair, and metal desks with a violet edge, on one casing. In the higher tiers, the desk is a
 round table in the shape of a crescent, almost a closed ring, open at the back to let the captain in. On it: a ship's wheel in front of the seat, a round radar, a round star chart, gauges, a lever at each end.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
-Separate part: the beam of the radar, which turns when scanning.
+Separate parts, when scanning: the ship's wheel swings left and right, the beam of the radar turns.
 T1: A desk with the wheel, then the seat, a repair plate.
 T2: The wheel and a star chart beside it.
 T3: The crescent table on four tiles, with a bronze wheel.

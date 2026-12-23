@@ -1,7 +1,7 @@
 """A command table seen from above, used standing. A thick metal top with a violet edge, with one post per tile: a round radar screen, a long map, a wooden
 ship's wheel, a round star chart, a desk with gauges and red levers.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
-Separate part: the beam of the radar, which turns when scanning.
+Separate parts, when scanning: the ship's wheel swings left and right, the beam of the radar turns.
 T1: A radar and the wheel, a repair plate.
 T2: A paper map with a red route.
 T3: A violet map screen with a constellation instead of the paper, a star chart.

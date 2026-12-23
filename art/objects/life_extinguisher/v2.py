@@ -1,7 +1,7 @@
 """A water cannon seen from above, in one heavy pink casing with a thick metal edge. A round water turret: metal arms with nozzles around a cap, over blue drops of water.
 Around it, big pink water tanks with metal ribs, the first one with the round fire sign, an orange flame on dark red, the other with a red hand wheel, a fire hose rolled on a metal reel, and a bay with red pressure bottles. It always runs: it puts out the fires on its effect tiles. Nothing fills or empties. It gains one tile per tier.
 Painted pink, with edges, reel, arms and necks in the metal of the tier.
-Separate part: the arms of the sprinkler, which turn when it puts out a fire.
+Separate parts, when it puts out a fire: the arms of the sprinkler turn, the nozzle of the hose goes round its reel.
 T1: The turret and one tank, a repair plate.
 T2: Two tanks.
 T3: A hose reel more.

@@ -219,21 +219,24 @@ An object is drawn empty and still. What fills, empties or moves is a **separate
 
 | Kind | Where | Movement | When |
 |---|---|---|---|
-| `fan`, `gear`, `wheel`, `arms` | Turbines, gears, ring of the ion cannons, sprinklers | Turn | Trigger of the machine |
+| `fan`, `gear`, `wheel`, `arms` | Turbines, gears of the launchers, ring of the ion cannons, sprinklers, hand wheel of the telescope | Turn | Trigger of the machine |
 | `coil` | Winding of the ion cannons | Climbs | Shooting |
-| `spark`, `crystal` | Tip of the ion cannons | Blink, pulse | Visible when shooting |
+| `spark`, `crystal` | Tip of the ion cannons, ruby of the lasers | Blink, pulse | Visible when shooting |
 | `chevron` | Runway of the drone bays | Light up one after the other | Launching |
 | `flame` | Engines | Flickers | Visible when thrusting |
-| `light` | Reactors | Pulses | Visible when powered |
+| `light` | Reactors, lens of the telescope | Pulses | Visible when powered, when scanning |
 | `charge`, `emitter`, `dome` | Batteries, shields | Pulse | Visible by level |
 | `bubble`, `plant`, `star` | Oxygen generators, healing pods | Rise, sway, pulse | Always |
 | `trace` | Heartbeat of the infirmaries | Runs | Always |
-| `sweep`, `orbit` | Radars, dishes | Turn | Scanning |
-| `reel`, `lens`, `lamp`, `rotor` | Hacking stations | Turn, pulse, light up in sequence, letters roll | Hacking |
+| `sweep`, `orbit`, `helm` | Radars, dishes, ship's wheel | Turn, swings | Scanning |
+| `claw` | Surgeon arms of the infirmaries | Swing | Always |
+| `reel` | Fire hoses | Turns | Putting out a fire |
+| `reel`, `lens`, `lamp` | Hacking stations | Turn, pulse, light up in sequence | Hacking |
 | `crate`, `missile`, `drone` | Storage slots, a crate stands for any item | None | Visible by level |
 | `cover` | Sign, collar or plate above a moving part | None | Always |
 
-- One image that turns, fades or stretches is enough most of the time. A shape that changes (`coil`, `trace`, `rotor`, `fire`) is a strip of drawings.
+- One image that turns, fades or stretches is enough most of the time. A shape that changes (`coil`, `trace`, `fire`) is a strip of drawings.
+- **Every machine has at least one moving part in each tier**, taken from its family. Storages and reinforcements are the exceptions.
 - **Levels** are charges or items that are counted, never a percentage: a charge is there or not. `dome` is not a charge: it lights up with the first one.
 - **Weapons and engines have no charges.** A weapon must not even suggest one: no cell, no lit glass, no gauge, no row of lights, no slot, no visible ammunition or drone. It is a solid machine, whose legendary version has stars inlaid in the metal and a solid crystal.
 

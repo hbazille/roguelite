@@ -1,6 +1,7 @@
 """A long steampunk telescope lying flat, pointing up, to look far ahead. Metal tube
 sections that get wider toward the top, thick rings between them. At the top, a wide flat metal hood, and the edge of a violet glass lens that sticks out a little: the lens looks forward, so from above it is only a thin curved strip, never a circle. A small eyepiece is at the bottom. A toothed mount with a red hand wheel turns it. It lies on a heavy metal casing with a thick violet edge, with the observer's desk at its foot.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
+Separate parts, when scanning: the hand wheel turns, a white light pulses in the lens.
 T1: A telescope two tiles long, two sections, a repair plate.
 T2: Three tiles long, three sections.
 T3: Four sections, a desk with a round star chart.
@@ -34,10 +35,10 @@ def draw(tier, shape):
     s += rect(40, bottom - 4, 16, 20, 3, k.M1, OUT) + rect(33, bottom + 12, 30, 15, 6, k.K2, OUT * .85)
     # Seen from above: the lens is a thin strip at the end of a flat hood.
     glass, shine = (base, light) if tier < 4 else (light, "#FFFFFF")
-    s += path("M14 18Q48 -8 82 18Z", glass, OUT * .85) + path("M25 13Q46 2 62 8", w=3, stroke=shine)
+    s += path("M14 18Q48 -8 82 18Z", glass, OUT * .85) + path("M25 13Q46 2 62 8", w=3, stroke=shine) + separate("light", 48, 9, 62, 14, path("M-26 5Q0 -13 26 5Z", "#FFFFFF", 0, "none"))
     s += rect(8, 16, 80, 28, 5, k.M2, OUT) + rect(13, 20, 50, 5, 2, k.M4, 0) + rect(66, 20, 15, 20, 2, k.M1, 0)
     s += rect(5, 38, 86, 12, 4, k.K2, OUT * .85) + rect(12, 41, 44, 3, 1.4, k.K3, 0)
     if tier == 4:
         s += k.constellation([(38, 112), (60, 128), (44, 150), (58, 174), (42, 196)], 7)
-    s += k.dome(48, mount, 21) + k.valve(48, mount, 13) + (k.patch(76, 206, 28, 18, -14) if tier == 1 else "")
+    s += k.dome(48, mount, 21) + separate("wheel", 48, mount, 36, 36, k.valve(0, 0, 13)) + (k.patch(76, 206, 28, 18, -14) if tier == 1 else "")
     return casing + group(s, left - 48, high - 48)

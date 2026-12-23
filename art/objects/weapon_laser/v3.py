@@ -3,7 +3,7 @@ points up: a thick red jacket with a metal band, a metal barrel and a sharp ruby
 space. It is fixed on a wide red armored block with the round laser sign: a red beam on cream. Next to it, cooling turbines and a bolted ring around a solid metal cap.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, barrel, pipes, turbines and bolts in the metal of the tier.
-Separate parts, which turn when it fires: the bolted rings and the blades of the turbine.
+Separate parts, when it fires: the bolted rings and the blades of the turbine, which turn, and the ruby tip, which flashes.
 T1: A short and thin gun, one turbine with five blades, a repair plate.
 T2: A thicker gun, a turbine with seven blades, the bolted ring.
 T3: A very thick gun, two turbines with nine blades, the ring.

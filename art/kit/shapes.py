@@ -529,11 +529,13 @@ class Kit:
         """Ship's wheel. Legendary: a captured star is the hub."""
         s = ""
         for i in range(8):
-            s += group(path(f"M0 0V{-r-10}", w=8) + path(f"M0 0V{-r-10}", w=4.8, stroke=WOODS[self.tier][2]) + circle(0, -r - 11, 3.4, self.K2, 1.4), x, y, i * 45)
-        s += circle(x, y, r, "none", 10) + circle(x, y, r, "none", 6.4, self.K2 if self.tier > 2 else WOODS[self.tier][1])
+            s += group(path(f"M0 0V{-r-10}", w=8) + path(f"M0 0V{-r-10}", w=4.8, stroke=WOODS[self.tier][2]) + circle(0, -r - 11, 3.4, self.K2, 1.4), 0, 0, i * 45)
+        s += circle(0, 0, r, "none", 10) + circle(0, 0, r, "none", 6.4, self.K2 if self.tier > 2 else WOODS[self.tier][1])
         if self.tier == 4:
-            return s + self.bottled_star(x, y, r * .52, "nerve", 3)
-        return s + circle(x, y, r * .4, self.K2, IN) + circle(x, y, 3, self.K3, 0)
+            s += self.bottled_star(0, 0, r * .52, "nerve", 3)
+        else:
+            s += circle(0, 0, r * .4, self.K2, IN) + circle(0, 0, 3, self.K3, 0)
+        return separate("helm", x, y, 2 * r + 34, 2 * r + 34, s)
 
     def armchair(self, x, y, scale=1):
         """Violet leather armchair facing up, about 92 wide and 86 high. Winged in legendary."""
@@ -844,6 +846,7 @@ class Kit:
         dark, base, light = FAMILY["weapon"]
         tip, mid = top + w * .55, top + (bottom - top) * .4
         s = path(f"M{x} {top}L{n(x+w*.2)} {n(tip+3)}H{n(x-w*.2)}Z", base, OUT * .85) + path(f"M{x-1} {n(top+7)}V{n(tip)}H{n(x-w*.12)}Z", light, 0, "none")
+        s += separate("crystal", x, (top + tip) / 2 + 2, w * .4, tip - top, path(f"M0 {n(6-(tip-top)/2)}L{n(w*.13)} {n((tip-top)/2-3)}H{n(-w*.13)}Z", "#FFFFFF", 0, "none"))
         s += rect(x - w * .25, tip, w * .5, mid - tip + 8, 3, self.K2, OUT) + rect(x - w * .14, tip + 5, w * .1, mid - tip, 1.5, self.K3, 0)
         s += "".join(path(f"M{n(x-w*.25)} {n(y)}H{n(x+w*.25)}", w=IN) for y in (tip + 17, tip + 23, tip + 29))
         s += rect(x - w * .34, tip, w * .68, 11, 4, self.K2, IN * 1.2) + rect(x - w * .24, tip + 3, w * .3, 2.6, 1, self.K3, 0)
@@ -861,6 +864,7 @@ class Kit:
         h = bottom - top
         s = path(polygon([(x, top + 6), (x + w * .28, bottom), (x - w * .28, bottom)]), dark, IN)
         s += path(polygon([(x, top + 6), (x, bottom), (x - w * .28, bottom)]), light, 0, "none") + path(polygon([(x, top + h * .16), (x + w * .1, bottom), (x - w * .1, bottom)]), base, IN)
+        s += separate("crystal", x, top + h * .5, w * .24, h * .7, path(f"M0 {n(-h*.33)}L{n(w*.08)} {n(h*.34)}H{n(-w*.08)}Z", "#FFFFFF", 0, "none"))
         for side in (-1, 1):
             at = lambda pts: polygon([(x + side * w * a, top + h * b) for a, b in pts])
             s += path(at([(.01, 0), (.34, .3), (.5, 1), (.27, 1), (.17, .38)]), self.M2, OUT) + path(at([(.3, .3), (.34, .3), (.5, 1), (.42, 1)]), self.K2, IN)
@@ -965,8 +969,8 @@ class Kit:
     def hose(self, x, y, r=36):
         """Fire hose rolled on a metal reel, with its nozzle."""
         s = circle(x, y, r, self.K2, OUT) + "".join(circle(x, y, r * k, "none", r * .17 + 2.4) + circle(x, y, r * k, "none", r * .17, c) for k, c in ((.8, CREAM), (.6, "#E8CFA0"), (.4, CREAM)))
-        s += group(rect(-6, -r - 5, 12, 21, 3, self.K2, IN) + rect(-3, -r - 1, 2.6, 13, 1, self.K3, 0), x, y, 45)
-        return s + self.hub(x, y, r * .32)
+        nozzle = rect(-6, -r - 1, 12, 21, 3, self.K2, IN) + rect(-3, -r + 3, 2.6, 13, 1, self.K3, 0)
+        return s + separate("reel", x, y, 2 * r + 6, 2 * r + 6, nozzle + self.hub(0, 0, r * .32), 45)
 
     def sprinkler(self, x, y, r=36):
         """Water turret: metal arms with nozzles around a cap, and blue drops of water."""

@@ -4,7 +4,7 @@ Every image of the game is a drawing written as code by Claude. Nothing to insta
 
 ## Change an object
 
-1. Open [`index.html`](index.html) in a browser. Pick a component on the left, then click an image to see it larger, with its prompt. Each object is shown on its tiles: white floor in the ship, night in space. The small squares give the shape of each tier: white in the ship, black in space. The arrow keys change tier and geometry. Each object is put together from its JSON file, exactly as the game must do it: nothing is drawn by hand in the page. The buttons on the right start its trigger (**Shooting**, **Scanning**...), set its charges or stored items, and lay fire, a breach or ionization on its first tile. The separate parts are listed below, with what moves them.
+1. Open [`index.html`](index.html) in a browser. Pick a component on the left, then click an image to see it larger, with its prompt. Each object is shown on its tiles: white floor in the ship, night in space. The small squares give the shape of each tier: white in the ship, black in space. The arrow keys change tier and geometry. Each object is put together from its JSON file, exactly as the game must do it: nothing is drawn by hand in the page. The buttons on the right start its trigger (**Shooting**, **Scanning**...) and set its charges or stored items. The separate parts are listed below, with what moves them.
 2. Click **Copy prompt**, paste it into Claude Code, and write what you want to change.
 
 You can also type it directly:

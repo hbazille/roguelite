@@ -3,7 +3,7 @@ with a white pillow and a pink sheet, more than one tile long. At its foot, a ro
 a screen with the line of a heartbeat and dark bays with bottles of glowing pink serum. It always runs: it heals the crew on its effect tiles. Nothing fills or empties. It gains one tile per tier.
 
 Painted pink, with edges, table frame, arms and caps in the metal of the tier.
-Separate part, always moving: the line of the heartbeat.
+Separate parts, always moving: the two arms, which swing around the turret, and the line of the heartbeat.
 T1: The table and its arms, a repair plate.
 T2: A screen more.
 T3: A bay of serum more.
@@ -27,6 +27,7 @@ def draw(tier, shape):
     for side in (-1, 1):
         a, b, c, foot = x + side * 21, x + side * 27, y + 16, y + 76
         claw = f"M{a-6} {c}L{a-5} {c+12}H{a+5}L{a+6} {c}"
-        s += k.pipe(f"M{x} {foot-2}L{b} {foot-20}L{a} {c+14}", 8, k.trim) + k.bolt(b, foot - 20, 6) + path(claw, w=6.4) + path(claw, w=3.2, stroke=k.K3)
-    s += k.sign("health", x, y + 76, 27)
-    return s + (k.patch(x + 32, y + 96, 26, 16, -30) if tier == 1 else "")
+        arm = k.pipe(f"M{x} {foot-2}L{b} {foot-20}L{a} {c+14}", 8, k.trim) + k.bolt(b, foot - 20, 6) + path(claw, w=6.4) + path(claw, w=3.2, stroke=k.K3)
+        s += separate("claw", x, foot, 80, 136, group(arm, -x, -foot), phase=0 if side < 0 else .5)
+    s += cover(x, y + 76, 60, 60, k.sign("health", 0, 0, 27))
+    return s + (cover(x + 32, y + 96, 34, 30, k.patch(0, 0, 26, 16, -30)) if tier == 1 else "")

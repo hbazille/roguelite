@@ -1,7 +1,7 @@
 """The pilot station of the ship, seen from above. A heavy metal desk with a violet edge, with one post per tile: a wooden ship's wheel, a round
 radar screen, a round star chart. Behind the wheel, on the same casing, a padded violet leather armchair facing up.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
-Separate part: the beam of the radar, which turns when scanning.
+Separate parts, when scanning: the ship's wheel swings left and right, the beam of the radar turns.
 T1: The wheel and its seat, a repair plate.
 T2: A radar more.
 T3: A star chart more.

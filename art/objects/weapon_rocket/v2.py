@@ -1,6 +1,6 @@
 """A long-range missile launcher seen from straight above. A massive red armored casing with a thick metal edge stands in the ship. One very
 long red launch tube with metal bands lies on two tiles and points up; only its end sticks out in space:
-seen from above, the cylinder is a plain rectangle, closed by a flat metal collar, with a warning strip behind it. No mouth and no hole. The tube comes out of an armored breech with a solid metal cap. Next to the breech, large
+seen from above, the cylinder is a plain rectangle, closed by a flat metal collar, with a warning strip behind it. No mouth and no hole. The tube comes out of an armored breech with a metal gear on it. Next to the breech, large
 metal gears aim the tube. No missile is visible: they wait in the storages.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, collar, bands, gears and bolts in the metal of the tier.
@@ -27,7 +27,7 @@ def draw(tier, shape):
     s += "".join(k.drum(x, y, 58, h, 2, turn) for x, y, h, turn in runs(shape, "D"))
     x, y = middle(shape, "B")
     s += k.launcher(x, {1: 50, 2: 32, 3: 14, 4: 3}[tier], y - 20, {1: 46, 2: 58, 3: 72, 4: 82}[tier], {1: 2, 2: 3, 3: 4, 4: 3}[tier])
-    s += k.hull(x, y, 86, 78) + k.hub(x, y + 4, 18 + tier)
+    s += k.hull(x, y, 86, 78) + k.cog(x, y + 4, 28)
     if tier == 4:
         s += k.constellation([(x - 18, 104), (x + 10, 116), (x - 12, 152), (x + 16, 168), (x - 8, 208)], 8)
     return s + (k.patch(x + 6, 172, 32, 24, 8) if tier == 1 else "")
