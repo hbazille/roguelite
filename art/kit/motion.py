@@ -1,11 +1,8 @@
-"""How separate parts behave: when they are visible, and how and when they move. One line per kind of part, copied into the JSON files.
+"""How separate parts behave: when they are visible, and how and when they move. One line per kind of part, copied into catalog.json.
 
 Triggers: "always" never stops. "work" becomes the `trigger` of the component, in its properties.json (shoot, thrust, scan...).
 A part that is visible on "level" is there when the level (charges, stored items) reaches the `level` of its place.
 """
-
-# What the game must announce, and the label of the button in index.html.
-TRIGGERS = {"powered": "Powered", "shoot": "Shooting", "launch": "Launching", "thrust": "Thrusting", "scan": "Scanning", "hack": "Hacking", "extinguish": "Putting out"}
 
 # Types of animation. Times are in seconds. `phase` of a place (0 to 1) shifts it in the loop.
 #   spin     one turn clockwise every `period`

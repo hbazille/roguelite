@@ -1,9 +1,9 @@
-"""Make everything the game needs from the drawings in objects/, in output/, with index.html to browse it.
+"""The drawing workshop: turns the drawings of objects/ into the images of the game.
 
 Usage: python art/build.py
-Writes, for each object and tier, an image (.png) and its properties (.json), and the image of each part that fills, empties or moves
-(charge, fan, flame...): the JSON says where it goes, when it is visible and how it moves. Storages also get one image per stage. Then ship.png,
-a test ship, all in output/, and index.html, next to this file.
+Only needed after a change in art/. The game never uses Python: it has its own copy of everything, in game/public/objects/.
+Writes there, for each object and tier, an image (.png), the image of each part that fills, empties or moves (charge, fan, flame...), and
+catalog.json: for each object, the tiles it takes and its parts, where they go, when they are visible and how they move.
 Needs Pillow, and Microsoft Edge or Chrome to turn the drawings into PNG.
 """
 import importlib
@@ -23,10 +23,10 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
-from kit.motion import LIGHTS, TRIGGERS, behavior  # noqa: E402
+from kit.motion import LIGHTS, behavior  # noqa: E402
 from kit.shapes import FAMILY, PARTS, TEXTURES, places  # noqa: E402
 
-OUTPUT = HERE / "output"
+OUTPUT = HERE.parent / "game" / "public" / "objects"
 TILE, MARGIN = 128, 16
 FAMILIES = {"weapon": "Weapons", "power": "Power", "shield": "Shield", "thruster": "Thrusters", "life": "Life support", "nerve": "Command and technical",
             "storage": "Storage", "hull": "Hull", "shared": "Shared elements"}
@@ -35,8 +35,6 @@ BROWSERS = [
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
 ]
-# Storages: one full image per level, n0 (empty), n1, n2... The other machines are put together by the game, from their parts.
-STORED = {"storage", "storage_missile", "storage_drone"}
 ZOOM = 4      # drawn larger, then reduced: smoother lines
 PAGE = 2200   # width of the sheets used for rendering
 AREA = 4_000_000  # drawings on one sheet, in px: a browser cuts an image taller than 16384 px, zoom included
@@ -52,11 +50,7 @@ class Drawing:
     def __init__(self, source, version=None):
         module = importlib.import_module("objects." + source.replace("/", "."))
         name = f"{source.split('/')[0]}/{version}" if version else source
-        self.name, self.module, self.source = name, module, source
-        # The prompt: a general description, then one line per tier.
-        text = " ".join(module.__doc__.split())
-        self.brief, *notes = re.split(r"\s*\bT[1-4]: ", text)
-        self.notes = dict(enumerate(notes, 1))
+        self.name, self.module = name, module
         self.tiers = getattr(module, "TIERS", (1, 2, 3, 4))
         # One shape per tier: a letter is a tile in the ship (which one says what is drawn on it), O a tile in space, a dot a free tile.
         shapes = version and {t: rows.split("/") for t, rows in enumerate(module.SHAPES[version], 1)}
@@ -70,30 +64,12 @@ class Drawing:
             self.size = {t: module.PIXELS for t in self.tiers}
         self.component = name.split("/")[0]
         self.properties = json.loads((HERE / "objects" / self.component / "properties.json").read_text(encoding="utf-8"))
-        # Effect tiles: around the component, up to a number of sides that grows with the tier, or the whole ship.
-        if "effect" in self.properties:
-            for t in self.tiers:
-                reach, does = self.properties["effect"]["range"][t - 1], self.properties["effect"]["does"]
-                where = "in the whole ship" if reach == "ship" else f"on {len(self.around(t))} tiles, up to {reach} tile{'s' * (reach > 1)} away"
-                self.notes[t] += f" Effect: {does[0].lower() + does[1:]} {where}."
         self.family = name.split("/")[0].split("_")[0]
 
-    def around(self, tier):
-        """Effect tiles of a tier, beside those of the component, counted from its top left tile: x or y can be negative."""
-        reach = self.properties["effect"]["range"][tier - 1]
-        if reach == "ship":
-            return []
-        area = {(x + a, y + b) for x, y in self.cells[tier] for a in range(-reach, reach + 1) for b in range(-reach, reach + 1) if abs(a) + abs(b) <= reach}
-        return sorted(area - set(self.cells[tier]), key=lambda p: (p[1], p[0]))
-
     def file(self, tier):
-        """Name of the image and of its properties, without extension."""
+        """Name of the image, without its parts and without extension. It is also the id of the object."""
         name = self.name.removeprefix("shared/").replace("/", "_")
         return f"{name}_t{tier}" if len(self.tiers) > 1 else name
-
-    def image(self, tier):
-        """Name of the main image, without its parts. Empty, for a storage."""
-        return self.file(tier) + ("_n0" if self.component in STORED else "")
 
 
 def load():
@@ -199,7 +175,7 @@ def draw_all(drawings):
             PARTS.clear()
             name, (width, height) = d.file(tier), d.size[tier]
             svg, marks = find_places(d.module.draw(tier, d.letters[tier]) if d.shape else d.module.draw(tier), name)
-            sheets[tier][d.image(tier)] = width, height, svg, f"0 0 {width} {height}"
+            sheets[tier][d.file(tier)] = width, height, svg, f"0 0 {width} {height}"
             trigger = d.properties.get("trigger", "always") if d.shape else "always"
             groups, level = {}, 0
             for number, x, y, turn, scale in marks:
@@ -304,22 +280,13 @@ def make_images(drawings):
         images = {name: image for sheet in pool.map(lambda i: render(*i, browser, Path(temp)), enumerate(split(sheets))) for name, image in sheet.items()}
     for d in drawings:
         for tier in d.tiers if d.shape else ():
-            check_shape(d, tier, images[d.image(tier)])
+            check_shape(d, tier, images[d.file(tier)])
     levels = {name: max((at.get("level", 0) for p in group for at in p["at"]), default=0) for name, group in parts.items()}
-    stages = {}
-    for d in drawings:
-        for tier in d.tiers if d.component in STORED else ():
-            name = d.file(tier)
-            # One full image per level, as written in the JSON. An item is there or not.
-            for level in range(1, levels[name] + 1):
-                images[f"{name}_n{level}"] = images[f"{name}_n0"].copy()
-                add_parts(images[f"{name}_n{level}"], 0, 0, images, parts[name], lambda at: at["level"] <= level)
-            stages[name] = [{"count": level, "image": f"{name}_n{level}.png"} for level in range(levels[name] + 1)]
     for component in {d.component for d in drawings if d.shape}:
         for tier in (1, 2, 3, 4):
             if len({levels[d.file(tier)] for d in drawings if d.component == component}) > 1:
                 raise SystemExit(f"{component} T{tier}: every geometry must have the same number of charges")
-    return images, parts, levels, stages
+    return images, parts, levels
 
 
 def check_motion(drawings, parts):
@@ -327,18 +294,6 @@ def check_motion(drawings, parts):
     still = [d.file(tier) for d in drawings if d.shape and d.family not in ("storage", "hull") for tier in d.tiers if not any("animation" in p for p in parts[d.file(tier)])]
     if still:
         raise SystemExit("Nothing moves on: " + ", ".join(still))
-
-
-def add_parts(image, left, top, images, parts, shown=lambda at: True):
-    """Draw the parts of an object, at rest, on an image where this object is at left, top. The game does the same, with movement."""
-    for part in parts:
-        source, (w, h), motion = images[part["image"][:-4]], part["size"], part.get("animation", {})
-        if motion.get("type") == "frames":
-            source = source.crop((0, 0, w, h))
-        for at in filter(shown, part["at"]):
-            up, a = motion["distance"] * at.get("phase", 0) if motion.get("type") == "rise" else 0, math.radians(at["rotation"])
-            piece = source.rotate(-at["rotation"], Image.BICUBIC, expand=True) if at["rotation"] else source
-            image.alpha_composite(piece, (round(left + at["x"] + up * math.sin(a) - piece.width / 2), round(top + at["y"] - up * math.cos(a) - piece.height / 2)))
 
 
 def check_shape(d, tier, image):
@@ -353,173 +308,44 @@ def check_shape(d, tier, image):
                     print(f"Warning: {d.name} T{tier} covers the empty tile {x},{y} of its shape")
 
 
-def properties(d, tier, parts, levels, stages):
-    """Content of the .json file of an image. Any field of properties.json is copied as it is."""
-    folder, geometry = d.name.split("/")
-    data = {"id": d.file(tier), "image": d.image(tier) + ".png"}
-    if d.shape:
-        data |= {"component": folder, "geometry": geometry}
+def describe(d, tier, parts, levels):
+    """One object in catalog.json. Any field of its properties.json is copied as it is. The rules (effects, prices...) are in the game, not here."""
+    component, geometry = d.name.split("/")
+    data = {"id": d.file(tier), "image": d.file(tier) + ".png", "family": d.family, "component": component, "geometry": geometry}
     if len(d.tiers) > 1:
         data["tier"] = tier
     data |= d.properties if d.shape else d.properties[geometry]
     if d.shape:
         data |= {"size": [len(d.shape[tier][0]), len(d.shape[tier])], "tiles": [{"x": x, "y": y, "type": "ship" if (x, y) in d.inside[tier] else "space"} for x, y in d.cells[tier]]}
-    if "effect" in data:
-        effect = data["effect"]
-        data["effect"] = {"does": effect["does"], "area": "ship"} if effect["range"][tier - 1] == "ship" else {"does": effect["does"], "area": "tiles", "range": effect["range"][tier - 1]}
-        data["tiles"] += [{"x": x, "y": y, "type": "effect"} for x, y in d.around(tier)]
     if parts:
         data["parts"] = parts
     if levels:
         data["levels"] = levels
-    if stages:
-        data["stages"] = stages
     return data
-
-
-def to_json(data):
-    """Readable JSON: short lists and tiles stay on one line."""
-    text = json.dumps(data, indent=2, ensure_ascii=False)
-    return re.sub(r"[\[{][^\[\]{}]*[\]}]", lambda m: re.sub(r"\s*\n\s*", " ", m[0]).replace("[ ", "[").replace(" ]", "]"), text) + "\n" if "tiles" in data else text + "\n"
-
-
-def page(drawings, data):
-    """index.html: every object, its prompt and its properties. The data is inside the page, so it opens without a server."""
-    show = lambda d, t, p: {"shape": d.shape and d.shape[t], "size": d.size[t]} | {k: p[k] for k in ("id", "name", "image", "trigger", "levels", "overlay") if k in p} | {"parts": p.get("parts", [])}
-    objects = [{"name": d.name, "source": d.source, "family": d.family, "familyName": FAMILIES[d.family], "color": FAMILY.get(d.family, ("", "#8D8798"))[1], "component": d.component, "brief": d.brief,
-                "notes": d.notes, "tiers": {t: show(d, t, data[d.file(t)]) for t in d.tiers}} for d in drawings]
-    content = json.dumps(objects, ensure_ascii=False).replace("<", "\\u003c")
-    template = (HERE / "kit" / "page.html").read_text(encoding="utf-8")
-    (HERE / "index.html").write_text(template.replace("{{DATA}}", content).replace("{{TRIGGERS}}", json.dumps(TRIGGERS)).replace("{{VERSION}}", str(int(time.time()))), encoding="utf-8")
-
-
-def draw_hull(image, images, floor, outside, at):
-    """The plain hull around the floor. outside: name of the component on each used tile in space. There is no hull in front of the nozzles of an engine."""
-    def put(name, x, y, turn):  # x, y: center, in tiles
-        piece = images[name].rotate(-90 * turn, expand=True)
-        image.alpha_composite(piece, (round(at(x)) - piece.width // 2, round(at(y)) - piece.height // 2))
-
-    ends, posts = {}, {}  # corner of a tile: directions of the hull, and of the edges without hull, that start there
-    for x, y in sorted(floor):
-        for turn, (dx, dy) in enumerate(((0, -1), (1, 0), (0, 1), (-1, 0))):
-            if (x + dx, y + dy) in floor:
-                continue
-            open_side = outside.get((x + dx, y + dy), "").startswith("thruster")
-            bend = any((x + dx - side * dy, y + dy + side * dx) in floor for side in (-1, 1))  # an inner corner covers a part of the piece
-            name = "hull_lip" if open_side else "hull" if bend or (x + dx, y + dy) in outside else {0: "hull_window", 2: "hull_vent"}.get((x + y) % 4, "hull")
-            put(name, x + .5 + dx / 2, y + .5 + dy / 2, turn)
-            for side in (-1, 1):
-                corner = x + (1 + dx - side * dy) // 2, y + (1 + dy + side * dx) // 2
-                (posts if open_side else ends).setdefault(corner, []).append(turn)
-    for (x, y), turns in posts.items():
-        if len(set(turns)) > 1:
-            put("hull_post", x, y, 0)
-    for (x, y), turns in ends.items():
-        around = [(x + a, y + b) in floor for a, b in ((-1, 0), (-1, -1), (0, -1), (0, 0))]  # from the bottom left, clockwise
-        if len(turns) == 1:
-            put("hull_end", x, y, turns[0])
-        elif sum(around) == 3:
-            put("hull_corner_inner", x, y, (around.index(False) - 2) % 4)
-        elif turns[0] != turns[1] or len(turns) > 2:
-            for i in (i for i in range(4) if around[i]):
-                put("hull_corner", x, y, i)
-
-
-def ship(drawings, images, parts):
-    """Everything together on a small test ship, with all its parts, on a transparent background."""
-    objects = {d.name: d for d in drawings}
-    layout = [  # name, tier, x, y in tiles
-        ("hull_reinforcement/v1", 2, 1, 3),
-        ("weapon_laser/v3", 1, 3, 2),
-        ("weapon_ion/v2", 2, 5, 1),
-        ("weapon_rocket/v2", 3, 7, 0),
-        ("weapon_laser/v1", 4, 10, 0),
-        ("weapon_ion/v1", 4, 13, 1),
-        ("weapon_drone_bay/v1", 3, 16, 0),
-        ("weapon_rocket/v3", 3, 19, 1),
-        ("hull_reinforcement/v1", 3, 21, 2),
-        ("nerve_bridge/v3", 4, 1, 5),
-        ("shield_generator/v1", 4, 4, 5),
-        ("power_reactor/v2", 3, 8, 5),
-        ("nerve_sensors/v1", 3, 11, 5),
-        ("storage/v1", 4, 14, 5),
-        ("life_oxygen/v3", 4, 17, 5),
-        ("power_reactor/v3", 2, 21, 5),
-        ("storage_missile/v2", 4, 1, 8),
-        ("life_infirmary/v2", 3, 13, 7),
-        ("nerve_hacking/v2", 3, 6, 8),
-        ("storage_drone/v1", 3, 10, 8),
-        ("life_infirmary/v3", 2, 15, 8),
-        ("storage/v4", 3, 19, 7),
-        ("power_battery/v2", 3, 24, 7),
-        ("nerve_sensors/v2", 2, 22, 8),
-        ("shield_generator/v2", 2, 4, 9),
-        ("power_battery/v1", 2, 18, 9),
-        ("storage/v2", 2, 1, 10),
-        ("storage/v3", 1, 8, 10),
-        ("storage_missile/v1", 1, 11, 10),
-        ("storage_drone/v2", 1, 15, 10),
-        ("life_oxygen/v2", 1, 20, 10),
-        ("life_extinguisher/v1", 3, 12, 11),
-        ("thruster_engine/v4", 3, 5, 13),
-        ("thruster_engine/v1", 4, 11, 13),
-        ("thruster_engine/v3", 3, 18, 13),
-    ]
-    hull = {3: (7, 18), 4: (3, 22), 5: (1, 24), 6: (1, 24), 7: (1, 24), 8: (1, 24), 9: (1, 24), 10: (1, 24), 11: (1, 24), 12: (4, 21)}  # row: first and last tile
-    floor, used = {(x, y) for y, (a, b) in hull.items() for x in range(a, b + 1)}, {}
-    for name, tier, x, y in layout:
-        floor |= {(x + cx, y + cy) for cx, cy in objects[name].inside[tier]}
-    for name, tier, x, y in layout:
-        for cx, cy in objects[name].cells[tier]:
-            tile = x + cx, y + cy
-            if tile in used:
-                raise SystemExit(f"Test ship: {name} overlaps {used[tile]} at {tile}")
-            if (cx, cy) not in objects[name].inside[tier] and tile in floor:
-                raise SystemExit(f"Test ship: {name} needs empty space at {tile}")
-            used[tile] = name
-    image = Image.new("RGBA", (26 * TILE, 18 * TILE))
-    at = lambda v: v * TILE + 64
-    for x, y in floor:
-        image.alpha_composite(images["floor"], (at(x), at(y)))
-    draw_hull(image, images, floor, {tile: name for tile, name in used.items() if tile not in floor}, at)
-    for name, tier, x, y in layout:
-        d = objects[name]
-        left, top, file = at(x) + MARGIN, at(y) + MARGIN, d.file(tier)
-        image.alpha_composite(images[d.image(tier)], (left, top))
-        # Everything works at once, and storages have some free slots.
-        add_parts(image, left, top, images, parts[file], lambda at: "storage" not in name or at["level"] % 3)
-    for name, x, y in [("fire", 6, 6), ("breached", 7, 6), ("ionized", 6, 7), ("fire", 11, 6), ("breached", 23, 8), ("ionized", 5, 6)]:
-        image.alpha_composite(images[name], (at(x), at(y)))
-        add_parts(image, at(x), at(y), images, parts[name])
-    for name, tier, x, y in [("wall", 1, 8, 4), ("door", 1, 9, 4), ("wall", 2, 10, 4), ("door", 2, 11, 4), ("wall", 3, 13, 4), ("door_open", 3, 14, 4), ("wall", 4, 15, 4), ("door", 4, 16, 4)]:
-        image.alpha_composite(images[f"{name}_t{tier}"], (at(x), at(y) - 16))
-    image.save(OUTPUT / "ship.png")
 
 
 def main():
     drawings = load()
     check_fairness(drawings)
-    images, parts, levels, stages = make_images(drawings)
-    OUTPUT.mkdir(exist_ok=True)
-    data = {}
-    for d in drawings:
-        for tier in d.tiers:
-            name = d.file(tier)
-            data[name] = properties(d, tier, parts[name], levels[name], stages.get(name))
-            (OUTPUT / f"{name}.json").write_text(to_json(data[name]), encoding="utf-8")
-    # Every link of the JSON files must lead to an image.
-    lost = {(name, link) for name, d in data.items() for link in [d["image"]] + [x["image"] for x in d.get("parts", []) + d.get("stages", [])] if link[:-4] not in images}
+    images, parts, levels = make_images(drawings)
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    objects = [describe(d, tier, parts[d.file(tier)], levels[d.file(tier)]) for d in drawings for tier in d.tiers]
+    # Every link must lead to an image.
+    lost = {(o["id"], link) for o in objects for link in [o["image"]] + [p["image"] for p in o.get("parts", [])] if link[:-4] not in images}
     if lost:
         raise SystemExit("Links to missing images: " + ", ".join(f"{a} -> {b}" for a, b in sorted(lost)))
     with ThreadPoolExecutor() as pool:
         list(pool.map(lambda i: i[1].save(OUTPUT / f"{i[0]}.png"), images.items()))
-    # Remove the files of objects that no longer exist.
-    for old in OUTPUT.iterdir():
-        if old.suffix in (".png", ".json") and old.stem not in (images if old.suffix == ".png" else data) and old.name != "ship.png":
+    # Remove the images of objects that no longer exist.
+    for old in OUTPUT.glob("*.png"):
+        if old.stem not in images:
             old.unlink()
-    page(drawings, data)
-    ship(drawings, images, parts)
-    print(f"{len(drawings)} objects, {len(images)} images and {len(data)} JSON files in art/output/. Open art/index.html to see them.")
+    # One object per line: git shows which ones changed.
+    line = lambda data: json.dumps(data, ensure_ascii=False)
+    families = {f: {"name": name, "color": FAMILY.get(f, ("", "#8D8798"))[1]} for f, name in FAMILIES.items()}
+    text = '{\n"families": ' + line(families) + ',\n"objects": [\n' + ",\n".join(map(line, objects)) + "\n]\n}\n"
+    (OUTPUT / "catalog.json").write_text(text, encoding="utf-8", newline="\n")
+    print(f"{len(drawings)} drawings, {len(objects)} objects and {len(images)} images in game/public/objects/.")
 
 
 if __name__ == "__main__":

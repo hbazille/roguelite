@@ -58,6 +58,7 @@ Details: [tiles.md](tiles.md) for the ship, [weapons.md](weapons.md) for combat.
 ## 9. Constraints
 - Small team, limited budget, AI-assisted development.
 - Images are drawn as code, with no image generator.
+- The game is written in TypeScript with PixiJS, with no graphic editor. See [game/README.md](../game/README.md).
 - **Don't be too ambitious.**
 - Extensible code: being able to add a property (e.g. sleep) without rewriting everything.
 
@@ -74,4 +75,3 @@ Multiplayer, 3D, pure sandbox.
 - After a victory: definitive ending, or replayability (several victories before the true ending, like Hades)?
 - How can starting over be justified in the story (capsule, time loop, other)?
 - Do you lose everything if the capsule is destroyed? Hugo is against this.
-- Engine and language?

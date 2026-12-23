@@ -60,7 +60,7 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
 
 **A component gets larger with its tier: at least one more tile at each tier.** A better machine is stronger, but takes more room.
 
-"Tiles" gives the tiles in the ship, from T1 to T4. The shape of every version is visible in `art/index.html`, and written in `art/objects/`.
+"Tiles" gives the tiles in the ship, from T1 to T4. The shape of every version is visible in the game (Development, Assets), and written in `art/objects/`.
 
 | Component | Function | Tiles | Versions | Machines |
 |---|---|---|---|---|
@@ -273,21 +273,23 @@ Both must be read at first sight, and neither may hide the other.
 
 ## 7. Component data
 
-`art/build.py` writes one JSON file per object and tier in `art/output/`. For now it only says what the object is, which tiles it takes, which separate parts go on it, when they are visible and how they move. Prices, energy and the strength of effects will be added later.
+`game/public/objects/catalog.json` describes every object and tier, one per line: what it is, which tiles it takes, which separate parts go on it, when they are visible and how they move. `art/build.py` writes it with the images. Each object also has its `family`; shared objects have `shared` as `component` and their name as `geometry`.
 
-**File names** say everything: `storage_v1_t2_n3.png` is the storage, geometry `v1`, tier 2, level 3.
+The rules are apart, in `game/src/data/components.json`, so that balancing never needs the images to be made again. For now there is only `effect`; prices and energy will come there.
+
+**File names** say everything: `storage_v1_t2.png` is the storage, geometry `v1`, tier 2.
 
 | Part of the name | Meaning |
 |---|---|
 | `v1`, `v2`... | Version (geometry) |
 | `t1` to `t4` | Tier |
-| `n0`, `n1`... | Filling level: number of charges or items. Only for storages |
 | `charge`, `flame`... | Separate part. `part_` at the start: shared by several objects |
 
 ```json
 {
   "id": "hull_reinforcement_v1_t1",
   "image": "hull_reinforcement_v1_t1.png",
+  "family": "hull",
   "component": "hull_reinforcement",
   "geometry": "v1",
   "tier": 1,
@@ -301,12 +303,11 @@ Both must be read at first sight, and neither may hide the other.
 ```
 
 - `size` is the width and height in tiles, before rotation.
-- `type`: `ship` needs a floor tile, `space` needs empty space, `effect` is a tile where the component acts, without taking it. Effect tiles are counted from the same corner, so `x` and `y` can be negative.
-- `effect` says what the component does, for those that have effect tiles. In T4, `area` is `ship` and there is no list of tiles. The build makes it from `range` in `properties.json`, one value per tier:
+- `type`: `ship` needs a floor tile, `space` needs empty space.
+- `effect`, in `components.json`, says what a component does around it, and how far for each tier: a number of tiles, or the whole ship. The game finds the effect tiles from it:
 
 ```json
-"effect": { "does": "Heals the crew", "area": "tiles", "range": 2 }
-"effect": { "does": "Heals the crew", "area": "ship" }
+"life_infirmary": { "effect": { "does": "Heals the crew", "range": [1, 2, 3, "ship"] } }
 ```
 
 - `trigger` is what sets the machine in motion: `powered`, `shoot`, `launch`, `thrust`, `scan`, `hack`, `extinguish`, or `always`. The game starts and stops it. It comes from `properties.json`.
@@ -343,10 +344,9 @@ Both must be read at first sight, and neither may hide the other.
 | `frames` | The image is a strip of `count` drawings side by side; `size` is one of them |
 
 - `levels` is the number of charges or items of a full machine.
-- `stages` lists the full images of a storage, from empty to full: `{ "count": 1, "image": "storage_v1_t1_n1.png" }`. `image` is the empty one. The game can show one, or place the `parts` itself.
 - `overlay` marks the images to lay over a tile: `fire`, `breached`, `ionized`.
 - The plain hull, walls, doors and shots have no geometry and no tiles.
-- Any field added to `art/objects/<component>/properties.json` is copied into the JSON files of this component.
+- Any field added to `game/src/data/components.json` is a rule of this component, for all its versions.
 
 ### The ship in the save file
 
@@ -362,7 +362,7 @@ Both must be read at first sight, and neither may hide the other.
       "items": [{ "id": "rocket", "count": 5 }, { "id": "weapon_ion_v2_t2" }, null, null] }
   ],
   "upgrades": [
-    { "type": "door", "tier": 2, "position": [4, 3], "side": "south", "integrity": 2 }
+    { "type": "door", "tier": 2, "position": [4, 3], "side": "south", "integrity": 2, "open": false }
   ]
 }
 ```

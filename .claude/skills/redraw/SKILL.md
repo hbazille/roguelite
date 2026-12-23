@@ -26,9 +26,9 @@ The first word is usually the object name, `<component>/v<number>`. A file of `a
    - Batteries, reactors, shields, extinguishers, infirmaries, oxygen generators and lasers carry their round sign, one per machine: `k.sign(name, x, y, r)`, names in `SIGNS`. Keep it large (r 20 to 28), on a solid part, away from separate parts and repair plates.
    - Stay inside the image size, ink outline included.
 4. Run `python art/build.py`.
-5. Look at the images in `art/output/` in all four tiers, enlarged, and at `art/output/ship.png`; the main image has no moving part, so look at the object put together in `art/index.html` too, at rest and with its trigger. Fix what is unclear, cut or hard to recognize, then build again.
+5. Look at the images in `game/public/objects/` in all four tiers, enlarged. The main image has no separate part, so look at the object put together too, at rest and with its trigger: in `game/`, the module `#/dev/assets/<component>_v<number>_t<tier>` shows it (`npm run dev`, or a screenshot with Playwright). Look at the test ship on the title screen as well. Fix what is unclear, cut or hard to recognize, then build again. Finish with `npm run check` in `game/`.
 6. Only change the requested object. If a kit change affects others, check them too.
-7. A new component needs a `properties.json` in its folder, with its `name`, and an `effect` (`does`, and `range` for each tier) if it acts on the tiles around it.
+7. A new component needs a `properties.json` in its folder, with its `name` and its `trigger`. If it acts on the tiles around it, add its `effect` (`does`, and `range` for each tier) in `game/src/data/components.json`.
 8. If the shape, the number of slots or the list of objects changed, update `docs/tiles.md`.
 
 Finish with one or two sentences on what changed.

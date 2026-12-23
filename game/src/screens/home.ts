@@ -1,0 +1,40 @@
+import type { Application } from "pixi.js";
+import testShip from "../data/testShip.json";
+import type { Screen } from "../router";
+import type { Ship } from "../sim/ship";
+import { el } from "../ui";
+import { loadCatalog } from "../view/assets";
+import { closeCanvas, openCanvas } from "../view/canvas";
+import { openShip } from "../view/shipView";
+
+export const home: Screen = async (root) => {
+  const sky = el("div", { className: "sky" });
+  root.append(sky, el("main", { className: "home" },
+    el("div", { className: "panel" },
+      el("h1", {}, "Last Hope"),
+      el("p", {}, "The stars are going out. Build your ship, tile by tile."),
+      el("nav", {},
+        el("button", { className: "button", disabled: true }, "New game", el("small", {}, "Not ready yet")),
+        el("a", { className: "button", href: "#/dev" }, "Development")))));
+
+  const app = await openCanvas(sky);
+  // The menu works without the ship behind it.
+  await showShip(app).catch(console.error);
+  return () => closeCanvas(app);
+};
+
+/** The test ship, with every machine at work. It is cut by the right edge, to leave room for the menu. */
+async function showShip(app: Application) {
+  const { objects } = await loadCatalog();
+  const ship = await openShip(testShip as Ship, objects);
+  const { x, y, width, height } = ship.getLocalBounds();
+  app.stage.addChild(ship);
+  let seconds = 0;
+  app.ticker.add(({ deltaMS }) => {
+    seconds += deltaMS / 1000;
+    ship.update((_, { family, levels = 0 }) => ({ active: true, level: family === "storage" ? Math.ceil(levels * .7) : levels }), seconds);
+    const { screen } = app, scale = screen.height * .96 / height;
+    ship.scale.set(scale);
+    ship.position.set(Math.max(screen.width * .2, screen.width * 1.1 - width * scale) - x * scale, screen.height * .02 - y * scale);
+  });
+}

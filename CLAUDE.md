@@ -1,20 +1,24 @@
 # CLAUDE.md
 
-Last Hope (working title): a 2D steampunk cartoon space roguelite where you build your ship tile by tile. Team: Felix and Hugo. The project is at the design and art stage; there is no game code yet, and the engine is not chosen.
+Last Hope (working title): a 2D steampunk cartoon space roguelite where you build your ship tile by tile. Team: Felix and Hugo. The game is made with TypeScript and PixiJS, without any graphic editor: everything is code. It is at its start: a title screen and development modules.
 
 ## Where things are
 
 | Path | Content |
 |---|---|
+| `docs/` | Design, for people: what the game must be. No code, no data |
+| `game/` | The game, complete on its own: code, rules, data, images. Never needs Python |
+| `art/` | The drawing workshop, in Python: only to change or add an image |
 | `docs/project.md` | Vision, story, scope, open questions |
 | `docs/tiles.md` | Ship building, components, art direction, image sizes, JSON |
 | `docs/weapons.md` | Combat rules |
+| `game/README.md` | Code of the game: commands, folders, how to add a module |
 | `art/README.md` | How images are made and changed |
 | `art/objects/` | One folder per component, one file per machine: its prompt, the shapes of all its versions, then its drawing. `shared/` holds the plain hull, walls, doors, shots... |
 | `art/kit/` | Shared parts, colors, metals of each tier |
-| `art/objects/<component>/properties.json` | Name of a component; any field added here goes into its JSON files (prices later). `effect` gives the range of effect tiles |
-| `art/output/` | Generated images, one JSON per image, `ship.png` |
-| `art/index.html` | Generated page to browse everything |
+| `art/objects/<component>/properties.json` | Name and `trigger` of a component, copied into the catalog. Never rules |
+| `game/public/objects/` | Generated images and `catalog.json`, which describes every object |
+| `game/src/data/` | Rules and content in JSON: `components.json` (effect; later prices, energy...), `testShip.json` |
 
 Read the relevant document before working on its subject.
 
@@ -27,6 +31,17 @@ Read the relevant document before working on its subject.
 - Game data must be easy to extend: adding a property should not require a rewrite.
 - Commit only when asked.
 
+## Code rules
+
+- **Python only makes the images, in `art/`.** The game never needs it, neither to run nor to be developed: any rule, tool or preview is written in TypeScript, in `game/`.
+- `game/src/sim/` holds the rules and calculations. It only imports from `sim/` and `data/`, never PixiJS nor HTML (a test checks it): the simulation decides, the view shows.
+- Screens and menus are HTML/CSS; ships, shots and effects are drawn by PixiJS.
+- Draw any object with `ObjectView`, and a whole ship with `openShip()`. The plain hull is placed by `sim/hull.ts`.
+- A number to balance (price, energy, range...) goes in `game/src/data/components.json`, never in `art/`.
+- A development tool is a module: a folder in `game/src/dev/` and one entry in `modules.ts`.
+- Rules of combat and building need tests. After a change: `npm run check`, then `npm run e2e` in `game/`, and look at the screenshots in `game/e2e/output/`.
+- Add a library only when it is needed.
+
 ## Game rules not to break
 
 - All tiles are identical and white. Corridors and living spaces are plain tiles, with no dedicated image.
@@ -37,7 +52,7 @@ Read the relevant document before working on its subject.
 - Each component exists in many geometries (`v1`, `v2`...): every sensible T4 shape once. The reinforcement has only one. **At the same tier, all have the same number of tiles**, slots and charges, for fairness; only the shape differs. A shape is cut out of a square of 3x3 tiles at most (cross, T, L, U...). The free tiles of the square stay usable. Only engines and reinforcements can be 4 tiles wide.
 - Weapons and engines stand in the ship: only the tip of the weapon (one `O` tile) or the nozzles of the engine (one per `O` tile, 1 in T1 to 4 in T4) are in space. A reinforcement is always a straight line along the edge, one tile deep; its `O` tiles stay empty and force it to face space. In `SHAPES`, `O` is a tile in space, `.` a free tile, any other letter a tile in the ship: the letter says which part is drawn on it.
 - No absurd shape (`art/build.py` checks it): tiles in the ship hold together by their sides, the tip of a weapon is ahead of the whole machine, all nozzles point to the back with nothing behind them, no enclosed free tile.
-- Effect tiles (`effect` in the JSON) are where a component acts without taking the tile: infirmary, fire extinguisher. The area grows with the tier, and T4 covers the whole ship. They are in the JSON and the description, never in the tile drawings of `index.html`.
+- Effect tiles (`effect` in `game/src/data/components.json`) are where a component acts without taking the tile: infirmary, fire extinguisher. The area grows with the tier, and T4 covers the whole ship. The game computes them (`sim/effect.ts`): they are not in the catalog.
 - Damage is local: each tile has its own integrity, with no global hull.
 
 ## Art rules
@@ -52,19 +67,20 @@ Read the relevant document before working on its subject.
 - A geometry must make sense for its machine, in a combat spaceship seen from above: a telescope is long, a dome is round. Everything is seen from straight above: a lying cylinder (gun, launcher, telescope) is a rectangle, never a circle at its end.
 - Ion cannons and lasers end in a point toward the front. Missile launchers are lying tubes: seen from above, a plain rectangle with a flat collar, never a mouth nor a hole. Engines have large nozzles toward the back.
 - The plain hull is a thick, rounded ivory body around the ship, with no tier (`shared/hull*.py`). Never in front of the nozzles of an engine.
-- Draw objects empty and still. What fills, empties or moves (charges, fans, bubbles, flames, stored items) is a separate image, made with `separate()` in the kit and linked in the JSON (`parts`): its places, when it is `visible`, and its `animation` with the `trigger` that starts it. **The game puts the machine together**: the main image alone has no fan, no plant, no charge. How each kind of part moves is in `art/kit/motion.py`; the `trigger` of a component (`shoot`, `thrust`, `scan`... or `always`) is in its `properties.json`.
+- Draw objects empty and still. What fills, empties or moves (charges, fans, bubbles, flames, stored items) is a separate image, made with `separate()` in the kit and linked in the catalog (`parts`): its places, when it is `visible`, and its `animation` with the `trigger` that starts it. **The game puts the machine together**: the main image alone has no fan, no plant, no charge. How each kind of part moves is in `art/kit/motion.py`; the `trigger` of a component (`shoot`, `thrust`, `scan`... or `always`) is in its `properties.json`.
 - Every machine has at least one moving part in each tier, taken from its family (the build checks it). Storages and reinforcements are the exceptions.
-- One JSON per object holds everything: never a second file for the animations.
+- `catalog.json` holds everything about the images, one line per object: never a second file for the animations.
 - Prefer one image that the game turns, fades or stretches. Use several drawings (`frames`) only when the shape changes.
-- Batteries and shields have `levels`: charges counted one by one, never per tile, a percentage or half a charge. Lit charges can pulse. Storages also keep one full image per level (`stages`, `_n0`, `_n1`...). Reactors are off or on. Weapons and engines have no charges: a weapon is a solid machine that must not suggest any (no cell, lit glass, gauge, slot, visible ammunition or drone), but its wheels, coils and fans turn when it shoots.
+- Batteries and shields have `levels`: charges counted one by one, never per tile, a percentage or half a charge. Lit charges can pulse. Stored items are parts too: there is no image of a full storage. Reactors are off or on. Weapons and engines have no charges: a weapon is a solid machine that must not suggest any (no cell, lit glass, gauge, slot, visible ammunition or drone), but its wheels, coils and fans turn when it shoots.
 - Fire, breach and ionization are see-through images of one tile (`fire`, `breached`, `ionized` in `art/objects/shared/`), laid over the floor or over any machine. Never draw a damaged version of an object.
-- File names: `v` version, `t` tier, `n` level, as in `storage_v1_t2_n3.png`; `part_...` is a part shared by several objects.
+- File names: `v` version, `t` tier, as in `storage_v1_t2.png`; `part_...` is a part shared by several objects.
 - Machines carry a round sign that says what they do, always the same (`k.sign()`): energy (battery), radioactivity (reactor), shield, fire (extinguisher), health (infirmary), oxygen, laser. One per machine, on a solid part, hidden by nothing.
 - Each new tile holds a new part of the machine. The gun of a weapon also gets longer and thicker, but there is always a single gun, never two heads: more damage, not more shots. Drone bays have one closed door per drone, 1 to 4. Walls and doors keep their size.
 - Each object file draws its own four tiers, with different parts and not only another metal.
 - Always look at the result before saying it is done.
-- Do not edit `art/output/` or `art/index.html` by hand: change `art/objects/` and build again. They are generated and ignored by git: never commit images.
+- Do not edit `game/public/objects/` by hand: change `art/objects/` and build again. These files are in git, so that nobody needs Python to work on the game: commit them with the drawing that changed.
 
 ```powershell
-python art/build.py    # makes every image and JSON, a few seconds
+.\start.bat            # runs the game
+python art/build.py    # only after a change in art/: makes the images and the catalog again, a few seconds
 ```
