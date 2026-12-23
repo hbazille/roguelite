@@ -18,7 +18,7 @@ npm run dev
 |---|---|
 | `npm run dev` | Runs the game, updated at each change of the code |
 | `npm run check` | Types and tests, one second |
-| `npm run e2e` | Goes through the game in Edge, and leaves screenshots in `e2e/output/` |
+| `npm run e2e` | Builds the game and goes through it in Edge, even while `npm run dev` is open, and leaves screenshots in `e2e/output/` |
 | `npm run build` | Makes the final version in `dist/` |
 
 ## Folders

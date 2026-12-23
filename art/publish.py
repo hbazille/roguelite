@@ -2,12 +2,35 @@
 
 Usage: python art/publish.py
 Only the files that changed are copied, and those that no longer exist are removed from the game.
+The browser does not smooth edges exactly the same way each time: an image that looks the same is not copied, to keep git quiet.
 """
 import json
 from pathlib import Path
 
+from PIL import Image, ImageChops
+
 HERE = Path(__file__).resolve().parent
 SOURCE, GAME = HERE / "output", HERE.parent / "game" / "public" / "objects"
+
+
+def differs(name):
+    """True when a file has really changed. For an image: when one can see it, on black or on white."""
+    a, b = SOURCE / name, GAME / name
+    if a.read_bytes() == b.read_bytes():
+        return False
+    if a.suffix != ".png":
+        return True
+    a, b = (Image.open(i).convert("RGBA") for i in (a, b))
+    if a.size != b.size:
+        return True
+    for back in ("#000", "#FFF"):
+        flat = [Image.alpha_composite(Image.new("RGBA", i.size, back), i).convert("RGB") for i in (a, b)]
+        red, green, blue = ImageChops.difference(*flat).split()
+        count = ImageChops.lighter(ImageChops.lighter(red, green), blue).histogram()
+        # Noise is weak, and only on a few pixels: a new color, even close, covers more.
+        if sum(count[33:]) or sum(count[4:]) > .03 * a.width * a.height:
+            return True
+    return False
 
 
 def main():
@@ -21,7 +44,7 @@ def main():
     GAME.mkdir(parents=True, exist_ok=True)
     files = {f.name for f in SOURCE.iterdir() if f.suffix in (".png", ".json")}
     before = {f.name for f in GAME.iterdir() if f.suffix in (".png", ".json")}
-    changed = {n for n in files & before if (SOURCE / n).read_bytes() != (GAME / n).read_bytes()}
+    changed = {n for n in files & before if differs(n)}
     for name in files - before | changed:
         (GAME / name).write_bytes((SOURCE / name).read_bytes())
     for name in before - files:

@@ -1,11 +1,11 @@
 """A giant battery seen from above. A heavy green casing with a thick metal edge; in dark bays, very long cells
 lie side by side, empty, with metal caps, a terminal at the top and a dark glass. Wide metal straps cross them, with the round energy sign: a yellow lightning.
-Separate part: the glowing green charge of each cell, one piece per tile. It gains one tile, and two charges, per tier.
+Separate parts: the glowing green charge of each cell, one piece per tile, which fills the glass from cap to strap; the straps and the sign, above the charges. It gains one tile, and two charges, per tier.
 Painted green, with edges, caps, straps and bolts in the metal of the tier.
-T1: Two short cells, two charges above the sign, a repair plate.
+T1: Two short cells, two charges, the sign over their foot, a repair plate.
 T2: Two long cells, or four short ones, four charges.
 T3: Six charges.
-T4: Eight charges, a large sign; each charge is a captured star."""
+T4: Eight charges, a large sign; each charge holds a captured star, whole inside its glass."""
 from kit.shapes import *
 
 # C: cells
@@ -25,11 +25,13 @@ def draw(tier, shape):
         straps += [(x, t) for t in cross]
         s += k.bay(x - 34, y - h / 2, 68, h)
         cap = max(7, (h - 10) * .13) if h - 10 < 150 else 22
-        spans = [(y - 18, y + 5)] if tier == 1 else list(zip([y - h / 2 + 11 + cap] + [t + 27 for t in cross], [t - 27 for t in cross] + [y + h / 2 - 5 - cap]))
+        # From cap to strap. The ends are hidden under the straps.
+        spans = list(zip([y - h / 2 + 11 + cap] + [t + 7 for t in cross], [t - 7 for t in cross] + [y + h / 2 - 5 - cap]))
         s += "".join(k.cell(x + d, y, 27, h - 10, "power", spans) for d in (-14, 14))
-    s += "".join(rect(x - 42, t - 11, 84, 22, 6, k.K2, OUT * .85) + rect(x - 34, t - 7, 40, 3.4, 1.6, k.K3, 0) for x, t in straps)
+    s += "".join(cover(x, t, 90, 28, rect(-42, -11, 84, 22, 6, k.K2, OUT * .85) + rect(-34, -7, 40, 3.4, 1.6, k.K3, 0)) for x, t in straps)
     if tier == 1:
-        return s + k.sign("energy", 48, 72, 19) + k.patch(16, 82, 24, 16, 16)
+        return s + cover(48, 72, 46, 46, k.sign("energy", 0, 0, 19)) + k.patch(16, 82, 24, 16, 16)
     x, y = heart(shape)
-    # In the middle of four tiles, or on a strap, never on a charge.
-    return s + k.sign("energy", x, y, 32 if x % 128 == y % 128 == 112 else 24)
+    # In the middle of four tiles, or on a strap.
+    r = 32 if x % 128 == y % 128 == 112 else 24
+    return s + cover(x, y, 2 * r + 8, 2 * r + 8, k.sign("energy", 0, 0, r))

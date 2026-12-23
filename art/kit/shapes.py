@@ -681,7 +681,7 @@ class Kit:
 
     def cell(self, x, y, w, h, family, spans=None, full=False):
         """Big empty battery cell: metal caps, a terminal at the top, a dark glass. Its glowing charge is a separate part, or several when `spans`
-        gives the visible lengths of the glass, from top to bottom: (y1, y2). `full`: the content never changes, it is drawn in the cell. Centered on x, y."""
+        gives the lengths of the glass, from top to bottom: (y1, y2). What crosses the glass must be a cover(). `full`: the content never changes, it is drawn in the cell. Centered on x, y."""
         dark, base, light = FAMILY[family]
         cap, t = max(7, h * .13) if h < 150 else 22, -h / 2 + 6
         bubbles = lambda m: "".join(circle(w * a, m / 2 - m * b, w * c, "#FFFFFF", 1.2, dark) for a, b, c in ((.24, .2, .08), (-.1, .42, .06), (.18, .62, .1), (-.02, .82, .07))) if family == "air" and not full else ""
@@ -689,10 +689,12 @@ class Kit:
         s = rect(-w * .22, -h / 2, w * .44, 10, 2, self.K3, IN) + rect(-w / 2, t, w, h - 6, w * .18, empty(family), OUT * .85)
         s += rect(-w * .36, glass + 3, max(2, w * .1), inner - 6, 1.5, "#FFFFFF", 0, 'opacity=".45"')
         for y1, y2 in spans or [(y + glass, y + glass + inner)]:
-            m = y2 - y1
-            glow = (rect(-w / 2 + 2, -m / 2, w - 4, m, 2, base, 0) + rect(-w * .16, -m / 2 + 3, w * .32, m - 6, w * .1, light, 0)
+            # A separate charge stays inside the ink of its glass and caps.
+            edge = 0 if full else 2
+            m = y2 - y1 - 2 * edge
+            glow = (rect(-w / 2 + 2, -m / 2, w - 4, m, 2 if full else 4, base, 0) + rect(-w * .16, -m / 2 + 3, w * .32, m - 6, w * .1, light, 0)
                      + bubbles(m) + rect(-w * .36, -m / 2 + 3, max(2, w * .1), m - 6, 1.5, "#FFFFFF", 0, 'opacity=".8"')
-                    + (big_star(0, 0, w * .62) if self.tier == 4 else ""))
+                    + (big_star(0, 0, w * .62 if full else w / 2 - 3) if self.tier == 4 else ""))
             if full:
                 s += group(glow, 0, (y1 + y2) / 2 - y)
                 # Bubbles go up along the glass.
