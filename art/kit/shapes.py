@@ -189,6 +189,25 @@ def heart(shape):
     return min(((x, y) for x, y, _ in joints(shape)), key=lambda p: (p[0] - cx) ** 2 + (p[1] - cy) ** 2)
 
 
+# The plain hull: bright edge, plate, shadow, stripe, then dark, middle and light iron.
+HULL = ("#FFF6E0", "#DDCBA8", "#B59E7B", "#7C3B4A", "#38313F", "#5B5365", "#9A92A6")
+HULL_BANDS = ((40, HULL[2]), (36, HULL[0]), (32, HULL[1]), (13, HULL[3]), (7, HULL[1]))  # distance to the side of the tile, color up to there
+HULL_LINES = ((40, OUT), (13, IN), (7, IN))
+
+
+def hull_seam(x, y, turn=0):
+    """The joint between two plates, with its rivets. (x, y) is on the side of the tile, the outside is at the top."""
+    s = path("M0 -39V-1", w=IN) + path("M2.6 -36V-15", w=1.8, stroke=HULL[0])
+    return group(s + "".join(circle(a, b, 2.3, HULL[2], 1.4) for a in (-8, 9) for b in (-28, -19)), x, y, turn)
+
+
+def hull_side():
+    """A straight piece of plain hull, 128x96, centered on the side of its tile."""
+    s = "".join(rect(-4, 48 - d, 136, d, 0, color, 0) for d, color in HULL_BANDS) + rect(-4, 48, 136, 9, 0, HULL[5], 0)
+    s += "".join(path(f"M-4 {48 - d}H132", w=w) for d, w in HULL_LINES + ((0, OUT), (-9, OUT * .85)))
+    return s + hull_seam(0, 48) + hull_seam(128, 48)
+
+
 def star(x, y, r, fill="#FFFFFF", extra=""):
     k = r * .16
     d = (f"M{n(x)} {n(y-r)}Q{n(x+k)} {n(y-k)} {n(x+r)} {n(y)}Q{n(x+k)} {n(y+k)} {n(x)} {n(y+r)}"

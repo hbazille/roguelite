@@ -10,7 +10,7 @@ Last Hope (working title): a 2D steampunk cartoon space roguelite where you buil
 | `docs/tiles.md` | Ship building, components, art direction, image sizes, JSON |
 | `docs/weapons.md` | Combat rules |
 | `art/README.md` | How images are made and changed |
-| `art/objects/` | One folder per component, one file per machine: its prompt, the shapes of all its versions, then its drawing. `shared/` holds walls, doors, shots... |
+| `art/objects/` | One folder per component, one file per machine: its prompt, the shapes of all its versions, then its drawing. `shared/` holds the plain hull, walls, doors, shots... |
 | `art/kit/` | Shared parts, colors, metals of each tier |
 | `art/objects/<component>/properties.json` | Name of a component; any field added here goes into its JSON files (prices later). `effect` gives the range of effect tiles |
 | `art/output/` | Generated images, one JSON per image, `ship.png` |
@@ -49,11 +49,12 @@ Read the relevant document before working on its subject.
 - Massive machines in the spirit of Galaxy Trucker, FTL, Space Haven and The Last Starship: a thick casing that follows the shape, with one big part that says what it does. No thin scattered parts, no row of identical circles.
 - Keep the balance: about 60% family paint, 25% tier metal (a continuous edge and one or two large parts), 15% glass and dark bays. See `docs/tiles.md`, section 5.
 - The body is painted in the color of the family (weapons red, power green, shields cyan, engines orange, life support pink, storage blue frame); the metal of the trims gives the tier: copper (T1), silver (T2), gold (T3), obsidian with a captured star (T4, legendary). The metal of a tier never appears in another one. Command machines are the exception: their body is in the metal of the tier, violet is only an accent (edge, screens, leather).
-- A geometry must make sense for its machine, in a combat spaceship seen from above: a telescope is long, a dome is round.
+- A geometry must make sense for its machine, in a combat spaceship seen from above: a telescope is long, a dome is round. Everything is seen from straight above: a lying cylinder (gun, launcher, telescope) is a rectangle, never a circle at its end.
 - Ion cannons and lasers end in a point toward the front. Missile launchers are lying tubes: seen from above, a plain rectangle with a flat collar, never a mouth nor a hole. Engines have large nozzles toward the back.
+- The plain hull is a thick, rounded ivory body around the ship, with no tier (`shared/hull*.py`). Never in front of the nozzles of an engine.
 - Draw objects empty and still. What fills, empties or moves (charges, stored items, shield light, flames, sparks) is a separate image, made with `separate()` in the kit and linked in the JSON (`parts`). Machines that fill (batteries, shields, storages) also get one image per level (`stages`): one per charge or stored item, counted one by one, never per tile, a percentage or an intensity. Reactors have no levels, only two images: off and on. File names: `v` version, `t` tier, `n` level, as in `power_battery_v1_t2_n3.png`. Weapons and engines have no charges and no stages: a weapon is a solid machine that must not suggest any (no cell, lit glass, gauge, slot, visible ammunition or drone). Life support has a permanent effect: drawn running, with no stages and no parts.
 - Machines carry a round sign that says what they do, always the same (`k.sign()`): energy (battery), radioactivity (reactor), shield, fire (extinguisher), health (infirmary), oxygen, laser. One per machine, on a solid part, hidden by nothing.
-- Each new tile holds a new part of the machine. The gun of a weapon also gets longer and thicker, but the number of guns stays the same: more damage, not more shots. Drone bays have one closed door per drone, 1 to 4. Walls and doors keep their size.
+- Each new tile holds a new part of the machine. The gun of a weapon also gets longer and thicker, but there is always a single gun, never two heads: more damage, not more shots. Drone bays have one closed door per drone, 1 to 4. Walls and doors keep their size.
 - Each object file draws its own four tiers, with different parts and not only another metal.
 - Always look at the result before saying it is done.
 - Do not edit `art/output/` or `art/index.html` by hand: change `art/objects/` and build again. They are generated and ignored by git: never commit images.

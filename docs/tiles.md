@@ -38,6 +38,15 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 
 Both exist in T1, T2, T3 and T4 (legendary). A higher tier resists more damage. By default, tiles are open to each other and the outside of the ship is a plain hull.
 
+**The plain hull** is drawn automatically around the ship, on every side of a tile that faces space: a thick ivory body with rounded corners, which sticks out 40 px in space. It has no tier, no price and no protection. It is drawn under the components: guns pass over it. **There is no hull in front of the nozzles of an engine**: it stops on each side, and only the thin edge of the floor remains. Only a reinforcement protects a side.
+
+| Image | Use |
+|---|---|
+| `hull`, `hull_window`, `hull_vent` | One side of a tile; plain next to an inner corner or under a gun, else mixed |
+| `hull_corner`, `hull_corner_inner` | Corner that sticks out, corner that goes in |
+| `hull_end` | Where the hull stops, next to a nozzle |
+| `hull_lip`, `hull_post` | Edge of the floor behind a nozzle, and its corners |
+
 | Upgrade | Where | Effect |
 |---|---|---|
 | Wall | Between two tiles | Blocks fire, air leaks, boarders and crew |
@@ -56,7 +65,7 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
 | Component | Function | Tiles | Versions | Machines |
 |---|---|---|---|---|
 | `weapon_ion` | Turns off shields and components | 2, 3, 4, 5 + 1 in space | 15 | Squat cannon between dynamos; long lance; storm projector with a flat coil |
-| `weapon_laser` | Damages tiles and crew | 2, 3, 4, 5 + 1 in space | 15 | Turret and radiators; sniper with focus rings; twin guns and turbines |
+| `weapon_laser` | Damages tiles and crew | 2, 3, 4, 5 + 1 in space | 15 | Turret and radiators; sniper with focus rings; cooled cannon and turbines |
 | `weapon_rocket` | Hits outer tiles through the shield | 2, 3, 4, 5 + 1 in space | 15 | Giant tube and dampers; very long tube and gears; mortar with a recoil spring |
 | `weapon_drone_bay` | Launches 1 to 4 autonomous drones, one hangar each | 2, 3, 4, 5 + 1 in space | 15 | Runway and its hangars |
 | `power_reactor` | Adds energy to the global reserve; off or on | 4, 5, 6, 7 | 8 | Vessel, magnets and drums; fusion ring; huge drum and cooling towers |
@@ -132,12 +141,13 @@ One big object per machine, recognizable when the image is very small. What we t
 Most machines are a **casing**: a thick painted housing that follows the shape, with cut corners, a metal edge, and dark bays where the parts are visible. No thin parts scattered over the floor, no row of identical circles.
 
 - **Ion cannons** are a corkscrew coil that ends in a cyan crystal between two prongs; dynamos or a turbine in the casing.
-- **Lasers** are red jackets with metal bands, a metal barrel and a ruby tip. Like ion cannons, they are wide at the back and end in a sharp point at the front.
+- **Lasers** are red jackets with metal bands, a metal barrel and a ruby tip. Like ion cannons, they are wide at the back and end in a sharp point at the front. **One gun per weapon**, never two heads on one tile.
 - **Missile launchers** are thick lying tubes. Seen from above, a cylinder is a plain rectangle: a flat metal collar at the front, metal bands, no mouth and no hole.
 - **Engines** are thick blocks with turbines, in the ship, and large metal nozzles in space, one per tile, from 1 to 4; the flames, which end in a point, are separate images.
 - **Drone bays** are casings with a launch runway toward the front and closed hangar doors.
 - **Reactors** show a green vessel or ring, dark when off and glowing when on; **batteries** show their cells and how full they are.
 - **Shield generators** show glowing cyan glass: dome in claws, curved emitters or hexagonal cells.
+- **Telescopes** lie flat and look forward: from above, a tube made of rectangles, whose lens is only a thin strip at the end. Radar dishes face up, so they are round.
 - **Oxygen generators** show turbines, pale blue bubbles or plants, **infirmaries** show beds, a white cross and a heartbeat, **fire extinguishers** show red bottles, a rolled hose and a sprinkler.
 - **Storages** are full frames with visible slots. Spare ammunition is only there, never on a weapon.
 
@@ -168,7 +178,8 @@ The body of a machine is painted in the color of its family, in every tier. It m
 | `life` | Pink **(proposal)** | Air, plants, beds, white cross, red bottles |
 | `nerve` | Metal of the tier, violet edge and glass | Desks, screens, dishes, keyboards |
 | `storage` | Royal blue frame | Visible slots |
-| `hull`, walls, doors | Bare metal of the tier | Thick plates |
+| Reinforcements, walls, doors | Bare metal of the tier | Thick plates |
+| Plain hull | Ivory with a wine red stripe, iron frame, no tier | Thick rounded plates, windows, vents |
 
 Ion weapons are red like the other weapons; only their crystal is cyan, because they act on shields.
 
@@ -240,13 +251,15 @@ Both must be read at first sight, and neither may hide the other.
 | Tile | 128x128 px |
 | Component | 128 px per tile, minus 32 px, for each side of its rectangle: 96, 224 or 352 px, and 480 px for the widest engines and reinforcements |
 | Wall, door | 128x32 px, centered on the side of the tile |
+| Side of the plain hull | 128x96 px, centered on the side of the tile, the outside at the top |
+| Corners of the plain hull | Centered on the corner of the tiles. Outer corner: 96x96 px, ship at the bottom left. Inner corner: 144x144 px, space at the top right. End: 32x104 px, the outside at the top. Post: 32x32 px |
 
 - A separate part has its own size, given in the JSON. A flame can go beyond the square of its engine.
 - 16 px of floor stay visible around each component. The tiles outside its shape stay fully transparent.
 - Every image has a transparent background.
 - Every ordinary storage slot is 36x36 px, so that any item fits. Slot positions are in the JSON (`parts`).
 - Light comes from straight above, with no cast shadows, so that components can be rotated.
-- Order, bottom to top: floor, component, walls and doors, damage, information, shots.
+- Order, bottom to top: floor, plain hull, component, walls and doors, damage, information, shots.
 
 ## 7. Component data
 
@@ -312,7 +325,7 @@ Both must be read at first sight, and neither may hide the other.
 "states": { "off": "power_reactor_v1_t1_off.png", "on": "power_reactor_v1_t1_on.png" }
 ```
 
-- Walls, doors and shots have no geometry and no tiles.
+- The plain hull, walls, doors and shots have no geometry and no tiles.
 - Any field added to `art/objects/<component>/properties.json` is copied into the JSON files of this component.
 
 ### The ship in the save file
@@ -346,6 +359,6 @@ Both must be read at first sight, and neither may hide the other.
 4. Do walls and closed doors stop effect tiles? What happens when the ship lacks oxygen? Does rest need a component?
 5. Does a damaged tile weaken its component before it is destroyed?
 6. How does the player find legendary components?
-7. Should some geometries change the rules (for example the twin laser `v3` that hits two tiles side by side), and not only the shape?
+7. Should some geometries change the rules, and not only the shape?
 8. Can the parts of a component that are in space (tip of a weapon, exhaust) be hit, and do they have their own integrity?
 9. Do the drones in storage replace those that are lost?

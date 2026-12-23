@@ -345,6 +345,38 @@ def page(drawings, data):
     (HERE / "index.html").write_text(template.replace("{{DATA}}", content).replace("{{VERSION}}", str(int(time.time()))), encoding="utf-8")
 
 
+def draw_hull(image, images, floor, outside, at):
+    """The plain hull around the floor. outside: name of the component on each used tile in space. There is no hull in front of the nozzles of an engine."""
+    def put(name, x, y, turn):  # x, y: center, in tiles
+        piece = images[name].rotate(-90 * turn, expand=True)
+        image.alpha_composite(piece, (round(at(x)) - piece.width // 2, round(at(y)) - piece.height // 2))
+
+    ends, posts = {}, {}  # corner of a tile: directions of the hull, and of the edges without hull, that start there
+    for x, y in sorted(floor):
+        for turn, (dx, dy) in enumerate(((0, -1), (1, 0), (0, 1), (-1, 0))):
+            if (x + dx, y + dy) in floor:
+                continue
+            open_side = outside.get((x + dx, y + dy), "").startswith("thruster")
+            bend = any((x + dx - side * dy, y + dy + side * dx) in floor for side in (-1, 1))  # an inner corner covers a part of the piece
+            name = "hull_lip" if open_side else "hull" if bend or (x + dx, y + dy) in outside else {0: "hull_window", 2: "hull_vent"}.get((x + y) % 4, "hull")
+            put(name, x + .5 + dx / 2, y + .5 + dy / 2, turn)
+            for side in (-1, 1):
+                corner = x + (1 + dx - side * dy) // 2, y + (1 + dy + side * dx) // 2
+                (posts if open_side else ends).setdefault(corner, []).append(turn)
+    for (x, y), turns in posts.items():
+        if len(set(turns)) > 1:
+            put("hull_post", x, y, 0)
+    for (x, y), turns in ends.items():
+        around = [(x + a, y + b) in floor for a, b in ((-1, 0), (-1, -1), (0, -1), (0, 0))]  # from the bottom left, clockwise
+        if len(turns) == 1:
+            put("hull_end", x, y, turns[0])
+        elif sum(around) == 3:
+            put("hull_corner_inner", x, y, (around.index(False) - 2) % 4)
+        elif turns[0] != turns[1] or len(turns) > 2:
+            for i in (i for i in range(4) if around[i]):
+                put("hull_corner", x, y, i)
+
+
 def ship(drawings, images, parts):
     """Everything together on a small test ship, with all its parts, on a transparent background."""
     objects = {d.name: d for d in drawings}
@@ -401,6 +433,7 @@ def ship(drawings, images, parts):
     at = lambda v: v * TILE + 64
     for x, y in floor:
         image.alpha_composite(images["floor"], (at(x), at(y)))
+    draw_hull(image, images, floor, {tile: name for tile, name in used.items() if tile not in floor}, at)
     for name, tier, x, y in layout:
         d = objects[name]
         left, top, file = at(x) + MARGIN, at(y) + MARGIN, d.file(tier)

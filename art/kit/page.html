@@ -67,7 +67,7 @@ const objects = JSON.parse(document.getElementById("data").textContent), V = "?v
 const state = { view: objects[0].component, object: objects[0].name, tier: 1, count: 0 };
 const words = text => text.replace(/^v(\d+)$/, "V$1").replaceAll("_", " ");
 const tiersOf = o => Object.keys(o.tiers).map(Number);
-const nameOf = c => c === "shared" ? "Walls, doors, shots" : Object.values(objects.find(o => o.component === c).tiers)[0].name;
+const nameOf = c => c === "shared" ? "Hull, walls, doors, shots" : Object.values(objects.find(o => o.component === c).tiers)[0].name;
 const inView = () => objects.filter(o => o.component === state.view);
 
 function el(tag, options = {}, ...children) {
