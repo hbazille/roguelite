@@ -16,13 +16,13 @@ Rules without a mark are decided. **(proposal)** marks what was added to complet
 | Hurts crew | No | Yes | No **(proposal)** | Yes |
 | Disables components | Yes | No | No | No |
 | Uses | Energy | Energy | Rockets | Energy **(proposal)** |
-| Component size | 1x1 | 1x2 | 2x1 | 2x2 |
+| Tiles taken | 4 | 5 | 5 | 6 |
 
 Combat runs in **real time**, since weapons are timed in seconds. Pausing to give orders, as in FTL, is a **(proposal)**.
 
 ## 2. Shield
 
-The shield covers the whole ship and has **1, 2 or 3 levels**, equal to the tier of the generator **(proposal)**.
+The shield covers the whole ship and has **1 to 4 levels**, equal to the tier of the generator **(proposal)**.
 
 - An active level weakens lasers. Lasers do not wear it down.
 - Only ion shots turn levels off. They come back by themselves after 1 second.
@@ -33,12 +33,12 @@ The shield covers the whole ship and has **1, 2 or 3 levels**, equal to the tier
 
 Fast fire that opens a short window for the other weapons.
 
-| | T1 | T2 | T3 |
-|---|---|---|---|
-| Time between shots | 2 s | 2 s | 2 s |
-| Shield levels turned off | 1 | 2 | 3 |
-| Duration | 1 s | 1 s | 1 s |
-| Energy **(proposal)** | 1 | 2 | 3 |
+| | T1 | T2 | T3 | T4 **(proposal)** |
+|---|---|---|---|---|
+| Time between shots | 2 s | 2 s | 2 s | 2 s |
+| Shield levels turned off | 1 | 2 | 3 | 4 |
+| Duration | 1 s | 1 s | 1 s | 1 s |
+| Energy **(proposal)** | 1 | 2 | 3 | 4 |
 
 1. The player targets any tile. Each shot hits one tile.
 2. The shot turns off as many shield levels as its tier.
@@ -51,32 +51,33 @@ Fast fire that opens a short window for the other weapons.
 
 The main source of damage, best fired while the shield is down.
 
-| **(proposal)** | T1 | T2 | T3 |
-|---|---|---|---|
-| Power | 2 | 3 | 4 |
-| Tiles hit | 1 | 2 | 3 |
-| Time between shots | 5 s | 5 s | 5 s |
-| Energy | 1 | 2 | 3 |
+| **(proposal)** | T1 | T2 | T3 | T4 |
+|---|---|---|---|---|
+| Power | 2 | 3 | 4 | 5 |
+| Tiles hit | 1 | 2 | 3 | 4 |
+| Time between shots | 5 s | 5 s | 5 s | 5 s |
+| Energy | 1 | 2 | 3 | 4 |
 
 1. The player targets any tile. When a shot hits several tiles, they are in a straight line starting from the target **(proposal)**.
 2. **Damage = power - active shield levels**, with a minimum of 0.
 3. This damage applies to each tile hit: to its integrity and to the crew standing on it.
 
-| Damage per tile | No shield | 1 level | 2 levels | 3 levels |
-|---|---|---|---|---|
-| T1 | 2 | 1 | 0 | 0 |
-| T2 | 3 | 2 | 1 | 0 |
-| T3 | 4 | 3 | 2 | 1 |
+| Damage per tile | No shield | 1 level | 2 levels | 3 levels | 4 levels |
+|---|---|---|---|---|---|
+| T1 | 2 | 1 | 0 | 0 | 0 |
+| T2 | 3 | 2 | 1 | 0 | 0 |
+| T3 | 4 | 3 | 2 | 1 | 0 |
+| T4 | 5 | 4 | 3 | 2 | 1 |
 
 ## 5. Rocket
 
 Reliable damage against the outline of the ship, limited by its ammunition.
 
-| **(proposal)** | T1 | T2 | T3 |
-|---|---|---|---|
-| Damage | 2 | 3 | 4 |
-| Time between shots | 8 s | 8 s | 8 s |
-| Rockets used per shot | 1 | 1 | 1 |
+| **(proposal)** | T1 | T2 | T3 | T4 |
+|---|---|---|---|---|
+| Damage | 2 | 3 | 4 | 5 |
+| Time between shots | 8 s | 8 s | 8 s | 8 s |
+| Rockets used per shot | 1 | 1 | 1 | 1 |
 
 1. The player targets an **outer tile**: a tile with at least one side facing space.
 2. The rocket ignores the shield.
@@ -88,12 +89,12 @@ Reliable damage against the outline of the ship, limited by its ammunition.
 
 Autonomous lasers that need no orders.
 
-| | T1 | T2 | T3 |
-|---|---|---|---|
-| Drones | 1 | 2 | 3 |
-| Laser power **(proposal)** | 2 | 2 | 2 |
-| Time between shots, per drone **(proposal)** | 4 s | 4 s | 4 s |
-| Energy **(proposal)** | 1 | 2 | 3 |
+| | T1 | T2 | T3 | T4 **(proposal)** |
+|---|---|---|---|---|
+| Drones | 1 | 2 | 3 | 4 |
+| Laser power **(proposal)** | 2 | 2 | 2 | 2 |
+| Time between shots, per drone **(proposal)** | 4 s | 4 s | 4 s | 4 s |
+| Energy **(proposal)** | 1 | 2 | 3 | 4 |
 
 1. Drones fly around the enemy ship and fire at random tiles.
 2. Their shots follow the laser rules, including the loss of 1 power per active shield level.
@@ -137,3 +138,4 @@ Autonomous lasers that need no orders.
 3. Do weapons need a crew member to fire, or only to fire faster?
 4. Can shots miss? This decides whether engines give evasion.
 5. Can a rocket cause an air breach or a fire?
+6. Should a legendary weapon also have a unique rule, and not only higher numbers?

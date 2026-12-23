@@ -11,7 +11,7 @@ Last Hope (working title): a 2D steampunk cartoon space roguelite where you buil
 | `docs/weapons.md` | Combat rules |
 | `art/README.md` | How images are made and changed |
 | `art/objects/` | One file per object: its prompt, then its drawing |
-| `art/kit/` | Shared parts, colors, tiers |
+| `art/kit/` | Shared parts, colors, metals of each tier |
 | `art/game/` | Images for the game (generated) |
 
 Read the relevant document before working on its subject.
@@ -31,7 +31,7 @@ Read the relevant document before working on its subject.
 - No matching puzzle between pieces. Only space and money limit construction.
 - Shop offers change at each jump. Nothing can be reserved.
 - Storage is generic: a slot holds any item. No storage dedicated to weapons.
-- Components take 1x1 to 2x2 tiles. Each one has a defined size.
+- Components have a fixed shape cut out of a square of 3x3 tiles at most (cross, T, L, U...). The free tiles of the square stay usable.
 - Damage is local: each tile has its own integrity, with no global hull.
 
 ## Art rules
@@ -40,8 +40,8 @@ Read the relevant document before working on its subject.
 - Images are drawn as code by Claude, with `art/kit/`. No image generator.
 - **To change or add an object, use the `redraw` skill.** The prompt at the top of the object's file is the reference: update it first, then the drawing.
 - Draw real machines made of recognizable parts, never abstract symbols. Transparent background, no solid colored plate behind the object.
-- Color gives the family; metal gives the tier: rusty iron (T1), steel (T2), gold (T3).
-- One drawing per object, in grey metal. `art/kit/tiers.py` makes the three tiers.
+- Color gives the family; metal gives the tier: rusty iron (T1), steel (T2), gold (T3), night-blue metal with a captured star (T4, legendary).
+- Each object file draws its own four tiers, with different parts and not only another metal. No central processing of tiers.
 - Always look at the result before saying it is done.
 - Do not edit `art/game/`, `art/catalogue.html` or `art/ship.png` by hand.
 

@@ -1,31 +1,70 @@
-"""A repair workshop. A sturdy wooden workbench seen from above, with planks and steel corners. Two
-jointed steel robot arms fixed at the back corners hold a large copper gear in the middle. On the
-bench: a wrench, a screwdriver, loose bolts, and a red toolbox. A small violet work lamp.
-Wooden bench, no colored background."""
+"""A repair workshop in the shape of a horseshoe. A sturdy wooden workbench seen from above, with planks
+and copper corners. Jointed steel robot arms hold a large copper gear in the middle of the bench.
+On the left leg: a wrench, a screwdriver and loose bolts. On the right leg: a red toolbox and a
+steel vise. A small violet work lamp.
+T1: One robot arm, worn planks, a chipped gear.
+T2: Two robot arms, a full set of tools.
+T3: Two golden arms with a blowtorch flame, a second gear, a gauge.
+T4: Four thin arms build a small star over a bench of black wood."""
 from kit.shapes import *
 
-TILES = (2, 1)
+SHAPE = ["XXX", "X.X"]
 
 
-def arm():
-    joints = "M0 0L22 22L46 8"
-    s = path(joints, w=13) + path(joints, w=9.6, stroke=M2) + path(joints, w=2.6, stroke=M4)
-    s += path("M46 8L58 0M46 8L59 13", w=8) + path("M46 8L58 0M46 8L59 13", w=4.6, stroke=K2)
-    return s + dome(0, 0, 11, TRIM) + circle(22, 22, 7.5, K2, IN) + circle(22, 22, 2.5, M0, 0) + circle(46, 8, 5.5, K2, IN)
+def arm(k, reach=78, bend=34, thick=15):
+    joints = f"M0 0L{reach*.45} {bend}L{reach} 8"
+    s = path(joints, w=thick) + path(joints, w=thick * .7, stroke=k.M2) + path(joints, w=thick * .2, stroke=k.M4)
+    claw = f"M{reach} 8L{reach+15} -3M{reach} 8L{reach+16} 17"
+    s += path(claw, w=9) + path(claw, w=5.2, stroke=k.K2)
+    return s + k.dome(0, 0, thick * .95, k.trim) + circle(reach * .45, bend, thick * .6, k.K2, IN) + circle(reach * .45, bend, 3, k.M0, 0) + circle(reach, 8, thick * .45, k.K2, IN)
 
 
-def draw():
-    s = rect(4, 6, 216, 84, 5, WOOD[1], OUT) + path("M8 10.500H216", w=2, stroke=WOOD[2])
-    for y in (27, 48, 69):
-        s += path(f"M5 {y}H219", w=1.7, stroke=WOOD[0])
-    s += path("M60 7V26M150 28V47M84 49V68M176 70V89M40 70V89", w=1.7, stroke=WOOD[0])
-    for x, y, a in ((2.5, 4.5, 0), (221.5, 4.5, 90), (221.5, 91.5, 180), (2.5, 91.5, 270)):
-        s += group(path("M2 2H24L2 24Z", K2, IN) + bolt(8.5, 8.5, 2.6), x, y, a)
-    s += gear(112, 44, 30, 10, hole=.24)
-    s += group(arm(), 34, 26) + f'<g transform="translate(190 26) scale(-1 1)">{arm()}</g>'
-    # Tools.
-    s += group(path("M-22 0H18", w=9) + path("M-22 0H18", w=5.6, stroke=M3) + path("M30 -8A9 9 0 1 0 30 8L23 4V-4Z", M3, IN) + circle(-23, 0, 6, M3, IN) + circle(-23, 0, 2.3, INK, 0), 58, 76, -6)
-    s += group(path("M0 0H24", w=5) + path("M0 0H24", w=2.4, stroke=M4) + rect(-16, -5, 18, 10, 4, "#D8343A", IN), 118, 82, -4)
-    s += bolts([(98, 82), (152, 78)], 3)
-    s += rect(164, 58, 42, 27, 4, "#D8343A", OUT * .85) + rect(168, 62, 34, 9, 2, M0, IN) + rect(178, 74, 14, 6, 3, K2, IN)
-    return s + path("M112 8V18", w=6) + path("M112 8V18", w=3, stroke=M2) + bottled_star(112, 13, 5.5, "nerve", 2.5)
+def draw(tier):
+    k = Kit(tier)
+    w0, w1, w2 = k.wood
+    s = union([(4, 4, 344, 88), (4, 4, 88, 216), (260, 4, 88, 216)], w1, 6)
+    s += path("M10 9.500H342", w=2.4, stroke=w2)
+    for y in (26, 48, 70):
+        s += path(f"M6 {y}H346", w=1.7, stroke=w0)
+    s += path("M6 92H90M262 92H346", w=1.7, stroke=w0)
+    for x in (26, 48, 70, 282, 304, 326):
+        s += path(f"M{x} 94V218", w=1.7, stroke=w0)
+    s += path("M130 6V25M214 28V47M110 72V90M236 72V90", w=1.7, stroke=w0)
+    for x, y, a in ((2.5, 2.5, 0), (349.5, 2.5, 90), (349.5, 221.5, 180), (2.5, 221.5, 270)):
+        s += group(path("M2 2H27L2 27Z", k.K2, IN) + k.bolt(9.5, 9.5, 3), x, y, a)
+    # The work in progress, and the arms.
+    if tier == 4:
+        s += circle(176, 48, 42, FAMILY["nerve"][1], 0, extra='opacity=".45"')
+        for x in (82, 270):
+            for y, b in ((24, 0), (74, -4)):
+                part = group(arm(k, 50, b, 11), x, y) if x < 176 else mirror(group(arm(k, 50, b, 11), 0, y), x)
+                s += part
+        s += burst(176, 48, 33, 22, 8, FAMILY["nerve"][2], OUT * .8) + big_star(176, 48, 30)
+    else:
+        if tier == 3:
+            s += k.gear(214, 68, 20, 9, .3)
+        s += k.gear(176, 46, 38, 12, .24)
+        if tier == 1:
+            s += path("M192 8L206 24L212 10Z", w1, 0, "none") + path("M188 14L198 20L206 26", w=2)
+        s += group(arm(k), 62, 34)
+        if tier > 1:
+            s += mirror(group(arm(k), 0, 34), 290)
+        if tier == 3:
+            s += path("M201 34L168 42L201 50Q206 42 201 34Z", "#35C9EE", IN) + path("M200 38L182 42L200 46Z", "#FFFFFF", 0, "none") + burst(166, 42, 10, 5, 7, YELLOW)
+    # Tools on the left leg.
+    s += group(path("M-30 0H26", w=12) + path("M-30 0H26", w=8, stroke=k.M3) + path("M42 -11A13 13 0 1 0 42 11L32 6V-6Z", k.M3, IN) + circle(-32, 0, 9, k.M3, IN) + circle(-32, 0, 3.6, INK, 0), 32, 156, -84)
+    if tier > 1:
+        s += group(path("M0 0H40", w=7) + path("M0 0H40", w=4, stroke=k.M4) + rect(-26, -7, 28, 14, 5, RED, IN), 66, 136, 84)
+        s += k.bolts([(56, 206), (72, 200)], 4)
+    s += k.bolts([(60, 118)], 4)
+    # Toolbox and vise on the right leg.
+    dark, red, light = k.paint("weapon")
+    s += rect(272, 108, 64, 48, 6, red, OUT) + rect(278, 114, 52, 18, 3, k.M0, IN) + rect(292, 138, 24, 9, 4, k.K2, IN) + path("M284 123H304M310 119V128M318 119V128", w=3.4, stroke=k.M3)
+    s += rect(278, 176, 52, 13, 3, k.M1, OUT) + rect(284, 194, 40, 13, 3, k.M2, OUT) + path("M304 190V216M294 215H314", w=6) + path("M304 200V216M294 215H314", w=3, stroke=k.K2)
+    if tier == 3:
+        s += k.gauge(330, 72, 11, 40)
+    if tier == 1:
+        s += k.patch(270, 60, 34, 22, 8)
+    if tier == 4:
+        s += k.constellation([(56, 112), (78, 104), (74, 80), (48, 66), (22, 78)], 5) + k.constellation([(270, 98), (290, 88), (312, 94), (334, 78)], 5)
+    return s + k.bottled_star(24 if tier < 4 else 304, 48, 9, "nerve", 3)

@@ -35,16 +35,16 @@ A 2D steampunk cartoon space roguelite in which you build your ship tile by tile
 
 ## 6. Structure of a run
 - 5 sectors of increasing difficulty, with bosses.
-- Each sector brings higher-tier components (T1 to T3).
+- Each sector brings higher-tier components (T1 to T3). T4 is legendary.
 - At each jump, new tiles and components are offered for sale. What is not bought is lost: nothing can be reserved.
 - A main quest and side quests, which grant temporary and permanent advantages (better starting components, modified offer probabilities).
 - Idea: a "capsule of hope" sends the permanent upgrades to another galaxy after death.
 
 ## 7. Ship and crew
 - The player buys identical white tiles to enlarge the ship. They serve as corridors and living space.
-- Weapons and technical components, from 1x1 to 2x2 tiles, are bought and placed on them.
+- Weapons and technical components, in shapes of up to 3x3 tiles (cross, T, L...), are bought and placed on them.
 - Only space and money limit construction. Any component fits next to any other.
-- Walls, doors and reinforcements (T1 to T3) protect and separate areas.
+- Walls, doors and reinforcements (T1 to T4) protect and separate areas.
 - Tiles can be damaged, with possible states (breached, on fire, disconnected, contaminated) and random defects.
 - The environment affects the ship.
 - Crew chosen by the player, with different advantages.
@@ -53,11 +53,11 @@ A 2D steampunk cartoon space roguelite in which you build your ship tile by tile
 Details: [tiles.md](tiles.md) for the ship, [weapons.md](weapons.md) for combat.
 
 ## 8. Art direction
-2D top-down view, for readability. **Steampunk and cartoon**: chunky machines running on bottled starlight, thick ink outlines, flat colors. The paint color gives the family of a component, the metal gives its tier. Full rules in [tiles.md](tiles.md), section 5.
+2D top-down view, for readability. **Steampunk and cartoon**: chunky machines running on bottled starlight, thick ink outlines, flat colors. The paint color gives the family of a component, the metal and the parts give its tier. Full rules in [tiles.md](tiles.md), section 5.
 
 ## 9. Constraints
 - Small team, limited budget, AI-assisted development.
-- Local image generation (RTX 5070 Ti, 32 GB of RAM).
+- Images are drawn as code, with no image generator.
 - **Don't be too ambitious.**
 - Extensible code: being able to add a property (e.g. sleep) without rewriting everything.
 

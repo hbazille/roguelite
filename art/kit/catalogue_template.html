@@ -6,26 +6,32 @@
 <style>
   body { margin: 0; padding: 24px; background: #FFFFFF; color: #2A1A1F; font: 15px/1.45 system-ui, sans-serif; }
   h2 { margin: 36px 0 12px; }
-  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 16px; }
   h2 { grid-column: 1 / -1; }
   section { padding: 16px; border: 1px solid #DDD5C6; border-radius: 10px; }
   h3 { display: inline; margin: 0 8px 0 0; font-size: 16px; }
   main { align-items: start; }
   .art { display: flex; gap: 14px; margin-bottom: 14px; }
-  .art img { max-width: calc((100% - 28px) / 3); object-fit: contain; }
+  figure { margin: 0; flex: 1; display: flex; flex-direction: column; justify-content: end; text-align: center; font-size: 13px; }
+  .art img { max-width: 100%; margin: 0 auto 4px; }
+  .name { display: flex; align-items: center; gap: 8px; }
+  .grid { display: grid; gap: 2px; }
+  .grid i { width: 10px; height: 10px; }
+  .grid i.on { background: #2A1A1F; }
+  ul { padding-left: 18px; }
   button { font: inherit; padding: 6px 14px; border: 0; border-radius: 6px; background: #2A1A1F; color: #FFFFFF; cursor: pointer; }
 </style>
 </head>
 <body>
 <h1>Last Hope: every object and its prompt</h1>
-<p>From left to right: T1, T2, T3. To change an object, copy its prompt, paste it into Claude Code and write what you want.</p>
+<p>T4 is legendary. The small squares show the tiles an object takes. To change an object, copy its prompt, paste it into Claude Code and write what you want.</p>
 <main>{{BODY}}</main>
 <script>
 for (const img of document.images) img.src += "?v={{VERSION}}";
 for (const button of document.querySelectorAll("button")) {
   button.onclick = () => {
     const area = document.createElement("textarea");
-    area.value = `/redraw ${button.dataset.name}\nCurrent drawing: ${button.parentElement.querySelector("p").textContent}\nWhat to change: `;
+    area.value = `/redraw ${button.dataset.name}\nCurrent drawing: ${button.parentElement.querySelector(".prompt").innerText}\nWhat to change: `;
     document.body.append(area);
     area.select();
     document.execCommand("copy");
