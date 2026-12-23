@@ -1,8 +1,8 @@
 import { Container, Graphics } from "pixi.js";
 import type { GameObject, MachineState, Part } from "../../sim/objects";
 import { closeCanvas, openCanvas } from "../../view/canvas";
-import { TILE } from "../../view/objects";
-import { backdrop, OnTiles } from "./onTiles";
+import { OnTiles, TILE } from "../../view/objects";
+import { backdrop } from "./backdrop";
 
 /** The selected object, as large as possible. */
 export async function openPreview(host: HTMLElement, stateOf: (object: GameObject) => MachineState) {

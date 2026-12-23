@@ -4,7 +4,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; font: 16px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--paper); background: var(--night); }
+body { margin: 0; font: 500 16px/1.45 "Chakra Petch", "Segoe UI", system-ui, sans-serif; color: var(--paper); background: var(--night); }
 button { font: inherit; color: inherit; cursor: pointer; }
 a { color: inherit; }
 h1, h2, p { margin: 0; }

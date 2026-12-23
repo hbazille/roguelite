@@ -1,0 +1,103 @@
+/* Dark glass in copper plates with cut corners, as the casings of the machines. Starlight for what is active. */
+.shipyard {
+  --glass: #7FE9FF; --plate: #17132B; --well: #0F0C1D; --alert: #FF5A4F; --good: #6FE39A;
+  --t1: #C96C3C; --t2: #BEC8D9; --t3: #F5B92E; --t4: #453A66;
+  position: fixed; inset: 0; overflow: hidden; user-select: none; font-size: 15px;
+}
+.shipyard .stage { position: absolute; inset: 0; }
+.shipyard h1, .shipyard h2 { line-height: 1.1; }
+.shipyard [hidden] { display: none !important; }
+
+.shipyard .plate { --cut: 14px; position: relative; isolation: isolate; padding: 14px; background: linear-gradient(160deg, #F2A06F, var(--copper) 30%, #8A4526); clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut)); }
+.shipyard .plate::before { content: ""; position: absolute; z-index: -1; inset: 3px; background: linear-gradient(180deg, #221C3E, var(--plate) 90px); clip-path: inherit; }
+
+.shipyard button { transition: background .12s, color .12s; }
+.shipyard button:focus-visible, .shipyard a:focus-visible, .shipyard summary:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--paper); }
+.shipyard kbd { padding: 0 5px; border-radius: 4px; background: #FFFFFF1C; color: inherit; font: 600 12px/18px "Chakra Petch", sans-serif; }
+.shipyard .icon { width: 24px; height: 24px; flex: none; }
+
+/* Tiers: the metal says it all */
+.shipyard .tiers { display: flex; gap: 5px; }
+.shipyard .tier { min-width: 36px; padding: 3px 8px; border: 2px solid var(--ink); border-radius: 6px; color: var(--ink); font-weight: 700; font-size: 14px; line-height: 20px; text-align: center; }
+.shipyard .t1 { background: var(--t1); } .shipyard .t2 { background: var(--t2); } .shipyard .t3 { background: var(--t3); } .shipyard .t4 { background: var(--t4); color: #E4D9FF; }
+.shipyard button.tier { opacity: .55; }
+.shipyard button.tier:hover { opacity: .85; }
+.shipyard button.tier[aria-pressed="true"] { opacity: 1; border-color: var(--paper); }
+
+/* Top */
+.top { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: stretch; gap: 14px; pointer-events: none; }
+.top > * { pointer-events: auto; }
+.top .brand { width: 316px; display: flex; align-items: center; justify-content: space-between; padding: 8px 18px; }
+.top .brand a { color: var(--soft); text-decoration: none; font-size: 14px; }
+.top .brand a:hover { color: var(--paper); }
+.top h1 { font-size: 24px; }
+.top .state { display: flex; align-items: center; gap: 20px; padding: 8px 22px; color: var(--soft); }
+.top .state strong { color: var(--paper); font-size: 17px; font-variant-numeric: tabular-nums; }
+.top .status { display: flex; align-items: center; gap: 9px; color: var(--paper); font-weight: 600; }
+.top .status::before { content: ""; width: 11px; height: 11px; border: 2px solid var(--ink); border-radius: 50%; background: var(--soft); }
+.top .good::before { background: var(--good); box-shadow: 0 0 9px var(--good); }
+.top .bad::before { background: var(--alert); box-shadow: 0 0 9px var(--alert); }
+.top .view { display: flex; gap: 4px; padding: 7px 14px; }
+.top .plate:has(details[open]) { clip-path: none; background: none; }
+.top .plate:has(details[open])::before { inset: 0; border: 3px solid var(--copper); border-radius: 10px; clip-path: none; }
+.shipyard .round, .menu-box summary { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; list-style: none; }
+.shipyard .round:hover:not(:disabled), .menu-box summary:hover { background: #FFFFFF1A; }
+.shipyard .round:disabled { opacity: .3; cursor: default; }
+.shipyard .round[aria-pressed="true"] { background: var(--t3); color: var(--ink); }
+.menu-box { position: relative; }
+.menu-box > .plate { position: absolute; top: 58px; right: -14px; display: grid; width: 200px; padding: 10px; }
+.menu-box .plate button { padding: 9px 12px; border: 0; border-radius: 6px; background: none; text-align: left; }
+.menu-box .plate button:hover { background: #FFFFFF1A; }
+
+/* Left: parts */
+.parts-panel { display: flex; flex-direction: column; gap: 12px; }
+.shipyard .parts-panel { position: absolute; top: 84px; left: 14px; bottom: 14px; width: 316px; }
+.parts-panel header { display: flex; align-items: center; justify-content: space-between; }
+.parts-panel h2 { font-size: 19px; }
+.kinds { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; min-height: 151px; align-content: start; }
+.kind { display: grid; place-items: center; height: 47px; padding: 0; overflow: hidden; border: 0; border-bottom: 3px solid var(--family); border-radius: 6px 6px 2px 2px; background: var(--well); }
+.kind canvas { max-width: 38px; height: auto !important; max-height: 38px; object-fit: contain; }
+.kind:hover { background: #2C2650; }
+.kind[aria-pressed="true"] { background: var(--family); }
+.parts-panel .title { display: flex; align-items: baseline; gap: 10px; padding-left: 10px; border-left: 4px solid var(--family); }
+.parts-panel .title strong { font-size: 18px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 104px; gap: 7px; flex: 1; min-height: 0; margin-right: -6px; padding-right: 6px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--copper) transparent; }
+.card { position: relative; display: grid; place-items: center; padding: 6px 0 20px; border: 2px solid transparent; border-radius: 9px; background: var(--well); cursor: grab; touch-action: none; }
+.card canvas { pointer-events: none; }
+.card span { position: absolute; bottom: 2px; color: var(--soft); font-size: 12px; font-weight: 600; }
+.card:hover { border-color: var(--line); background: #211B3D; }
+.card[aria-pressed="true"] { border-color: var(--glass); background: #1D3550; }
+
+/* Right: what is selected */
+.shipyard .inspector { position: absolute; top: 84px; right: 14px; width: 256px; display: grid; gap: 10px; }
+.inspector .portrait { display: grid; place-items: center; min-height: 150px; padding: 12px 0; border-radius: 9px; background: var(--well); }
+.inspector h2 { font-size: 22px; }
+.inspector .line { display: flex; align-items: center; gap: 10px; }
+.inspector dl { display: grid; grid-template-columns: auto auto; gap: 3px 12px; margin: 0; }
+.inspector dt { color: var(--soft); }
+.inspector dd { margin: 0; text-align: right; font-weight: 600; }
+.inspector .acts { display: grid; gap: 5px; margin-top: 4px; }
+.act { display: flex; align-items: center; gap: 11px; padding: 7px 11px; border: 0; border-radius: 7px; background: #FFFFFF12; text-align: left; font-weight: 600; }
+.act span { flex: 1; }
+.act:hover:not(:disabled) { background: #FFFFFF26; }
+.act:disabled { color: var(--soft); background: none; cursor: default; }
+.act.danger:hover { background: var(--alert); color: var(--ink); }
+
+/* Bottom: tools */
+.dock { position: absolute; bottom: 14px; left: 344px; right: 284px; display: grid; justify-items: center; gap: 9px; pointer-events: none; }
+.dock .plate { pointer-events: auto; }
+.dock .extra { padding: 9px 16px; --cut: 9px; }
+.dock .tools { display: flex; gap: 5px; padding: 9px 16px; }
+.tool { position: relative; display: grid; justify-items: center; gap: 1px; width: 74px; padding: 7px 0 5px; border: 0; border-radius: 8px; background: none; font-size: 13px; font-weight: 600; }
+.tool kbd { position: absolute; top: 4px; right: 5px; padding: 0 4px; font-size: 10px; line-height: 14px; opacity: .7; }
+.tool .icon { width: 28px; height: 28px; }
+.tool:hover { background: #FFFFFF1A; }
+.tool[aria-pressed="true"] { background: var(--glass); color: var(--ink); }
+.tool.erase[aria-pressed="true"] { background: var(--alert); }
+.dock .hint { display: flex; gap: 16px; padding: 3px 14px; border-radius: 20px; background: #0F0C1DCC; font-size: 14px; }
+.dock .hint span { display: flex; align-items: center; gap: 6px; }
+
+.shipyard .tip { position: absolute; top: 0; left: 0; padding: 5px 11px; border: 2px solid var(--ink); border-radius: 7px; background: var(--alert); color: var(--ink); font-weight: 700; white-space: nowrap; pointer-events: none; }
+
+@media (max-height: 760px) { .cards { grid-auto-rows: 92px; } .kinds { min-height: 0; } }
+@media (prefers-reduced-motion: reduce) { .shipyard button { transition: none; } }

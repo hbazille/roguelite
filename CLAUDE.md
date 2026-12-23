@@ -19,7 +19,7 @@ Last Hope (working title): a 2D steampunk cartoon space roguelite where you buil
 | `art/objects/<component>/properties.json` | Name and `trigger` of a component, copied into the catalog. Never rules |
 | `art/output/` | Images just made by `build.py`, not in git |
 | `game/public/objects/` | Images of the game, sent there by `publish.py`: `catalog.json` describes every object, `prompts.json` is for the Assets module |
-| `game/src/data/` | Rules and content in JSON: `components.json` (effect; later prices, energy...), `testShip.json` |
+| `game/src/data/` | Rules and content in JSON: `components.json` (effect; later prices, energy...), `building.json` (largest ship), `starterShip.json`, `testShip.json` |
 
 Read the relevant document before working on its subject.
 
@@ -38,7 +38,8 @@ Read the relevant document before working on its subject.
 - `game/src/sim/` holds the rules and calculations. It only imports from `sim/` and `data/`, never PixiJS nor HTML (a test checks it): the simulation decides, the view shows.
 - Screens and menus are HTML/CSS; ships, shots and effects are drawn by PixiJS.
 - Two modules, each in `sim/` and `view/`: `objects` (how a machine is put together from its images) and `ship` (how a ship is built). `ship` knows `objects`, never the opposite, and a module is only imported by its `index.ts` (tests check both). A new subject is a new folder. See `game/README.md`.
-- Draw any object with `ObjectView`, and a whole ship with `openShip()`. A building rule is an entry of `RULES` in `sim/ship/rules.ts`.
+- Draw any object with `ObjectView`, and a whole ship with `openShip()`. A building rule is an entry of `RULES` in `sim/ship/rules.ts`; a ship is changed only with the functions of `sim/ship/build.ts`.
+- The ship editor is `openShipyard()` in `screens/shipyard/`, the same for the game and for development. `Editor` decides, `board.ts` and `panels.ts` show.
 - A number to balance (price, energy, range...) goes in `game/src/data/components.json`, never in `art/`.
 - A development tool is a module: a folder in `game/src/dev/` and one entry in `modules.ts`.
 - Rules of combat and building need tests. After a change: `npm run check`, then `npm run e2e` in `game/`, and look at the screenshots in `game/e2e/output/`.

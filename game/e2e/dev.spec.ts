@@ -11,7 +11,7 @@ test("from the title to an animated object", async ({ page }) => {
   await page.waitForTimeout(400);
   await page.screenshot({ path: "e2e/output/home.png" });
   await page.getByRole("link", { name: "Development" }).click();
-  await expect(page.getByRole("button", { name: "Ship editor" })).toBeDisabled();
+  await expect(page.getByRole("link", { name: "Ship editor" })).toBeVisible();
   await page.screenshot({ path: "e2e/output/dev.png" });
   await page.getByRole("link", { name: "Assets" }).click();
 

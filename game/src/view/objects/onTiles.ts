@@ -1,6 +1,8 @@
 import { Container, Graphics, Sprite } from "pixi.js";
 import type { GameObject } from "../../sim/objects";
-import { ObjectView, texture, TILE } from "../../view/objects";
+import { texture } from "./images";
+import { ObjectView } from "./objectView";
+import { TILE } from "./tiles";
 
 /** An object on the tiles it takes: floor in the ship, night in space. */
 export class OnTiles extends Container {
@@ -27,6 +29,3 @@ export class OnTiles extends Container {
     this.position.set(x - this.area.width / 2 * this.scale.x, y - this.area.height / 2 * this.scale.y);
   }
 }
-
-/** Behind an object: shared ones can be as dark as the night. */
-export const backdrop = (object: GameObject) => object.tiles ? "#322D49" : "#8D8798";

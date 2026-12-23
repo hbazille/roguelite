@@ -4,8 +4,20 @@ import type { GameObject } from "../objects";
 export interface Ship {
   tiles: { position: Position; states?: string[] }[];
   components: PlacedComponent[];
-  /** Walls and doors, on a side of a tile. */
-  upgrades: { type: "wall" | "door"; tier: number; position: Position; side: Side; open?: boolean }[];
+  upgrades: Upgrade[];
+}
+
+/** A wall or a door, on a side of a tile. */
+export interface Upgrade extends Edge {
+  type: "wall" | "door";
+  tier: number;
+  open?: boolean;
+}
+
+/** A side of a tile. The same side has two names: north of a tile is south of the one above. */
+export interface Edge {
+  position: Position;
+  side: Side;
 }
 
 /** In tiles. */
@@ -38,3 +50,22 @@ export function cellsOf(object: GameObject, { position: [left, top], rotation }:
     return { x: left + a, y: top + b, type };
   });
 }
+
+/** Width and height of a component once turned, in tiles. */
+export function sizeOf(object: GameObject, rotation: Rotation): [width: number, height: number] {
+  const [w, h] = object.size ?? [1, 1];
+  return rotation % 180 ? [h, w] : [w, h];
+}
+
+/** The two tiles of an edge. The first one is above, or on the left. */
+export function tilesOf({ position: [x, y], side }: Edge): [Position, Position] {
+  switch (side) {
+    case "north": return [[x, y - 1], [x, y]];
+    case "south": return [[x, y], [x, y + 1]];
+    case "west": return [[x - 1, y], [x, y]];
+    case "east": return [[x, y], [x + 1, y]];
+  }
+}
+
+/** Name of an edge, the same for its two sides. */
+export const edgeKey = (edge: Edge) => tilesOf(edge).map((t) => key(...t)).join("|");

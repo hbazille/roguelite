@@ -2,6 +2,7 @@
  * How a ship is built from tiles and objects: where components stand, what is allowed, where the hull goes.
  * Knows nothing about images nor animations. Drawn by view/ship.
  */
+export * from "./build";
 export * from "./effect";
 export * from "./hull";
 export * from "./rules";

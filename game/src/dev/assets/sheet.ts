@@ -2,8 +2,8 @@ import { Container, Graphics, Text } from "pixi.js";
 import type { GameObject, MachineState } from "../../sim/objects";
 import { Camera } from "../../view/camera";
 import { closeCanvas, openCanvas } from "../../view/canvas";
-import { TILE } from "../../view/objects";
-import { backdrop, OnTiles } from "./onTiles";
+import { OnTiles, TILE } from "../../view/objects";
+import { backdrop } from "./backdrop";
 
 // One cell: 4x3 tiles, the largest shape, some room around it, and a header. Shared objects are about one tile.
 const LARGE = { width: 4.5 * TILE, height: 3.9 * TILE, header: 56, gap: 24, label: 200, text: 40 };
@@ -28,10 +28,10 @@ export async function openSheet(host: HTMLElement, stateOf: (object: GameObject)
   app.stage.addChild(world);
 
   let cells: Cell[] = [], size = LARGE, seconds = 0;
-  const camera = new Camera(world, app.canvas, ({ x, y }) => {
+  const camera = new Camera(world, app.canvas, { wheel: "scroll", click: ({ x, y }) => {
     const cell = cells.find((c) => x >= c.x && x < c.x + size.width && y >= c.y && y < c.y + size.height);
     if (cell) choose(cell.object);
-  }, "scroll");
+  } });
 
   app.ticker.add(({ deltaMS }) => {
     seconds += deltaMS / 1000;

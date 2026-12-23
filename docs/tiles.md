@@ -19,7 +19,7 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 
 ## 2. Building rules
 
-1. A new tile shares at least one side with the ship.
+1. A new tile shares at least one side with the ship. The ship, tips and nozzles included, stays inside a yard of 26 x 18 tiles **(proposal)**.
 2. A component needs every tile of its shape to be free. Two families stick out in empty space, where there is no floor. **Weapons** stand in the ship and only their tip, one tile, is in space. **Engines** also stand in the ship and only their nozzles, at the back, are in space: one nozzle per tile, and one more nozzle at each tier. Nothing can be built in the tiles in space, nor right behind a nozzle or in front of a gun **(proposal)**. A reinforcement is always a straight line along the edge, one tile deep, with empty space in front of each of its tiles. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
 3. A component that is bought is placed on the ship, or kept in free storage slots (section 4). With neither, the player must enlarge the ship or give up the offer.
 4. Crew can walk on every tile, including those with a component **(proposal)**.

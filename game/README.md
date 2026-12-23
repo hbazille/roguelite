@@ -26,7 +26,7 @@ npm run dev
 | Path | Content |
 |---|---|
 | `src/sim/` | Rules and calculations, with no display, one folder per subject. Only imports from `data/` |
-| `src/data/` | Rules and content, in JSON: `components.json` (rules of each component), `testShip.json` (ship behind the title, in the format of the save file) |
+| `src/data/` | Rules and content, in JSON: `components.json` (rules of each component), `building.json` (largest ship), `starterShip.json` and `testShip.json` (ships in the format of the save file; the second is behind the title) |
 | `src/view/` | Drawing with PixiJS, with the same folders as `sim/`; canvas and camera |
 | `src/screens/` | Screens of the game, in HTML/CSS |
 | `src/dev/` | Development modules, one folder each |
@@ -42,7 +42,7 @@ To come, with the first need: `src/audio/` for sounds, started by the same trigg
 | | Objects | Ship |
 |---|---|---|
 | Question | How is a machine put together from its images? | How is a ship built from tiles and machines? |
-| Rules | `sim/objects/`: `catalog` (what an object is made of), `machine` (which parts are visible), `motion` (how they move) | `sim/ship/`: `ship` (the save file, tiles taken by a component), `rules` (what is allowed), `hull` (the plain hull), `effect` (effect tiles) |
+| Rules | `sim/objects/`: `catalog` (what an object is made of), `machine` (which parts are visible), `motion` (how they move) | `sim/ship/`: `ship` (the save file, tiles taken by a component), `rules` (what is allowed), `build` (add and remove, each gives a new ship), `hull` (the plain hull), `effect` (effect tiles) |
 | Drawing | `view/objects/`: `images` (loading), `objectView`, `tiles` (sizes) | `view/ship/`: `shipView` |
 | To use it | `await loadImages(objects)`, `new ObjectView(object)`, then `update(state, seconds)` at each frame | `problems(ship, objects)`, `await openShip(ship, objects)`, then `update(stateOf, seconds)` |
 
@@ -57,6 +57,19 @@ To come, with the first need: `src/audio/` for sounds, started by the same trigg
 | A building rule | One entry of `RULES` in `sim/ship/rules.ts` |
 | A property of a component (price, energy...) | `data/components.json` |
 
+## The shipyard
+
+`screens/shipyard/` is the screen where the player builds the ship. It is made for the game: `openShipyard()` receives the ship, the `parts` that can be taken (all of them in the development module, the offers of the shop later) and `save`.
+
+| File | Role |
+|---|---|
+| `editor.ts` | Tools, component in hand, selection, undo. No display. `intent()` says what a click would do and why it is refused: the preview and the click both use it |
+| `board.ts` | The yard, the ship and the gestures, with PixiJS |
+| `panels.ts`, `shipyard.css` | Parts, tools, details, top bar |
+| `shipyard.ts` | Puts them together, keyboard |
+
+Keys: `V` `F` `W` `D` `X` tools, `1` to `4` tier, `R` turn, `M` move, `C` copy, `O` open a door, `Del` remove, `P` power, `Home` center, `Ctrl+Z` / `Ctrl+Y`, `Esc`. Right drag always moves the view.
+
 ## Add a screen or a development module
 
 A screen is a function that fills an element, and returns what to clean when it closes (`Screen` in `src/router.ts`).
@@ -66,4 +79,4 @@ For a development module, make a folder in `src/dev/` and add an entry in `src/d
 | Module | What it does |
 |---|---|
 | Assets | Every version and tier of a component, animated. Click or use the arrow keys to select; wheel to scroll, Ctrl + wheel to zoom, drag to move. On the right: large view, trigger, charges or stored items, separate parts (point at one to see its places), prompt to copy. Each object has its own address |
-| Ship editor | To do |
+| Ship editor | The shipyard, with every part for free. The ship is kept in the browser. Menu: starter ship, test ship, empty yard, export and import a file |

@@ -13,3 +13,12 @@ export function choice<T>(items: [T, string][], now: T, choose: (value: T) => vo
     return button;
   }));
 }
+
+/** Change the content of a panel, but not where the reader is: same scroll, same button in focus. */
+export function replace(panel: HTMLElement, nodes: Node[], scroller = panel) {
+  const buttons = () => [...panel.querySelectorAll<HTMLElement>("button")], focus = buttons().indexOf(document.activeElement as HTMLElement);
+  const { scrollTop } = scroller;
+  panel.replaceChildren(...nodes);
+  scroller.scrollTop = scrollTop;
+  if (focus >= 0) buttons()[focus]?.focus({ preventScroll: true });
+}

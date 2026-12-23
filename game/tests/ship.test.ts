@@ -1,23 +1,75 @@
 import { expect, test } from "vitest";
+import starterShip from "../src/data/starterShip.json";
 import testShip from "../src/data/testShip.json";
 import { objectOf } from "../src/sim/objects";
-import { cellsOf, effectOf, hullAround, type PlacedComponent, problems, type Rotation, type Ship, tilesAround } from "../src/sim/ship";
+import { addComponent, addTile, BOARD, cellsOf, effectOf, hullAround, missing, newProblems, type PlacedComponent, problems, removeTile, type Rotation, setUpgrade, type Ship, tilesAround } from "../src/sim/ship";
 import { objects } from "./objects";
 
 const ship = testShip as Ship;
 const names = (pieces: { id: string }[]) => pieces.map((p) => p.id).sort();
 
-test("the test ship follows the building rules", () => {
-  expect(problems(ship, objects)).toEqual([]);
+test("the ships of the game follow the building rules", () => {
+  for (const s of [ship, starterShip as Ship]) {
+    expect(problems(s, objects)).toEqual([]);
+    expect(missing(s, objects)).toEqual([]);
+  }
 });
 
-test("a badly placed component is refused", () => {
-  const check = (...components: PlacedComponent[]) => problems({ ...ship, components }, objects);
-  const battery: PlacedComponent = { id: "power_battery_v1_t1", rotation: 0, position: [5, 7] }, lost: PlacedComponent = { ...battery, position: [-5, -5] };
-  expect(check(battery)).toEqual([]);
-  expect(check(battery, battery)).toEqual([{ rule: "on another component", component: battery, tile: [5, 7] }]);
-  expect(check(lost)).toEqual([{ rule: "needs a tile", component: lost, tile: [-5, -5] }]);
-  expect(check({ id: "weapon_laser_v1_t1", rotation: 0, position: [5, 7] }).map((p) => p.rule)).toEqual(["needs empty space"]);
+/** A plain ship of 6x5 tiles, in the middle of the board. */
+const plain: Ship = { tiles: Array.from({ length: 30 }, (_, i) => ({ position: [10 + i % 6, 6 + Math.floor(i / 6)] })), components: [], upgrades: [] };
+const put = (id: string, x: number, y: number, rotation: Rotation = 0): PlacedComponent => ({ id, position: [x, y], rotation });
+/** Reasons why the last component cannot be placed. */
+const reasons = (...components: PlacedComponent[]) => {
+  const last = components.pop()!, before = components.reduce(addComponent, plain);
+  return [...new Set(newProblems(before, addComponent(before, last), objects).map((p) => p.rule))];
+};
+
+test("a component needs floor, room and space", () => {
+  const battery = put("power_battery_v1_t1", 12, 8), lost = put("power_battery_v1_t1", 2, 2);
+  expect(reasons(battery)).toEqual([]);
+  expect(reasons(battery, { ...battery })).toEqual(["On another machine"]);
+  expect(problems(addComponent(plain, lost), objects)).toEqual([{ rule: "Needs floor under it", component: lost, tile: [2, 2] }]);
+  expect(reasons(put("weapon_laser_v1_t1", 12, 8))).toEqual(["Needs empty space", "Blocks a gun or a nozzle"]);
+  expect(reasons(put("weapon_laser_v1_t1", 12, 5))).toEqual([]);
+});
+
+test("engines face the stern, weapons turn", () => {
+  expect(reasons(put("thruster_engine_v1_t1", 12, 9))).toEqual([]);
+  expect(reasons(put("thruster_engine_v1_t1", 9, 7, 90))).toEqual(["Engines always face the stern"]);
+  expect(reasons(put("weapon_laser_v2_t1", 14, 7, 90))).toEqual([]);
+});
+
+test("nothing right in front of a gun", () => {
+  const armed = addComponent(plain, put("weapon_laser_v2_t1", 14, 7, 90)); // its tip is at 16,7
+  const wing = [[15, 6], [16, 6], [17, 6]].reduce((s, [x, y]) => x === 15 ? s : addTile(s, [x!, y!]), armed);
+  expect(newProblems(wing, addTile(wing, [17, 7]), objects).map((p) => p.rule)).toEqual(["Blocks a gun or a nozzle"]);
+});
+
+test("a ship has one bridge", () => {
+  expect(reasons(put("nerve_bridge_v1_t1", 10, 7), put("nerve_bridge_v1_t1", 12, 7))).toEqual(["Only one bridge on a ship"]);
+  expect(missing(plain, objects)).toHaveLength(1);
+});
+
+test("tiles hold together, on the board", () => {
+  const rules = (after: Ship, before = plain) => newProblems(before, after, objects).map((p) => p.rule);
+  expect(rules(addTile(plain, [16, 6]))).toEqual([]);
+  expect(rules(addTile(plain, [18, 6]))).toEqual(["Not attached to the ship"]);
+  const line: Ship = { ...plain, tiles: [0, 1, 2].map((x) => ({ position: [x, 0] })) };
+  expect(rules(removeTile(line, [1, 0]), line)).toEqual(["Not attached to the ship"]);
+  expect(rules(addTile(line, [0, -1]), line)).toEqual(["Outside the yard"]);
+  expect(rules(addTile({ ...line, tiles: [{ position: [BOARD[0] - 1, 0] }] }, [BOARD[0], 0]), line)).toContain("Outside the yard");
+});
+
+test("walls and doors stand between two tiles, never inside a machine", () => {
+  const rules = (before: Ship, x: number, y: number, side: "north" | "south") => newProblems(before, setUpgrade(before, { type: "wall", tier: 1, position: [x, y], side }), objects).map((p) => p.rule);
+  expect(rules(plain, 12, 8, "north")).toEqual([]);
+  expect(rules(plain, 12, 6, "north")).toEqual(["Needs a tile on both sides"]);
+  expect(rules(addComponent(plain, put("nerve_bridge_v1_t1", 12, 7)), 12, 8, "north")).toEqual(["Inside a machine"]);
+  // The south of a tile is the north of the next one: the door takes the place of the wall.
+  const walled = setUpgrade(plain, { type: "wall", tier: 1, position: [12, 8], side: "north" });
+  expect(setUpgrade(walled, { type: "door", tier: 2, position: [12, 7], side: "south" }).upgrades).toHaveLength(1);
+  // And its tile takes it away.
+  expect(removeTile(walled, [12, 7]).upgrades).toEqual([]);
 });
 
 test("a component turns around inside its rectangle", () => {

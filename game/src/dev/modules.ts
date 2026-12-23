@@ -12,5 +12,5 @@ interface DevModule {
 /** The development menu. To add a module: a folder next to this file, and an entry here. */
 export const DEV_MODULES: DevModule[] = [
   { id: "assets", name: "Assets", about: "Every object, put together and animated as in the game.", load: async () => (await import("./assets/assets")).assets },
-  { id: "ship", name: "Ship editor", about: "Build a ship tile by tile." },
+  { id: "ship", name: "Ship editor", about: "The shipyard of the game, with every part for free.", load: async () => (await import("./ship/ship")).ship },
 ];

@@ -1,6 +1,6 @@
 import type { Screen } from "../../router";
 import { type GameObject, type MachineState, objectOf } from "../../sim/objects";
-import { el } from "../../ui";
+import { el, replace } from "../../ui";
 import { imageUrl, loadCatalog, loadImages } from "../../view/objects";
 import { drawDetail, type Prompt } from "./detail";
 import { openPreview } from "./preview";
@@ -74,7 +74,7 @@ export const assets: Screen = async (root, path) => {
       setActive: (value) => { active = value; drawText(); },
       setLevel: (value) => { level = value >= (selected.levels ?? 0) ? Infinity : value; drawText(); },
       point: preview.point,
-    }));
+    }), text.parentElement!);
   }
 
   /** Arrows: tier and geometry. */
@@ -102,12 +102,3 @@ export const assets: Screen = async (root, path) => {
     preview.close();
   };
 };
-
-/** Change the content of a panel, but not where the reader is: same scroll, same button in focus. */
-function replace(panel: HTMLElement, nodes: Node[]) {
-  const buttons = () => [...panel.querySelectorAll<HTMLElement>("button")], focus = buttons().indexOf(document.activeElement as HTMLElement);
-  const scroller = panel.closest<HTMLElement>(".menu, .detail")!, { scrollTop } = scroller;
-  panel.replaceChildren(...nodes);
-  scroller.scrollTop = scrollTop;
-  if (focus >= 0) buttons()[focus]?.focus({ preventScroll: true });
-}

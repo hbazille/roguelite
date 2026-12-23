@@ -4,7 +4,7 @@ import { type HullPiece, hullOf, type PlacedComponent, type Position, type Rotat
 import { loadImages, ObjectView, texture, TILE } from "../objects";
 
 /** Middle of each side of a tile, in tiles, and how to turn what is placed there. */
-const SIDES: Record<Side, { x: number; y: number; angle: number }> = {
+export const SIDES: Record<Side, { x: number; y: number; angle: number }> = {
   north: { x: .5, y: 0, angle: 0 },
   east: { x: 1, y: .5, angle: 90 },
   south: { x: .5, y: 1, angle: 0 },
@@ -19,7 +19,8 @@ export async function openShip(ship: Ship, objects: Objects) {
   return new ShipView(ship, hull, objects);
 }
 
-const upgradeId = ({ type, open, tier }: Ship["upgrades"][number]) => `${type}${open ? "_open" : ""}_t${tier}`;
+/** The image of a wall or a door. */
+export const upgradeId = ({ type, open, tier }: Ship["upgrades"][number]) => `${type}${open ? "_open" : ""}_t${tier}`;
 
 /** A whole ship: floor, hull, components, walls and doors, damage, from bottom to top. One tile is 128 px. */
 export class ShipView extends Container {
@@ -57,8 +58,8 @@ export class ShipView extends Container {
   }
 }
 
-/** Turn an object around, and bring the top left corner of its rectangle back to its position. */
-function turned(view: ObjectView, object: GameObject, [x, y]: Position, rotation: Rotation) {
+/** Put an object on the grid of a ship: turned, with the top left corner of its rectangle at its position. */
+export function turned(view: ObjectView, object: GameObject, [x, y]: Position, rotation: Rotation) {
   const [w, h] = object.size ?? [1, 1];
   const [dx, dy] = { 0: [0, 0], 90: [h, 0], 180: [w, h], 270: [0, w] }[rotation] as Position;
   const place = new Container({ x: (x + dx) * TILE, y: (y + dy) * TILE, angle: rotation });
