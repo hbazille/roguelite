@@ -1,12 +1,12 @@
 """A giant missile launcher seen from straight above. A massive red armored casing with a thick metal edge stands in the ship. One huge
-red launch tube with metal bands lies on it and points up; only its mouth sticks out in space. The top of the tube is cut away at the front, in a
-metal lip shaped like an arch: one looks down into a big black bore. Next to it, big lying recoil dampers: red drums with metal ribs. Behind it, a solid metal cap between bolts. No missile is visible: they wait in the storages.
+red launch tube with metal bands lies on it and points up; only its end sticks out in space:
+a round launch hatch seen from straight above, a thick bolted metal ring around a big black hole. Next to it, big lying recoil dampers: red drums with metal ribs. Behind it, a solid metal cap between bolts. No missile is visible: they wait in the storages.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
-Painted red, with edges, lip, bands, ribs and bolts in the metal of the tier.
-T1: A short tube with a narrow bore, one damper, a repair plate.
+Painted red, with edges, hatch, bands, ribs and bolts in the metal of the tier.
+T1: A short tube with a small hatch, one damper, a repair plate.
 T2: A wider tube between two dampers.
 T3: A very wide tube, one tile longer, between two dampers.
-T4: A colossal tube, with the widest bore, two dampers and a big gear. Stars inlaid on the dampers and on the tube."""
+T4: A colossal tube, with the widest hatch, two dampers and a big gear. Stars inlaid on the dampers and on the tube."""
 from kit.shapes import *
 
 # B: foot of the tube, G: tube, D: damper, E: gear

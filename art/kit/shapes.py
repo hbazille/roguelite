@@ -151,12 +151,6 @@ def joints(shape):
     return [(x, y + 64, 0) for x, y in sorted(at) if (x, y + 128) in at] + [(x + 64, y, 90) for x, y in sorted(at) if (x + 128, y) in at]
 
 
-def exposed(shape):
-    """Sides of the tiles in the ship that touch a tile in space: (x, y, turn), turn 0 when space is in front."""
-    space = set(spots(shape, "O"))
-    return [(x, y, turn) for x, y in spots(shape, "A") for a, b, turn in ((-128, 0, 270), (128, 0, 90), (0, -128, 0)) if (x + a, y + b) in space]
-
-
 FOUR = (-19.5, -19.5), (19.5, -19.5), (-19.5, 19.5), (19.5, 19.5)  # ordinary slots of one tile
 
 
@@ -785,18 +779,17 @@ class Kit:
         return s + "".join(group(blade, x, y, 360 * i / blades) for i in range(blades)) + self.dome(x, y, r * .26, self.trim)
 
     def launcher(self, x, top, bottom, w, bands):
-        """Big launch tube lying flat, seen from straight above, pointing up. The top of the tube is cut away at the front: one looks down into the black bore."""
-        a = w / 2
-        s = rect(x - a, top + 4, w, bottom - top - 4, 5, self.M1, OUT) + rect(x - a + 4, top + 6, w * .72, bottom - top - 10, 3, self.M2, 0) + rect(x - w * .33, top + 8, w * .13, bottom - top - 14, 3, self.M4 if self.tier < 4 else self.M3, 0)
-        start = top + w * .95
+        """Big launch tube lying flat, pointing up, that ends in a round launch hatch seen from straight above: a thick bolted metal ring around a black hole."""
+        a, r = w / 2, min(46, w * .58)
+        y0 = top + r
+        s = rect(x - a, y0, w, bottom - y0, 5, self.M1, OUT) + rect(x - a + 4, y0 + 2, w * .72, bottom - y0 - 6, 3, self.M2, 0) + rect(x - w * .33, y0 + 4, w * .13, bottom - y0 - 10, 3, self.M4 if self.tier < 4 else self.M3, 0)
+        start = top + 2 * r + 5
         for i in range(bands):
-            y = start + (bottom - start) * (i + .35) / bands
+            y = start + (bottom - start) * (i + .3) / bands
             s += rect(x - a - 4, y, w + 8, 13, 4, self.K2, IN) + rect(x - a + 3, y + 3, w * .5, 3, 1.4, self.K3, 0)
-        arch = lambda q, t, low: f"M{n(x-q)} {n(t)}H{n(x+q)}V{n(low)}A{n(q)} {n(q)} 0 0 1 {n(x-q)} {n(low)}Z"
-        s += path(arch(a + 4, top, top + w * .42), self.K2, OUT) + path(f"M{n(x-a+1)} {n(top+6)}V{n(top+w*.42)}A{n(a-1)} {n(a-1)} 0 0 0 {n(x)} {n(top+w*.42+a-1)}", w=2.4, stroke=self.K3)
-        s += path(arch(a - 9, top, top + w * .42), "#0E080D", IN * 1.3)
-        s += path(f"M{n(x-a+17)} {n(top+4)}V{n(top+w*.44)}", w=4, stroke="#3B262E") + path(f"M{n(x-a+13)} {n(top+w*.2)}H{n(x+a-13)}", w=2.4, stroke="#3B262E")
-        return s
+        s += circle(x, y0, r, self.K2, OUT) + circle(x, y0, r * .93, "none", 2, self.K3) + self.bolts(around(x, y0, r * .83, 8, 22.5), max(2.2, r * .075))
+        s += circle(x, y0, r * .69, self.M2, IN * 1.2) + circle(x, y0, r * .57, "#0E080D", IN * 1.2)
+        return s + path(f"M{n(x-r*.42)} {n(y0+r*.1)}A{n(r*.43)} {n(r*.43)} 0 0 1 {n(x+r*.1)} {n(y0-r*.42)}", w=3, stroke="#3B262E")
 
     def exhaust(self, x, y, neck, mouth, h, flame):
         """Massive metal exhaust pointing down, wider at the mouth. Its flame, `flame` px long and ending in a point, is a separate part."""
@@ -846,6 +839,32 @@ class Kit:
             return s + "".join(self.bottled_star(x + d, y, 11, "life", 3) for d in (-15, 15))
         return s + "".join(self.cell(x + d, y - 1, 26, 54, "life", full=True) for d in (-14, 14))
 
+    # Fire fighting.
+
+    def bottles(self, x, y, h):
+        """Two red pressure bottles side by side in a dark bay, with metal necks and a cream label. h is the height of the bay."""
+        s, m = self.bay(x - 34, y - h / 2, 68, h), h / 2
+        dark, red, light = self.paint("weapon")
+        for d in (-14, 14):
+            s += rect(x + d - 4, y - m + 6, 8, 12, 2, self.K2, IN) + rect(x + d - 9, y - m + 8, 18, 5, 2, self.K3, IN)
+            s += rect(x + d - 11.5, y - m + 16, 23, h - 23, 10, dark, OUT * .8) + rect(x + d - 9, y - m + 18, 15, h - 28, 7, red, 0) + rect(x + d - 6, y - m + 24, 3.4, h - 42, 1.7, light, 0)
+            s += rect(x + d - 11.5, y - 4, 23, 13, 0, CREAM, IN) + (star(x + d, y + 2.5, 7, INK) if self.tier == 4 else path(f"M{x+d-6} {y+2.5}H{x+d+6}", w=2.4, stroke=RED))
+        return s
+
+    def hose(self, x, y, r=36):
+        """Fire hose rolled on a metal reel, with its nozzle."""
+        s = circle(x, y, r, self.K2, OUT) + "".join(circle(x, y, r * k, "none", r * .17 + 2.4) + circle(x, y, r * k, "none", r * .17, c) for k, c in ((.8, CREAM), (.6, "#E8CFA0"), (.4, CREAM)))
+        s += group(rect(-6, -r - 5, 12, 21, 3, self.K2, IN) + rect(-3, -r - 1, 2.6, 13, 1, self.K3, 0), x, y, 45)
+        return s + self.hub(x, y, r * .32)
+
+    def sprinkler(self, x, y, r=36):
+        """Water turret: metal arms with nozzles around a cap, and blue drops of water."""
+        water, light = FAMILY["shield"][1:]
+        s = circle(x, y, r + 4, self.M1, OUT) + circle(x, y, r - 1, "#17415C", IN)
+        s += "".join(group(path("M0 -8C-7 2 -5 7 0 7S7 2 0 -8Z", water if self.tier < 4 else "#FFFFFF", IN), a, b, t) for a, b, t in around(x, y, r * .72, 6, 30))
+        s += "".join(group(path(f"M0 0V{n(-r*.8)}", w=10) + path(f"M0 0V{n(-r*.8)}", w=6, stroke=self.K2) + rect(-6, -r * .92, 12, 9, 3, self.K3, IN), x, y, t) for t in range(0, 360, 60))
+        return s + self.hub(x, y, r * .4, water)
+
     def plants(self, x, y, spots):
         """Plants of a greenhouse seen from above, around x, y. `spots`: (x, y, radius) of each plant. In bloom from tier 3."""
         dark, base, light = ("#256B3A", "#4DB356", "#A6E37A") if self.tier < 4 else ("#6A6490", "#BDB4E6", "#FFFFFF")
@@ -858,8 +877,8 @@ class Kit:
                 s += big_star(a, b, r * .5) if self.tier == 4 else circle(a, b, r * .2, FAMILY["life"][1], IN) + circle(a, b, r * .07, "#FFFFFF", 0)
         return group(s, x, y)
 
-    def armor(self, x, y, turn):
-        """Armored plate on one side of the tile centered on x, y, facing space: a wide blunt arrowhead with huge rivets, in more layers at each tier."""
+    def armor(self, x, y):
+        """Armored plate at the front of the tile centered on x, y: a wide blunt arrowhead with huge rivets, in more layers at each tier."""
         s, top = "", -46
         layers, step, deep = {1: (1, 0, 26), 2: (2, 10, 22), 3: (3, 8, 19), 4: (1, 0, 34)}[self.tier]
         for i in reversed(range(layers)):
@@ -867,18 +886,17 @@ class Kit:
             s += path(f"M0 {t}L{h} {t+10}V{t+deep}L{h-10} {t+deep+6}L0 {t+deep-4}L{10-h} {t+deep+6}L{-h} {t+deep}V{t+10}Z", self.M1, OUT)
             s += path(f"M0 {t+5}L{h-6} {t+14}V{t+deep-5}L0 {t+deep-13}L{6-h} {t+deep-5}V{t+14}Z", self.M2, 0, "none") + path(f"M{7-h} {t+14}L0 {t+5}L{h-7} {t+14}", w=2.4, stroke=self.M4 if self.tier < 4 else self.M3)
         s += self.constellation([(-34, top + 22), (-20, top + 13), (0, top + 18), (20, top + 13), (34, top + 22)], 6) if self.tier == 4 else self.bolts([(-34, top + 17), (34, top + 17), (0, top + 11)], 4)
-        return group(s, x, y, turn)
+        return group(s, x, y)
 
-    def slab(self, x, y, turn, spikes=False):
-        """Thick straight armored slab on one side of the tile centered on x, y, cut at 45 degrees so that two slabs meet at a corner of the tile. With `spikes`, teeth stick out of it."""
-        t, d = -36 if spikes else -46, {1: 17, 2: 20, 3: 23, 4: 23}[self.tier]
-        a, b = -t, -t - d
-        s = "".join(path(f"M{v-10} {t+3}L{v} -47L{v+10} {t+3}Z", self.K2, OUT * .8) for v in (-24, 0, 24)) if spikes else ""
-        s += path(polygon([(-a, t), (a, t), (b, t + d), (-b, t + d)]), self.M1, OUT) + path(polygon([(-a + 7, t + 4), (a - 7, t + 4), (b + 4, t + d - 5), (-b - 4, t + d - 5)]), self.M2, 0, "none")
-        s += path(f"M{8-a} {t+4}H{a-8}", w=2.4, stroke=self.M4 if self.tier < 4 else self.M3)
-        if self.tier == 3:
-            s += path(f"M{7-a} {t+d*.62:.1f}H{a-7}", w=2)
-        return group(s + (star(-14, t + d / 2, 8) + star(14, t + d / 2, 8) if self.tier == 4 else self.bolts([(-15, t + d * .5), (15, t + d * .5)], 4)), x, y, turn)
+    def slab(self, x, y, wide, spikes=False):
+        """One long straight armored slab along the front of a line of tiles, centered on x, y. With `spikes`, teeth stick out of it."""
+        a, t, d = wide / 2, -35 if spikes else -46, {1: 18, 2: 21, 3: 25, 4: 25}[self.tier]
+        count = round(wide / 32)
+        at = [(i + .5) * wide / count - a for i in range(count)]
+        s = "".join(path(f"M{n(v-12)} {t+3}L{n(v)} -47L{n(v+12)} {t+3}Z", self.K2, OUT * .8) for v in at) if spikes else ""
+        s += path(polygon([(-a + 7, t), (a - 7, t), (a, t + 7), (a, t + d), (-a, t + d), (-a, t + 7)]), self.M1, OUT) + rect(-a + 4, t + 5, wide - 8, d - 11, 3, self.M2, 0)
+        s += path(f"M{n(9-a)} {t+4}H{n(a-9)}", w=2.4, stroke=self.M4 if self.tier < 4 else self.M3) + (path(f"M{n(-a)} {n(t+d*.66)}H{n(a)}", w=2) if self.tier == 3 else "")
+        return group(s + (self.constellation([(v, t + d / 2 + (4 if k % 2 else -4)) for k, v in enumerate(at)], 6) if self.tier == 4 else self.bolts([(v, t + d * (.36 if self.tier == 3 else .5)) for v in at], 4)), x, y)
 
     # Storage places for large items, with the outline of the item, so that an empty rack is recognizable.
 

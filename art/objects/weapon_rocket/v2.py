@@ -1,13 +1,13 @@
 """A long-range missile launcher seen from straight above. A massive red armored casing with a thick metal edge stands in the ship. One very
-long red launch tube with metal bands lies on two tiles and points up; only its mouth sticks out in space. The top of the tube is cut away at the front, in a metal lip
-shaped like an arch: one looks down into a big black bore. The tube comes out of an armored breech with a solid metal cap. Next to the breech, large
+long red launch tube with metal bands lies on two tiles and points up; only its end sticks out in space:
+a round launch hatch seen from straight above, a thick bolted metal ring around a big black hole. The tube comes out of an armored breech with a solid metal cap. Next to the breech, large
 metal gears aim the tube. No missile is visible: they wait in the storages.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
-Painted red, with edges, lip, bands, gears and bolts in the metal of the tier.
+Painted red, with edges, hatch, bands, gears and bolts in the metal of the tier.
 T1: A long and narrow tube alone, two bands, a repair plate.
 T2: A wider tube, three bands, one gear.
 T3: A very wide tube, four bands, a gear on each side.
-T4: A colossal tube with the widest bore, two gears and a recoil damper, a drum with ribs. A star inlaid on each cap, and stars on the tube."""
+T4: A colossal tube with the widest hatch, two gears and a recoil damper, a drum with ribs. A star inlaid on each cap, and stars on the tube."""
 from kit.shapes import *
 
 # B: breech, G: tube, E: gear, D: damper

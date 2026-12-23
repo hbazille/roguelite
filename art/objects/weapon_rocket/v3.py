@@ -1,13 +1,13 @@
 """A heavy missile mortar seen from straight above. A massive red armored casing with a thick metal edge stands in the ship. A wide
-red launch tube with metal bands points up; only its mouth sticks out in space. The top of the tube is cut away at the front, in a metal lip shaped like an arch: one
-looks down into a big black bore. The tube comes out of a red armored breech with a solid metal cap. On its right, a large recoil spring in the metal of the tier, held between two
+red launch tube with metal bands points up; only its end sticks out in space:
+a round launch hatch seen from straight above, a thick bolted metal ring around a big black hole. The tube comes out of a red armored breech with a solid metal cap. On its right, a large recoil spring in the metal of the tier, held between two
 red armored blocks. No missile is visible: they wait in the storages.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
-Painted red, with edges, lip, bands, spring and bolts in the metal of the tier.
-T1: A short tube with a narrow bore, a short spring, a repair plate.
+Painted red, with edges, hatch, bands, spring and bolts in the metal of the tier.
+T1: A short tube with a small hatch, a short spring, a repair plate.
 T2: A wider tube, a spring two tiles long.
 T3: A very wide tube, one tile longer, and a very long spring.
-T4: A colossal tube with the widest bore, a huge pale starlight spring, a radiator with metal fins. Stars inlaid on the tube and on the cap."""
+T4: A colossal tube with the widest hatch, a huge pale starlight spring, a radiator with metal fins. Stars inlaid on the tube and on the cap."""
 from kit.shapes import *
 
 # B: breech, G: tube, S: spring, F: radiator

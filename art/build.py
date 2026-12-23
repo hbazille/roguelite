@@ -42,6 +42,10 @@ PAGE = 2200   # width of the sheets used for rendering
 AREA = 4_000_000  # drawings on one sheet, in px: a browser cuts an image taller than 16384 px, zoom included
 
 
+# Pieces that lie along the edge of the ship can be 4 tiles wide; the others hold in 3x3.
+LONG = {"thruster_engine", "hull_reinforcement"}
+
+
 class Drawing:
     def __init__(self, name):
         module = importlib.import_module("objects." + name.replace("/", "."))
@@ -61,7 +65,22 @@ class Drawing:
         else:
             self.size = {t: module.PIXELS for t in self.tiers}
         self.component = name.split("/")[0]
+        self.properties = json.loads((HERE / "objects" / self.component / "properties.json").read_text(encoding="utf-8"))
+        # Effect tiles: around the component, up to a number of sides that grows with the tier, or the whole ship.
+        if "effect" in self.properties:
+            for t in self.tiers:
+                reach, does = self.properties["effect"]["range"][t - 1], self.properties["effect"]["does"]
+                where = "in the whole ship" if reach == "ship" else f"on {len(self.around(t))} tiles, up to {reach} tile{'s' * (reach > 1)} away"
+                self.notes[t] += f" Effect: {does[0].lower() + does[1:]} {where}."
         self.family = name.split("/")[0].split("_")[0]
+
+    def around(self, tier):
+        """Effect tiles of a tier, beside those of the component, counted from its top left tile: x or y can be negative."""
+        reach = self.properties["effect"]["range"][tier - 1]
+        if reach == "ship":
+            return []
+        area = {(x + a, y + b) for x, y in self.cells[tier] for a in range(-reach, reach + 1) for b in range(-reach, reach + 1) if abs(a) + abs(b) <= reach}
+        return sorted(area - set(self.cells[tier]), key=lambda p: (p[1], p[0]))
 
     def file(self, tier):
         """Name of the image and of its properties, without extension."""
@@ -93,11 +112,15 @@ def check_fairness(drawings):
         seen = {}
         for d in group:
             for tier in (1, 2, 3, 4):
-                if len(d.shape[tier]) > 3 or {len(line) for line in d.shape[tier]} - {1, 2, 3} or len({len(line) for line in d.shape[tier]}) > 1:
-                    raise SystemExit(f"{d.name} T{tier}: a shape is a rectangle of 3x3 tiles at most")
+                wide = 4 if component in LONG else 3
+                if len(d.shape[tier]) > 3 or max(len(line) for line in d.shape[tier]) > wide or len({len(line) for line in d.shape[tier]}) > 1:
+                    raise SystemExit(f"{d.name} T{tier}: a shape is a rectangle of {wide}x3 tiles at most")
                 if tier > 1 and len(d.inside[tier]) <= len(d.inside[tier - 1]):
                     raise SystemExit(f"{d.name}: T{tier} must take more tiles than T{tier - 1}")
-            # Small shapes can be the same: there is only one shape of 1 or 2 tiles. The largest ones must all differ, even rotated.
+            # Small shapes can be the same: there is only one shape of 1 or 2 tiles. The largest ones must all differ, even rotated,
+            # except for the reinforcements, always a straight line.
+            if component == "hull_reinforcement":
+                continue
             turns, rows = [], d.shape[4]
             for _ in range(4):
                 rows = ["".join(r) for r in zip(*rows[::-1])]
@@ -251,19 +274,21 @@ def check_shape(d, tier, image):
                     print(f"Warning: {d.name} T{tier} covers the empty tile {x},{y} of its shape")
 
 
-def properties(d, tier, sources, parts, stages):
+def properties(d, tier, parts, stages):
     """Content of the .json file of an image. Any field of properties.json is copied as it is."""
     folder, geometry = d.name.split("/")
-    if folder not in sources:
-        sources[folder] = json.loads((HERE / "objects" / folder / "properties.json").read_text(encoding="utf-8"))
     data = {"id": d.file(tier), "image": d.image(tier) + ".png"}
     if d.shape:
         data |= {"component": folder, "geometry": geometry}
     if len(d.tiers) > 1:
         data["tier"] = tier
-    data |= sources[folder] if d.shape else sources[folder][geometry]
+    data |= d.properties if d.shape else d.properties[geometry]
     if d.shape:
         data |= {"size": [len(d.shape[tier][0]), len(d.shape[tier])], "tiles": [{"x": x, "y": y, "type": "ship" if (x, y) in d.inside[tier] else "space"} for x, y in d.cells[tier]]}
+    if "effect" in data:
+        effect = data["effect"]
+        data["effect"] = {"does": effect["does"], "area": "ship"} if effect["range"][tier - 1] == "ship" else {"does": effect["does"], "area": "tiles", "range": effect["range"][tier - 1]}
+        data["tiles"] += [{"x": x, "y": y, "type": "effect"} for x, y in d.around(tier)]
     if parts:
         data["parts"] = parts
     if stages:
@@ -291,7 +316,7 @@ def ship(drawings, images, parts):
     """Everything together on a small test ship, with all its parts, on a transparent background."""
     objects = {d.name: d for d in drawings}
     layout = [  # name, tier, x, y in tiles
-        ("hull_reinforcement/v3", 2, 1, 2),
+        ("hull_reinforcement/v3", 2, 1, 3),
         ("weapon_laser/v3", 1, 3, 2),
         ("weapon_ion/v2", 2, 5, 1),
         ("weapon_rocket/v2", 3, 7, 0),
@@ -299,7 +324,7 @@ def ship(drawings, images, parts):
         ("weapon_ion/v1", 4, 13, 1),
         ("weapon_drone_bay/v1", 3, 16, 0),
         ("weapon_rocket/v3", 3, 19, 1),
-        ("hull_reinforcement/v2", 3, 21, 1),
+        ("hull_reinforcement/v2", 3, 21, 2),
         ("nerve_bridge/v3", 4, 1, 5),
         ("shield_generator/v1", 4, 4, 5),
         ("power_reactor/v2", 3, 8, 5),
@@ -322,7 +347,8 @@ def ship(drawings, images, parts):
         ("storage_missile/v1", 1, 11, 10),
         ("storage_drone/v2", 1, 15, 10),
         ("life_oxygen/v2", 1, 20, 10),
-        ("thruster_engine/v2", 3, 6, 13),
+        ("life_extinguisher/v1", 3, 12, 11),
+        ("thruster_engine/v1", 3, 5, 13),
         ("thruster_engine/v1", 4, 11, 13),
         ("thruster_engine/v2", 3, 18, 13),
     ]
@@ -362,11 +388,11 @@ def main():
     check_fairness(drawings)
     images, parts, stages = make_images(drawings)
     OUTPUT.mkdir(exist_ok=True)
-    sources, data = {}, {}
+    data = {}
     for d in drawings:
         for tier in d.tiers:
             name = d.file(tier)
-            data[name] = properties(d, tier, sources, parts[name], stages.get(name))
+            data[name] = properties(d, tier, parts[name], stages.get(name))
             (OUTPUT / f"{name}.json").write_text(to_json(data[name]), encoding="utf-8")
     with ThreadPoolExecutor() as pool:
         list(pool.map(lambda i: i[1].save(OUTPUT / f"{i[0]}.png"), images.items()))

@@ -4,7 +4,7 @@ Every image of the game is a drawing written as code by Claude. Nothing to insta
 
 ## Change an object
 
-1. Open [`index.html`](index.html) in a browser. Pick a component on the left, then click an image to see it larger, with its prompt. Each object is shown on its tiles: white floor in the ship, night in space. The small squares give the shape of each tier: dark in the ship, blue in space. The arrow keys change tier and geometry. Objects are shown empty. For those that fill (batteries, shields, storages), the **Charges** or **Items stored** buttons on the right show each level; reactors have **Off** and **On**. The separate parts (charge, stored missiles, flames...) are listed below.
+1. Open [`index.html`](index.html) in a browser. Pick a component on the left, then click an image to see it larger, with its prompt. Each object is shown on its tiles: white floor in the ship, night in space. The small squares give the shape of each tier: white in the ship, black in space. The arrow keys change tier and geometry. Objects are shown empty. For those that fill (batteries, shields, storages), the **Charges** or **Items stored** buttons on the right show each level, one item at a time, and the same count is kept on every tier; reactors have **Off** and **On**. The separate parts (charge, stored missiles, flames...) are listed below.
 2. Click **Copy prompt**, paste it into Claude Code, and write what you want to change.
 
 You can also type it directly:
@@ -46,7 +46,7 @@ In `output/`:
 
 ## Properties
 
-The JSON files stay minimal for now. The tiles come from `SHAPE`, in the file of the drawing: one shape per tier, where `O` is a tile in empty space, `.` a free tile, and any other letter a tile in the ship with the part drawn on it. The name comes from `objects/<component>/properties.json`; any field added there is copied into the JSON files of the component.
+The JSON files stay minimal for now. The tiles come from `SHAPE`, in the file of the drawing: one shape per tier, where `O` is a tile in empty space, `.` a free tile, and any other letter a tile in the ship with the part drawn on it. The name comes from `objects/<component>/properties.json`; any field added there is copied into the JSON files of the component. `effect` is special: `range` has one value per tier, a distance in tiles or `"ship"`, from which the build makes the effect tiles and a sentence in the description. The page does not draw them.
 
 In the game, a component is drawn 16 px inside the top-left tile of its shape. A wall or door is centered on the side of a tile.
 

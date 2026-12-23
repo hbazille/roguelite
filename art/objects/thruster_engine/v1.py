@@ -1,27 +1,26 @@
-"""One big engine seen from above. A massive orange armored casing with a metal edge stands in the ship. In its middle, at the back, a round
-orange glass; next to it, large metal turbines. Only the exhaust sticks out in space, at the back: one very
-large metal nozzle, wider at its mouth. Separate part: the flame, long and ending in a point. It gains one tile per tier, and its exhaust gets larger.
-Painted orange, with edges, turbines and exhaust in the metal of the tier.
-T1: One turbine in front of the glass, a small exhaust, a repair plate.
-T2: A turbine on each side.
-T3: Three turbines around the glass, a large exhaust.
-T4: Two turbines and two fuel drums with metal ribs, a captured star in the glass, a huge exhaust with a white and blue flame."""
+"""A bank of engines side by side, seen from above. A massive orange armored casing with a metal edge stands in the ship. At the back, one engine per tile: a round
+orange glass and warning stripes; in front of them, a large metal turbine. Only the nozzles stick out in space, at the back: large
+metal exhausts, wider at the mouth, one per tile. It has one more nozzle, on its own tile, at each tier. Separate part: the flame of each nozzle, long and ending in a point.
+Painted orange, with edges, turbine and nozzles in the metal of the tier.
+T1: One nozzle, a repair plate.
+T2: Two nozzles.
+T3: Three nozzles, the turbine in the middle.
+T4: Four nozzles, captured stars in the glasses, white and blue flames."""
 from kit.shapes import *
 
-# A: heart, T: turbine, D: fuel drum, O: exhaust
+# A: engine, T: turbine, O: nozzle
 SHAPE = {
     1: ["T", "A", "O"],
-    2: ["TAT", ".O."],
-    3: [".T.", "TAT", ".O."],
-    4: ["D.D", "TAT", ".O."],
+    2: ["T.", "AA", "OO"],
+    3: [".T.", "AAA", "OOO"],
+    4: [".T..", "AAAA", "OOOO"],
 }
 
 
 def draw(tier):
     k, shape = Kit(tier, "thruster"), SHAPE[tier]
-    x, y = middle(shape, "A")
-    s = k.exhaust(x, y + 34, 52, {1: 60, 2: 72, 3: 84, 4: 92}[tier], {1: 74, 2: 90, 3: 108, 4: 124}[tier], {1: 70, 2: 92, 3: 112, 4: 124}[tier])
-    s += k.chassis(shape) + "".join(k.turbine(a, b, 33, FAMILY["thruster"][0]) for a, b in spots(shape, "T"))
-    s += "".join(k.drum(a, b, 58, h, 2) for a, b, h, _ in runs(shape, "D"))
-    s += k.bottled_star(x, y - 4, 23 + tier, "thruster", 7) + k.hazard(x - 30, y + 29, 60, 8)
-    return s + (k.patch(x + 28, y - 34, 30, 18, 10) if tier == 1 else "")
+    engines = spots(shape, "A")
+    s = "".join(k.exhaust(x, y + 34, 50, 62 + tier * 4, 74 + tier * 8, 66 + tier * 13) for x, y in engines) + k.chassis(shape)
+    s += "".join(k.turbine(x, y, 35, FAMILY["thruster"][0]) for x, y in spots(shape, "T"))
+    s += "".join(k.bottled_star(x, y - 4, 22 + tier, "thruster", 6) + k.hazard(x - 30, y + 29, 60, 8) for x, y in engines)
+    return s + (k.patch(76, 142, 28, 18, 10) if tier == 1 else "")

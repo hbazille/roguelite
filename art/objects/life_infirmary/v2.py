@@ -1,6 +1,6 @@
 """An operating theatre seen from above, in one heavy pink casing with a thick metal edge. An operating table
 with a white pillow and a pink sheet, more than one tile long. At its foot, a round turret carries two jointed metal surgeon arms that end in pincers. Around it,
-a screen with the line of a heartbeat and dark bays with bottles of glowing pink serum. It always runs: nothing fills or empties. It gains one tile per tier.
+a screen with the line of a heartbeat and dark bays with bottles of glowing pink serum. It always runs: it heals the crew on its effect tiles. Nothing fills or empties. It gains one tile per tier.
 
 Painted pink, with edges, table frame, arms and caps in the metal of the tier.
 T1: The table and its arms, a repair plate.

@@ -1,22 +1,22 @@
-"""A bastion of the hull seen from above, for a tile that sticks out in space. On each side that faces space, a thick straight armored slab with huge rivets, and a row of
-heavy metal spikes sticking out of it that break what hits the ship. Behind the slabs, a big bolted metal cap on a heavy base. The tiles in front of the plates are empty space and nothing is drawn there: they only force it to face space. It gains one tile per tier. The whole machine is in bare metal.
-T1: One plate with its spikes, a repair plate.
-T2: Two plates, one in front and one on the side.
-T3: Three plates around the head of the bastion.
-T4: Three plates of obsidian on a wide foot of three tiles, a star on each cap."""
+"""A spiked rampart seen from above. Along the front edge, one thick straight armored slab with huge rivets, as long as the machine, with heavy metal spikes sticking out of it that break what hits the ship.
+Behind it, on each tile, a big bolted metal cap. It is always a straight line, one tile deep, along the edge of the ship. The tiles in front of it are empty space and nothing is drawn there: they only force it to face space. It gets one tile longer per tier. The whole machine is in bare metal.
+T1: One cap, a repair plate.
+T2: Two caps.
+T3: Three caps, a slab in two layers.
+T4: Four caps with a star, a slab of obsidian with a constellation."""
 from kit.shapes import *
 
-# A: plate, or solid block, with a cap
+# A: cap
 SHAPE = {
     1: ["O", "A"],
-    2: [".O", "OA", ".A"],
-    3: [".O.", "OAO", "AA."],
-    4: [".O.", "OAO", "AAA"],
+    2: ["OO", "AA"],
+    3: ["OOO", "AAA"],
+    4: ["OOOO", "AAAA"],
 }
 
 
 def draw(tier):
     k, shape = Kit(tier), SHAPE[tier]
-    s = k.chassis(shape) + "".join(k.hub(x, y + 5, 24) for x, y in spots(shape, "A"))
-    s += "".join(k.slab(x, y, turn, True) for x, y, turn in exposed(shape))
-    return s + (k.patch(76, 206, 28, 18, -14) if tier == 1 else "")
+    x, y = middle(shape, "A")
+    s = k.chassis(shape) + "".join(k.hub(a, b + 15, 23) for a, b in spots(shape, "A"))
+    return s + k.slab(x, y, 128 * tier - 38, True) + (k.patch(76, 206, 28, 18, -14) if tier == 1 else "")

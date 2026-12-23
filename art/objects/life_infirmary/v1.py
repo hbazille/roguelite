@@ -1,6 +1,6 @@
 """A small ward seen from above, on a pink casing with a thick metal edge. Hospital beds, each on its own tile: metal frame, cream
 mattress, white pillow, pink blanket with a white cross. Next to them, a screen with the line of a heartbeat, and a dark bay with bottles of
-glowing pink serum. It always runs: nothing fills or empties. It gains one tile per tier.
+glowing pink serum. It always runs: it heals the crew on its effect tiles. Nothing fills or empties. It gains one tile per tier.
 
 Painted pink, with edges, bed frames, screen frame and caps in the metal of the tier.
 T1: One bed and its screen, a repair plate.

@@ -1,6 +1,6 @@
 """A healing pod seen from above. The pod is a very large lying capsule, two tiles long: a thick metal frame around a
 glass tub full of translucent pink serum, with a white pillow, wide enough for one person. It stands on a heavy pink casing with a thick metal edge. Around it, a dark
-bay with bottles of glowing pink serum, a screen with the line of a heartbeat, and a desk with two gauges and red levers. It always runs: nothing fills or empties. It gains one tile per tier.
+bay with bottles of glowing pink serum, a screen with the line of a heartbeat, and a desk with two gauges and red levers. It always runs: it heals the crew on its effect tiles. Nothing fills or empties. It gains one tile per tier.
 
 Painted pink, with edges, capsule frame, bands and caps in the metal of the tier.
 T1: The pod alone, a repair plate.

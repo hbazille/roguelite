@@ -12,7 +12,7 @@ Last Hope (working title): a 2D steampunk cartoon space roguelite where you buil
 | `art/README.md` | How images are made and changed |
 | `art/objects/` | One folder per component, one file per geometry: its prompt, then its drawing. `shared/` holds walls, doors, shots... |
 | `art/kit/` | Shared parts, colors, metals of each tier |
-| `art/objects/<component>/properties.json` | Name of a component; any field added here goes into its JSON files (prices and effects later) |
+| `art/objects/<component>/properties.json` | Name of a component; any field added here goes into its JSON files (prices later). `effect` gives the range of effect tiles |
 | `art/output/` | Generated images, one JSON per image, `ship.png` |
 | `art/index.html` | Generated page to browse everything |
 
@@ -34,8 +34,9 @@ Read the relevant document before working on its subject.
 - Shop offers change at each jump. Nothing can be reserved.
 - Ordinary storage is generic: a slot holds any item. Only missiles and drones also have their own storage. Each tile holds 4 slots, 2 missiles or 1 drone, all open: 1 tile in T1, 4 in T4.
 - **A component gets larger with its tier: at least one more tile at each tier.** Never draw closed or unusable places in a low tier: make the object smaller.
-- Each component exists in several geometries (`v1`, `v2`...). **At the same tier, all have the same number of tiles**, slots and charges, for fairness; only the shape differs. A shape is cut out of a square of 3x3 tiles at most (cross, T, L, U...). The free tiles of the square stay usable.
-- Weapons and engines stand in the ship: only one `O` tile is in space, the tip of the weapon or the exhaust of the engine. The `O` tiles of a reinforcement stay empty and force it to face space. In `SHAPE`, `O` is a tile in space, `.` a free tile, any other letter a tile in the ship: the letter says which part is drawn on it.
+- Each component exists in several geometries (`v1`, `v2`...). **At the same tier, all have the same number of tiles**, slots and charges, for fairness; only the shape differs. A shape is cut out of a square of 3x3 tiles at most (cross, T, L, U...). The free tiles of the square stay usable. Only engines and reinforcements can be 4 tiles wide.
+- Weapons and engines stand in the ship: only the tip of the weapon (one `O` tile) or the nozzles of the engine (one per `O` tile, 1 in T1 to 4 in T4) are in space. A reinforcement is always a straight line along the edge, one tile deep; its `O` tiles stay empty and force it to face space. In `SHAPE`, `O` is a tile in space, `.` a free tile, any other letter a tile in the ship: the letter says which part is drawn on it.
+- Effect tiles (`effect` in the JSON) are where a component acts without taking the tile: infirmary, fire extinguisher. The area grows with the tier, and T4 covers the whole ship. They are in the JSON and the description, never in the tile drawings of `index.html`.
 - Damage is local: each tile has its own integrity, with no global hull.
 
 ## Art rules
@@ -48,8 +49,8 @@ Read the relevant document before working on its subject.
 - Keep the balance: about 60% family paint, 25% tier metal (a continuous edge and one or two large parts), 15% glass and dark bays. See `docs/tiles.md`, section 5.
 - The body is painted in the color of the family (weapons red, power green, shields cyan, engines orange, life support pink, storage blue frame); the metal of the trims gives the tier: copper (T1), silver (T2), gold (T3), obsidian with a captured star (T4, legendary). The metal of a tier never appears in another one. Command machines are the exception: their body is in the metal of the tier, violet is only an accent (edge, screens, leather).
 - A geometry must make sense for its machine, in a combat spaceship seen from above: a telescope is long, a dome is round.
-- Ion cannons and lasers end in a point toward the front. Missile launchers are lying tubes cut away at the front, always seen from straight above, with a black hole. Engines have a large exhaust toward the back.
-- Draw objects empty and still. What fills, empties or moves (charges, stored items, shield light, flames, sparks) is a separate image, made with `separate()` in the kit and linked in the JSON (`parts`). Machines that fill (batteries, shields, storages) also get one image per level (`stages`): one per charge, counted, never a percentage or an intensity. Reactors have no levels, only two images: off and on. File names: `v` version, `t` tier, `n` level, as in `power_battery_v1_t2_n3.png`. Weapons and engines have no charges and no stages: a weapon is a solid machine that must not suggest any (no cell, lit glass, gauge, slot, visible ammunition or drone). Life support has a permanent effect: drawn running, with no stages and no parts.
+- Ion cannons and lasers end in a point toward the front. Missile launchers are lying tubes that end in a round bolted hatch with a black hole, always seen from straight above, never a U-shaped mouth. Engines have large nozzles toward the back.
+- Draw objects empty and still. What fills, empties or moves (charges, stored items, shield light, flames, sparks) is a separate image, made with `separate()` in the kit and linked in the JSON (`parts`). Machines that fill (batteries, shields, storages) also get one image per level (`stages`): one per charge or stored item, counted one by one, never per tile, a percentage or an intensity. Reactors have no levels, only two images: off and on. File names: `v` version, `t` tier, `n` level, as in `power_battery_v1_t2_n3.png`. Weapons and engines have no charges and no stages: a weapon is a solid machine that must not suggest any (no cell, lit glass, gauge, slot, visible ammunition or drone). Life support has a permanent effect: drawn running, with no stages and no parts.
 - Each new tile holds a new part of the machine. The gun of a weapon also gets longer and thicker, but the number of guns stays the same: more damage, not more shots. Drone bays have one closed door per drone, 1 to 4. Walls and doors keep their size.
 - Each object file draws its own four tiers, with different parts and not only another metal.
 - Always look at the result before saying it is done.

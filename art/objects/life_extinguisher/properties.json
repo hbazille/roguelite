@@ -1,0 +1,4 @@
+{
+  "name": "Fire Extinguisher",
+  "effect": {"does": "Puts out fires", "range": [1, 2, 3, "ship"]}
+}

@@ -9,7 +9,7 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 | Word | Meaning |
 |---|---|
 | **Tile** | One white square of floor. All tiles are identical: corridors and living spaces are just tiles |
-| **Component** | A weapon or technical machine placed on several tiles, in a shape cut out of a square of 3x3 tiles at most |
+| **Component** | A weapon or technical machine placed on several tiles, in a shape cut out of a square of 3x3 tiles at most (up to 4 tiles wide for engines and reinforcements) |
 | **Upgrade** | A wall or door placed on the side of a tile |
 
 - The player buys tiles to enlarge the ship, then buys components to fill it.
@@ -20,7 +20,7 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 ## 2. Building rules
 
 1. A new tile shares at least one side with the ship.
-2. A component needs every tile of its shape to be free. Two families stick out in empty space, where there is no floor. **Weapons** stand in the ship and only their tip, one tile, is in space. **Engines** also stand in the ship and only their exhaust, one tile at the back, is in space. Nothing can be built in the tiles in space, nor right behind a nozzle or in front of a gun **(proposal)**. A reinforcement stands in the ship too, but needs empty space in front of its plates: it can only be placed at the edge. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
+2. A component needs every tile of its shape to be free. Two families stick out in empty space, where there is no floor. **Weapons** stand in the ship and only their tip, one tile, is in space. **Engines** also stand in the ship and only their nozzles, at the back, are in space: one nozzle per tile, and one more nozzle at each tier. Nothing can be built in the tiles in space, nor right behind a nozzle or in front of a gun **(proposal)**. A reinforcement is always a straight line along the edge, one tile deep, with empty space in front of each of its tiles. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
 3. A component that is bought is placed on the ship, or kept in free storage slots (section 4). With neither, the player must enlarge the ship or give up the offer.
 4. Crew can walk on every tile, including those with a component **(proposal)**.
 5. The ship always has one Bridge. A tile no longer connected to it, side by side, loses power **(proposal)**.
@@ -75,14 +75,17 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
 | `shield_generator` | 1 to 4 shield levels, one charge each | 2, 3, 4, 5 | `v1` | `X`<br>`X` | `XXX` | `.X.`<br>`XXX` | `.X.`<br>`XXX`<br>`.X.` | Dome and curved emitters |
 |  |  |  | `v2` | `X`<br>`X` | `X.`<br>`XX` | `XX`<br>`XX` | `XX`<br>`XX`<br>`X.` | Dome held by claws and its converter |
 |  |  |  | `v3` | `XX` | `XX`<br>`X.` | `XXX`<br>`X..` | `XXX`<br>`X.X` | Hexagonal cells, like honeycomb |
-| `thruster_engine` | Charges the jump, helps escape | 2, 3, 4, 5 + 1 in space | `v1` | `X`<br>`X`<br>`O` | `XXX`<br>`.O.` | `.X.`<br>`XXX`<br>`.O.` | `X.X`<br>`XXX`<br>`.O.` | One very large exhaust, turbines around it |
-|  |  |  | `v2` | `XX`<br>`.O` | `.X`<br>`XX`<br>`.O` | `XX`<br>`XX`<br>`.O` | `XXX`<br>`.XX`<br>`..O` | Two nozzles side by side, long fuel drum |
+| `thruster_engine` | Charges the jump, helps escape | 2, 3, 4, 5 + 1, 2, 3, 4 in space | `v1` | `X`<br>`X`<br>`O` | `X.`<br>`XX`<br>`OO` | `.X.`<br>`XXX`<br>`OOO` | `.X..`<br>`XXXX`<br>`OOOO` | Bank of engines side by side |
+|  |  |  | `v2` | `XX`<br>`.O` | `XX`<br>`XO`<br>`O.` | `XXX`<br>`OXO`<br>`.O.` | `XXXX`<br>`OXOO`<br>`.O..` | Stepped engines, one nozzle further back |
 | `life_oxygen` | Produces oxygen for the whole ship | 2, 3, 4, 5 | `v1` | `XX` | `XX`<br>`.X` | `XX`<br>`XX` | `XX`<br>`XX`<br>`X.` | Turbine, compressor and bottles |
 |  |  |  | `v2` | `X`<br>`X` | `X`<br>`X`<br>`X` | `X.`<br>`X.`<br>`XX` | `XX`<br>`X.`<br>`XX` | Tall glass column of bubbling oxygen |
 |  |  |  | `v3` | `XX` | `XXX` | `XXX`<br>`.X.` | `.X.`<br>`XXX`<br>`.X.` | Greenhouse full of plants |
-| `life_infirmary` | Heals the crew nearby | 2, 3, 4, 5 | `v1` | `X`<br>`X` | `XX`<br>`X.` | `XX`<br>`XX` | `XX`<br>`XX`<br>`X.` | Ward with beds |
+| `life_infirmary` | Heals the crew on its effect tiles | 2, 3, 4, 5 | `v1` | `X`<br>`X` | `XX`<br>`X.` | `XX`<br>`XX` | `XX`<br>`XX`<br>`X.` | Ward with beds |
 |  |  |  | `v2` | `X`<br>`X` | `X`<br>`X`<br>`X` | `X.`<br>`X.`<br>`XX` | `XX`<br>`X.`<br>`XX` | Operating table and surgeon arms |
 |  |  |  | `v3` | `X`<br>`X` | `XX`<br>`.X` | `XXX`<br>`.X.` | `XXX`<br>`.X.`<br>`.X.` | Healing pod full of serum |
+| `life_extinguisher` | Puts out fires on its effect tiles | 2, 3, 4, 5 | `v1` | `XX` | `XX`<br>`X.` | `XX`<br>`XX` | `XX`<br>`XX`<br>`X.` | Fire station: bottles, hose, sprinkler |
+|  |  |  | `v2` | `XX` | `XXX` | `.X.`<br>`XXX` | `.X.`<br>`XXX`<br>`.X.` | Water cannon between its tanks |
+|  |  |  | `v3` | `X`<br>`X` | `X`<br>`X`<br>`X` | `X.`<br>`X.`<br>`XX` | `X..`<br>`X..`<br>`XXX` | Foam pump, sprinkler and hose |
 | `nerve_bridge` | Controls the ship; unique, present from the start | 2, 3, 4, 5 | `v1` | `X`<br>`X` | `XX`<br>`.X` | `XXX`<br>`.X.` | `.X.`<br>`XXX`<br>`.X.` | Wide desk and its seat |
 |  |  |  | `v2` | `X`<br>`X` | `X`<br>`X`<br>`X` | `X.`<br>`X.`<br>`XX` | `X..`<br>`X..`<br>`XXX` | Command table, used standing |
 |  |  |  | `v3` | `X`<br>`X` | `XX`<br>`X.` | `XX`<br>`XX` | `XXX`<br>`XX.` | Desk around the captain's seat |
@@ -100,13 +103,13 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
 |  |  |  | `v2` | `X` | `XX` | `XXX` | `XXX`<br>`.X.` | Long rack with its hoist |
 | `storage_drone` | Holds 1, 2, 3, 4 drones | 1, 2, 3, 4 | `v1` | `X` | `XX` | `XX`<br>`X.` | `XX`<br>`XX` | Docks in a square frame |
 |  |  |  | `v2` | `X` | `X`<br>`X` | `X`<br>`X`<br>`X` | `X.`<br>`X.`<br>`XX` | Docks along a wall |
-| `hull_reinforcement` | Absorbs part of the damage from outside | 1, 2, 3, 4 + 1, 2, 3, 3 in space | `v1` | `O`<br>`X` | `OO`<br>`XX` | `OOO`<br>`XXX` | `OOO`<br>`XXX`<br>`.X.` | Straight row of plates |
-|  |  |  | `v2` | `O`<br>`X` | `O.`<br>`XO`<br>`X.` | `OO.`<br>`XXO`<br>`.X.` | `OO.`<br>`XXO`<br>`XX.` | Around a corner |
-|  |  |  | `v3` | `O`<br>`X` | `.O`<br>`OX`<br>`.X` | `.O.`<br>`OXO`<br>`XX.` | `.O.`<br>`OXO`<br>`XXX` | Bastion with spikes, for a tile that sticks out |
+| `hull_reinforcement` | Absorbs part of the damage from outside | 1, 2, 3, 4 + 1, 2, 3, 4 in space | `v1` | `O`<br>`X` | `OO`<br>`XX` | `OOO`<br>`XXX` | `OOOO`<br>`XXXX` | Plates on jacks |
+|  |  |  | `v2` | `O`<br>`X` | `OO`<br>`XX` | `OOO`<br>`XXX` | `OOOO`<br>`XXXX` | One slab on springs |
+|  |  |  | `v3` | `O`<br>`X` | `OO`<br>`XX` | `OOO`<br>`XXX` | `OOOO`<br>`XXXX` | Rampart with spikes |
 
 **Geometries.** The same component exists in several geometries, numbered `v1`, `v2`..., each a different machine with its own shapes, one per tier.
 - **At the same tier, all geometries of a component take the same number of tiles**, inside the ship and in space, and have the same number of slots or charges, so that no offer is better than another. Only the shape differs. `art/build.py` refuses a geometry that breaks this rule.
-- The T4 shapes of a component are all different. In the lower tiers, two geometries can have the same shape, since there are few shapes of 1 to 3 tiles.
+- The T4 shapes of a component are all different, except for reinforcements, which are always a straight line: only the machine changes. In the lower tiers, two geometries can have the same shape, since there are few shapes of 1 to 3 tiles.
 - At the same tier, they have the same price and the same effect, slots included **(proposal)**.
 - The shop offers one geometry at random **(proposal)**, so the player adapts the ship to what is found.
 
@@ -118,7 +121,15 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
 - Missiles and drones can also go in ordinary storage **(proposal)**.
 - When a storage is destroyed, its content is lost.
 
-**Life support.** Oxygen generators and infirmaries work all the time and store nothing. The first adds to the oxygen production of the ship, a value shared by the whole ship; the second heals the crew members who are close to it.
+- **Places fill one by one**: one item, one more image. Never tile by tile.
+
+**Life support.** Oxygen generators, infirmaries and fire extinguishers work all the time and store nothing. The first adds to the oxygen production of the ship, a value shared by the whole ship. The two others act on effect tiles.
+
+**Effect tiles.** Beside the tiles in the ship and in space, some components have effect tiles: the tiles around them where they act. They are not occupied, and anything can be built there.
+- The area grows with the tier: up to 1 tile away in T1, 2 in T2, 3 in T3, and **the whole ship in T4**. The distance is counted from side to side, not diagonally.
+- The tiles of the component itself are also affected.
+- Infirmaries heal the crew there; fire extinguishers put out fires there.
+- The number of effect tiles changes a little with the shape (18 or 20 in T2, 36 or 39 in T3) **(proposal)**.
 
 **Energy.** Reactors feed one reserve for the whole ship, which the player shares between components. A reactor is off or on, with nothing in between. Without energy, a component stops.
 
@@ -149,12 +160,12 @@ Most machines are a **casing**: a thick painted housing that follows the shape, 
 
 - **Ion cannons** are a corkscrew coil that ends in a cyan crystal between two prongs; dynamos or a turbine in the casing.
 - **Lasers** are red jackets with metal bands, a metal barrel and a ruby tip. Like ion cannons, they are wide at the back and end in a sharp point at the front.
-- **Missile launchers** are lying tubes whose top is cut away at the front, so that the black bore is visible from above. No opening drawn in perspective.
-- **Engines** are thick blocks with turbines, in the ship, and a large metal exhaust, alone in space; the flame, which ends in a point, is a separate image.
+- **Missile launchers** are thick lying tubes that end in a round bolted hatch with a black hole, seen from straight above. No U-shaped mouth, no opening drawn in perspective.
+- **Engines** are thick blocks with turbines, in the ship, and large metal nozzles in space, one per tile, from 1 to 4; the flames, which end in a point, are separate images.
 - **Drone bays** are casings with a launch runway toward the front and closed hangar doors.
 - **Reactors** show a green vessel or ring, dark when off and glowing when on; **batteries** show their cells and how full they are.
 - **Shield generators** show glowing cyan glass: dome in claws, curved emitters or hexagonal cells.
-- **Oxygen generators** show turbines, pale blue bubbles or plants, **infirmaries** show beds, a white cross and a heartbeat.
+- **Oxygen generators** show turbines, pale blue bubbles or plants, **infirmaries** show beds, a white cross and a heartbeat, **fire extinguishers** show red bottles, a rolled hose and a sprinkler.
 - **Storages** are full frames with visible slots. Spare ammunition is only there, never on a weapon.
 
 ### Families: one dominant color
@@ -167,7 +178,7 @@ The body of a machine is painted in the color of its family, in every tier. It m
 | `power` | Green | Glowing rods, liquid and plasma |
 | `shield` | Cyan blue | Glowing glass |
 | `thruster` | Orange | Turbines, exhausts, fire |
-| `life` | Pink **(proposal)** | Air, plants, beds, white cross |
+| `life` | Pink **(proposal)** | Air, plants, beds, white cross, red bottles |
 | `nerve` | Metal of the tier, violet edge and glass | Desks, screens, dishes, keyboards |
 | `storage` | Royal blue frame | Visible slots |
 | `hull`, walls, doors | Bare metal of the tier | Thick plates |
@@ -186,7 +197,7 @@ Ion weapons are red like the other weapons; only their crystal is cyan, because 
 - The metal of the tier is on the edges, bands, bolts, rings and coils of painted machines, and on the whole body of storages, reinforcements, walls and doors. It never appears in another tier.
 - Each object file draws its own four tiers. A higher tier has other parts, not only another metal.
 - **Objects grow with the tier**: at least one more tile each time (section 4), and each new tile holds a new part of the machine or more places. Never draw a closed or unusable place to show a low tier: make the object smaller. Walls and doors keep their size, because they must line up.
-- **The gun of a weapon also gets longer and thicker**, because it does more damage. The number of guns stays the same, because it does not fire more shots. Drone bays are the exception: one hangar door per drone, from 1 to 4.
+- **The gun of a weapon also gets longer and thicker**, because it does more damage. The number of guns stays the same, because it does not fire more shots. Drone bays are the exception: one hangar door per drone, from 1 to 4. Engines too: one nozzle per tile in space, from 1 to 4.
 - The paint color and the main part stay the same in every tier, so that the object remains recognizable.
 - How legendary objects are found (quests, bosses, rare offers) is not decided.
 
@@ -221,7 +232,7 @@ An object is drawn empty and still. What fills, empties or moves is a **separate
 - `dome` is not a charge: it lights up as soon as there is one charge.
 - **Reactors have no levels**: two images, `off` and `on`.
 - **Weapons and engines have no charges**: their only separate parts are sparks and flames. A **weapon** must not even suggest a charge: no cell, no lit glass, no gauge, no row of lights, no slot, no visible ammunition or drone. It is a solid machine, whose legendary version has stars inlaid in the metal and a solid crystal.
-- **Life support does not fill either**: oxygen generators and infirmaries have a permanent effect. They are drawn running, in a single image, with no parts.
+- **Life support does not fill either**: oxygen generators, infirmaries and fire extinguishers have a permanent effect. They are drawn running, in a single image, with no parts.
 
 Small lamps and round glasses that only give the color of the family stay in the drawing.
 
@@ -240,7 +251,7 @@ Both must be read at first sight, and neither may hide the other.
 | Element | Final size |
 |---|---|
 | Tile | 128x128 px |
-| Component | 128 px per tile, minus 32 px, for each side of its rectangle: 96, 224 or 352 px |
+| Component | 128 px per tile, minus 32 px, for each side of its rectangle: 96, 224 or 352 px, and 480 px for the widest engines and reinforcements |
 | Wall, door | 128x32 px, centered on the side of the tile |
 
 - A separate part has its own size, given in the JSON. A flame can go beyond the square of its engine.
@@ -252,7 +263,7 @@ Both must be read at first sight, and neither may hide the other.
 
 ## 7. Component data
 
-`art/build.py` writes one JSON file per object and tier in `art/output/`. For now it only says what the object is, which tiles it takes, which separate parts go on it, and its stages. Prices, energy and effects will be added later.
+`art/build.py` writes one JSON file per object and tier in `art/output/`. For now it only says what the object is, which tiles it takes, which separate parts go on it, and its stages. Prices, energy and the strength of effects will be added later.
 
 **File names** say everything: `power_battery_v1_t2_n3.png` is the battery, geometry `v1`, tier 2, level 3.
 
@@ -281,7 +292,14 @@ Both must be read at first sight, and neither may hide the other.
 ```
 
 - `size` is the width and height in tiles, before rotation.
-- `type`: `ship` needs a floor tile, `space` needs empty space.
+- `type`: `ship` needs a floor tile, `space` needs empty space, `effect` is a tile where the component acts, without taking it. Effect tiles are counted from the same corner, so `x` and `y` can be negative.
+- `effect` says what the component does, for those that have effect tiles. In T4, `area` is `ship` and there is no list of tiles. The build makes it from `range` in `properties.json`, one value per tier:
+
+```json
+"effect": { "does": "Heals the crew", "area": "tiles", "range": 2 }
+"effect": { "does": "Heals the crew", "area": "ship" }
+```
+
 - `parts` lists the separate images, when there are any:
 
 ```json
@@ -338,7 +356,7 @@ Both must be read at first sight, and neither may hide the other.
 1. Can the player sell or move a component, and at what price?
 2. Can a component be upgraded from T1 to T2, or only replaced? An upgrade needs more tiles.
 3. Does the price of a new tile rise with the size of the ship?
-4. How far does an infirmary heal, and do walls block it? What happens when the ship lacks oxygen? Does rest need a component?
+4. Do walls and closed doors stop effect tiles? What happens when the ship lacks oxygen? Does rest need a component?
 5. Does a damaged tile weaken its component before it is destroyed?
 6. How does the player find legendary components?
 7. Should some geometries change the rules (for example the twin laser `v3` that hits two tiles side by side), and not only the shape?

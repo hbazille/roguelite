@@ -1,3 +1,4 @@
 {
-  "name": "Infirmary"
+  "name": "Infirmary",
+  "effect": {"does": "Heals the crew", "range": [1, 2, 3, "ship"]}
 }
