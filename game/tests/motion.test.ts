@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { pose } from "../src/view/motion";
+import { pose } from "../src/sim/objects";
 
 const base = { trigger: "always", period: 2 };
 

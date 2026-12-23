@@ -1,5 +1,5 @@
-import components from "../data/components.json";
-import type { GameObject } from "./catalog";
+import components from "../../data/components.json";
+import type { GameObject } from "../objects";
 import { type Cell, key, type Position } from "./ship";
 
 interface Effect {

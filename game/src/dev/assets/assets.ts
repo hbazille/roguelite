@@ -1,8 +1,7 @@
 import type { Screen } from "../../router";
-import { type GameObject, objectOf } from "../../sim/catalog";
-import type { MachineState } from "../../sim/machine";
+import { type GameObject, type MachineState, objectOf } from "../../sim/objects";
 import { el } from "../../ui";
-import { imageUrl, loadCatalog, loadImages } from "../../view/assets";
+import { imageUrl, loadCatalog, loadImages } from "../../view/objects";
 import { drawDetail, type Prompt } from "./detail";
 import { openPreview } from "./preview";
 import { openSheet } from "./sheet";

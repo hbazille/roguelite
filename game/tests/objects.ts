@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { byId, type CatalogFile } from "../src/sim/catalog";
+import { byId, type CatalogFile } from "../src/sim/objects";
 
 const file: CatalogFile = JSON.parse(readFileSync(new URL("../public/objects/catalog.json", import.meta.url), "utf8"));
 

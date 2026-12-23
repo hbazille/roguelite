@@ -1,11 +1,7 @@
 import { Container, Sprite } from "pixi.js";
-import { type GameObject, type Objects, objectOf } from "../sim/catalog";
-import { type HullPiece, hullOf } from "../sim/hull";
-import type { MachineState } from "../sim/machine";
-import type { PlacedComponent, Position, Rotation, Ship, Side } from "../sim/ship";
-import { loadImages, texture } from "./assets";
-import { ObjectView } from "./objectView";
-import { MARGIN, TILE } from "./tiles";
+import { type GameObject, type MachineState, type Objects, objectOf } from "../../sim/objects";
+import { type HullPiece, hullOf, type PlacedComponent, type Position, type Rotation, type Ship, type Side } from "../../sim/ship";
+import { loadImages, ObjectView, texture, TILE } from "../objects";
 
 /** Middle of each side of a tile, in tiles, and how to turn what is placed there. */
 const SIDES: Record<Side, { x: number; y: number; angle: number }> = {
@@ -39,7 +35,6 @@ export class ShipView extends Container {
     for (const { id, x, y, turn } of hull) centered(id, x, y, turn * 90);
     for (const component of ship.components) {
       const object = objectOf(objects, component.id), view = new ObjectView(object);
-      view.position.set(MARGIN);
       this.addChild(turned(view, object, component.position, component.rotation));
       this.components.push({ component, object, view });
     }

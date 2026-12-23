@@ -1,9 +1,7 @@
 import { expect, test } from "vitest";
 import testShip from "../src/data/testShip.json";
-import { objectOf } from "../src/sim/catalog";
-import { effectOf, tilesAround } from "../src/sim/effect";
-import { hullAround } from "../src/sim/hull";
-import { cellsOf, problems, type Rotation, type Ship } from "../src/sim/ship";
+import { objectOf } from "../src/sim/objects";
+import { cellsOf, effectOf, hullAround, type PlacedComponent, problems, type Rotation, type Ship, tilesAround } from "../src/sim/ship";
 import { objects } from "./objects";
 
 const ship = testShip as Ship;
@@ -14,10 +12,12 @@ test("the test ship follows the building rules", () => {
 });
 
 test("a badly placed component is refused", () => {
-  const [first] = ship.components, battery = { id: "power_battery_v1_t1", rotation: 0 as const };
-  expect(problems({ ...ship, components: [first!, first!] }, objects).join()).toContain("is on");
-  expect(problems({ ...ship, components: [{ ...battery, position: [-5, -5] }] }, objects)).toEqual(["power_battery_v1_t1 needs a tile at -5,-5"]);
-  expect(problems({ ...ship, components: [{ id: "weapon_laser_v1_t1", rotation: 0, position: [5, 7] }] }, objects).join()).toContain("needs empty space");
+  const check = (...components: PlacedComponent[]) => problems({ ...ship, components }, objects);
+  const battery: PlacedComponent = { id: "power_battery_v1_t1", rotation: 0, position: [5, 7] }, lost: PlacedComponent = { ...battery, position: [-5, -5] };
+  expect(check(battery)).toEqual([]);
+  expect(check(battery, battery)).toEqual([{ rule: "on another component", component: battery, tile: [5, 7] }]);
+  expect(check(lost)).toEqual([{ rule: "needs a tile", component: lost, tile: [-5, -5] }]);
+  expect(check({ id: "weapon_laser_v1_t1", rotation: 0, position: [5, 7] }).map((p) => p.rule)).toEqual(["needs empty space"]);
 });
 
 test("a component turns around inside its rectangle", () => {

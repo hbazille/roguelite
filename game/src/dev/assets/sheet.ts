@@ -1,9 +1,8 @@
 import { Container, Graphics, Text } from "pixi.js";
-import type { GameObject } from "../../sim/catalog";
-import type { MachineState } from "../../sim/machine";
+import type { GameObject, MachineState } from "../../sim/objects";
 import { Camera } from "../../view/camera";
 import { closeCanvas, openCanvas } from "../../view/canvas";
-import { TILE } from "../../view/tiles";
+import { TILE } from "../../view/objects";
 import { backdrop, OnTiles } from "./onTiles";
 
 // One cell: 4x3 tiles, the largest shape, some room around it, and a header. Shared objects are about one tile.

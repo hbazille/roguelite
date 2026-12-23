@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { expect, test } from "vitest";
 import components from "../src/data/components.json";
-import { pose } from "../src/view/motion";
+import { pose } from "../src/sim/objects";
 import { objects } from "./objects";
 
 test("every image is there, and every animation is known", () => {

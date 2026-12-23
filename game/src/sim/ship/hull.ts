@@ -1,4 +1,4 @@
-import { type Objects, objectOf } from "./catalog";
+import { type Objects, objectOf } from "../objects";
 import { cellsOf, key, type Position, type Ship } from "./ship";
 
 /** One image of the plain hull. `x`, `y` is its center, in tiles. The top of the image faces space before the turn. */

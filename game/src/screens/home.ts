@@ -3,9 +3,9 @@ import testShip from "../data/testShip.json";
 import type { Screen } from "../router";
 import type { Ship } from "../sim/ship";
 import { el } from "../ui";
-import { loadCatalog } from "../view/assets";
+import { loadCatalog } from "../view/objects";
 import { closeCanvas, openCanvas } from "../view/canvas";
-import { openShip } from "../view/shipView";
+import { openShip } from "../view/ship";
 
 export const home: Screen = async (root) => {
   const sky = el("div", { className: "sky" });

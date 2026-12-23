@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
-import type { Part } from "../src/sim/catalog";
-import { isVisible } from "../src/sim/machine";
+import { isVisible, type Part } from "../src/sim/objects";
 
 const place = { x: 0, y: 0, rotation: 0, level: 2 };
 const part = (visible: string): Part => ({ kind: "", image: "", size: [1, 1], visible, at: [place] });

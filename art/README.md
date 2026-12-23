@@ -56,6 +56,6 @@ The tiles come from `SHAPES`, in the file of the drawing, where `O` is a tile in
 
 The rules of a component (effect, and later price, energy...) are not here but in `game/src/data/components.json`.
 
-A component is drawn 16 px inside the top-left tile of its shape. The game places everything else: see `game/src/sim/hull.ts` and `game/src/view/shipView.ts`.
+A component is drawn 16 px inside the top-left tile of its shape. The game places everything else: see `game/src/sim/ship/hull.ts` and `game/src/view/ship/shipView.ts`.
 
 The style is described in [docs/tiles.md](../docs/tiles.md), section 5.

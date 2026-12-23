@@ -1,8 +1,7 @@
 import { Container, Graphics } from "pixi.js";
-import type { GameObject, Part } from "../../sim/catalog";
-import type { MachineState } from "../../sim/machine";
+import type { GameObject, MachineState, Part } from "../../sim/objects";
 import { closeCanvas, openCanvas } from "../../view/canvas";
-import { TILE } from "../../view/tiles";
+import { TILE } from "../../view/objects";
 import { backdrop, OnTiles } from "./onTiles";
 
 /** The selected object, as large as possible. */
@@ -22,7 +21,7 @@ export async function openPreview(host: HTMLElement, stateOf: (object: GameObjec
       item?.destroy({ children: true });
       item = new OnTiles(object);
       places = new Container();
-      item.view.addChild(places);
+      item.view.body.addChild(places);
       const { width, height } = app.screen, room = object.tiles ? .6 * TILE : .2 * TILE; // for flames
       item.scale.set(Math.min(2, width / (item.area.width + room), height / (item.area.height + room)));
       item.center(width / 2, height / 2);

@@ -1,4 +1,4 @@
-import type { Animation } from "../sim/catalog";
+import type { Animation } from "./catalog";
 
 /** How a part differs from its drawing at one moment. */
 export interface Pose {

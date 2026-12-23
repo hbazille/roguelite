@@ -1,5 +1,5 @@
 import { Assets, Rectangle, Texture } from "pixi.js";
-import { byId, type CatalogFile, type GameObject, type Objects, type Part } from "../sim/catalog";
+import { byId, type CatalogFile, type GameObject, type Objects, type Part } from "../../sim/objects";
 
 /** Address of a file of public/objects/. */
 export const imageUrl = (file: string) => new URL(`${import.meta.env.BASE_URL}objects/${file}`, document.baseURI).href;

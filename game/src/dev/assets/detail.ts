@@ -1,7 +1,7 @@
-import type { GameObject, Part } from "../../sim/catalog";
-import { effectOf } from "../../sim/effect";
+import type { GameObject, Part } from "../../sim/objects";
+import { effectOf } from "../../sim/ship";
 import { choice, el } from "../../ui";
-import { imageUrl } from "../../view/assets";
+import { imageUrl } from "../../view/objects";
 
 /** The prompt of a drawing, in public/objects/prompts.json. See art/README.md. */
 export interface Prompt {

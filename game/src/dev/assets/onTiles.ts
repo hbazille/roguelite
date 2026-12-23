@@ -1,8 +1,6 @@
 import { Container, Graphics, Sprite } from "pixi.js";
-import type { GameObject } from "../../sim/catalog";
-import { texture } from "../../view/assets";
-import { ObjectView } from "../../view/objectView";
-import { MARGIN, TILE } from "../../view/tiles";
+import type { GameObject } from "../../sim/objects";
+import { ObjectView, texture, TILE } from "../../view/objects";
 
 /** An object on the tiles it takes: floor in the ship, night in space. */
 export class OnTiles extends Container {
@@ -15,7 +13,6 @@ export class OnTiles extends Container {
     const { size, tiles = [], overlay } = object, { width, height } = texture(object.image);
     this.view = new ObjectView(object);
     this.area = size ? { width: size[0] * TILE, height: size[1] * TILE } : { width, height };
-    if (size) this.view.position.set(MARGIN);
     for (const tile of tiles) {
       const x = tile.x * TILE, y = tile.y * TILE;
       this.addChild(tile.type === "ship" ? new Sprite({ texture: texture("floor.png"), x, y })

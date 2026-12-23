@@ -1,4 +1,4 @@
-import { type GameObject, type Objects, objectOf } from "./catalog";
+import type { GameObject } from "../objects";
 
 /** A ship, as written in the save file. See docs/tiles.md, section 7. */
 export interface Ship {
@@ -37,17 +37,4 @@ export function cellsOf(object: GameObject, { position: [left, top], rotation }:
     const [a, b] = { 0: [x, y], 90: [h - 1 - y, x], 180: [w - 1 - x, h - 1 - y], 270: [y, w - 1 - x] }[rotation] as Position;
     return { x: left + a, y: top + b, type };
   });
-}
-
-/** What breaks the building rules: components on each other, without floor, or without the free space they need. Empty when the ship is right. */
-export function problems(ship: Ship, objects: Objects): string[] {
-  const floor = new Set(ship.tiles.map((t) => key(...t.position))), used = new Map<string, string>(), found: string[] = [];
-  for (const component of ship.components) for (const { x, y, type } of cellsOf(objectOf(objects, component.id), component)) {
-    const tile = key(x, y), other = used.get(tile);
-    if (other) found.push(`${component.id} is on ${other} at ${tile}`);
-    if (type === "ship" && !floor.has(tile)) found.push(`${component.id} needs a tile at ${tile}`);
-    if (type === "space" && floor.has(tile)) found.push(`${component.id} needs empty space at ${tile}`);
-    used.set(tile, component.id);
-  }
-  return found;
 }

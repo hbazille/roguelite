@@ -37,7 +37,8 @@ Read the relevant document before working on its subject.
 - **Python only makes the images, in `art/`.** The game never needs it, neither to run nor to be developed: any rule, tool or preview is written in TypeScript, in `game/`.
 - `game/src/sim/` holds the rules and calculations. It only imports from `sim/` and `data/`, never PixiJS nor HTML (a test checks it): the simulation decides, the view shows.
 - Screens and menus are HTML/CSS; ships, shots and effects are drawn by PixiJS.
-- Draw any object with `ObjectView`, and a whole ship with `openShip()`. The plain hull is placed by `sim/hull.ts`.
+- Two modules, each in `sim/` and `view/`: `objects` (how a machine is put together from its images) and `ship` (how a ship is built). `ship` knows `objects`, never the opposite, and a module is only imported by its `index.ts` (tests check both). A new subject is a new folder. See `game/README.md`.
+- Draw any object with `ObjectView`, and a whole ship with `openShip()`. A building rule is an entry of `RULES` in `sim/ship/rules.ts`.
 - A number to balance (price, energy, range...) goes in `game/src/data/components.json`, never in `art/`.
 - A development tool is a module: a folder in `game/src/dev/` and one entry in `modules.ts`.
 - Rules of combat and building need tests. After a change: `npm run check`, then `npm run e2e` in `game/`, and look at the screenshots in `game/e2e/output/`.
@@ -53,7 +54,7 @@ Read the relevant document before working on its subject.
 - Each component exists in many geometries (`v1`, `v2`...): every sensible T4 shape once. The reinforcement has only one. **At the same tier, all have the same number of tiles**, slots and charges, for fairness; only the shape differs. A shape is cut out of a square of 3x3 tiles at most (cross, T, L, U...). The free tiles of the square stay usable. Only engines and reinforcements can be 4 tiles wide.
 - Weapons and engines stand in the ship: only the tip of the weapon (one `O` tile) or the nozzles of the engine (one per `O` tile, 1 in T1 to 4 in T4) are in space. A reinforcement is always a straight line along the edge, one tile deep; its `O` tiles stay empty and force it to face space. In `SHAPES`, `O` is a tile in space, `.` a free tile, any other letter a tile in the ship: the letter says which part is drawn on it.
 - No absurd shape (`art/build.py` checks it): tiles in the ship hold together by their sides, the tip of a weapon is ahead of the whole machine, all nozzles point to the back with nothing behind them, no enclosed free tile.
-- Effect tiles (`effect` in `game/src/data/components.json`) are where a component acts without taking the tile: infirmary, fire extinguisher. The area grows with the tier, and T4 covers the whole ship. The game computes them (`sim/effect.ts`): they are not in the catalog.
+- Effect tiles (`effect` in `game/src/data/components.json`) are where a component acts without taking the tile: infirmary, fire extinguisher. The area grows with the tier, and T4 covers the whole ship. The game computes them (`sim/ship/effect.ts`): they are not in the catalog.
 - Damage is local: each tile has its own integrity, with no global hull.
 
 ## Art rules

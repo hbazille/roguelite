@@ -25,9 +25,9 @@ npm run dev
 
 | Path | Content |
 |---|---|
-| `src/sim/` | Rules and calculations, with no display. Only imports from `data/` |
+| `src/sim/` | Rules and calculations, with no display, one folder per subject. Only imports from `data/` |
 | `src/data/` | Rules and content, in JSON: `components.json` (rules of each component), `testShip.json` (ship behind the title, in the format of the save file) |
-| `src/view/` | Drawing with PixiJS: images, objects and their animations, camera |
+| `src/view/` | Drawing with PixiJS, with the same folders as `sim/`; canvas and camera |
 | `src/screens/` | Screens of the game, in HTML/CSS |
 | `src/dev/` | Development modules, one folder each |
 | `src/router.ts` | Opens the screen of the address: `#/`, `#/dev`, `#/dev/<module>` |
@@ -37,13 +37,25 @@ npm run dev
 
 To come, with the first need: `src/audio/` for sounds, started by the same triggers as the animations (`shoot`, `thrust`...), and in `src/data/` the events, dialogues, enemies and sectors.
 
-## Draw something
+## Two subjects, two modules
 
-- `loadCatalog()` reads every object, `loadImages(objects)` loads the images of the ones to show.
-- `new ObjectView(object)` puts one object together. Call its `update(state, seconds)` at each frame: `state` says if the machine is active and how many charges or items it has.
-- `openShip(ship, objects)` loads and draws a whole ship: floor, hull, components, walls, doors and damage.
+| | Objects | Ship |
+|---|---|---|
+| Question | How is a machine put together from its images? | How is a ship built from tiles and machines? |
+| Rules | `sim/objects/`: `catalog` (what an object is made of), `machine` (which parts are visible), `motion` (how they move) | `sim/ship/`: `ship` (the save file, tiles taken by a component), `rules` (what is allowed), `hull` (the plain hull), `effect` (effect tiles) |
+| Drawing | `view/objects/`: `images` (loading), `objectView`, `tiles` (sizes) | `view/ship/`: `shipView` |
+| To use it | `await loadImages(objects)`, `new ObjectView(object)`, then `update(state, seconds)` at each frame | `problems(ship, objects)`, `await openShip(ship, objects)`, then `update(stateOf, seconds)` |
 
-The rules of the ship are in `src/sim/`: `cellsOf()` gives the tiles of a turned component, `problems()` what breaks the building rules, `hullOf()` the plain hull, `tilesAround()` the effect tiles.
+- **The ship knows the objects, never the opposite.** An object can be drawn alone, in a shop for example.
+- The `index.ts` of a module is its only door: other folders never import its inner files. `tests/architecture.test.ts` checks both.
+- A new subject (combat, crew...) is a new folder in `sim/`, and one in `view/` if it is drawn.
+
+| To add | Where |
+|---|---|
+| An object, a version, a tier | Nothing to write in the game: it comes with the catalog |
+| A type of animation | `Animation` in `sim/objects/catalog.ts`, then `pose()` in `motion.ts` |
+| A building rule | One entry of `RULES` in `sim/ship/rules.ts` |
+| A property of a component (price, energy...) | `data/components.json` |
 
 ## Add a screen or a development module
 

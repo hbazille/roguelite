@@ -1,8 +1,7 @@
 import { Container, Sprite, type Texture } from "pixi.js";
-import type { GameObject, Part, Place } from "../sim/catalog";
-import { isOn, isVisible, type MachineState } from "../sim/machine";
-import { frames, texture } from "./assets";
-import { pose, REST } from "./motion";
+import { type GameObject, isOn, isVisible, type MachineState, type Part, type Place, pose, REST } from "../../sim/objects";
+import { frames, texture } from "./images";
+import { MARGIN } from "./tiles";
 
 interface Piece {
   part: Part;
@@ -11,13 +10,18 @@ interface Piece {
   drawings: Texture[];
 }
 
-/** Any object of the game, put together from its JSON: its image, then its parts. Its images must be loaded. */
+/** Any object of the game, put together from its JSON: its image, then its parts. Its images must be loaded.
+ * Its origin is the top left corner of its first tile; for an object without tiles, of its image. */
 export class ObjectView extends Container {
+  /** In pixels of the image, as the places of the parts in the catalog. */
+  readonly body = new Container();
   private pieces: Piece[] = [];
 
   constructor(object: GameObject) {
     super();
-    this.addChild(new Sprite(texture(object.image)));
+    if (object.size) this.body.position.set(MARGIN);
+    this.addChild(this.body);
+    this.body.addChild(new Sprite(texture(object.image)));
     for (const part of object.parts ?? []) for (const place of part.at) {
       // The holder gives the place of the part, the sprite moves inside it.
       const holder = new Container({ x: place.x, y: place.y, angle: place.rotation });
@@ -28,7 +32,7 @@ export class ObjectView extends Container {
         holder.pivot.y = part.size[1] / 2;
       }
       holder.addChild(sprite);
-      this.addChild(holder);
+      this.body.addChild(holder);
       this.pieces.push({ part, place, sprite, drawings });
     }
   }
