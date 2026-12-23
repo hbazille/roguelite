@@ -1,6 +1,6 @@
 """A greenhouse seen from above, in one heavy pink casing with a thick metal edge: its plants make the air of the ship.
 A very large round glass over green plants in dark soil, on a bolted metal ring. Next to it, long planters full of plants in metal frames, and a ventilation turbine that
-blows the air into the ship. It always runs: nothing fills or empties. It gains one tile per tier.
+blows the air into the ship. Beside the glass, the round oxygen sign: O2 in white on blue. It always runs: nothing fills or empties. It gains one tile per tier.
 
 Painted pink, with edges, glass frames, bolts and turbine in the metal of the tier.
 T1: The round glass and one planter, a repair plate.
@@ -30,4 +30,5 @@ def draw(tier):
     x, y = middle(shape, "G")
     s += circle(x, y, 46, k.K2, OUT) + circle(x, y, 43, "none", 2, k.K3) + k.bolts(around(x, y, 41, 8, 22.5), 3) + circle(x, y, 36, SOIL, IN)
     s += k.plants(x, y, [(-15, -11, 19), (15, -11, 19), (0, 16, 20), (0, -2, 16)]) + path(f"M{x-28} {y-10}A30 30 0 0 1 {x-10} {y-28}", w=4, stroke="#FFFFFF", extra='opacity=".85"')
-    return s + (k.patch(112, 80, 30, 18, -10) if tier == 1 else "")
+    s += k.sign("oxygen", x - 64, y, 22)
+    return s + (k.patch(82, 82, 24, 14, -10) if tier == 1 else "")

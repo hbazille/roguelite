@@ -77,6 +77,8 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
 |  |  |  | `v3` | `XX` | `XX`<br>`X.` | `XXX`<br>`X..` | `XXX`<br>`X.X` | Hexagonal cells, like honeycomb |
 | `thruster_engine` | Charges the jump, helps escape | 2, 3, 4, 5 + 1, 2, 3, 4 in space | `v1` | `X`<br>`X`<br>`O` | `X.`<br>`XX`<br>`OO` | `.X.`<br>`XXX`<br>`OOO` | `.X..`<br>`XXXX`<br>`OOOO` | Bank of engines side by side |
 |  |  |  | `v2` | `XX`<br>`.O` | `XX`<br>`XO`<br>`O.` | `XXX`<br>`OXO`<br>`.O.` | `XXXX`<br>`OXOO`<br>`.O..` | Stepped engines, one nozzle further back |
+|  |  |  | `v3` | `X`<br>`X`<br>`O` | `XX`<br>`OX`<br>`.O` | `XXX`<br>`OOX`<br>`..O` | `XXX.`<br>`OOXX`<br>`..OO` | Jet cylinders in two steps, square nozzles |
+|  |  |  | `v4` | `X`<br>`X`<br>`O` | `XX`<br>`XO`<br>`O.` | `XXX`<br>`XOO`<br>`O..` | `XXXX`<br>`XOOO`<br>`O...` | Magnetic coils and fuel drum in a corner, spike nozzles |
 | `life_oxygen` | Produces oxygen for the whole ship | 2, 3, 4, 5 | `v1` | `XX` | `XX`<br>`.X` | `XX`<br>`XX` | `XX`<br>`XX`<br>`X.` | Turbine, compressor and bottles |
 |  |  |  | `v2` | `X`<br>`X` | `X`<br>`X`<br>`X` | `X.`<br>`X.`<br>`XX` | `XX`<br>`X.`<br>`XX` | Tall glass column of bubbling oxygen |
 |  |  |  | `v3` | `XX` | `XXX` | `XXX`<br>`.X.` | `.X.`<br>`XXX`<br>`.X.` | Greenhouse full of plants |
@@ -103,13 +105,11 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
 |  |  |  | `v2` | `X` | `XX` | `XXX` | `XXX`<br>`.X.` | Long rack with its hoist |
 | `storage_drone` | Holds 1, 2, 3, 4 drones | 1, 2, 3, 4 | `v1` | `X` | `XX` | `XX`<br>`X.` | `XX`<br>`XX` | Docks in a square frame |
 |  |  |  | `v2` | `X` | `X`<br>`X` | `X`<br>`X`<br>`X` | `X.`<br>`X.`<br>`XX` | Docks along a wall |
-| `hull_reinforcement` | Absorbs part of the damage from outside | 1, 2, 3, 4 + 1, 2, 3, 4 in space | `v1` | `O`<br>`X` | `OO`<br>`XX` | `OOO`<br>`XXX` | `OOOO`<br>`XXXX` | Plates on jacks |
-|  |  |  | `v2` | `O`<br>`X` | `OO`<br>`XX` | `OOO`<br>`XXX` | `OOOO`<br>`XXXX` | One slab on springs |
-|  |  |  | `v3` | `O`<br>`X` | `OO`<br>`XX` | `OOO`<br>`XXX` | `OOOO`<br>`XXXX` | Rampart with spikes |
+| `hull_reinforcement` | Absorbs part of the damage from outside | 1, 2, 3, 4 + 1, 2, 3, 4 in space | `v1` | `O`<br>`X` | `OO`<br>`XX` | `OOO`<br>`XXX` | `OOOO`<br>`XXXX` | One long armored slab on springs |
 
-**Geometries.** The same component exists in several geometries, numbered `v1`, `v2`..., each a different machine with its own shapes, one per tier.
+**Geometries.** The same component exists in several geometries (only one for the reinforcement), numbered `v1`, `v2`..., each a different machine with its own shapes, one per tier.
 - **At the same tier, all geometries of a component take the same number of tiles**, inside the ship and in space, and have the same number of slots or charges, so that no offer is better than another. Only the shape differs. `art/build.py` refuses a geometry that breaks this rule.
-- The T4 shapes of a component are all different, except for reinforcements, which are always a straight line: only the machine changes. In the lower tiers, two geometries can have the same shape, since there are few shapes of 1 to 3 tiles.
+- The T4 shapes of a component are all different. In the lower tiers, two geometries can have the same shape, since there are few shapes of 1 to 3 tiles.
 - At the same tier, they have the same price and the same effect, slots included **(proposal)**.
 - The shop offers one geometry at random **(proposal)**, so the player adapts the ship to what is found.
 
@@ -160,13 +160,27 @@ Most machines are a **casing**: a thick painted housing that follows the shape, 
 
 - **Ion cannons** are a corkscrew coil that ends in a cyan crystal between two prongs; dynamos or a turbine in the casing.
 - **Lasers** are red jackets with metal bands, a metal barrel and a ruby tip. Like ion cannons, they are wide at the back and end in a sharp point at the front.
-- **Missile launchers** are thick lying tubes that end in a round bolted hatch with a black hole, seen from straight above. No U-shaped mouth, no opening drawn in perspective.
+- **Missile launchers** are thick lying tubes. Seen from above, a cylinder is a plain rectangle: a flat metal collar at the front, metal bands, no mouth and no hole.
 - **Engines** are thick blocks with turbines, in the ship, and large metal nozzles in space, one per tile, from 1 to 4; the flames, which end in a point, are separate images.
 - **Drone bays** are casings with a launch runway toward the front and closed hangar doors.
 - **Reactors** show a green vessel or ring, dark when off and glowing when on; **batteries** show their cells and how full they are.
 - **Shield generators** show glowing cyan glass: dome in claws, curved emitters or hexagonal cells.
 - **Oxygen generators** show turbines, pale blue bubbles or plants, **infirmaries** show beds, a white cross and a heartbeat, **fire extinguishers** show red bottles, a rolled hose and a sprinkler.
 - **Storages** are full frames with visible slots. Spare ammunition is only there, never on a weapon.
+
+### Signs: what the machine does
+
+A round enamel sign in a metal ring of the tier, on a solid part of the machine. It has the same color and symbol in every tier and geometry, and there is one per machine (two on the longest battery). It is painted, never a light, and nothing hides it.
+
+| Sign | Look | On |
+|---|---|---|
+| `energy` | Yellow lightning on dark violet | Batteries |
+| `radioactivity` | Black trefoil on yellow | Reactors |
+| `shield` | Cyan shield on dark blue | Shield generators |
+| `fire` | Orange flame on dark red | Fire extinguishers |
+| `health` | Pink heart with a white cross, on white | Infirmaries |
+| `oxygen` | White O2 on blue | Oxygen generators |
+| `laser` | Red beam on cream | Lasers |
 
 ### Families: one dominant color
 

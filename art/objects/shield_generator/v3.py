@@ -1,5 +1,5 @@
 """A wall of shield cells seen from above, like a piece of honeycomb. One heavy blue casing with a metal edge carries one big hexagon per tile: a thick
-blue frame with a metal edge around dark glass. One of them holds a round glass, the heart of the machine. It has one charge per tier, and gains one tile per tier. 
+blue frame with a metal edge around dark glass. One tile holds a round glass, the heart of the machine; beside it, the round shield sign, a cyan shield on dark blue. It has one charge per tier, and gains one tile per tier. 
 Separate parts: the cyan light of each hexagon, one charge each, and of the round heart, which is on as soon as there is one charge.
 Painted blue, with trims, bolts and coils in the metal of the tier.
 T1: The heart and one hexagon, a repair plate.
@@ -30,4 +30,5 @@ def draw(tier):
         s += path(hexagon(x, y, 21), "none", 1.6, dark) + path(f"M{x-24} {y-4}L{x-14} {y-22}H{x-2}", w=4, stroke="#FFFFFF", extra='opacity=".5"')
     x, y = middle(shape, "G")
     s += k.ring(x, y, 40, 12, 2.6) + k.bottled_star(x, y, 22 + tier, "shield", 4, "dome")
+    s += k.sign("shield", x - 62, y, 22)
     return s + (k.patch(x + 28, y + 30, 28, 18, -30) if tier == 1 else "")

@@ -1,10 +1,10 @@
 """A water cannon seen from above, in one heavy pink casing with a thick metal edge. In the center, a round water turret: metal arms with nozzles around a cap, over blue drops of water.
-Around it, big pink water tanks with metal ribs and a red hand wheel, a fire hose rolled on a metal reel, and a bay with red pressure bottles. It always runs: it puts out the fires on its effect tiles. Nothing fills or empties. It gains one tile per tier.
+Around it, big pink water tanks with metal ribs, the first one with the round fire sign, an orange flame on dark red, the other with a red hand wheel, a fire hose rolled on a metal reel, and a bay with red pressure bottles. It always runs: it puts out the fires on its effect tiles. Nothing fills or empties. It gains one tile per tier.
 Painted pink, with edges, reel, arms and necks in the metal of the tier.
 T1: The turret and one tank, a repair plate.
 T2: A tank on each side of the turret.
 T3: A hose reel more, in front.
-T4: A bay of bottles more, behind, in a cross; the drops are starlight, stars inlaid on the tanks."""
+T4: A bay of bottles more, behind, in a cross; the drops are starlight, stars inlaid on the second tank."""
 from kit.shapes import *
 
 # S: water turret, D: tank, H: hose reel, B: bottles
@@ -19,6 +19,6 @@ SHAPE = {
 def draw(tier):
     k, shape = Kit(tier, "life"), SHAPE[tier]
     s = k.chassis(shape) + "".join(k.bottles(x, y, 70) for x, y in spots(shape, "B")) + "".join(k.hose(x, y) for x, y in spots(shape, "H"))
-    for x, y in spots(shape, "D"):
-        s += k.drum(x, y, 62, 80, 2, 90) + (k.constellation([(x - 16, y + 6), (x, y - 8), (x + 16, y + 4)], 7) if tier == 4 else k.valve(x, y, 14))
+    for i, (x, y) in enumerate(spots(shape, "D")):
+        s += k.drum(x, y, 62, 80, 2, 90) + (k.sign("fire", x, y, 26) if i == 0 else k.constellation([(x - 16, y + 6), (x, y - 8), (x + 16, y + 4)], 7) if tier == 4 else k.valve(x, y, 14))
     return s + k.sprinkler(*middle(shape, "S"), 39) + (k.patch(112, 80, 30, 18, -10) if tier == 1 else "")

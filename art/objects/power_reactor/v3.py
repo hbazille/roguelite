@@ -1,10 +1,10 @@
 """A ship generator seen from above, massive. A huge green drum with metal ribs and end caps lies across a heavy casing with a thick metal edge, three tiles
-long. In its middle, a thick bolted metal collar opens on a dark pool with fuel rods. At its ends, towers with a big cooling turbine seen from above and warning
+long. In its middle, a thick bolted metal collar opens on a dark pool with fuel rods; on its left, the round radioactivity sign, black on yellow. At its ends, towers with a big cooling turbine seen from above and warning
 stripes. It has two states only, off and on, and gains one tile per tier. Separate light, when it is on: every rod glows green.
 Painted green, with edges, ribs, blades and bolts in the metal of the tier.
 T1: One tower on the left, 3 rods, a repair plate.
 T2: Two towers, 7 rods.
-T3: Three towers, 14 rods, more ribs, two gauges.
+T3: Three towers, 14 rods, more ribs, a gauge.
 T4: Four towers around the drum, in the shape of an H; three round glasses instead of the rods, each for a captured star."""
 from kit.shapes import *
 
@@ -27,7 +27,8 @@ def draw(tier):
         s += k.turbine(a, b, 34) + k.hazard(a - 30, b + side * 54 - 7, 60, 14)
     s += k.drum(x, y, 84, 344, {1: 4, 2: 4, 3: 6, 4: 4}[tier], 90)
     if tier == 3:
-        s += k.gauge(x - 100, y, 17, 40) + k.gauge(x + 100, y, 17, -30)
+        s += k.gauge(x + 100, y, 17, -30)
+    s += k.sign("radioactivity", x - 100, y, 29)
     s += circle(x, y, 45.5, k.K2, OUT) + circle(x, y, 42, "none", 2, k.K3) + k.bolts(around(x, y, 41, 12, 15), 2.8) + circle(x, y, 37, dark, OUT) + circle(x, y, 33, empty("power"), 0)
     if tier == 4:
         return s + "".join(k.bottled_star(a, b, 11.5, "power", 3, "light") for a, b, _ in around(x, y, 17.5, 3))

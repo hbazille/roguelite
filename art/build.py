@@ -117,10 +117,7 @@ def check_fairness(drawings):
                     raise SystemExit(f"{d.name} T{tier}: a shape is a rectangle of {wide}x3 tiles at most")
                 if tier > 1 and len(d.inside[tier]) <= len(d.inside[tier - 1]):
                     raise SystemExit(f"{d.name}: T{tier} must take more tiles than T{tier - 1}")
-            # Small shapes can be the same: there is only one shape of 1 or 2 tiles. The largest ones must all differ, even rotated,
-            # except for the reinforcements, always a straight line.
-            if component == "hull_reinforcement":
-                continue
+            # Small shapes can be the same: there is only one shape of 1 or 2 tiles. The largest ones must all differ, even rotated.
             turns, rows = [], d.shape[4]
             for _ in range(4):
                 rows = ["".join(r) for r in zip(*rows[::-1])]
@@ -316,7 +313,7 @@ def ship(drawings, images, parts):
     """Everything together on a small test ship, with all its parts, on a transparent background."""
     objects = {d.name: d for d in drawings}
     layout = [  # name, tier, x, y in tiles
-        ("hull_reinforcement/v3", 2, 1, 3),
+        ("hull_reinforcement/v1", 2, 1, 3),
         ("weapon_laser/v3", 1, 3, 2),
         ("weapon_ion/v2", 2, 5, 1),
         ("weapon_rocket/v2", 3, 7, 0),
@@ -324,7 +321,7 @@ def ship(drawings, images, parts):
         ("weapon_ion/v1", 4, 13, 1),
         ("weapon_drone_bay/v1", 3, 16, 0),
         ("weapon_rocket/v3", 3, 19, 1),
-        ("hull_reinforcement/v2", 3, 21, 2),
+        ("hull_reinforcement/v1", 3, 21, 2),
         ("nerve_bridge/v3", 4, 1, 5),
         ("shield_generator/v1", 4, 4, 5),
         ("power_reactor/v2", 3, 8, 5),
@@ -348,9 +345,9 @@ def ship(drawings, images, parts):
         ("storage_drone/v2", 1, 15, 10),
         ("life_oxygen/v2", 1, 20, 10),
         ("life_extinguisher/v1", 3, 12, 11),
-        ("thruster_engine/v1", 3, 5, 13),
+        ("thruster_engine/v4", 3, 5, 13),
         ("thruster_engine/v1", 4, 11, 13),
-        ("thruster_engine/v2", 3, 18, 13),
+        ("thruster_engine/v3", 3, 18, 13),
     ]
     hull = {3: (7, 18), 4: (3, 22), 5: (1, 24), 6: (1, 24), 7: (1, 24), 8: (1, 24), 9: (1, 24), 10: (1, 24), 11: (1, 24), 12: (4, 21)}  # row: first and last tile
     floor, used = {(x, y) for y, (a, b) in hull.items() for x in range(a, b + 1)}, {}

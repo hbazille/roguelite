@@ -1,8 +1,8 @@
 """A fusion reactor seen from above. A heavy green casing with a thick metal edge; on four of its tiles, a thick metal
 ring, open on top, with thick magnet coils wrapped around it at regular intervals. In the center, a solenoid seen from above, joined to the ring by pipes. Next to it, the injector: a
-large green drum with metal ribs. It has two states only, off and on, and gains one tile per tier. Separate light, when it is on: green plasma turns in the ring and the center shines.
+large green drum with metal ribs and the round radioactivity sign, black on yellow. It has two states only, off and on, and gains one tile per tier. Separate light, when it is on: green plasma turns in the ring and the center shines.
 Painted green, with edges, ribs, ring, bolts and coils in the metal of the tier.
-T1: The ring alone with six magnets, a repair plate.
+T1: The ring alone with six magnets, the sign in a corner, a repair plate.
 T2: Eight magnets, a short injector.
 T3: Ten magnets, an injector two tiles long.
 T4: Eight starlight magnets, a star in each piece of plasma, a large glass in the center for a captured star, a cooling turbine more."""
@@ -23,6 +23,7 @@ def draw(tier):
     c, r = 112, 68
     s = k.chassis(shape) + "".join(k.turbine(x, y) for x, y in spots(shape, "T"))
     s += "".join(k.drum(x, y, 62, h, 3 if h > 80 else 2, turn) for x, y, h, turn in runs(shape, "I"))
+    s += k.sign("radioactivity", *middle(shape, "I"), 25) if tier > 1 else ""
     s += circle(c, c, 95, k.M1, IN) + circle(c, c, 50, "#1C1218", IN)
     s += "".join(k.pipe(f"M{c} {c}L{n(x)} {n(y)}", 11, k.trim) for x, y, _ in around(c, c, r - 14, 4))
     s += circle(c, c, r, "none", 45) + circle(c, c, r, "none", 38.5, k.K2) + circle(c, c, r + 14, "none", 3, k.K3)
@@ -40,4 +41,4 @@ def draw(tier):
     if tier == 4:
         return s + k.bottled_star(c, c, 27, "power", 4, "light")
     s += k.spiral(c, c, 32 + tier, 2 + tier, 14) + k.bottled_star(c, c, 10, "power", 3, "light")
-    return s + (k.patch(188, 188, 32, 22, -45) if tier == 1 else "")
+    return s + (k.patch(188, 188, 32, 22, -45) + k.sign("radioactivity", 37, 37, 20) if tier == 1 else "")

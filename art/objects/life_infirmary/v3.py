@@ -1,5 +1,5 @@
 """A healing pod seen from above. The pod is a very large lying capsule, two tiles long: a thick metal frame around a
-glass tub full of translucent pink serum, with a white pillow, wide enough for one person. It stands on a heavy pink casing with a thick metal edge. Around it, a dark
+glass tub full of translucent pink serum, with a white pillow, wide enough for one person. At its foot, the round health sign: a pink heart with a white cross. It stands on a heavy pink casing with a thick metal edge. Around it, a dark
 bay with bottles of glowing pink serum, a screen with the line of a heartbeat, and a desk with two gauges and red levers. It always runs: it heals the crew on its effect tiles. Nothing fills or empties. It gains one tile per tier.
 
 Painted pink, with edges, capsule frame, bands and caps in the metal of the tier.
@@ -26,8 +26,9 @@ def draw(tier):
     x, y = middle(shape, "P")
     s += rect(x - 42, y - 102, 84, 204, 40, k.K2, OUT) + rect(x - 37, y - 97, 74, 194, 36, "none", 2.4).replace(INK, k.K3) + rect(x - 30, y - 90, 60, 180, 28, empty("life"), IN * 1.3)
     s += rect(x - 28, y - 46, 56, 134, 26, base, 0, 'opacity=".55"') + rect(x - 18, y - 42, 36, 4, 2, light, 0) + rect(x - 20, y - 80, 40, 26, 10, CREAM, IN)
-    for a, b, r in ((-14, 60, 4), (12, 40, 5.5), (-10, 14, 3.4), (14, -6, 4), (-12, -24, 4.5)):
+    for a, b, r in ((14, 24, 5), (-10, 14, 3.4), (14, -6, 4), (-12, -24, 4.5)):
         s += star(x + a, y + b, r * 1.9) if tier == 4 else circle(x + a, y + b, r, "none", 1.8, light)
     for t in (-52, 52) if tier < 3 else (-60, 0, 60):
         s += "".join(rect(a, y + t - 6, 14, 12, 3.5, k.K2, IN) + rect(a + 3, y + t - 3.4, 6, 2.6, 1.2, k.K3, 0) for a in (x - 47, x + 33))
-    return s + (k.patch(x + 26, y + 84, 30, 20, 38) if tier == 1 else "")
+    s += k.sign("health", x, y + 60, 25)
+    return s + (k.patch(x + 28, y - 82, 28, 18, 42) if tier == 1 else "")

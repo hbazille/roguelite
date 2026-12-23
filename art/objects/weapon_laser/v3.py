@@ -1,6 +1,6 @@
 """A twin laser turret seen from above. A massive red armored casing with a thick metal edge stands in the ship. Two guns
 side by side point up, in every tier: thick red jackets with metal bands, metal barrels and sharp ruby tips; only the barrels stick out in
-space. They are fixed on a red armored block. Next to them, cooling turbines; behind them, a bolted ring around a solid metal cap.
+space. They are fixed on a red armored block with the round laser sign: a red beam on cream. Next to them, cooling turbines; behind them, a bolted ring around a solid metal cap.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, barrels, turbines and bolts in the metal of the tier.
 T1: Two short and thin guns, one turbine with five blades, a repair plate.
@@ -27,5 +27,5 @@ def draw(tier):
     for side in (-1, 1):
         at = x + side * (w / 2 + 2)
         s += k.blades(at, 3, y + 14, w) if tier == 4 else k.gun(at, {1: 48, 2: 26, 3: 3}[tier], y + 14, w, 1)
-    s += k.block(x - 42, y + 6, 84, 34, 9, False) + k.bolts([(x - 28, y + 23), (x + 28, y + 23)], 4.4) + k.grille(x - 18, y + 17, 36, 12, 4)
-    return s + (k.patch(x + 26, y + 34, 30, 20, -12) if tier == 1 else "")
+    s += k.block(x - 42, y + 6, 84, 34, 9, False) + k.bolts([(x - 32, y + 23), (x + 32, y + 23)], 4.4) + k.sign("laser", x, y + 20, 22)
+    return s + (k.patch(x - 64, y + 32, 30, 18, -12) if tier == 1 else "")

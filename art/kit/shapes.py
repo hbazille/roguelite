@@ -188,19 +188,6 @@ def cable(d, color=LEATHER, w=3.4):
     return path(d, w=w + 2.8) + path(d, w=w, stroke=color)
 
 
-def trefoil(x, y, r):
-    """Radiation sign."""
-    s = circle(x, y, r, YELLOW, IN)
-    for a in (0, 120, 240):
-        s += group(path(f"M0 0L{n(-r*.42)} {n(-r*.72)}A{n(r*.84)} {n(r*.84)} 0 0 1 {n(r*.42)} {n(-r*.72)}Z", INK, 0, "none"), x, y, a)
-    return s + circle(x, y, r * .24, YELLOW, 0) + circle(x, y, r * .15, INK, 0)
-
-
-def bolt_sign(x, y, k=1.0, fill="#FFFFFF"):
-    """Lightning sign."""
-    return group(path("M4 -16L-8 3H-1L-5 16L8 -4H1Z", fill, IN), x, y, 0, k)
-
-
 def cross(x, y, r, fill="#FFFFFF"):
     """Medical cross."""
     a = r * .36
@@ -213,6 +200,19 @@ def crystal(x, top, bottom, w, family):
     a = w / 2
     s = path(polygon([(x, top), (x + a, bottom), (x - a, bottom)]), base, OUT * .85)
     return s + path(polygon([(x, top + 6), (x, bottom - 1), (x - a + 2, bottom - 1)]), light, 0, "none") + path(polygon([(x, top + 6), (x + a - 2, bottom - 1), (x + a * .45, bottom - 1)]), dark, 0, "none")
+
+
+# Signs: one color and one symbol each, the same in every tier. (color of the face, symbol drawn around 0, 0 for a face of radius 16)
+_blade = path("M-6.700 -11.600A13.400 13.400 0 0 1 6.700 -11.600L2.300 -4A4.600 4.600 0 0 0 -2.300 -4Z", INK, 0, "none")
+SIGNS = {
+    "energy": ("#2A2140", path("M4.500 -14L-9 2.500H-1.500L-4.500 14L9 -3.500H1.500Z", YELLOW, 1.4)),
+    "radioactivity": (YELLOW, "".join(group(_blade, 0, 0, a) for a in (0, 120, 240)) + circle(0, 0, 2.9, INK, 0)),
+    "shield": ("#123A5C", path("M0 -12.500Q5 -9 10.500 -9V0C10.500 7 5 11 0 13.500C-5 11 -10.500 7 -10.500 0V-9Q-5 -9 0 -12.500Z", "#35C9EE", 1.6) + path("M0 -9.500Q-4 -6.800 -8 -6.500V0C-8 5 -4 8.500 0 10.500Z", "#D9F8FF", 0, "none")),
+    "fire": ("#7A1420", path("M1 -14C3 -8 10.500 -4.500 10.500 4C10.500 10 6 13.500 0 13.500S-10.500 10 -10.500 4C-10.500 -.5 -7.500 -3 -6 -6.500C-4.500 -5 -3.500 -3.500 -3 -2C-.5 -5 1.500 -9 1 -14Z", "#FF7A2E", 1.4) + path("M.5 -2.500C2 1 5.500 2.500 5.500 6.500C5.500 10 3 11.800 0 11.800S-5.500 10 -5.500 6.500C-5.500 4 -3.500 3 -3 1C-1.500 2 -.5 .5 .5 -2.500Z", "#FFE27A", 0, "none")),
+    "health": ("#FFFFFF", path("M0 13C-9 6 -13 1 -13 -4.500C-13 -12 -4 -13 0 -7C4 -13 13 -12 13 -4.500C13 1 9 6 0 13Z", "#E8357F", 1.4) + path("M-2 -7H2V-3H6V1H2V5H-2V1H-6V-3H-2Z", "#FFFFFF", 0, "none")),
+    "oxygen": ("#1F6FB5", path("M-4 -7.500A5.200 6.500 0 0 1 -4 5.500A5.200 6.500 0 0 1 -4 -7.500Z", w=4, stroke="#FFFFFF") + path("M5 2.200C5.500 -1.200 11 -.8 10.500 2.800C10.200 5 6 7 5 9.500H11", w=2.700, stroke="#FFFFFF")),
+    "laser": (CREAM, "".join(group(path("M0 -3V-10.500", w=2.200, stroke="#D8232E"), -3, 0, a) for a in range(0, 360, 45) if a != 90) + path("M-3 0H14", w=3.600, stroke="#D8232E") + circle(-3, 0, 4.600, "#D8232E", 0)),
+}
 
 
 def separate(kind, x, y, w, h, svg="", turn=0, asset=None):
@@ -355,6 +355,11 @@ class Kit:
         """Stars and lines inlaid in obsidian: signature of legendary objects."""
         d = "M" + "L".join(f"{n(x)} {n(y)}" for x, y in points)
         return path(d, w=1.3, stroke=self.M3) + "".join(star(x, y, r if i % 2 else r * 1.35, "#FFFFFF") for i, (x, y) in enumerate(points))
+
+    def sign(self, name, x, y, r=22):
+        """Round enamel sign that says what the machine does, see SIGNS, in a metal ring of the tier. Painted, never a light. One per machine, on a solid part."""
+        face, symbol = SIGNS[name]
+        return circle(x, y, r, self.K2, OUT * .85) + circle(x, y, r * .92, "none", 1.4, self.K3) + circle(x, y, r * .8, face, IN) + group(symbol, x, y, 0, r * .8 / 17)
 
     # Large parts
 
@@ -779,32 +784,47 @@ class Kit:
         return s + "".join(group(blade, x, y, 360 * i / blades) for i in range(blades)) + self.dome(x, y, r * .26, self.trim)
 
     def launcher(self, x, top, bottom, w, bands):
-        """Big launch tube lying flat, pointing up, that ends in a round launch hatch seen from straight above: a thick bolted metal ring around a black hole."""
-        a, r = w / 2, min(46, w * .58)
-        y0 = top + r
-        s = rect(x - a, y0, w, bottom - y0, 5, self.M1, OUT) + rect(x - a + 4, y0 + 2, w * .72, bottom - y0 - 6, 3, self.M2, 0) + rect(x - w * .33, y0 + 4, w * .13, bottom - y0 - 10, 3, self.M4 if self.tier < 4 else self.M3, 0)
-        start = top + 2 * r + 5
+        """Big launch tube lying flat, pointing up. Seen from above, a cylinder is a plain rectangle: no mouth, no hole, only a flat metal collar at the front."""
+        a, start = w / 2, top + 24
+        s = rect(x - a, top + 4, w, bottom - top - 4, 4, self.M1, OUT) + rect(x - a + 4, top + 8, w * .72, bottom - top - 14, 3, self.M2, 0)
+        s += rect(x - w * .33, top + 10, w * .13, bottom - top - 18, 3, self.M4 if self.tier < 4 else self.M3, 0)
+        s += rect(x - a - 5, top, w + 10, 20, 4, self.K2, OUT * .85) + rect(x - a + 2, top + 4, w * .55, 4, 1.8, self.K3, 0) + self.hazard(x - a + 1, start, w - 2, 11)
+        start += 18
         for i in range(bands):
             y = start + (bottom - start) * (i + .3) / bands
             s += rect(x - a - 4, y, w + 8, 13, 4, self.K2, IN) + rect(x - a + 3, y + 3, w * .5, 3, 1.4, self.K3, 0)
-        s += circle(x, y0, r, self.K2, OUT) + circle(x, y0, r * .93, "none", 2, self.K3) + self.bolts(around(x, y0, r * .83, 8, 22.5), max(2.2, r * .075))
-        s += circle(x, y0, r * .69, self.M2, IN * 1.2) + circle(x, y0, r * .57, "#0E080D", IN * 1.2)
-        return s + path(f"M{n(x-r*.42)} {n(y0+r*.1)}A{n(r*.43)} {n(r*.43)} 0 0 1 {n(x+r*.1)} {n(y0-r*.42)}", w=3, stroke="#3B262E")
+        return s
 
-    def exhaust(self, x, y, neck, mouth, h, flame):
-        """Massive metal exhaust pointing down, wider at the mouth. Its flame, `flame` px long and ending in a point, is a separate part."""
+    def exhaust(self, x, y, neck, mouth, h, flame, kind="bell"):
+        """Massive metal nozzle pointing down. `bell`: round, wider at the mouth. `flat`: square, made of three steering flaps with pointed ends. `spike`: a short collar
+        around a long metal point. Its flame, `flame` px long and ending in a point, is a separate part."""
         colors = ("#FF5A1F", "#FFC23A", "#FFF7D6") if self.tier < 4 else ("#1C86E0", "#5FE0FF", "#FFFFFF")
-        out, m, top = y + h, mouth / 2, 3 - flame / 2
+        d1, d2, d3 = self.raw
+        out, m, p, point = y + h, mouth / 2, neck / 2, ""
+        if kind == "spike":
+            # The flame starts at the collar, around the point.
+            out, flame = y + h * .5, flame + h * .5
+            q, long = m * .52, h * .62
+            point = path(polygon([(-q, 0), (q, 0), (0, long)]), d2, OUT) + path(polygon([(q * .25, 2), (q * .8, 2), (0, long - 5)]), d1, 0, "none") + path(f"M{n(-q*.5)} 4L{n(-q*.1)} {n(long*.7)}", w=3, stroke=d3)
+        top = 3 - flame / 2
         fire = ""
         for q, color, tip in ((.86, colors[0], 1), (.58, colors[1], .8), (.3, colors[2], .56)):
             e = (flame - 7) * tip
             fire += path(f"M{n(-m*q)} {n(top)}C{n(-m*q*1.1)} {n(top+e*.45)} {n(-m*q*.4)} {n(top+e*.6)} 0 {n(top+e)}C{n(m*q*.4)} {n(top+e*.6)} {n(m*q*1.1)} {n(top+e*.45)} {n(m*q)} {n(top)}Z", color, OUT if q > .8 else 0, INK if q > .8 else "none")
-        separate("flame", x, out + 6 + flame / 2, mouth + 10, flame, fire)
-        d1, d2, d3 = self.raw
-        p = neck / 2
-        s = path(polygon([(x - p, y), (x + p, y), (x + m, out), (x - m, out)]), d2, OUT) + path(polygon([(x + p * .4, y + 3), (x + p * .85, y + 3), (x + m * .85, out - 3), (x + m * .4, out - 3)]), d1, 0, "none")
+        separate("flame", x, out + 6 + flame / 2, mouth + 10, flame, fire + (group(point, 0, -flame / 2) if point else ""))
+        if kind == "flat":
+            s = rect(x - p - 4, y, neck + 8, h * .5, 3, d2, OUT) + rect(x + p * .45, y + 3, p * .5, h * .5 - 6, 1, d1, 0) + self.hazard(x - p, y + h * .3, neck, 9)
+            w, t, b = (mouth + 4) / 3, y + h * .46, out - 9
+            left = x - w * 1.5
+            s += path(polygon([(left, t), (left + 3 * w, t), (left + 3 * w, b)] + [(left + v * w, b + (14 if v % 1 else 0)) for v in (2.5, 2, 1.5, 1, .5, 0)]), d2, OUT)
+            for i in range(3):
+                a = left + i * w
+                s += rect(a + w * .62, t + 4, w * .24, b - t - 5, 1, d1, 0) + rect(a + 4, t + 5, 3, b - t - 6, 1.4, d3, 0) + (path(f"M{n(a)} {n(t)}V{n(b)}", w=IN * 1.2) if i else "")
+            return s + rect(x - m - 2, y + h * .44, mouth + 4, 10, 3.5, d2, IN * 1.2) + rect(x - m + 4, y + h * .44 + 3, mouth * .5, 2.6, 1.2, d3, 0)
+        s = group(point, x, out + 6) if point else ""
+        s += path(polygon([(x - p, y), (x + p, y), (x + m, out), (x - m, out)]), d2, OUT) + path(polygon([(x + p * .4, y + 3), (x + p * .85, y + 3), (x + m * .85, out - 3), (x + m * .4, out - 3)]), d1, 0, "none")
         s += path(f"M{n(x-p*.6)} {n(y+5)}L{n(x-m*.6)} {n(out-5)}", w=max(3, mouth * .07), stroke=d3)
-        for t in (.22, .52):
+        for t in () if point else (.22, .52):
             q = p + (m - p) * t + 4
             s += rect(x - q, y + h * t, 2 * q, max(7, h * .1), 3, d2, IN * 1.2) + rect(x - q * .75, y + h * t + 2.4, q * .8, 2.4, 1, d3, 0)
         return s + rect(x - m - 4, out - 7, mouth + 8, 13, 5, d2, OUT * .85) + rect(x - m + 2, out - 4, mouth * .5, 3, 1.4, d3, 0)
@@ -877,24 +897,12 @@ class Kit:
                 s += big_star(a, b, r * .5) if self.tier == 4 else circle(a, b, r * .2, FAMILY["life"][1], IN) + circle(a, b, r * .07, "#FFFFFF", 0)
         return group(s, x, y)
 
-    def armor(self, x, y):
-        """Armored plate at the front of the tile centered on x, y: a wide blunt arrowhead with huge rivets, in more layers at each tier."""
-        s, top = "", -46
-        layers, step, deep = {1: (1, 0, 26), 2: (2, 10, 22), 3: (3, 8, 19), 4: (1, 0, 34)}[self.tier]
-        for i in reversed(range(layers)):
-            t, h = top + i * step, 45 - i * 4
-            s += path(f"M0 {t}L{h} {t+10}V{t+deep}L{h-10} {t+deep+6}L0 {t+deep-4}L{10-h} {t+deep+6}L{-h} {t+deep}V{t+10}Z", self.M1, OUT)
-            s += path(f"M0 {t+5}L{h-6} {t+14}V{t+deep-5}L0 {t+deep-13}L{6-h} {t+deep-5}V{t+14}Z", self.M2, 0, "none") + path(f"M{7-h} {t+14}L0 {t+5}L{h-7} {t+14}", w=2.4, stroke=self.M4 if self.tier < 4 else self.M3)
-        s += self.constellation([(-34, top + 22), (-20, top + 13), (0, top + 18), (20, top + 13), (34, top + 22)], 6) if self.tier == 4 else self.bolts([(-34, top + 17), (34, top + 17), (0, top + 11)], 4)
-        return group(s, x, y)
-
-    def slab(self, x, y, wide, spikes=False):
-        """One long straight armored slab along the front of a line of tiles, centered on x, y. With `spikes`, teeth stick out of it."""
-        a, t, d = wide / 2, -35 if spikes else -46, {1: 18, 2: 21, 3: 25, 4: 25}[self.tier]
+    def slab(self, x, y, wide):
+        """One long straight armored slab along the front of a line of tiles, centered on x, y."""
+        a, t, d = wide / 2, -46, {1: 18, 2: 21, 3: 25, 4: 25}[self.tier]
         count = round(wide / 32)
         at = [(i + .5) * wide / count - a for i in range(count)]
-        s = "".join(path(f"M{n(v-12)} {t+3}L{n(v)} -47L{n(v+12)} {t+3}Z", self.K2, OUT * .8) for v in at) if spikes else ""
-        s += path(polygon([(-a + 7, t), (a - 7, t), (a, t + 7), (a, t + d), (-a, t + d), (-a, t + 7)]), self.M1, OUT) + rect(-a + 4, t + 5, wide - 8, d - 11, 3, self.M2, 0)
+        s = path(polygon([(-a + 7, t), (a - 7, t), (a, t + 7), (a, t + d), (-a, t + d), (-a, t + 7)]), self.M1, OUT) + rect(-a + 4, t + 5, wide - 8, d - 11, 3, self.M2, 0)
         s += path(f"M{n(9-a)} {t+4}H{n(a-9)}", w=2.4, stroke=self.M4 if self.tier < 4 else self.M3) + (path(f"M{n(-a)} {n(t+d*.66)}H{n(a)}", w=2) if self.tier == 3 else "")
         return group(s + (self.constellation([(v, t + d / 2 + (4 if k % 2 else -4)) for k, v in enumerate(at)], 6) if self.tier == 4 else self.bolts([(v, t + d * (.36 if self.tier == 3 else .5)) for v in at], 4)), x, y)
 

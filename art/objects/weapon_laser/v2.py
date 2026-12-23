@@ -1,6 +1,6 @@
 """A sniper laser seen from above, made to pierce a line of tiles. A massive red armored casing with a thick metal edge stands in the
 ship. One very long gun lies on two tiles and points up: a thick red jacket with metal bands, big red focus rings, a long metal
-barrel and a sharp ruby tip; only the barrel sticks out in space. It comes out of a small red armored breech with a solid metal cap.
+barrel and a sharp ruby tip; only the barrel sticks out in space. It comes out of a small red armored breech with the round laser sign: a red beam on cream.
 On its right, a large red drum with metal ribs.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, barrels, rings and bolts in the metal of the tier.
@@ -37,5 +37,5 @@ def draw(tier):
             r = w * (.34 + t * .0012)
             s += rect(x - r - 8, t - 9, 2 * r + 16, 18, 6, k.K2, OUT * .85) + rect(x - r, t - 12, 2 * r, 24, 9, dark, OUT * .85) + rect(x - r + 4, t - 8.5, 2 * r - 8, 17, 6, red, 0)
             s += path(f"M{n(x-r*.62)} {t-4}H{n(x+r*.2)}", w=3, stroke="#FFFFFF")
-    s += k.hull(x, y, 78, 74) + k.hub(x, y + 4, 17 + tier)
+    s += k.hull(x, y, 78, 74) + k.sign("laser", x, y + 6, 23)
     return s + (k.patch(x + 4, 206, 32, 22, 6) if tier == 1 else "")
