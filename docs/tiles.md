@@ -10,7 +10,7 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 |---|---|
 | **Tile** | One white square of floor. All tiles are identical: corridors and living spaces are just tiles |
 | **Component** | A weapon or technical machine placed on several tiles, in a shape cut out of a square of 3x3 tiles at most |
-| **Upgrade** | A wall, door or reinforcement placed on the side of a tile |
+| **Upgrade** | A wall or door placed on the side of a tile |
 
 - The player buys tiles to enlarge the ship, then buys components to fill it.
 - **There is no matching puzzle.** Any component fits next to any other.
@@ -20,7 +20,7 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 ## 2. Building rules
 
 1. A new tile shares at least one side with the ship.
-2. A component needs every tile of its shape to be free. Engines and maneuvering thrusters are different: **one tile is inside the ship, the others hang in empty space**, where there is no floor. Nothing can be built in these tiles, nor right behind a nozzle **(proposal)**. The empty tiles of its square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
+2. A component needs every tile of its shape to be free. Weapons and engines are different: **one tile, the mount, is inside the ship, the others are in empty space**, where there is no floor. Nothing can be built in these tiles, nor right behind a nozzle or in front of a gun **(proposal)**. A reinforcement takes one tile of the ship and needs an empty tile of space next to it: it can only be placed at the edge. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
 3. A component that is bought is placed on the ship, or kept in free storage slots (section 4). With neither, the player must enlarge the ship or give up the offer.
 4. Crew can walk on every tile, including those with a component **(proposal)**.
 5. The ship always has one Bridge. A tile no longer connected to it, side by side, loses power **(proposal)**.
@@ -31,18 +31,17 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 - Rockets only hit **outer tiles**: what is placed at the edge is exposed.
 - Lasers hit several tiles in a line: grouping precious components is risky.
 - Fire, air leaks and boarders spread between tiles that are not separated.
-- Thrusters need the edge of the ship: a straight stern, a corner or a narrow part, depending on their geometry.
+- Weapons, engines and reinforcements compete for the edge of the ship. Depending on their geometry, they need a straight edge, a corner or a tile that sticks out.
 - Components have irregular shapes (cross, T, L, U): fitting them together saves space, and leaves useful gaps for corridors, crew and small components.
 
-## 3. Walls, doors and reinforcements
+## 3. Walls and doors
 
-All three exist in T1, T2, T3 and T4 (legendary). A higher tier resists more damage. By default, tiles are open to each other and the outside of the ship is a plain hull.
+Both exist in T1, T2, T3 and T4 (legendary). A higher tier resists more damage. By default, tiles are open to each other and the outside of the ship is a plain hull.
 
 | Upgrade | Where | Effect |
 |---|---|---|
 | Wall | Between two tiles | Blocks fire, air leaks, boarders and crew |
 | Door | Between two tiles | Blocks fire, air leaks and boarders while closed; crew can pass |
-| Reinforcement | On a side facing space | Absorbs part of the damage from outside |
 
 A side holds one upgrade at most. None can be placed inside the area of a component. A wall is stronger than a door of the same tier **(proposal)**.
 
@@ -54,47 +53,49 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
 
 | Component | Function | Tiles | Geometry | Shape | Idea |
 |---|---|---|---|---|---|
-| `weapon_ion` | Turns off shields and components | 4 | `v1_cannon` | `.X.`<br>`XXX` | Standard cannon between two banks of capacitors |
-|  |  |  | `v2_lance` | `X.`<br>`X.`<br>`XX` | Long accelerator, bank at its foot |
-|  |  |  | `v3_storm` | `XX`<br>`XX` | Lightning gathers between four coils |
-| `weapon_laser` | Damages tiles and crew | 5 | `v1_turret` | `.X.`<br>`.X.`<br>`XXX` | Standard turret |
-|  |  |  | `v2_lance` | `X.`<br>`XX`<br>`XX` | Very long barrel with lenses, energy bank on its side |
-|  |  |  | `v3_broadside` | `XXX`<br>`X.X` | Row of small guns, like an old warship |
-| `weapon_rocket` | Hits outer tiles through the shield | 5 | `v1_pods` | `X.X`<br>`XXX` | Two pods around a control station |
-|  |  |  | `v2_silo` | `XX`<br>`XX`<br>`X.` | Round plate and its loader |
-|  |  |  | `v3_rail` | `X..`<br>`X..`<br>`XXX` | Big rocket on a track, spares at its foot |
-| `weapon_drone_bay` | Launches 1 to 4 autonomous drones | 5 | `v1_hangar` | `X.X`<br>`XXX` | Two pads on each side of a tower |
-|  |  |  | `v2_runway` | `X..`<br>`X..`<br>`XXX` | Straight strip along the hull, tower at its foot |
-|  |  |  | `v3_nest` | `.X.`<br>`XXX`<br>`.X.` | One pad at the end of each arm |
-| `power_reactor` | Adds energy to the global reserve | 5 | `v1_cross` | `.X.`<br>`XXX`<br>`.X.` | Vessel, magnets and cooling tanks |
-|  |  |  | `v2_tokamak` | `XX`<br>`XX`<br>`X.` | Fusion ring and its injector |
-|  |  |  | `v3_towers` | `X.X`<br>`XXX` | Vessel between two cooling towers |
-| `power_battery` | Temporary extra energy | 3 | `v1_cells` | `X.`<br>`XX` | Three linked jars |
-|  |  |  | `v2_voltaic_pile` | `X`<br>`X`<br>`X` | Long stack of discs |
-| `shield_generator` | 1 to 4 shield levels | 5 | `v1_cross` | `.X.`<br>`XXX`<br>`.X.` | Dome and four towers |
-|  |  |  | `v2_dome` | `XX`<br>`XX`<br>`X.` | Heavy dome and its control post |
-|  |  |  | `v3_arc` | `XXX`<br>`X.X` | Arch that stands around a room |
-| `thruster_engine` | Charges the jump, helps escape | 4 (1 in the ship) | `v1_long` | `XO`<br>`O.`<br>`O.` | Single long engine, fuel ball hanging on its side |
-|  |  |  | `v2_twin` | `X.`<br>`OO`<br>`.O` | Two staggered nozzles, one shared fuel ball |
-|  |  |  | `v3_cluster` | `.X.`<br>`OOO` | Three nozzles for a wide stern |
-| `thruster_maneuver` | Helps avoid shots | 3 (1 in the ship) | `v1_corner` | `O.`<br>`XO` | Pushes in two directions, for a corner of the ship |
-|  |  |  | `v2_lateral` | `OXO` | Pushes left and right |
-| `nerve_bridge` | Controls the ship; unique, present from the start | 4 | `v1_helm` | `XXX`<br>`.X.` | Wide desk and its seat |
-|  |  |  | `v2_cockpit` | `X.`<br>`X.`<br>`XX` | Narrow, map table at the back |
-|  |  |  | `v3_command` | `XX`<br>`XX` | Two seats side by side |
-| `nerve_sensors` | Reveals the enemy ship and the map | 4 | `v1_dish` | `XX`<br>`XX` | Large radar dish |
-|  |  |  | `v2_telescope` | `X.`<br>`X.`<br>`XX` | Long tube and its observer's desk |
-|  |  |  | `v3_array` | `XXX`<br>`.X.` | Three small dishes and their motor |
-| `nerve_hacking` | Disrupts an enemy component | 4 | `v1_mainframe` | `X.`<br>`X.`<br>`XX` | Computer tower with a desk |
-|  |  |  | `v2_cipher` | `XX`<br>`XX` | Giant coding typewriter |
-|  |  |  | `v3_console` | `XXX`<br>`.X.` | Long console and its keyboard |
-| `nerve_engineering` | Speeds up repairs | 5 | `v1_horseshoe` | `XXX`<br>`X.X` | Bench on three sides |
-|  |  |  | `v2_bench` | `XXX`<br>`X..`<br>`X..` | Bench that follows a corner |
-|  |  |  | `v3_forge` | `.X.`<br>`XXX`<br>`.X.` | Furnace, anvil, water, coal and bellows |
-| `storage` | Holds any item, 16 slots | 4 | `v1_carousel` | `XX`<br>`XX` | Rotating drum |
-|  |  |  | `v2_rack` | `X.`<br>`X.`<br>`XX` | Shelf for the angle of a room |
-|  |  |  | `v3_shelf` | `XXX`<br>`.X.` | Counter against a wall |
-|  |  |  | `v4_chests` | `.XX`<br>`XX.` | Four chests lashed together |
+| `weapon_ion` | Turns off shields and components | 4 (1 in the ship) | `v1` | `.O.`<br>`OXO` | Standard cannon between two banks of capacitors |
+|  |  |  | `v2` | `O.`<br>`O.`<br>`XO` | Long accelerator, bank at its foot |
+|  |  |  | `v3` | `OO`<br>`XO` | Two arms that meet in one tip |
+| `weapon_laser` | Damages tiles and crew | 5 (1 in the ship) | `v1` | `.O.`<br>`.O.`<br>`OXO` | Standard turret |
+|  |  |  | `v2` | `O.`<br>`OO`<br>`XO` | Very long barrel with lenses, energy bank on its side |
+|  |  |  | `v3` | `O.O`<br>`OXO` | Two guns joined by an energy core, like a fighter |
+| `weapon_rocket` | Hits outer tiles through the shield | 5 (1 in the ship) | `v1` | `.O.`<br>`OOO`<br>`.X.` | One big launch tube, small missiles on two swept wings |
+|  |  |  | `v2` | `.O.`<br>`.O.`<br>`OXO` | Long missile on a launch rail, blast shields on its sides |
+|  |  |  | `v3` | `OO`<br>`OO`<br>`X.` | Row of tubes that draws an arrowhead, loader behind |
+| `weapon_drone_bay` | Launches 1 to 4 autonomous drones | 5 (1 in the ship) | `v1` | `O.O`<br>`OXO` | Two pads on each side of a tower |
+|  |  |  | `v2` | `O..`<br>`O..`<br>`OXO` | Straight strip along the hull, tower at its foot |
+|  |  |  | `v3` | `.O.`<br>`OOO`<br>`.X.` | Four pads held in space by a mast |
+| `power_reactor` | Adds energy to the global reserve | 5 | `v1` | `.X.`<br>`XXX`<br>`.X.` | Vessel, magnets and cooling tanks |
+|  |  |  | `v2` | `XX`<br>`XX`<br>`X.` | Fusion ring and its injector |
+|  |  |  | `v3` | `X.X`<br>`XXX` | Vessel between two cooling turbines |
+| `power_battery` | Temporary extra energy | 3 | `v1` | `X.`<br>`XX` | Three linked jars |
+|  |  |  | `v2` | `X`<br>`X`<br>`X` | Long stack of discs |
+| `shield_generator` | 1 to 4 shield levels | 5 | `v1` | `.X.`<br>`XXX`<br>`.X.` | Dome and four towers |
+|  |  |  | `v2` | `XX`<br>`XX`<br>`X.` | Heavy dome and its control post |
+|  |  |  | `v3` | `XXX`<br>`X.X` | Arch that stands around a room |
+| `thruster_engine` | Charges the jump, helps escape | 5 (1 in the ship) | `v1` | `.X.`<br>`OOO`<br>`.O.` | One heavy engine with two boosters, for a straight stern |
+|  |  |  | `v2` | `OXO`<br>`O.O` | Two slim nacelles, on both sides of a tile that sticks out |
+| `nerve_bridge` | Controls the ship; unique, present from the start | 4 | `v1` | `XXX`<br>`.X.` | Wide desk and its seat |
+|  |  |  | `v2` | `X.`<br>`X.`<br>`XX` | L-shaped command table, used standing |
+|  |  |  | `v3` | `XX`<br>`XX` | Crescent table around the captain's seat |
+| `nerve_sensors` | Reveals the enemy ship and the map | 4 | `v1` | `XX`<br>`XX` | Large radar dish |
+|  |  |  | `v2` | `X.`<br>`X.`<br>`XX` | Long tube and its observer's desk |
+|  |  |  | `v3` | `XXX`<br>`.X.` | Three small dishes and their motor |
+| `nerve_hacking` | Disrupts an enemy component | 4 | `v1` | `X.`<br>`X.`<br>`XX` | Computer tower with a desk |
+|  |  |  | `v2` | `XX`<br>`XX` | Giant coding typewriter |
+|  |  |  | `v3` | `XXX`<br>`.X.` | Long console and its keyboard |
+| `nerve_engineering` | Speeds up repairs | 5 | `v1` | `XXX`<br>`X.X` | Bench on three sides |
+|  |  |  | `v2` | `XXX`<br>`X..`<br>`X..` | Bench that follows a corner |
+|  |  |  | `v3` | `.X.`<br>`XXX`<br>`.X.` | Plasma furnace, robot arm, coolant, parts and gas |
+| `storage` | Holds any item, 16 slots | 4 | `v1` | `XX`<br>`XX` | Rotating drum |
+|  |  |  | `v2` | `X.`<br>`X.`<br>`XX` | Shelf for the angle of a room |
+|  |  |  | `v3` | `XXX`<br>`.X.` | Counter against a wall |
+|  |  |  | `v4` | `.XX`<br>`XX.` | Four crates locked together |
+| `storage_missile` | Holds 8 missiles | 4 | `v1` | `XX`<br>`XX` | Armored block, two rows of cradles |
+|  |  |  | `v2` | `XXX`<br>`.X.` | Row of cradles and its lift |
+| `storage_drone` | Holds 4 drones | 4 | `v1` | `XX`<br>`XX` | Four docks around a charger |
+|  |  |  | `v2` | `X.`<br>`X.`<br>`XX` | Docks along a wall |
+| `hull_reinforcement` | Absorbs part of the damage from outside | 1, and 1 empty in space | `v1` | `O`<br>`X` | Armored plate along the edge, nothing in the space tile |
 
 **Geometries.** The same component exists in several geometries, numbered `v1`, `v2`..., each a different machine with its own shape.
 - **All geometries of a component take the same number of tiles**, inside the ship and in space, in every tier, so that no offer is better than another. Only the shape differs. `art/build.py` refuses a geometry that breaks this rule, or two geometries with the same shape.
@@ -103,9 +104,9 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
 
 "Nerve" is the name of command and technical machines: the ship's nervous system.
 
-**Storage.** All storage works the same way: a slot holds any item. There is no storage reserved for weapons; a spare weapon is simply an item in a slot. **(proposal)**
+**Storage.** A slot of the ordinary storage holds any item, spare weapons included. Two storages are specialized: one for missiles, one for drones. Their places have the shape of the item and hold nothing else.
 - A stored component takes one slot, whatever its size, and does not work until it is placed.
-- Rockets and other resources stack in a slot.
+- Missiles and drones can also go in ordinary storage **(proposal)**.
 - When a storage is destroyed, its content is lost.
 
 **Energy.** Reactors feed one reserve for the whole ship, which the player shares between components. Without energy, a component stops.
@@ -119,17 +120,24 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
 1. **Thick ink.** A very thick dark brown outline `#2A1A1F`, medium lines inside. Never pure black.
 2. **Chunky toys.** Few parts, oversized: huge rivets, fat pipes, one gauge. No tiny details.
 3. **Flat colors.** Two tones per color and small white highlights. No gradients, no realistic textures.
-4. **Real machines.** Each object is built from parts one could name: tanks, pipes, coils, valves, girders, nozzles. No abstract symbol, no solid colored background: the floor shows around and between the parts.
+4. **Real machines, for a warship.** Each object has its place in a combat spaceship, seen from straight above, and is built from parts one could name: tanks, pipes, coils, valves, girders, nozzles. No abstract symbol, no solid colored background: the floor shows around and between the parts.
 5. **Metal tells the tier, paint tells the family.** Energy shows through glass, which goes dark without power.
+
+### Silhouettes: what fires or pushes is pointed
+
+- **Guns and launchers** are wide at the back and end in one sharp tip at the front, or two for a twin gun.
+- **Engines** do the opposite: a wide mount on the ship, then a body that gets narrower down to a pointed flame.
+- **Reinforcements** are arrowheads facing space.
+- What does not fire is compact: round, square or in a cross. A weapon never looks like a storage: spare ammunition is in the storages.
 
 ### Families: one shape, one color
 
 | Family | Color | Shape | Signature |
 |---|---|---|---|
-| `weapon` | Crimson `#E0393E` | Armored, cut corners | Barrels, tubes, swivel mounts |
+| `weapon` | Crimson `#E0393E` | Armored, cut corners | Tapered barrels, missile noses, swivel mounts |
 | `power` | Green `#4CCB5A` | Circles, cylinders | Glowing rods and liquid, wound magnets |
 | `shield` | Cyan `#35C9EE` | Hexagon | Glass dome, Tesla towers |
-| `thruster` | Orange `#FF7A2E` | Bells, tanks | Nozzles, fuel tanks, fire |
+| `thruster` | Orange `#FF7A2E` | Arrows pointing back | Metal petals, spike, flame |
 | `nerve` | Violet `#8E5BEF` | Furniture and instruments | Violet only on screens, lamps and the pilot seat |
 | `storage` | Royal blue `#3B63D6` | Varied | Visible slots |
 
@@ -170,81 +178,38 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 |---|---|
 | Tile | 128x128 px |
 | Component | 128 px per tile, minus 32 px, for each side of its square: 96, 224 or 352 px |
-| Wall, door, reinforcement | 128x32 px, centered on the side of the tile |
+| Wall, door | 128x32 px, centered on the side of the tile |
 
 - 16 px of floor stay visible around each component. The tiles outside its shape stay fully transparent.
 - Every image has a transparent background.
-- Every storage slot is 36x36 px, so that any item fits in any slot. Slot positions are in the JSON of each storage.
+- Every ordinary storage slot is 36x36 px, so that any item fits. Slot positions are in the drawing files (`SLOTS`).
 - Light comes from straight above, with no cast shadows, so that components can be rotated.
 - Order, bottom to top: floor, component, walls and doors, damage, information, shots.
 
 ## 7. Component data
 
-`art/build.py` writes one JSON file per image, with the same name, in `art/output/`. They are never modified during a run. Prices, energy and effects come from `art/objects/<component>/properties.json`; all their values are placeholders until balancing.
+`art/build.py` writes one JSON file per image, with the same name, in `art/output/`. For now it only says what the object is and which tiles it takes. Prices, energy and effects will be added later.
 
 ```json
 {
-  "schema_version": 1,
-  "id": "thruster_engine_v3_cluster_t1",
-  "name": "Engine",
-  "category": "thruster",
-  "function": "Charges the jump, helps escape",
-  "component": "thruster_engine",
-  "geometry": "v3_cluster",
+  "id": "hull_reinforcement_v1_t1",
+  "image": "hull_reinforcement_v1_t1.png",
+  "component": "hull_reinforcement",
+  "geometry": "v1",
   "tier": 1,
-  "metal": "copper",
-  "legendary": false,
-  "image": {
-    "file": "thruster_engine_v3_cluster_t1.png",
-    "size": [352, 224],
-    "offset": [16, 16]
-  },
-  "placement": {
-    "size": [3, 2],
-    "shape": [".X.", "OOO"],
-    "tiles": [
-      {"position": [1, 0], "where": "ship"},
-      {"position": [0, 1], "where": "space"},
-      {"position": [1, 1], "where": "space"},
-      {"position": [2, 1], "where": "space"}
-    ],
-    "rotation": "fixed",
-    "exhaust": [
-      {"position": [0, 1], "side": "south"},
-      {"position": [1, 1], "side": "south"},
-      {"position": [2, 1], "side": "south"}
-    ]
-  },
-  "unique": false,
-  "price": 50,
-  "energy": -1,
-  "props": {"jump_charge": 1, "evasion": 1}
+  "name": "Reinforcement",
+  "size": [1, 2],
+  "tiles": [
+    { "x": 0, "y": 0, "type": "space" },
+    { "x": 0, "y": 1, "type": "ship" }
+  ]
 }
 ```
 
-| Field | Values |
-|---|---|
-| `component`, `geometry` | Names of the tables in section 4 |
-| `tier`, `metal`, `legendary` | 1 to 4, and its metal; 4 is legendary |
-| `image` | File, size in pixels, and offset from the top-left corner of the square |
-| `placement.shape` | One text per row of tiles, before rotation. 3x3 at most |
-| `placement.tiles` | Each tile taken, with `where`: `ship` needs a floor tile, `space` needs empty space |
-| `placement.rotation` | `free` or `fixed` |
-| `placement.exhaust` | Sides where fire comes out |
-| `placement.on` | For walls, doors and reinforcements: where they are placed |
-| `unique` | True when a ship can only have one |
-| `energy` | Negative when used, positive when produced |
-| `props` | Specific to the category |
-| `slots`, `pads` | Center of each storage slot and landing pad, in pixels of the image |
-
-| Category | `props` |
-|---|---|
-| `weapon` | See [weapons.md](weapons.md), section 8 |
-| `power` | `burst` (battery only) |
-| `shield` | `levels` |
-| `thruster` | `evasion`, `jump_charge` |
-| `nerve` | `effect`, `value` |
-| `storage` | `slots` |
+- `size` is the width and height in tiles, before rotation.
+- `type`: `ship` needs a floor tile, `space` needs empty space.
+- Walls, doors and shots have no geometry and no tiles.
+- Any field added to `art/objects/<component>/properties.json` is copied into the JSON files of this component.
 
 ### The ship in the save file
 
@@ -255,9 +220,9 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
     { "position": [4, 3], "integrity": 3, "states": ["fire"] }
   ],
   "components": [
-    { "id": "weapon_laser_v1_turret_t1", "position": [3, 2], "rotation": 0 },
-    { "id": "storage_v4_chests_t1", "position": [6, 2], "rotation": 0,
-      "items": [{ "id": "rocket", "count": 5 }, { "id": "weapon_ion_v2_lance_t2" }, null, null] }
+    { "id": "weapon_laser_v1_t1", "position": [3, 2], "rotation": 0 },
+    { "id": "storage_v4_t1", "position": [6, 2], "rotation": 0,
+      "items": [{ "id": "rocket", "count": 5 }, { "id": "weapon_ion_v2_t2" }, null, null] }
   ],
   "upgrades": [
     { "type": "door", "tier": 2, "position": [4, 3], "side": "south", "integrity": 2 }
@@ -277,6 +242,6 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 4. Do crew healing and rest need a component, or do simple tiles suffice?
 5. Does a damaged tile weaken its component before it is destroyed?
 6. How does the player find legendary components?
-7. Should some geometries change the rules (for example a laser `broadside` that hits tiles side by side), and not only the shape?
-8. Can the parts of a thruster that hang in space be hit, and do they have their own integrity?
-9. Should other components also need space, for example drone pads or long gun barrels?
+7. Should some geometries change the rules (for example the twin laser `v3` that hits two tiles side by side), and not only the shape?
+8. Can the parts of a component that are in space (weapon, engine) be hit, and do they have their own integrity?
+9. Do the drones in storage replace those that are lost?

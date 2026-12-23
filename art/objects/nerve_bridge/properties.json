@@ -1,13 +1,3 @@
 {
-  "name": "Bridge",
-  "category": "nerve",
-  "function": "Controls the ship",
-  "rotation": "free",
-  "unique": true,
-  "price": [0, 100, 200, 500],
-  "energy": -1,
-  "props": {
-    "effect": "control",
-    "value": [1, 2, 3, 4]
-  }
+  "name": "Bridge"
 }

@@ -24,9 +24,8 @@ from kit.shapes import TEXTURES  # noqa: E402
 
 OUTPUT = HERE / "output"
 TILE, MARGIN = 128, 16
-TIER_NAMES = {1: "copper", 2: "silver", 3: "gold", 4: "obsidian"}
 FAMILIES = {"weapon": "Weapons", "power": "Power", "shield": "Shield", "thruster": "Thrusters", "nerve": "Command and technical",
-            "storage": "Storage", "shared": "Shared elements"}
+            "storage": "Storage", "hull": "Hull", "shared": "Shared elements"}
 BROWSERS = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
@@ -81,6 +80,8 @@ def check_fairness(drawings):
             raise SystemExit(f"{component}: every geometry must have the same number of slots")
         seen = {}
         for d in group:
+            if not any((x + a, y + b) not in d.cells for x, y in d.inside for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0))) and len(d.inside) < len(d.cells):
+                raise SystemExit(f"{d.name}: its tile in the ship is surrounded by its own tiles, it cannot touch the ship")
             turns, rows = [], [line.replace("O", "X") for line in d.shape]
             for _ in range(4):
                 rows = ["".join(r) for r in zip(*rows[::-1])]
@@ -147,61 +148,32 @@ def check_shape(d, tier, image):
                     print(f"Warning: {d.name} T{tier} covers the empty tile {x},{y} of its shape")
 
 
-def for_tier(value, tier):
-    """In properties.json, a list of 4 values gives one value per tier."""
-    if isinstance(value, dict):
-        return {key: for_tier(v, tier) for key, v in value.items()}
-    return value[tier - 1] if isinstance(value, list) and len(value) == 4 else value
-
-
 def properties(d, tier, sources):
-    """Content of the .json file of an image."""
+    """Content of the .json file of an image. Any field of properties.json is copied as it is."""
     folder, geometry = d.name.split("/")
     if folder not in sources:
         sources[folder] = json.loads((HERE / "objects" / folder / "properties.json").read_text(encoding="utf-8"))
-    source = for_tier(sources[folder] if d.shape else sources[folder][geometry], tier)
-    data = {"schema_version": 1, "id": d.file(tier), "name": source.pop("name"), "category": source.pop("category"), "function": source.pop("function")}
+    data = {"id": d.file(tier), "image": d.file(tier) + ".png"}
     if d.shape:
         data |= {"component": folder, "geometry": geometry}
     if len(d.tiers) > 1:
-        data |= {"tier": tier, "metal": TIER_NAMES[tier], "legendary": tier == 4}
-    data["image"] = {"file": d.file(tier) + ".png", "size": [d.width, d.height]}
+        data["tier"] = tier
+    data |= sources[folder] if d.shape else sources[folder][geometry]
     if d.shape:
-        data["image"]["offset"] = [MARGIN, MARGIN]
-        data["placement"] = {
-            "size": [len(d.shape[0]), len(d.shape)],
-            "shape": d.shape,
-            "tiles": [{"position": [x, y], "where": "ship" if (x, y) in d.inside else "space"} for x, y in d.cells],
-            "rotation": source.pop("rotation"),
-            "exhaust": [{"position": [x, y], "side": side} for x, y, side in getattr(d.module, "EXHAUST", [])],
-        }
-    elif "placed_on" in source:
-        data["placement"] = {"on": source.pop("placed_on")}
-    props = source.pop("props")
-    slots, pads = getattr(d.module, "SLOTS", []), getattr(d.module, "PADS", [])
-    if slots:
-        props["slots"] = len(slots)
-    data |= source | {"props": props}
-    if slots:
-        data["slots"] = [{"center": [round(x, 1), round(y, 1)], "angle": round(a, 1)} for x, y, a in slots]
-    if pads:
-        data["pads"] = [{"center": [x, y]} for x, y in pads[:tier]]
+        data |= {"size": [len(d.shape[0]), len(d.shape)], "tiles": [{"x": x, "y": y, "type": "ship" if (x, y) in d.inside else "space"} for x, y in d.cells]}
     return data
 
 
 def to_json(data):
-    """Readable JSON: short lists and small objects stay on one line."""
+    """Readable JSON: short lists and tiles stay on one line."""
     text = json.dumps(data, indent=2, ensure_ascii=False)
-    for _ in range(3):
-        text = re.sub(r"([\[{])\n\s+([^\[\]{}]*|[^{}\n]*\[[^\[\]{}\n]*\][^{}]*?)\n\s+([\]}])",
-                      lambda m: short if len(short := m[1] + re.sub(r"\n\s+", " ", m[2]) + m[3]) < 90 else m[0], text)
-    return text + "\n"
+    return re.sub(r"[\[{][^\[\]{}]*[\]}]", lambda m: re.sub(r"\s*\n\s*", " ", m[0]).replace("[ ", "[").replace(" ]", "]"), text) + "\n" if "tiles" in data else text + "\n"
 
 
 def page(drawings, data):
     """index.html: every object, its prompt and its properties. The data is inside the page, so it opens without a server."""
     objects = [{"name": d.name, "family": d.family, "familyName": FAMILIES[d.family], "component": d.name.split("/")[0], "brief": d.brief,
-                "notes": d.notes, "tiers": {t: data[d.file(t)] for t in d.tiers}} for d in drawings]
+                "shape": d.shape, "size": [d.width, d.height], "notes": d.notes, "tiers": {t: data[d.file(t)] for t in d.tiers}} for d in drawings]
     content = json.dumps(objects, ensure_ascii=False).replace("<", "\\u003c")
     template = (HERE / "kit" / "page.html").read_text(encoding="utf-8")
     (HERE / "index.html").write_text(template.replace("{{DATA}}", content).replace("{{VERSION}}", str(int(time.time()))), encoding="utf-8")
@@ -211,70 +183,72 @@ def ship(drawings, images):
     """Everything together on a small test ship, on a transparent background."""
     objects = {d.name: d for d in drawings}
     layout = [  # name, tier, x, y in tiles
-        ("weapon_rocket/v2_silo", 3, 3, 0),
-        ("nerve_bridge/v3_command", 3, 5, 0),
-        ("weapon_rocket/v3_rail", 2, 7, 0),
-        ("weapon_ion/v2_lance", 2, 2, 1),
-        ("weapon_laser/v2_lance", 4, 10, 1),
-        ("weapon_drone_bay/v2_runway", 3, 1, 2),
-        ("weapon_laser/v3_broadside", 2, 4, 2),
-        ("weapon_ion/v3_storm", 4, 8, 0),
-        ("weapon_drone_bay/v3_nest", 2, 4, 3),
-        ("power_battery/v2_voltaic_pile", 2, 0, 3),
-        ("storage/v4_chests", 2, 7, 3),
-        ("power_reactor/v2_tokamak", 4, 9, 4),
-        ("nerve_hacking/v2_cipher", 1, 11, 4),
-        ("storage/v3_shelf", 3, 1, 5),
-        ("nerve_hacking/v3_console", 3, 6, 5),
-        ("thruster_maneuver/v1_corner", 1, 12, 2),
-        ("nerve_engineering/v2_bench", 3, 10, 6),
-        ("shield_generator/v1_cross", 3, 0, 6),
-        ("power_reactor/v3_towers", 2, 6, 6),
-        ("storage/v1_carousel", 4, 3, 7),
-        ("shield_generator/v2_dome", 4, 11, 7),
-        ("storage/v2_rack", 1, 5, 7),
-        ("nerve_engineering/v3_forge", 2, 1, 8),
-        ("nerve_sensors/v2_telescope", 3, 9, 7),
-        ("nerve_sensors/v3_array", 1, 6, 8),
-        ("thruster_maneuver/v2_lateral", 2, 2, 11),
-        ("thruster_engine/v2_twin", 1, 1, 11),
-        ("thruster_engine/v3_cluster", 3, 5, 11),
-        ("thruster_engine/v1_long", 4, 9, 11),
+        ("weapon_laser/v1", 3, 12, 0),
+        ("weapon_rocket/v1", 2, 8, 1),
+        ("weapon_rocket/v3", 3, 17, 1),
+        ("weapon_ion/v1", 2, 4, 4),
+        ("weapon_ion/v2", 4, 20, 3),
+        ("weapon_laser/v3", 1, 0, 7),
+        ("weapon_drone_bay/v1", 4, 24, 7),
+        ("hull_reinforcement/v1", 1, 11, 2),
+        ("hull_reinforcement/v1", 3, 15, 2),
+        ("hull_reinforcement/v1", 2, 7, 3),
+        ("hull_reinforcement/v1", 2, 22, 5),
+        ("hull_reinforcement/v1", 4, 3, 8),
+        ("nerve_bridge/v3", 3, 12, 3),
+        ("storage_missile/v1", 2, 8, 4),
+        ("storage_missile/v2", 3, 15, 4),
+        ("nerve_sensors/v1", 3, 18, 4),
+        ("power_battery/v2", 2, 4, 6),
+        ("power_reactor/v1", 1, 5, 6),
+        ("shield_generator/v2", 4, 8, 6),
+        ("nerve_engineering/v3", 3, 11, 6),
+        ("nerve_hacking/v3", 3, 15, 7),
+        ("power_reactor/v2", 4, 18, 6),
+        ("storage_drone/v1", 3, 20, 7),
+        ("storage/v1", 4, 1, 9),
+        ("storage/v3", 3, 5, 9),
+        ("storage/v4", 2, 8, 9),
+        ("shield_generator/v1", 3, 11, 9),
+        ("storage_drone/v2", 4, 15, 9),
+        ("storage/v2", 1, 18, 9),
+        ("power_reactor/v3", 2, 21, 9),
+        ("thruster_engine/v2", 4, 7, 12),
+        ("thruster_engine/v1", 3, 12, 12),
+        ("thruster_engine/v2", 2, 17, 12),
     ]
-    used, floor = {}, set()
+    hull = {3: (11, 15), 4: (7, 19), 5: (7, 19), 6: (4, 22), 7: (4, 22), 8: (4, 22), 9: (1, 25), 10: (1, 25), 11: (6, 20)}  # row: first and last tile
+    floor, used = {(x, y) for y, (a, b) in hull.items() for x in range(a, b + 1)}, {}
+    for name, _, x, y in layout:
+        floor |= {(x + cx, y + cy) for cx, cy in objects[name].inside}
     for name, _, x, y in layout:
         for cx, cy in objects[name].cells:
-            if (x + cx, y + cy) in used:
-                raise SystemExit(f"Test ship: {name} overlaps {used[x + cx, y + cy]}")
-            used[x + cx, y + cy] = name
-        floor |= {(x + cx, y + cy) for cx, cy in objects[name].inside}
-    # Free tiles inside the ship are corridors.
-    halls = set()
-    for y in range(3, 11):
-        row = [x for x, v in floor if v == y] + [1, 11]
-        halls |= {(x, y) for x in range(min(row), max(row) + 1)}
-    for tile in halls | floor:
-        if tile in used and tile not in floor:
-            raise SystemExit(f"Test ship: {used[tile]} needs empty space at {tile}")
-    image = Image.new("RGBA", (15 * TILE, 15 * TILE))
+            tile = x + cx, y + cy
+            if tile in used:
+                raise SystemExit(f"Test ship: {name} overlaps {used[tile]} at {tile}")
+            if (cx, cy) not in objects[name].inside and tile in floor:
+                raise SystemExit(f"Test ship: {name} needs empty space at {tile}")
+            used[tile] = name
+    image = Image.new("RGBA", (28 * TILE, 16 * TILE))
     at = lambda v: v * TILE + 64
-    for x, y in floor | halls:
+    for x, y in floor:
         image.alpha_composite(images["shared/floor", 1], (at(x), at(y)))
-    stock = ["shared/shot_rocket", "weapon_ion/v3_storm", "power_battery/v1_cells", "shared/drone", "nerve_hacking/v2_cipher"]
+    stock = ["shared/missile", "weapon_ion/v3", "power_battery/v1", "shared/drone", "nerve_hacking/v2"]
     for name, tier, x, y in layout:
         left, top = at(x) + MARGIN, at(y) + MARGIN
         image.alpha_composite(images[name, tier], (left, top))
         module = objects[name].module
         # Some stored items, to show how slots are used.
+        own = getattr(module, "ITEM", None)
         for i, (sx, sy, _) in enumerate(getattr(module, "SLOTS", [])):
             if i % 3 != 2:
-                item = images[stock[i % len(stock)], 1 + i % 4].copy()
-                item.thumbnail((29, 29), Image.LANCZOS)
+                item = images[own or stock[i % len(stock)], tier if own else 1 + i % 4].copy()
+                if not own:
+                    item.thumbnail((29, 29), Image.LANCZOS)
                 image.alpha_composite(item, (round(left + sx - item.width / 2), round(top + sy - item.height / 2)))
         for px, py in getattr(module, "PADS", [])[:tier]:
             image.alpha_composite(images["shared/drone", tier], (left + px - 32, top + py - 32))
-    for name, tier, x, y in [("wall", 1, 1, 5), ("door", 2, 2, 5), ("wall", 2, 3, 5), ("wall", 3, 4, 7), ("door_open", 3, 5, 7), ("wall", 4, 7, 5), ("door", 4, 8, 5), ("door", 1, 9, 7),
-                             ("reinforcement", 1, 4, 0), ("reinforcement", 2, 5, 0), ("reinforcement", 3, 6, 0), ("reinforcement", 4, 7, 0), ("reinforcement", 2, 8, 0)]:
+    for name, tier, x, y in [("wall", 1, 5, 9), ("door", 2, 6, 9), ("wall", 2, 7, 9), ("wall", 3, 9, 9), ("door_open", 3, 10, 9), ("wall", 4, 13, 9), ("door", 4, 14, 9)]:
         image.alpha_composite(images["shared/" + name, tier], (at(x), at(y) - 16))
     image.save(OUTPUT / "ship.png")
 

@@ -16,7 +16,7 @@ Rules without a mark are decided. **(proposal)** marks what was added to complet
 | Hurts crew | No | Yes | No **(proposal)** | Yes |
 | Disables components | Yes | No | No | No |
 | Uses | Energy | Energy | Rockets | Energy **(proposal)** |
-| Tiles taken | 4 | 5 | 5 | 5 |
+| Tiles taken, of which 1 in the ship | 4 | 5 | 5 | 5 |
 
 Combat runs in **real time**, since weapons are timed in seconds. Pausing to give orders, as in FTL, is a **(proposal)**.
 
@@ -83,7 +83,7 @@ Reliable damage against the outline of the ship, limited by its ammunition.
 2. The rocket ignores the shield.
 3. It damages the integrity of that tile. A reinforcement on an outer side absorbs part of the damage **(proposal)**.
 4. When an outer tile is destroyed, the tiles behind it become outer tiles. Rockets therefore dig into a ship from the outside.
-5. Rockets are kept in ordinary storage slots. Without rockets in stock, the launcher does not fire.
+5. Rockets are kept in a missile storage, or in ordinary storage slots **(proposal)**. Without rockets in stock, the launcher does not fire.
 
 ## 6. Drone
 
@@ -111,27 +111,7 @@ Autonomous lasers that need no orders.
 
 **To watch when balancing:** two offset ion cannons can cancel a shield permanently. If this is too strong, the shield can become immune for a short time after coming back.
 
-## 8. Weapon data
-
-`props` of the component file described in tiles.md. Durations are in seconds.
-
-```json
-{ "type": "ion", "cooldown": 2, "shield_levels_off": 1, "off_duration": 1 }
-```
-
-```json
-{ "type": "laser", "cooldown": 5, "power": 2, "tiles_hit": 1 }
-```
-
-```json
-{ "type": "rocket", "cooldown": 8, "damage": 2, "ammo": "rocket", "ammo_per_shot": 1, "target": "outer" }
-```
-
-```json
-{ "type": "drone", "drones": 1, "drone_cooldown": 4, "power": 2 }
-```
-
-## 9. Open questions
+## 8. Open questions
 
 1. Is "leftover power" the right way to disable components, or should it be a chance on each shot?
 2. Can drones be shot down, and do they then cost a resource?

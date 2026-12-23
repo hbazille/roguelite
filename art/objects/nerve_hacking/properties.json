@@ -1,13 +1,3 @@
 {
-  "name": "Hacking Station",
-  "category": "nerve",
-  "function": "Disrupts an enemy component",
-  "rotation": "free",
-  "unique": false,
-  "price": [50, 100, 200, 500],
-  "energy": [-1, -2, -3, -4],
-  "props": {
-    "effect": "disrupt",
-    "value": [1, 2, 3, 4]
-  }
+  "name": "Hacking Station"
 }

@@ -451,17 +451,81 @@ class Kit:
                 s += circle(px, py + 1.4, pitch * .41, INK, 0) + circle(px, py - .3, pitch * .38, FAMILY["nerve"][1] if violet else CREAM, 1.3)
         return s
 
-    def bell(self, x, y, top, bottom, h, rings=2):
-        """Engine nozzle lying flat, opening toward the bottom. Legendary fire is white and blue."""
-        t, b = top / 2, bottom / 2
-        fire, core = ("#FF7A2E", "#FFF0B0") if self.tier < 4 else ("#35C9EE", "#FFFFFF")
-        s = path(f"M{n(x-t)} {n(y)}C{n(x-t)} {n(y+h*.45)} {n(x-b)} {n(y+h*.5)} {n(x-b)} {n(y+h)}H{n(x+b)}C{n(x+b)} {n(y+h*.5)} {n(x+t)} {n(y+h*.45)} {n(x+t)} {n(y)}Z", self.M2, OUT)
-        s += path(f"M{n(x-t*.45)} {n(y+3)}C{n(x-t*.45)} {n(y+h*.5)} {n(x-b*.62)} {n(y+h*.5)} {n(x-b*.62)} {n(y+h-5)}", w=max(2, bottom * .07), stroke=self.M3)
+    # Pointed parts: everything that fires or pushes ends in a point.
+
+    def taper(self, x, top, bottom, a, b, fill=None):
+        """Tapered metal body seen from above, a wide at the top and b wide at the bottom."""
+        a, b = a / 2, b / 2
+        side = lambda p, q: polygon([(x + a * p, top + 3), (x + a * q, top + 3), (x + b * q, bottom - 3), (x + b * p, bottom - 3)])
+        return (path(polygon([(x - a, top), (x + a, top), (x + b, bottom), (x - b, bottom)]), fill or self.M2, OUT)
+                + path(side(.5, .86), self.M1, 0, "none") + path(side(-.6, -.32), self.M4 if self.tier < 4 else self.M3, 0, "none"))
+
+    def barrel(self, x, top, bottom, a, b, rings=3, coil=0, family="weapon"):
+        """Gun barrel pointing up: narrow at the muzzle, wide at the breech, ending in a sharp glowing crystal at `top`."""
+        dark, base, light = FAMILY[family]
+        tip = top + a * 1.5
+        width = lambda y: a + (b - a) * (y - tip) / (bottom - tip)
+        s = path(f"M{n(x)} {n(top)}L{n(x+a*.42)} {n(tip+4)}H{n(x-a*.42)}Z", base, OUT * .85) + path(f"M{n(x-1)} {n(top+7)}V{n(tip+2)}H{n(x-a*.24)}Z", light, 0, "none")
+        s += self.taper(x, tip, bottom, a, b)
+        if coil:
+            s += self.cone_coil(x, bottom - (bottom - tip) * .42, bottom - 6, width(bottom - (bottom - tip) * .42) + 7, b + 9, coil)
+        span = (bottom - tip) * (.55 if coil else .9)
         for i in range(rings):
-            k = .3 + i * .5 / max(1, rings - .2)
-            half = t + (b - t) * (.18 + k * .72)
-            s += rect(x - half, y + h * k, half * 2, h * .08, h * .04, self.K2, IN)
-        for rx, ry, fill, w in ((1, .24, self.M1, OUT), (.78, .15, fire, 0), (.45, .08, core, 0)):
-            line = f'stroke="{INK}" stroke-width="{w}"' if w else ""
-            s += f'<ellipse cx="{n(x)}" cy="{n(y+h)}" rx="{n(b*rx)}" ry="{n(b*ry)}" fill="{fill}" {line}/>'
+            y = tip + 1 + span * i / rings
+            s += rect(x - width(y) / 2 - 4, y, width(y) + 8, 9, 3, self.K2, IN) + rect(x - width(y) / 2, y + 2, width(y) * .5, 2.2, 1, self.K3, 0)
+        return s
+
+    def cone_coil(self, x, top, bottom, a, b, turns):
+        """Winding that gets narrower toward the top."""
+        step, s = (bottom - top) / turns, ""
+        for i in range(turns):
+            w, y = a + (b - a) * (i + .5) / turns, top + i * step
+            s += rect(x - w / 2, y, w, step, step / 2, self.C2, IN) + path(f"M{n(x-w*.32)} {n(y+step*.38)}H{n(x+w*.1)}", w=max(1.2, step * .16), stroke=self.C3)
+        return s
+
+    def hull(self, x, y, w, h, family="weapon"):
+        """Armored housing seen from above, narrow at the front (top), centered on x, y."""
+        dark, base, light = self.paint(family)
+        shape = [(-.2, -.5), (.2, -.5), (.5, .06), (.5, .3), (.3, .5), (-.3, .5), (-.5, .3), (-.5, .06)]
+        at = lambda k, dy=0: polygon([(x + a * w * k, y + b * h * k + dy) for a, b in shape])
+        s = path(at(1), dark, OUT) + path(at(.86, -1), base, 0, "none")
+        s += path(f"M{n(x-w*.2)} {n(y-h*.5)}L{n(x-w*.13)} {n(y-h*.2)}M{n(x+w*.2)} {n(y-h*.5)}L{n(x+w*.13)} {n(y-h*.2)}M{n(x-w*.5)} {n(y+h*.3)}L{n(x-w*.26)} {n(y+h*.2)}M{n(x+w*.5)} {n(y+h*.3)}L{n(x+w*.26)} {n(y+h*.2)}")
+        return s + path(f"M{n(x-w*.21)} {n(y-h*.36)}L{n(x-w*.4)} {n(y+h*.05)}", w=3, stroke=light)
+
+    def nozzle(self, x, y, w, length):
+        """Engine nozzle seen from above, pointing down: metal petals around a sharp spike, inside a flame that ends in a point."""
+        fire, core = ("#FF7A2E", "#FFF0B0") if self.tier < 4 else ("#35C9EE", "#FFFFFF")
+        h, e, out = w / 2, w * .36, y + length * .46
+        flame = lambda k, end: f"M{n(x-e*k)} {n(out-2)}C{n(x-e*k*1.15)} {n(out+length*.2)} {n(x-e*k*.45)} {n(out+length*.3)} {n(x)} {n(end)}C{n(x+e*k*.45)} {n(out+length*.3)} {n(x+e*k*1.15)} {n(out+length*.2)} {n(x+e*k)} {n(out-2)}Z"
+        s = path(flame(.92, y + length), fire, OUT) + path(flame(.66, y + length * .88), core, 0, "none")
+        s += path(f"M{n(x-e*.42)} {n(out)}L{n(x)} {n(y+length*.76)}L{n(x+e*.42)} {n(out)}Z", self.K2, IN)
+        s += self.taper(x, y, out, w, e * 2)
+        s += "".join(path(f"M{n(x+h*k)} {n(y+4)}L{n(x+e*k)} {n(out-1)}", w=IN) for k in (-.3, .3))
+        return s + rect(x - h - 4, y - 5, w + 8, 11, 4, self.K2, IN) + rect(x - h, y - 2.5, w * .55, 2.6, 1, self.K3, 0)
+
+    def nacelle(self, x, top, neck, w, tones=None):
+        """Engine body with a pointed nose, narrower at the neck, where the nozzle starts."""
+        dark, base, light = tones or self.metal
+        def shape(k):
+            h, t, q = w / 2 * k, top + (1 - k) * w * .8, w * .42 * k
+            return f"M{n(x)} {n(t)}Q{n(x+h)} {n(t+w*.5)} {n(x+h)} {n(t+w*1.05)}L{n(x+q)} {n(neck)}H{n(x-q)}L{n(x-h)} {n(t+w*1.05)}Q{n(x-h)} {n(t+w*.5)} {n(x)} {n(t)}Z"
+        return path(shape(1), dark, OUT) + path(shape(.78), base, 0, "none") + path(f"M{n(x-w*.22)} {n(top+w*.72)}V{n(neck-10)}", w=w * .08, stroke=light)
+
+    # Storage places for large items, with the outline of the item, so that an empty rack is recognizable.
+
+    def missile_slot(self, x, y):
+        """Cradle for one missile, 36 x 84, centered on x, y."""
+        edge, face = self.M0, {1: "#7A4630", 2: "#59647C", 3: "#8A5A1C", 4: "#3A3252"}[self.tier]
+        s = rect(x - 18, y - 42, 36, 84, 7, edge, IN)
+        s += path(f"M{x} {y-34}C{x+9} {y-22} {x+9} {y} {x+7} {y+14}L{x+13} {y+24}V{y+32}L{x+5} {y+28}H{x-5}L{x-13} {y+32}V{y+24}L{x-7} {y+14}C{x-9} {y} {x-9} {y-22} {x} {y-34}Z", face, 0, "none")
+        return s + "".join(rect(x + d, y + 1, 6, 9, 2, self.K2, 1.4) for d in (-18, 12))
+
+    def drone_slot(self, x, y):
+        """Charging dock for one drone, 78 x 78, centered on x, y."""
+        edge, face = self.M0, {1: "#7A4630", 2: "#59647C", 3: "#8A5A1C", 4: "#3A3252"}[self.tier]
+        s = path(polygon([(x + a, y + b) for a, b in ((-25, -39), (25, -39), (39, -25), (39, 25), (25, 39), (-25, 39), (-39, 25), (-39, -25))]), edge, IN * 1.2)
+        s += path(f"M{x-19} {y-17}L{x+19} {y+17}M{x+19} {y-17}L{x-19} {y+17}", w=7, stroke=face) + "".join(circle(x + a, y + b, 10, face, 0) for a in (-19, 19) for b in (-17, 17))
+        s += path(f"M{x} {y-19}L{x+12} {y-12}V{y+10}L{x+6} {y+20}H{x-6}L{x-12} {y+10}V{y-12}Z", face, 0, "none")
+        for a in (0, 90, 180, 270):
+            s += group(rect(-7, -41, 14, 9, 2.5, self.K2, 1.5), x, y, a)
         return s
