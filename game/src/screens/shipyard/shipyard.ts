@@ -47,7 +47,7 @@ export async function openShipyard(root: HTMLElement, { catalog, ship, parts, ex
     },
   });
   const left = partsPanel(editor, parts, catalog.families, board.picture, board.carry), right = inspector(editor, board.picture);
-  const bottom = dock(editor), top = topBar(editor, { exit, commands: commands?.(editor) ?? [], power, center: board.fit });
+  const bottom = dock(editor), top = topBar(editor, { exit, commands: commands?.(editor) ?? [], power, center: board.fit, find: left.show });
   screen.append(left.root, right.root, bottom.root, top.root, tip);
   for (const part of [left, right, bottom, top]) void part.update();
 

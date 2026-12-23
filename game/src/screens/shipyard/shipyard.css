@@ -25,7 +25,7 @@
 .shipyard button.tier[aria-pressed="true"] { opacity: 1; border-color: var(--paper); }
 
 /* Top */
-.top { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: stretch; gap: 14px; pointer-events: none; }
+.top { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: start; gap: 14px; pointer-events: none; }
 .top > * { pointer-events: auto; }
 .top .brand { width: 316px; display: flex; align-items: center; justify-content: space-between; padding: 8px 18px; }
 .top .brand a { color: var(--soft); text-decoration: none; font-size: 14px; }
@@ -33,6 +33,13 @@
 .top h1 { font-size: 24px; }
 .top .state { display: flex; align-items: center; gap: 20px; padding: 8px 22px; color: var(--soft); }
 .top .state strong { color: var(--paper); font-size: 17px; font-variant-numeric: tabular-nums; }
+.top .middle { display: grid; justify-items: center; align-content: start; gap: 8px; pointer-events: none; }
+.top .middle > * { pointer-events: auto; }
+.top .plate:is(.brand, .state, .view) { min-height: 54px; }
+.checklist { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.shipyard .checklist button { padding: 3px 11px; border: 2px solid var(--alert); border-radius: 14px; background: #2A1424E6; color: var(--paper); font-size: 14px; font-weight: 600; }
+.shipyard .checklist button:hover { background: #55203A; }
+.shipyard .checklist .found { border-color: transparent; background: #0F0C1DCC; color: var(--good); }
 .top .status { display: flex; align-items: center; gap: 9px; color: var(--paper); font-weight: 600; }
 .top .status::before { content: ""; width: 11px; height: 11px; border: 2px solid var(--ink); border-radius: 50%; background: var(--soft); }
 .top .good::before { background: var(--good); box-shadow: 0 0 9px var(--good); }
@@ -54,13 +61,14 @@
 .shipyard .parts-panel { position: absolute; top: 84px; left: 14px; bottom: 14px; width: 316px; }
 .parts-panel header { display: flex; align-items: center; justify-content: space-between; }
 .parts-panel h2 { font-size: 19px; }
-.kinds { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; min-height: 151px; align-content: start; }
-.kind { display: grid; place-items: center; height: 47px; padding: 0; overflow: hidden; border: 0; border-bottom: 3px solid var(--family); border-radius: 6px 6px 2px 2px; background: var(--well); }
-.kind canvas { max-width: 38px; height: auto !important; max-height: 38px; object-fit: contain; }
-.kind:hover { background: #2C2650; }
-.kind[aria-pressed="true"] { background: var(--family); }
-.parts-panel .title { display: flex; align-items: baseline; gap: 10px; padding-left: 10px; border-left: 4px solid var(--family); }
-.parts-panel .title strong { font-size: 18px; }
+.families { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.shipyard .family { min-height: 38px; padding: 4px 8px 4px 10px; border: 0; border-left: 5px solid var(--family); border-radius: 4px 8px 8px 4px; background: #FFFFFF0D; color: var(--soft); font-size: 14px; font-weight: 600; line-height: 1.1; text-align: left; }
+.shipyard .family:hover { background: #FFFFFF1F; color: var(--paper); }
+.shipyard .family[aria-pressed="true"] { background: var(--family); color: var(--ink); }
+.kinds { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 12px; border-top: 2px solid #FFFFFF14; }
+.shipyard .kind { padding: 5px 10px; border: 2px solid var(--line); border-radius: 16px; background: none; color: var(--soft); font-size: 14px; font-weight: 600; }
+.shipyard .kind:hover { color: var(--paper); border-color: var(--soft); }
+.shipyard .kind[aria-pressed="true"] { border-color: var(--family); color: var(--paper); background: color-mix(in srgb, var(--family) 28%, transparent); }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 104px; gap: 7px; flex: 1; min-height: 0; margin-right: -6px; padding-right: 6px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--copper) transparent; }
 .card { position: relative; display: grid; place-items: center; padding: 6px 0 20px; border: 2px solid transparent; border-radius: 9px; background: var(--well); cursor: grab; touch-action: none; }
 .card canvas { pointer-events: none; }
@@ -99,5 +107,5 @@
 
 .shipyard .tip { position: absolute; top: 0; left: 0; padding: 5px 11px; border: 2px solid var(--ink); border-radius: 7px; background: var(--alert); color: var(--ink); font-weight: 700; white-space: nowrap; pointer-events: none; }
 
-@media (max-height: 760px) { .cards { grid-auto-rows: 92px; } .kinds { min-height: 0; } }
+@media (max-height: 760px) { .cards { grid-auto-rows: 92px; } }
 @media (prefers-reduced-motion: reduce) { .shipyard button { transition: none; } }

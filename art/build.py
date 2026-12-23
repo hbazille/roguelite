@@ -93,6 +93,10 @@ def load():
 def check_composition(d, tier):
     """Refuse absurd shapes: tiles apart from each other, a gun or a nozzle that does not have free space in front of it."""
     ship, space, wrong = set(d.inside[tier]), set(d.cells[tier]) - set(d.inside[tier]), lambda why: SystemExit(f"{d.name} T{tier}: {why}")
+    if d.family == "hull":
+        if ship or len({y for _, y in space}) != 1:
+            raise wrong("a reinforcement is a straight line, all in space: it is fixed outside, on the hull")
+        return
     seen, todo = set(), [min(ship)]
     while todo:
         x, y = todo.pop()
@@ -107,7 +111,7 @@ def check_composition(d, tier):
         raise wrong("a weapon has one tile in space, ahead of the whole machine, in front of its gun")
     if d.family == "thruster" and (len(space) != tier or not all((x, y - 1) in ship and not any(a == x and b > y for a, b in ship | space) for x, y in space)):
         raise wrong("an engine has one nozzle per tier, each right behind a tile in the ship, with nothing behind it")
-    if d.family not in ("weapon", "thruster", "hull") and space:
+    if d.family not in ("weapon", "thruster") and space:
         raise wrong("this component has no tile in space")
 
 
@@ -131,7 +135,7 @@ def check_fairness(drawings):
                 wide = 4 if component in LONG else 3
                 if len(d.shape[tier]) > 3 or max(len(line) for line in d.shape[tier]) > wide or len({len(line) for line in d.shape[tier]}) > 1:
                     raise SystemExit(f"{d.name} T{tier}: a shape is a rectangle of {wide}x3 tiles at most")
-                if tier > 1 and len(d.inside[tier]) <= len(d.inside[tier - 1]):
+                if tier > 1 and len(d.inside[tier] or d.cells[tier]) <= len(d.inside[tier - 1] or d.cells[tier - 1]):
                     raise SystemExit(f"{d.name}: T{tier} must take more tiles than T{tier - 1}")
             # Small shapes can be the same: there is only one shape of 1 or 2 tiles. The largest ones must all differ, even rotated.
             turns, rows = [], d.shape[4]

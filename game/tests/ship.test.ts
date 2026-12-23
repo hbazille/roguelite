@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import starterShip from "../src/data/starterShip.json";
 import testShip from "../src/data/testShip.json";
 import { objectOf } from "../src/sim/objects";
-import { addComponent, addTile, BOARD, cellsOf, effectOf, hullAround, missing, newProblems, type PlacedComponent, problems, removeTile, type Rotation, setUpgrade, type Ship, tilesAround } from "../src/sim/ship";
+import { addComponent, addTile, BOARD, cellsOf, effectOf, hullAround, needed, newProblems, type PlacedComponent, problems, removeTile, type Rotation, setUpgrade, type Ship, tilesAround } from "../src/sim/ship";
 import { objects } from "./objects";
 
 const ship = testShip as Ship;
@@ -11,7 +11,7 @@ const names = (pieces: { id: string }[]) => pieces.map((p) => p.id).sort();
 test("the ships of the game follow the building rules", () => {
   for (const s of [ship, starterShip as Ship]) {
     expect(problems(s, objects)).toEqual([]);
-    expect(missing(s, objects)).toEqual([]);
+    expect(needed(s, objects).filter((n) => !n.found)).toEqual([]);
   }
 });
 
@@ -47,7 +47,23 @@ test("nothing right in front of a gun", () => {
 
 test("a ship has one bridge", () => {
   expect(reasons(put("nerve_bridge_v1_t1", 10, 7), put("nerve_bridge_v1_t1", 12, 7))).toEqual(["Only one bridge on a ship"]);
-  expect(missing(plain, objects)).toHaveLength(1);
+});
+
+test("to fly: a bridge, a reactor, a battery, an engine, oxygen", () => {
+  const lacks = (s: Ship) => needed(s, objects).filter((n) => !n.found).map((n) => n.name);
+  expect(lacks(plain)).toEqual(["Bridge", "Reactor", "Battery", "Engine", "Oxygen Generator"]);
+  expect(lacks(addComponent(plain, put("power_battery_v3_t4", 10, 7)))).not.toContain("Battery");
+});
+
+test("a reinforcement is outside, its back against the hull", () => {
+  const id = "hull_reinforcement_v1_t2";
+  expect(reasons(put(id, 11, 5))).toEqual([]);
+  expect(reasons(put(id, 16, 7, 90))).toEqual([]);
+  expect(reasons(put(id, 11, 11, 180))).toEqual([]);
+  expect(reasons(put(id, 11, 6))).toContain("Needs empty space");
+  expect(reasons(put(id, 11, 4))).toEqual(["Must be fixed on the outside of the hull"]);
+  expect(reasons(put(id, 16, 7))).toEqual(["Must be fixed on the outside of the hull"]);
+  expect(reasons(put(id, 15, 5))).toEqual(["Must be fixed on the outside of the hull"]); // a half of it
 });
 
 test("tiles hold together, on the board", () => {

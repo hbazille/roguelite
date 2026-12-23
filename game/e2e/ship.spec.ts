@@ -13,11 +13,13 @@ test("build a ship by hand", async ({ page }) => {
   await page.goto("/#/dev/ship");
   const status = page.getByRole("status"), { mouse, keyboard } = page;
   await expect(page.locator(".card").first()).toBeVisible();
-  await expect(page.locator(".kind")).toHaveCount(18);
+  await expect(page.locator(".family")).toHaveCount(8);
+  await expect(page.locator(".kind:visible")).toHaveCount(4);
   await expect(status).toHaveText("Ready to fly");
   await shot(page, "start");
 
   // Drag a battery from the panel to the ship.
+  await page.getByRole("button", { name: "Power", exact: true }).click();
   await page.getByRole("button", { name: "Battery", exact: true }).click();
   const card = page.getByRole("button", { name: "Battery V1 T1" });
   await card.hover();
@@ -60,6 +62,7 @@ test("build a ship by hand", async ({ page }) => {
 
   // A gun that looks to the right, at the end of the new wing.
   await keyboard.press("2");
+  await page.getByRole("button", { name: "Weapons", exact: true }).click();
   await page.getByRole("button", { name: "Laser", exact: true }).click();
   await page.getByRole("button", { name: "Laser V1 T2" }).click();
   await keyboard.press("r");
@@ -88,11 +91,23 @@ test("build a ship by hand", async ({ page }) => {
   // Without its bridge, the ship cannot fly.
   await keyboard.press("x");
   await mouse.click(...at(13, 8));
-  await expect(status).toHaveText("The ship needs a bridge");
+  await expect(status).toHaveText("Not ready to fly");
+  await shot(page, "needs");
+  await page.getByRole("button", { name: "✕ Bridge" }).click();
+  await expect(page.getByRole("button", { name: "Bridge V1 T2" })).toBeVisible();
   await keyboard.press("Control+z");
   await expect(status).toHaveText("Ready to fly");
   await keyboard.press("Escape");
   await expect(page.getByRole("button", { name: /^Select/ })).toHaveAttribute("aria-pressed", "true");
+
+  // A reinforcement turns by itself against the hull, outside.
+  await page.getByRole("button", { name: "Hull", exact: true }).click();
+  await page.getByRole("button", { name: "Reinforcement V1 T2" }).click();
+  await mouse.move(...at(10, 8.5));
+  await shot(page, "armor");
+  await mouse.click(...at(10, 8.5));
+  await expect.poll(async () => (await saved(page)).components.at(-1)).toMatchObject({ rotation: 270, position: [10, 8] });
+  await keyboard.press("Escape");
 
   // The ship is still there after a reload.
   await page.reload();

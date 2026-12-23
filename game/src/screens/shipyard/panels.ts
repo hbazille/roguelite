@@ -1,5 +1,5 @@
 import type { GameObject } from "../../sim/objects";
-import { effectOf, missing, problems, type PlacedComponent } from "../../sim/ship";
+import { effectOf, needed, problems, type PlacedComponent } from "../../sim/ship";
 import { el, replace } from "../../ui";
 import { loadImages } from "../../view/objects";
 import type { Editor, Tool } from "./editor";
@@ -59,9 +59,17 @@ export function dock(editor: Editor) {
 /** Left side: the parts to build with. `parts` is what the player can take: everything here, the offers of a shop in the game. */
 export function partsPanel(editor: Editor, parts: GameObject[], colors: Record<string, { name: string; color: string }>, picture: (object: GameObject, scale: number) => HTMLElement, carry: (e: PointerEvent, drop: boolean) => void) {
   const components = [...new Set(parts.map((p) => p.component))];
-  let component = components[0]!, shown = "", icons = 0;
-  const tiers = tierPicker(editor), kinds = el("div", { className: "kinds" }), title = el("div", { className: "title" }), cards = el("div", { className: "cards" });
-  const root = el("aside", { className: "plate parts-panel" }, el("header", {}, el("h2", {}, "Parts"), tiers.root), kinds, title, cards);
+  const kindOf = (name: string) => parts.find((p) => p.component === name)!;
+  let component = components[0]!, shown = "";
+  // Three steps, from the largest to the smallest: category, component, version. Only the versions have an image.
+  const families = [...new Set(parts.map((p) => p.family))].map((id) => {
+    const button = el("button", { className: "family", onclick: () => show(components.find((c) => kindOf(c).family === id)!) }, colors[id]!.name);
+    button.style.setProperty("--family", colors[id]!.color);
+    return { id, button };
+  });
+  const names = components.map((id) => ({ id, family: kindOf(id).family, button: el("button", { className: "kind", onclick: () => show(id) }, kindOf(id).name) }));
+  const tiers = tierPicker(editor), kinds = el("div", { className: "kinds" }, ...names.map((k) => k.button)), cards = el("div", { className: "cards" });
+  const root = el("aside", { className: "plate parts-panel" }, el("header", {}, el("h2", {}, "Parts"), tiers.root), el("nav", { className: "families" }, ...families.map((f) => f.button)), kinds, cards);
   const offer = (name: string) => parts.filter((p) => p.component === name && p.tier === editor.tier);
 
   /** Hold the button and drag to the board, or click, then click on the board. */
@@ -78,27 +86,15 @@ export function partsPanel(editor: Editor, parts: GameObject[], colors: Record<s
     }, { signal });
   }
 
-  async function drawKinds() {
-    const now = ++icons, first = components.map((c) => offer(c)[0]).filter((o) => !!o);
-    await loadImages(first);
-    if (now !== icons || !root.isConnected) return;
-    replace(kinds, first.map((o) => {
-      const { color } = colors[o.family]!, size = Math.max(...o.size!);
-      const button = el("button", { className: "kind", title: o.name, onclick: () => { component = o.component; update(); } }, picture(o, 44 / size));
-      button.setAttribute("aria-label", o.name);
-      button.style.setProperty("--family", color);
-      button.dataset.component = o.component;
-      return button;
-    }));
-    mark();
+  /** Open a component, and its category. */
+  function show(name: string) {
+    component = name;
+    update();
   }
 
   async function drawCards() {
-    const list = offer(component), key = `${component} ${editor.tier}`, first = list[0];
+    const list = offer(component), key = `${component} ${editor.tier}`;
     shown = key;
-    const family = first && colors[first.family];
-    title.replaceChildren(el("strong", {}, first?.name ?? ""), el("small", {}, family?.name ?? ""));
-    title.style.setProperty("--family", family?.color ?? "");
     await loadImages(list);
     if (shown !== key || !root.isConnected) return;
     // The same scale for all, as large as the largest allows.
@@ -118,18 +114,21 @@ export function partsPanel(editor: Editor, parts: GameObject[], colors: Record<s
 
   function mark() {
     for (const button of cards.querySelectorAll<HTMLElement>(".card")) press(button, button.dataset.id === editor.held?.id);
-    for (const button of kinds.querySelectorAll<HTMLElement>(".kind")) press(button, button.dataset.component === component);
+    const { family } = kindOf(component);
+    kinds.style.setProperty("--family", colors[family]!.color);
+    for (const { id, button } of families) press(button, id === family);
+    for (const kind of names) {
+      kind.button.hidden = kind.family !== family;
+      press(kind.button, kind.id === component);
+    }
   }
 
-  let tier = 0;
   function update() {
     tiers.update();
-    if (tier !== editor.tier) void drawKinds();
-    tier = editor.tier;
     if (shown !== `${component} ${editor.tier}`) void drawCards();
     mark();
   }
-  return { root, update };
+  return { root, update, show };
 }
 
 /** Right side: what is selected or in hand, and what can be done with it. */
@@ -140,7 +139,7 @@ export function inspector(editor: Editor, picture: (object: GameObject, scale: n
   function component(object: GameObject, placed?: PlacedComponent) {
     const effect = effectOf(object), count = (type: string) => object.tiles?.filter((t) => t.type === type).length ?? 0;
     const facts: [string, string][] = [
-      ["Floor", `${count("ship")} ${count("ship") === 1 ? "tile" : "tiles"}`],
+      ...(count("ship") ? [["Floor", `${count("ship")} ${count("ship") === 1 ? "tile" : "tiles"}`] as [string, string]] : []),
       ...(count("space") ? [["In space", `${count("space")} ${count("space") === 1 ? "tile" : "tiles"}`] as [string, string]] : []),
       ...(object.levels ? [[object.family === "storage" ? "Slots" : "Charges", String(object.levels)] as [string, string]] : []),
       ...(effect ? [["Reach", effect.range === "ship" ? "Whole ship" : `${effect.range} ${effect.range === 1 ? "tile" : "tiles"}`] as [string, string]] : []),
@@ -185,7 +184,7 @@ export function inspector(editor: Editor, picture: (object: GameObject, scale: n
 export interface Command { name: string; run: () => void }
 
 /** Top of the screen: the state of the ship, history, view. */
-export function topBar(editor: Editor, { exit, commands, power, center }: { exit: { label: string; href: string }; commands: Command[]; power: { on: boolean; toggle: () => void }; center: () => void }) {
+export function topBar(editor: Editor, { exit, commands, power, center, find }: { exit: { label: string; href: string }; commands: Command[]; power: { on: boolean; toggle: () => void }; center: () => void; find: (component: string) => void }) {
   const status = el("div", { className: "status" }), tiles = el("strong"), machines = el("strong");
   status.setAttribute("role", "status");
   const small = (image: Icon, label: string, key: string, run: () => void) => {
@@ -196,19 +195,28 @@ export function topBar(editor: Editor, { exit, commands, power, center }: { exit
   const undo = small("undo", "Undo", "Ctrl+Z", editor.undo), redo = small("redo", "Redo", "Ctrl+Y", editor.redo);
   const run = small("power", "Power on", "P", power.toggle), menu = el("details", { className: "menu-box" }, el("summary", { title: "Ship file" }, icon("menu")));
   menu.append(el("div", { className: "plate" }, ...commands.map((c) => el("button", { onclick: () => { menu.open = false; c.run(); } }, c.name))));
+  const checklist = el("div", { className: "checklist" });
+  checklist.setAttribute("aria-label", "Needed to fly");
   const root = el("header", { className: "top" },
     el("div", { className: "plate brand" }, el("a", { href: exit.href }, `← ${exit.label}`), el("h1", {}, "Shipyard")),
-    el("div", { className: "plate state" }, status, el("span", {}, tiles, " tiles"), el("span", {}, machines, " machines")),
+    el("div", { className: "middle" }, el("div", { className: "plate state" }, status, el("span", {}, tiles, " tiles"), el("span", {}, machines, " machines")), checklist),
     el("div", { className: "plate view" }, undo, redo, small("center", "Center the ship", "Home", center), run, menu));
   return {
     root,
     update() {
-      const { ship, objects } = editor, broken = problems(ship, objects), reasons = [...new Set(broken.map((p) => p.rule)), ...missing(ship, objects)];
+      const { ship, objects } = editor, broken = problems(ship, objects), needs = needed(ship, objects), lacks = needs.filter((n) => !n.found);
+      const reasons = [...new Set(broken.map((p) => p.rule)), ...(lacks.length ? ["Not ready to fly"] : [])];
       // The component being moved is not missing: it is in hand.
       const text = editor.held?.from ? "Moving a machine" : reasons[0] ?? "Ready to fly";
       status.textContent = text;
       status.className = `status ${editor.held?.from ? "" : reasons.length ? "bad" : "good"}`;
       status.title = reasons.join("\n");
+      // What is still to place, one click away from its versions.
+      checklist.hidden = !lacks.length || !!editor.held?.from;
+      checklist.replaceChildren(...needs.map(({ component, name, found }) => {
+        const button = el("button", { className: found ? "found" : "", title: found ? "On the ship" : "Show the parts", onclick: () => find(component) }, `${found ? "✓" : "✕"} ${name}`);
+        return button;
+      }));
       tiles.textContent = String(ship.tiles.length);
       machines.textContent = String(ship.components.length);
       undo.disabled = !editor.canUndo;

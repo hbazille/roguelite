@@ -26,7 +26,7 @@ npm run dev
 | Path | Content |
 |---|---|
 | `src/sim/` | Rules and calculations, with no display, one folder per subject. Only imports from `data/` |
-| `src/data/` | Rules and content, in JSON: `components.json` (rules of each component), `building.json` (largest ship), `starterShip.json` and `testShip.json` (ships in the format of the save file; the second is behind the title) |
+| `src/data/` | Rules and content, in JSON: `components.json` (rules of each component), `building.json` (largest ship, machines needed to fly), `starterShip.json` and `testShip.json` (ships in the format of the save file; the second is behind the title) |
 | `src/view/` | Drawing with PixiJS, with the same folders as `sim/`; canvas and camera |
 | `src/screens/` | Screens of the game, in HTML/CSS |
 | `src/dev/` | Development modules, one folder each |

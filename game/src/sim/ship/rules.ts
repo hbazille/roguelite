@@ -49,6 +49,11 @@ const RULES: Record<string, (plan: Plan) => Broken[]> = {
 
   "Needs empty space": ({ floor, uses }) => uses.filter(({ cell }) => cell.type === "space" && floor.has(key(cell.x, cell.y))).map(at),
 
+  "Must be fixed on the outside of the hull": ({ floor, uses }) => uses.filter(({ component, object, cell }) => {
+    const [dx, dy] = turn([0, 1], component.rotation);
+    return object.family === "hull" && !floor.has(key(cell.x + dx, cell.y + dy));
+  }).map(at),
+
   "Engines always face the stern": ({ uses }) => uses.filter(({ component, object }) => object.family === "thruster" && component.rotation !== 0).map(at),
 
   // Proposal, not decided yet: only the first tile must stay free.
@@ -115,7 +120,8 @@ export function problems(ship: Ship, objects: Objects): Problem[] {
   return Object.entries(RULES).flatMap(([rule, check]) => check(plan).map((broken) => ({ rule, ...broken })));
 }
 
-/** What a ship still needs before it can leave the yard. It can be built without it. */
-export function missing(ship: Ship, objects: Objects): string[] {
-  return ship.components.some((c) => objectOf(objects, c.id).component === "nerve_bridge") ? [] : ["The ship needs a bridge"];
+/** The machines a ship needs to fly, and if it has them. It can be built without them. */
+export function needed(ship: Ship, objects: Objects): { component: string; name: string; found: boolean }[] {
+  const found = new Set(ship.components.map((c) => objectOf(objects, c.id).component));
+  return building.needed.map((component) => ({ component, name: objectOf(objects, `${component}_v1_t1`).name, found: found.has(component) }));
 }

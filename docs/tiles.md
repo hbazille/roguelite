@@ -20,10 +20,10 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 ## 2. Building rules
 
 1. A new tile shares at least one side with the ship. The ship, tips and nozzles included, stays inside a yard of 26 x 18 tiles **(proposal)**.
-2. A component needs every tile of its shape to be free. Two families stick out in empty space, where there is no floor. **Weapons** stand in the ship and only their tip, one tile, is in space. **Engines** also stand in the ship and only their nozzles, at the back, are in space: one nozzle per tile, and one more nozzle at each tier. Nothing can be built in the tiles in space, nor right behind a nozzle or in front of a gun **(proposal)**. A reinforcement is always a straight line along the edge, one tile deep, with empty space in front of each of its tiles. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
+2. A component needs every tile of its shape to be free. Three families use empty space, where there is no floor. **Weapons** stand in the ship and only their tip, one tile, is in space. **Engines** also stand in the ship and only their nozzles, at the back, are in space: one nozzle per tile, and one more nozzle at each tier. Nothing can be built in the tiles in space, nor right behind a nozzle or in front of a gun **(proposal)**. **Reinforcements** are entirely in space, fixed on the outside of the hull: a straight line, one tile deep, with a tile of the ship behind each of its tiles. They take no floor. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
 3. A component that is bought is placed on the ship, or kept in free storage slots (section 4). With neither, the player must enlarge the ship or give up the offer.
 4. Crew can walk on every tile, including those with a component **(proposal)**.
-5. The ship always has one Bridge. A tile no longer connected to it, side by side, loses power **(proposal)**.
+5. To fly, a ship needs at least an engine, a reactor, a battery, an oxygen generator, and its Bridge. It never has two Bridges. A tile no longer connected to it, side by side, loses power **(proposal)**.
 6. Each tile has its own integrity. At zero, it is destroyed and leaves empty space.
 7. A component stops working when one of its tiles is destroyed **(proposal)**.
 
@@ -81,7 +81,7 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
 | `storage` | Holds any item: 4, 8, 12, 16 slots | 1, 2, 3, 4 | 6 | Container with locking bars; shelf with braces; counter with drawers; crates locked together |
 | `storage_missile` | Holds 2, 4, 6, 8 missiles | 1, 2, 3, 4 | 6 | Armored magazine; rack with its hoist |
 | `storage_drone` | Holds 1, 2, 3, 4 drones | 1, 2, 3, 4 | 6 | Docks in one frame; docks locked together |
-| `hull_reinforcement` | Absorbs part of the damage from outside | 1, 2, 3, 4 + 1, 2, 3, 4 in space | 1 | One long armored slab on springs |
+| `hull_reinforcement` | Absorbs part of the damage from outside | 1, 2, 3, 4, all in space | 1 | One long armored slab on springs, fixed on the hull |
 
 **Geometries.** The same component exists in many geometries, or versions, numbered `v1`, `v2`... A component has one to four machines, each used in several shapes.
 - **At the same tier, all versions of a component take the same number of tiles**, inside the ship and in space, and have the same number of slots or charges, so that no offer is better than another. Only the shape and the machine differ.
@@ -91,7 +91,7 @@ A **zone** is a group of tiles with no wall or closed door between them: a disas
   - The tiles in the ship hold together by their sides, and never enclose a free tile that nobody can reach.
   - A weapon has a single tile in space, straight in front of its gun, and no part of the machine is level with it or ahead of it.
   - All the nozzles of an engine point to the back, each right behind its own engine, with nothing behind it.
-  - Other components have no tile in space, except the reinforcement.
+  - A reinforcement is a straight line, all in space. Other components have no tile in space.
 - At the same tier, they have the same price and the same effect, slots included **(proposal)**.
 - The shop offers one geometry at random **(proposal)**, so the player adapts the ship to what is found.
 
@@ -294,10 +294,9 @@ The rules are apart, in `game/src/data/components.json`, so that balancing never
   "geometry": "v1",
   "tier": 1,
   "name": "Reinforcement",
-  "size": [1, 2],
+  "size": [1, 1],
   "tiles": [
-    { "x": 0, "y": 0, "type": "space" },
-    { "x": 0, "y": 1, "type": "ship" }
+    { "x": 0, "y": 0, "type": "space" }
   ]
 }
 ```

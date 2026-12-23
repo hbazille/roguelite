@@ -51,7 +51,7 @@ function drawTiles(o: GameObject) {
     tile.style.gridArea = `${t.y + 1} / ${t.x + 1}`;
     return tile;
   }));
-  const lines = [`${count("ship")} in the ship`, count("space") && `${count("space")} in space`, effect && `${effect.does} ${effect.range === "ship" ? "in the whole ship" : `up to ${effect.range} away`}`];
+  const lines = [count("ship") && `${count("ship")} in the ship`, count("space") && `${count("space")} in space`, effect && `${effect.does} ${effect.range === "ship" ? "in the whole ship" : `up to ${effect.range} away`}`];
   return el("div", { className: "tiles" }, shape, el("div", {}, ...lines.filter((l) => !!l).map((l) => el("div", {}, String(l)))));
 }
 

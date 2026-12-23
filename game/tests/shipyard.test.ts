@@ -79,6 +79,14 @@ test("turning keeps the ship right: what no longer fits goes in hand", () => {
   expect(problems(editor.ship, objects)).toEqual([]);
 });
 
+test("a reinforcement turns by itself against the hull", () => {
+  editor.hold("hull_reinforcement_v1_t2");
+  expect(editor.intent({ x: 16.5, y: 8 })).toMatchObject({ target: { component: { rotation: 90, position: [16, 7] } }, problems: [] });
+  expect(click({ x: 13, y: 8.5 })).toBe(false);
+  expect(click({ x: 10.5, y: 8 })).toBe(true);
+  expect(editor.ship.components.at(-1)).toMatchObject({ rotation: 270, position: [10, 7] });
+});
+
 test("the tier follows the hand, a door opens", () => {
   editor.hold("weapon_laser_v2_t1");
   editor.setTier(4);

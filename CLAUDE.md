@@ -19,7 +19,7 @@ Last Hope (working title): a 2D steampunk cartoon space roguelite where you buil
 | `art/objects/<component>/properties.json` | Name and `trigger` of a component, copied into the catalog. Never rules |
 | `art/output/` | Images just made by `build.py`, not in git |
 | `game/public/objects/` | Images of the game, sent there by `publish.py`: `catalog.json` describes every object, `prompts.json` is for the Assets module |
-| `game/src/data/` | Rules and content in JSON: `components.json` (effect; later prices, energy...), `building.json` (largest ship), `starterShip.json`, `testShip.json` |
+| `game/src/data/` | Rules and content in JSON: `components.json` (effect; later prices, energy...), `building.json` (largest ship, machines needed to fly), `starterShip.json`, `testShip.json` |
 
 Read the relevant document before working on its subject.
 
@@ -53,7 +53,7 @@ Read the relevant document before working on its subject.
 - Ordinary storage is generic: a slot holds any item. Only missiles and drones also have their own storage. Each tile holds 4 slots, 2 missiles or 1 drone, all open: 1 tile in T1, 4 in T4.
 - **A component gets larger with its tier: at least one more tile at each tier.** Never draw closed or unusable places in a low tier: make the object smaller.
 - Each component exists in many geometries (`v1`, `v2`...): every sensible T4 shape once. The reinforcement has only one. **At the same tier, all have the same number of tiles**, slots and charges, for fairness; only the shape differs. A shape is cut out of a square of 3x3 tiles at most (cross, T, L, U...). The free tiles of the square stay usable. Only engines and reinforcements can be 4 tiles wide.
-- Weapons and engines stand in the ship: only the tip of the weapon (one `O` tile) or the nozzles of the engine (one per `O` tile, 1 in T1 to 4 in T4) are in space. A reinforcement is always a straight line along the edge, one tile deep; its `O` tiles stay empty and force it to face space. In `SHAPES`, `O` is a tile in space, `.` a free tile, any other letter a tile in the ship: the letter says which part is drawn on it.
+- Weapons and engines stand in the ship: only the tip of the weapon (one `O` tile) or the nozzles of the engine (one per `O` tile, 1 in T1 to 4 in T4) are in space. A reinforcement is always a straight line, one tile deep, all in space (`O` only): it is fixed outside, its back against the hull, and takes no floor. In `SHAPES`, `O` is a tile in space, `.` a free tile, any other letter a tile in the ship: the letter says which part is drawn on it.
 - No absurd shape (`art/build.py` checks it): tiles in the ship hold together by their sides, the tip of a weapon is ahead of the whole machine, all nozzles point to the back with nothing behind them, no enclosed free tile.
 - Effect tiles (`effect` in `game/src/data/components.json`) are where a component acts without taking the tile: infirmary, fire extinguisher. The area grows with the tier, and T4 covers the whole ship. The game computes them (`sim/ship/effect.ts`): they are not in the catalog.
 - Damage is local: each tile has its own integrity, with no global hull.

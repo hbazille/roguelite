@@ -48,8 +48,14 @@ export class Editor {
   intent(point: Point, lock: Lock = {}): Intent | undefined {
     const tile: Position = [Math.floor(point.x), Math.floor(point.y)];
     if (this.held) {
-      const component = this.placeAt(point);
-      return this.change({ component }, addComponent(this.ship, component));
+      const { rotation } = this.held, place = (r: Rotation) => {
+        const component = this.placeAt(point, r);
+        return this.change({ component }, addComponent(this.ship, component));
+      };
+      const wanted = place(rotation);
+      // A reinforcement turns by itself to lie against the hull.
+      if (!wanted.problems.length || this.object(this.held).family !== "hull") return wanted;
+      return ([0, 90, 180, 270] as const).map(place).find((i) => !i.problems.length) ?? wanted;
     }
     switch (this.tool) {
       case "floor":
@@ -85,8 +91,8 @@ export class Editor {
   }
 
   /** The component in hand, with its middle under the cursor. */
-  private placeAt({ x, y }: Point): PlacedComponent {
-    const { id, rotation } = this.held!, [w, h] = sizeOf(this.object({ id }), rotation);
+  private placeAt({ x, y }: Point, rotation: Rotation): PlacedComponent {
+    const { id } = this.held!, [w, h] = sizeOf(this.object({ id }), rotation);
     return { id, rotation, position: [Math.round(x - w / 2), Math.round(y - h / 2)] };
   }
 
