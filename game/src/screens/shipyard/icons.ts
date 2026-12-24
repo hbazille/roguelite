@@ -10,15 +10,18 @@ const PATHS = {
   power: '<path d="M13 2.500L5.500 13.500H11L10 21.500 18.500 10H13z" fill="currentColor" fill-opacity=".25"/>',
   center: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/>',
   turn: '<path d="M19.500 12a7.500 7.500 0 11-2.300-5.400M19.500 3v4.500H15"/>',
-  move: '<path d="M12 3v18M3 12h18M9.500 5.500L12 3l2.500 2.500M9.500 18.500L12 21l2.500-2.500M5.500 9.500L3 12l2.500 2.500M18.500 9.500L21 12l-2.500 2.500"/>',
+  move: '<path d="M12 3v18M3 12h18M9.500 5.500L12 3l2.500 2.500M9.500 18.500L12 21l2.500-2.500' +
+    'M5.500 9.500L3 12l2.500 2.500M18.500 9.500L21 12l-2.500 2.500"/>',
   copy: '<path d="M8 8h12v12H8z" fill="currentColor" fill-opacity=".25"/><path d="M16 5V4H4v12h1"/>',
-  dice: '<path d="M4 4h16v16H4z" fill="currentColor" fill-opacity=".25"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01"/>',
+  dice: '<path d="M4 4h16v16H4z" fill="currentColor" fill-opacity=".25"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01' +
+    'M8.500 15.500h.01M15.500 15.500h.01"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
 export type Icon = keyof typeof PATHS;
 
 export function icon(name: Icon): SVGSVGElement {
   const box = document.createElement("template");
-  box.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`;
+  const stroke = 'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
+  box.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" ${stroke}>${PATHS[name]}</svg>`;
   return box.content.firstElementChild as SVGSVGElement;
 }

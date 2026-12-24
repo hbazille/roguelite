@@ -1,4 +1,5 @@
-import { type Position, type Ship, tilesOf } from "./ship";
+import { type Position, tilesOf } from "./grid";
+import type { Ship } from "./ship";
 
 /** A pillar on a corner of a tile, where walls and doors meet. In tiles. */
 export interface Post {

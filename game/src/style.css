@@ -1,6 +1,6 @@
 :root {
   --ink: #2A1A1F; --night: #1B1829; --deep: #14111F; --card: #322D49; --line: #5A5478;
-  --paper: #F6F0E2; --soft: #B9B2C9; --gold: #F5B92E; --copper: #C96C3C;
+  --paper: #F6F0E2; --soft: #B9B2C9; --gold: #F5B92E; --copper: #C96C3C; --glass: #7FE9FF; --alert: #FF5A4F;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }

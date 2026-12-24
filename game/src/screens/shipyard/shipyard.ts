@@ -1,11 +1,15 @@
-import type { Cleanup } from "../../router";
 import type { GameObject } from "../../sim/objects";
 import type { Ship } from "../../sim/ship";
 import { el } from "../../ui";
 import type { Catalog } from "../../view/objects";
+import type { Cleanup } from "../screen";
 import { openBoard } from "./board";
 import { Editor, type Tool } from "./editor";
-import { type Command, dock, generatorDock, inspector, partsPanel, topBar } from "./panels";
+import { dock } from "./panels/dock";
+import { generatorDock } from "./panels/generatorDock";
+import { inspector } from "./panels/inspector";
+import { partsPanel } from "./panels/partsPanel";
+import { type Command, topBar } from "./panels/topBar";
 import { Preview } from "./preview";
 import "./shipyard.css";
 
@@ -54,11 +58,12 @@ export async function openShipyard(root: HTMLElement, { catalog, ship, parts, ex
       tip.style.translate = `${x + 22}px ${y + 22}px`;
     },
   });
-  const left = partsPanel(editor, parts, catalog.families, board.picture, board.carry), right = inspector(editor, preview, board.picture);
-  const bottom = dock(editor), top = topBar(editor, { exit, commands: commands?.(editor) ?? [], power: preview, center: board.fit, find: left.show });
+  const { picture, carry, fit } = board;
+  const left = partsPanel(editor, { parts, colors: catalog.families, picture, carry }), right = inspector(editor, preview, picture);
+  const bottom = dock(editor), top = topBar(editor, { exit, commands: commands?.(editor) ?? [], power: preview, center: fit, find: left.show });
   screen.append(left.root, right.root, bottom.root, top.root);
   if (generator) {
-    maker = generatorDock(generator((made) => { editor.load(made); board.fit(); }));
+    maker = generatorDock(generator((made) => { editor.load(made); fit(); }));
     screen.append(maker.root);
   }
   screen.append(tip);
@@ -68,7 +73,7 @@ export async function openShipyard(root: HTMLElement, { catalog, ship, parts, ex
   addEventListener("keydown", (e) => {
     // The keys belong to the field being filled.
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
-    const key = e.key.toLowerCase(), { selected } = editor, component = selected && "component" in selected ? selected.component : undefined;
+    const key = e.key.toLowerCase(), component = editor.chosen;
     const run = e.ctrlKey || e.metaKey
       ? { z: e.shiftKey ? editor.redo : editor.undo, y: editor.redo }[key]
       : e.altKey ? undefined
@@ -80,7 +85,7 @@ export async function openShipyard(root: HTMLElement, { catalog, ship, parts, ex
         c: () => component && editor.hold(component.id, component.rotation),
         o: () => editor.toggleDoor(),
         p: preview.toggle,
-        home: board.fit,
+        home: fit,
         delete: () => editor.remove(),
         backspace: () => editor.remove(),
         escape: () => editor.cancel(),

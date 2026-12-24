@@ -21,15 +21,17 @@ npm run dev
 | `npm run e2e` | Builds the game and goes through it in Edge, even while `npm run dev` is open, and leaves screenshots in `e2e/output/` |
 | `npm run build` | Makes the final version in `dist/` |
 
+If every test fails with "Vitest failed to find...", the terminal is in `d:\` instead of `D:\`: type `cd D:\DEV\LAST_HOPE\game` (with your own path) and try again.
+
 ## Folders
 
 | Path | Content |
 |---|---|
 | `src/sim/` | Rules and calculations, with no display, one folder per subject. Only imports from `data/` |
 | `src/data/` | Rules and content, in JSON: `components.json` (rules of each component), `building.json` (largest ship, machines needed to fly), `generation.json` (sizes and styles of the generated ships), `starterShip.json` and `testShip.json` (ships in the format of the save file; the second is behind the title) |
-| `src/view/` | Drawing with PixiJS, with the same folders as `sim/`; canvas and camera |
+| `src/view/` | Drawing with PixiJS, with the same folders as `sim/`; canvas, camera and colors |
 | `src/screens/` | Screens of the game, in HTML/CSS |
-| `src/dev/` | Development modules, one folder each |
+| `src/dev/` | Development modules, one folder each, and their menu |
 | `src/router.ts` | Opens the screen of the address: `#/`, `#/dev`, `#/dev/<module>` |
 | `src/ui.ts`, `src/style.css` | HTML helpers and style |
 | `public/objects/` | Images, `catalog.json` and `prompts.json`, sent by `art/publish.py`. Never edited by hand |
@@ -42,12 +44,13 @@ To come, with the first need: `src/audio/` for sounds, started by the same trigg
 | | Objects | Ship |
 |---|---|---|
 | Question | How is a machine put together from its images? | How is a ship built from tiles and machines? |
-| Rules | `sim/objects/`: `catalog` (what an object is made of), `machine` (which parts are visible), `motion` (how they move) | `sim/ship/`: `ship` (the save file, tiles taken by a component), `rules` (what is allowed), `build` (add and remove, each gives a new ship), `hull` (the plain hull), `posts` (pillars of the walls), `effect` (effect tiles), `shield` (levels of the shield), `crew` (what the crew cannot reach on foot) |
+| Rules | `sim/objects/`: `catalog` (what an object is made of), `machine` (what it is doing, which parts are visible), `motion` (how they move) | `sim/ship/`: `grid` (tiles, sides, neighbors, groups), `ship` (format of a ship, tiles taken by a component), `save` (reads a ship from its file), `rules` (what is allowed), `build` (add and remove, each gives a new ship), `hull` (the plain hull), `posts` (pillars of the walls), `effect` (effect tiles), `shield` (levels of the shield), `crew` (what the crew cannot reach on foot) |
 | Drawing | `view/objects/`: `images` (loading), `objectView`, `tiles` (sizes) | `view/ship/`: `shipView`, `bubble` (the shield) |
 | To use it | `await loadImages(objects)`, `new ObjectView(object)`, then `update(state, seconds)` at each frame | `problems(ship, objects)`, `await openShip(ship, objects)`, then `update(stateOf, seconds)` |
 
 - **The ship knows the objects, never the opposite.** An object can be drawn alone, in a shop for example.
-- The `index.ts` of a module is its only door: other folders never import its inner files. `tests/architecture.test.ts` checks both.
+- The `index.ts` of a module is its only door: other folders never import its inner files.
+- `tests/architecture.test.ts` checks these limits. All the code rules are in [CLAUDE.md](../CLAUDE.md).
 - `sim/generator/` makes whole ships: `generateShip({ seed, size, tier, style, shape }, objects)`. It knows the ship, never the opposite. `shapes` draws the floor, `machines` places the components, `rooms` adds walls and doors, `generate` runs them, checks the result with the building rules, and starts again when it is wrong.
 - A new subject (combat, crew...) is a new folder in `sim/`, and one in `view/` if it is drawn.
 
@@ -67,16 +70,18 @@ To come, with the first need: `src/audio/` for sounds, started by the same trigg
 | File | Role |
 |---|---|
 | `editor.ts` | Tools, component in hand, selection, undo. No display. `intent()` says what a click would do and why it is refused: the preview and the click both use it |
-| `board.ts` | The yard, the ship, the sign on machines out of reach of the crew, and the gestures, with PixiJS |
+| `board.ts` | The yard, the ship, what is in hand, and the gestures, with PixiJS |
+| `marks.ts`, `scenery.ts` | What `board.ts` draws around the ship: outlines, crosses, free places; the board, the sky, the sign on machines out of reach of the crew |
 | `preview.ts` | What the machines are shown doing: the whole ship with Activate, or the selected one alone. No display |
-| `panels.ts`, `shipyard.css` | Parts, tools, selection (commands and details), top bar |
+| `panels/`, `shipyard.css` | One file per panel: `partsPanel`, `dock` (tools), `inspector` (selection: commands and details), `topBar`, `generatorDock` |
+| `controls.ts`, `icons.ts` | Buttons, tier choice and icons shared by the panels |
 | `shipyard.ts` | Puts them together, keyboard |
 
 Keys: `V` `F` `W` `D` `X` tools, `1` to `4` tier, `R` turn, `M` move, `C` copy, `O` open a door, `Del` remove, `P` activate the ship, `Home` center, `Ctrl+Z` / `Ctrl+Y`, `Esc`. Right drag always moves the view.
 
 ## Add a screen or a development module
 
-A screen is a function that fills an element, and returns what to clean when it closes (`Screen` in `src/router.ts`).
+A screen is a function that fills an element, and returns what to clean when it closes (`Screen` in `src/screens/screen.ts`).
 
 For a development module, make a folder in `src/dev/` and add an entry in `src/dev/modules.ts`: it appears in the menu. An entry without `load` is announced but closed.
 

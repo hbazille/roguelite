@@ -1,35 +1,24 @@
 import { type Objects, objectOf } from "../objects";
-import { cellsOf, edgeKey, key, type PlacedComponent, type Position, type Ship } from "./ship";
-
-const NEXT: Position[] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+import { around, edgeKey, groupsOf, key, largestOf, type Position, SIDES } from "./grid";
+import { cellsOf, type PlacedComponent, type Ship } from "./ship";
 
 /**
  * What the crew cannot reach on foot. They walk on the tiles without a machine and pass through doors, never through walls.
  * A machine is used from a free tile beside it, with no wall nor door between them.
  */
 export function outOfReach(ship: Ship, objects: Objects): { tiles: Position[]; components: PlacedComponent[] } {
-  const machines = ship.components.map((component) => ({ component, cells: cellsOf(objectOf(objects, component.id), component).filter((c) => c.type === "ship") }));
-  const taken = new Set(machines.flatMap(({ cells }) => cells.map((c) => key(c.x, c.y))));
-  const free = ship.tiles.map((t) => t.position).filter((t) => !taken.has(key(...t))), isFree = new Set(free.map((t) => key(...t)));
-  const upgrades = new Map(ship.upgrades.map((u) => [edgeKey(u), u.type])), sides = ["north", "east", "south", "west"] as const;
-  /** Free tiles beside a tile, and what is on the way. */
-  const beside = (position: Position) => NEXT.map(([dx, dy], i) => ({ tile: [position[0] + dx, position[1] + dy] as Position, by: upgrades.get(edgeKey({ position, side: sides[i]! })) })).filter(({ tile }) => isFree.has(key(...tile)));
+  const machines = ship.components.map((component) => ({
+    component,
+    tiles: cellsOf(objectOf(objects, component.id), component).filter((c) => c.type === "ship").map((c): Position => [c.x, c.y]),
+  }));
+  const taken = new Set(machines.flatMap(({ tiles }) => tiles.map((t) => key(...t))));
+  const free = ship.tiles.map((t) => t.position).filter((t) => !taken.has(key(...t)));
+  const upgrades = new Map(ship.upgrades.map((u) => [edgeKey(u), u.type]));
 
-  let main = new Set<string>();
-  const seen = new Set<string>();
-  for (const start of free) {
-    const group = new Set<string>(), todo = [start];
-    while (todo.length) {
-      const tile = todo.pop()!;
-      if (seen.has(key(...tile))) continue;
-      seen.add(key(...tile));
-      group.add(key(...tile));
-      for (const { tile: next, by } of beside(tile)) if (by !== "wall") todo.push(next);
-    }
-    if (group.size > main.size) main = group;
-  }
+  const main = new Set(largestOf(groupsOf(free, (position, _, side) => upgrades.get(edgeKey({ position, side })) !== "wall")).map((t) => key(...t)));
+  const isUsable = (position: Position) => around(position).some((next, i) => main.has(key(...next)) && !upgrades.has(edgeKey({ position, side: SIDES[i]! })));
   return {
     tiles: free.filter((t) => !main.has(key(...t))),
-    components: machines.filter(({ cells }) => !cells.some((c) => beside([c.x, c.y]).some(({ tile, by }) => !by && main.has(key(...tile))))).map((m) => m.component),
+    components: machines.filter(({ tiles }) => !tiles.some(isUsable)).map((m) => m.component),
   };
 }

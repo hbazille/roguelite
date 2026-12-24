@@ -1,8 +1,8 @@
-import type { Screen } from "../../router";
-import { type GameObject, type MachineState, objectOf } from "../../sim/objects";
+import type { Screen } from "../../screens/screen";
+import { type GameObject, isShared, type Mode, objectOf, stateIn } from "../../sim/objects";
 import { el, replace } from "../../ui";
 import { imageUrl, loadCatalog, loadImages } from "../../view/objects";
-import { drawDetail, type Mode, type Prompt } from "./detail";
+import { drawDetail, type Prompt } from "./detail";
 import { openPreview } from "./preview";
 import { openSheet } from "./sheet";
 
@@ -20,7 +20,7 @@ export const assets: Screen = async (root, path) => {
   const large = el("div", { className: "preview" }), text = el("div", { className: "text" });
   root.append(el("div", { className: "assets" }, menu, stage, el("aside", { className: "detail" }, large, text)));
 
-  const stateOf = (o: GameObject): MachineState => ({ powered: mode !== "off", active: mode === "action", level: Math.min(level, o.levels ?? 0) });
+  const stateOf = (o: GameObject) => stateIn(mode, Math.min(level, o.levels ?? 0));
   const preview = await openPreview(large, stateOf), sheet = await openSheet(stage, stateOf, select);
 
   function select(object: GameObject) {
@@ -54,7 +54,7 @@ export const assets: Screen = async (root, path) => {
       nodes.push(el("h2", {}, dot, family.name));
       for (const component of new Set(objects.filter((o) => o.family === id).map((o) => o.component))) {
         const first = objects.find((o) => o.component === component)!;
-        const button = el("button", { onclick: () => select(first) }, component === "shared" ? "Hull, walls, doors, shots" : first.name);
+        const button = el("button", { onclick: () => select(first) }, isShared(first) ? "Hull, walls, doors, shots" : first.name);
         if (component === selected.component) button.setAttribute("aria-current", "true");
         nodes.push(button);
       }

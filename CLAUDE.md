@@ -19,7 +19,7 @@ Last Hope (working title): a 2D steampunk cartoon space roguelite where you buil
 | `art/objects/<component>/properties.json` | Name and `trigger` of a component, copied into the catalog. Never rules |
 | `art/output/` | Images just made by `build.py`, not in git |
 | `game/public/objects/` | Images of the game, sent there by `publish.py`: `catalog.json` describes every object, `prompts.json` is for the Assets module |
-| `game/src/data/` | Rules and content in JSON: `components.json` (effect; later prices, energy...), `building.json` (largest ship, machines needed to fly), `generation.json` (sizes and styles of the generated ships), `starterShip.json`, `testShip.json` |
+| `game/src/data/` | Rules and content in JSON, file by file in `game/README.md` |
 
 Read the relevant document before working on its subject: see "Game and art rules".
 
@@ -35,16 +35,57 @@ Read the relevant document before working on its subject: see "Game and art rule
 
 ## Code rules
 
+`tests/architecture.test.ts` checks the rules marked **[test]**: `npm run check` fails when one is broken. Change the rule here and in the test, never go around it.
+
+**Where code goes**
+
 - **Python only makes the images, in `art/`.** The game never needs it, neither to run nor to be developed: any rule, tool or preview is written in TypeScript, in `game/`.
-- `game/src/sim/` holds the rules and calculations. It only imports from `sim/` and `data/`, never PixiJS nor HTML (a test checks it): the simulation decides, the view shows.
-- Screens and menus are HTML/CSS; ships, shots and effects are drawn by PixiJS.
-- Two modules, each in `sim/` and `view/`: `objects` (how a machine is put together from its images) and `ship` (how a ship is built). `ship` knows `objects`, never the opposite, and a module is only imported by its `index.ts` (tests check both). `sim/generator` makes whole ships by chance and uses both. A new subject is a new folder. See `game/README.md`.
-- Draw any object with `ObjectView`, and a whole ship with `openShip()`. A building rule is an entry of `RULES` in `sim/ship/rules.ts`; a ship is changed only with the functions of `sim/ship/build.ts`.
-- The ship editor is `openShipyard()` in `screens/shipyard/`, the same for the game and for development. `Editor` decides, `board.ts` and `panels.ts` show.
-- A number to balance (price, energy, range...) goes in `game/src/data/components.json`, never in `art/`.
-- A development tool is a module: a folder in `game/src/dev/` and one entry in `modules.ts`.
-- Rules of combat and building need tests. After a change: `npm run check`, then `npm run e2e` in `game/`, and look at the screenshots in `game/e2e/output/`.
+- Each part of `game/src/` only imports what is below it **[test]**:
+
+| Part | Content | Can import |
+|---|---|---|
+| `dev/` | Development modules, their menu | Everything below |
+| `screens/` | Screens of the game, in HTML/CSS. Never imports `dev/` | `view`, `sim`, `data`, `ui.ts` |
+| `view/` | Drawing with PixiJS: ships, shots, effects | `sim` |
+| `sim/` | Rules and calculations, no PixiJS nor HTML: the simulation decides, the view shows | `data` |
+| `data/`, `ui.ts` | JSON; HTML helpers | Nothing |
+
+- A subject (`objects`, `ship`, `generator`, later combat, crew...) is a folder in `sim/`, and one in `view/` if it is drawn. Others only import its `index.ts` **[test]**. `ship` knows `objects`, `generator` knows `ship`, never the opposite **[test]**. No import loops **[test]**.
+- What the game will need is never written in `dev/`: a development tool only calls the code of the game.
+- A number to balance goes in `game/src/data/`, never in the code nor in `art/`.
+
+**Before writing a helper, use the one that exists**
+
+| Need | Use |
+|---|---|
+| Tiles: neighbors, sides, names in a Set, groups that hold together | `sim/ship/grid.ts`: `around`, `key`, `edgeKey`, `groupsOf`... Never compare or walk through tiles by hand |
+| Tiers, id of an object in a tier | `TIERS`, `idOf(name, tier)` |
+| What kind of object it is | `isShared`, `isStorage`, `isBridge`, `isShield`, `actionOf` in `sim/objects`: a component name is compared in one place only |
+| What a machine is doing | `Mode` and `stateIn(mode, level)` |
+| Change, check, read a ship | `sim/ship/build.ts`, an entry of `RULES` in `rules.ts`, `readShip()` |
+| Draw an object, a ship | `ObjectView`, `openShip()` |
+| Canvas, animation, colors | `openCanvas()`, `eachFrame()`, `view/colors.ts` (same values as `style.css` **[test]**) |
+| HTML | `el()`, `choice()`, `press()`, `replace()` in `ui.ts` |
+| Ship editor, in the game or in development | `openShipyard()`. `Editor` decides, `board.ts` and `panels/` show |
+
+**How code is written**
+
+- Names say what it is, in plain English: a function is a verb or what it returns (`cellsOf`, `hullOf`), a yes/no starts with `is`, `has` or `can`. Constants are in `CAPITALS`, files in `camelCase.ts`.
+- One file, one job, 300 lines at most; one line, 160 characters at most **[test]**. A function that needs titles inside to be read is cut into functions with these names.
+- Plain functions and objects. A class only for what keeps a state (`Editor`, `Camera`) or extends PixiJS.
+- What `sim/` exports changes nothing it receives: it returns a new value. Chance comes from a seed (`Random`), never from `Math.random()`.
+- Types: no `any`; `as` only for JSON, positions, rotations and HTML elements; `!` only when the line before proves it.
+- A comment says why, or what a name cannot say, in one or two sentences. Every exported function has one, unless its name is enough.
+- What is opened is closed: a screen returns its cleanup, listeners use an `AbortController`, and an `await` is followed by a check that the screen is still open.
+- An error that the player can meet is shown; the others are thrown, never hidden.
+- Write twice, share the third time. No option, no parameter and no layer for a need that does not exist yet. Delete what is no longer used.
 - Add a library only when it is needed.
+
+**Before saying it is done**
+
+- Rules of combat, building and generation need tests. A refactor changes no behavior: compare before and after.
+- `npm run check`, then `npm run e2e` in `game/`, and look at the screenshots in `game/e2e/output/`.
+- Update `game/README.md` when a file or a folder changes its role.
 
 ## Game and art rules
 
@@ -58,7 +99,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 | An image: style, colors, tiers, signs, moving parts | `docs/tiles.md`, section 6, then `art/README.md` and `art/kit/` |
 | Shapes of the components | `art/build.py` (`check_composition`, `check_fairness`) |
 | Building rules in the code | `game/src/sim/ship/rules.ts` |
-| Save file, image catalog | `game/src/sim/ship/ship.ts`, `game/src/sim/objects/catalog.ts` |
+| Save file, image catalog | `game/src/sim/ship/ship.ts` and `save.ts`, `game/src/sim/objects/catalog.ts` |
 
 ## Art rules
 

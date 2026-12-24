@@ -2,8 +2,11 @@ import { expect, test } from "vitest";
 import starterShip from "../src/data/starterShip.json";
 import testShip from "../src/data/testShip.json";
 import boxShip from "./boxShip.json";
-import { objectOf } from "../src/sim/objects";
-import { addComponent, addTile, BOARD, cellsOf, effectOf, hullAround, hullOf, needed, newProblems, outOfReach, type PlacedComponent, type Position, postsOf, problems, removeTile, type Rotation, setHull, setUpgrade, shieldLevel, type Ship, tilesAround, type Upgrade } from "../src/sim/ship";
+import { objectOf, stateIn, TIERS } from "../src/sim/objects";
+import {
+  addComponent, addTile, BOARD, cellsOf, effectOf, groupsOf, hullAround, hullOf, needed, newProblems, outOfReach, type PlacedComponent, type Position,
+  postsOf, problems, readShip, removeTile, type Rotation, setHull, setUpgrade, shieldLevel, type Ship, tilesAround, type Upgrade,
+} from "../src/sim/ship";
 import { objects } from "./objects";
 import { openWalls } from "./rooms";
 
@@ -23,6 +26,20 @@ test("the crew goes everywhere in the ships of the game", () => {
 
 test("the rooms of the ships of the game are closed: every wall and door is between two rooms", () => {
   for (const s of [ship, starterShip as Ship]) expect(openWalls(s)).toEqual([]);
+});
+
+test("a ship is read from its file, unless this version of the game does not know it", () => {
+  expect(readShip(JSON.stringify(ship), objects)).toEqual(ship);
+  const [first] = ship.components;
+  const wrong = [{ ...ship, hull: 9 }, { ...ship, components: [{ ...first, id: "weapon_spoon_v1_t1" }] }, { ...ship, upgrades: undefined }, null];
+  for (const file of ["", "{", ...wrong.map((w) => JSON.stringify(w))]) expect(readShip(file, objects), file).toBeUndefined();
+});
+
+test("tiles hold together by their sides, unless the way is closed", () => {
+  const tiles: Position[] = [[0, 0], [1, 0], [2, 1], [2, 2]];
+  expect(groupsOf(tiles)).toEqual([[[0, 0], [1, 0]], [[2, 1], [2, 2]]]);
+  expect(groupsOf(tiles, (_, __, side) => side !== "south" && side !== "north")).toEqual([[[0, 0], [1, 0]], [[2, 1]], [[2, 2]]]);
+  expect(groupsOf([])).toEqual([]);
 });
 
 /** A plain ship of 6x5 tiles, in the middle of the board. */
@@ -76,7 +93,8 @@ test("tiles hold together, on the board", () => {
 });
 
 test("walls and doors stand between two tiles, never inside a machine", () => {
-  const rules = (before: Ship, x: number, y: number, side: "north" | "south") => newProblems(before, setUpgrade(before, { type: "wall", tier: 1, position: [x, y], side }), objects).map((p) => p.rule);
+  const rules = (before: Ship, x: number, y: number, side: "north" | "south") =>
+    newProblems(before, setUpgrade(before, { type: "wall", tier: 1, position: [x, y], side }), objects).map((p) => p.rule);
   expect(rules(plain, 12, 8, "north")).toEqual([]);
   expect(rules(plain, 12, 6, "north")).toEqual(["Needs a tile on both sides"]);
   expect(rules(addComponent(plain, put("nerve_bridge_v1_t1", 12, 7)), 12, 8, "north")).toEqual(["Inside a machine"]);
@@ -111,7 +129,8 @@ test("the crew walks around machines and through doors, never through walls", ()
   const line: Ship = { ...plain, tiles: [0, 1, 2, 3, 4].map((x) => ({ position: [x, 0] })) }, machine = put("nerve_storage_v1_t1", 3, 0);
   expect(outOfReach(line, objects)).toEqual({ tiles: [], components: [] });
   expect(outOfReach(addComponent(line, machine), objects)).toEqual({ tiles: [[4, 0]], components: [] });
-  const cut = (type: "wall" | "door", x: number) => setUpgrade(addComponent(removeTile(line, [4, 0]), machine), { type, tier: 1, position: [x, 0], side: "west" });
+  const cut = (type: "wall" | "door", x: number) =>
+    setUpgrade(addComponent(removeTile(line, [4, 0]), machine), { type, tier: 1, position: [x, 0], side: "west" });
   expect(outOfReach(cut("door", 2), objects)).toEqual({ tiles: [], components: [] });
   expect(outOfReach(cut("wall", 2), objects)).toEqual({ tiles: [[2, 0]], components: [machine] });
   expect(outOfReach(cut("wall", 3), objects)).toEqual({ tiles: [], components: [machine] });
@@ -127,7 +146,8 @@ test("one tile has a prow, two flanks, a stern and two fins", () => {
 });
 
 test("a step is filled by a slope, a gap by a plate", () => {
-  const filling = (tiles: Position[], outside = none) => hullAround(tiles, outside).filter((p) => /slope|notch/.test(p.id)).map(({ id, x, y, turn }) => [id, x, y, turn]);
+  const filling = (tiles: Position[], outside = none) =>
+    hullAround(tiles, outside).filter((p) => /slope|notch/.test(p.id)).map(({ id, x, y, turn }) => [id, x, y, turn]);
   expect(filling([[0, 0], [0, 1], [1, 1]])).toEqual([["hull_slope", 1.5, .5, 0]]);
   expect(filling([[0, 0], [1, 0], [0, 1]])).toEqual([["hull_slope", 1.5, 1.5, 1]]);
   expect(filling([[0, 0], [1, 0], [1, 1]])).toEqual([["hull_slope", .5, 1.5, 2]]);
@@ -166,12 +186,13 @@ test("a better hull is the same hull in another color", () => {
   const plainIds = hullOf(setHull(ship, 1), objects).map((p) => p.id);
   expect(plainIds.every((id) => id.endsWith("_t1"))).toBe(true);
   expect(hullOf(setHull(ship, 3), objects).map((p) => p.id)).toEqual(plainIds.map((id) => id.replace("_t1", "_t3")));
-  for (const tier of [1, 2, 3, 4]) for (const { id } of hullOf(setHull(ship, tier), objects)) expect(objects.has(id)).toBe(true);
+  for (const tier of TIERS) for (const { id } of hullOf(setHull(ship, tier), objects)) expect(objects.has(id)).toBe(true);
 });
 
 test("effect tiles grow with the tier, up to the whole ship", () => {
   const infirmary = (tier: number) => objectOf(objects, `life_infirmary_v1_t${tier}`);
-  const count = (tier: number) => tilesAround(cellsOf(infirmary(tier), { id: "", position: [0, 0], rotation: 0 }), effectOf(infirmary(tier))!.range as number).length;
+  const cells = (tier: number) => cellsOf(infirmary(tier), put("", 0, 0));
+  const count = (tier: number) => tilesAround(cells(tier), effectOf(infirmary(tier))!.range as number).length;
   expect(count(1)).toBe(6);
   expect([18, 20]).toContain(count(2));
   expect(effectOf(infirmary(4))!.range).toBe("ship");
@@ -179,7 +200,10 @@ test("effect tiles grow with the tier, up to the whole ship", () => {
 });
 
 test("the shield has one level per charge of its running generators, four at most", () => {
-  const generator = (tier: number, powered = true) => ({ object: objectOf(objects, `shield_generator_v1_t${tier}`), state: { powered, active: false, level: tier } });
+  const generator = (tier: number, powered = true) => ({
+    object: objectOf(objects, `shield_generator_v1_t${tier}`),
+    state: stateIn(powered ? "running" : "off", tier),
+  });
   expect(shieldLevel([])).toBe(0);
   expect(shieldLevel([generator(2)])).toBe(2);
   expect(shieldLevel([generator(2), generator(1, false)])).toBe(2);

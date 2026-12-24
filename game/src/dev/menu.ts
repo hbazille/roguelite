@@ -1,6 +1,6 @@
-import { DEV_MODULES } from "../dev/modules";
-import type { Screen } from "../router";
+import type { Screen } from "../screens/screen";
 import { el } from "../ui";
+import { DEV_MODULES } from "./modules";
 
 export const devMenu: Screen = (root) => {
   root.append(el("main", { className: "devmenu" },

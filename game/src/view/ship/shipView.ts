@@ -1,11 +1,13 @@
 import { Container, Sprite } from "pixi.js";
-import { type GameObject, type MachineState, type Objects, objectOf } from "../../sim/objects";
-import { cellsOf, type HullPiece, hullOf, type PlacedComponent, type Position, postsOf, type Rotation, type Ship, shieldLevel, type Side } from "../../sim/ship";
+import { type GameObject, idOf, type MachineState, type Objects, objectOf, stateIn } from "../../sim/objects";
+import {
+  cellsOf, type HullPiece, hullOf, type PlacedComponent, type Position, type Post, postsOf, type Rotation, type Ship, shieldLevel, type Side, type Upgrade,
+} from "../../sim/ship";
 import { loadImages, ObjectView, texture, TILE } from "../objects";
 import { ShieldBubble } from "./bubble";
 
 /** Middle of each side of a tile, in tiles, and how to turn what is placed there. */
-export const SIDES: Record<Side, { x: number; y: number; angle: number }> = {
+export const MIDDLES: Record<Side, { x: number; y: number; angle: number }> = {
   north: { x: .5, y: 0, angle: 0 },
   east: { x: 1, y: .5, angle: 90 },
   south: { x: .5, y: 1, angle: 0 },
@@ -15,15 +17,18 @@ export const SIDES: Record<Side, { x: number; y: number; angle: number }> = {
 /** Load what a ship needs, then draw it. */
 export async function openShip(ship: Ship, objects: Objects) {
   const hull = hullOf(ship, objects);
-  const ids = new Set(["floor", ...hull.map((p) => p.id), ...ship.components.map((c) => c.id), ...ship.upgrades.map(upgradeId), ...postsOf(ship).map(postId), ...ship.tiles.flatMap((t) => t.states ?? [])]);
+  const ids = new Set([
+    "floor", ...ship.tiles.flatMap((t) => t.states ?? []), ...[...hull, ...ship.components].map((o) => o.id),
+    ...ship.upgrades.map(upgradeId), ...postsOf(ship).map(postId),
+  ]);
   await loadImages([...ids].map((id) => objectOf(objects, id)));
   return new ShipView(ship, hull, objects);
 }
 
 /** The image of a wall or a door. */
-export const upgradeId = ({ type, open, tier }: Ship["upgrades"][number]) => `${type}${open ? "_open" : ""}_t${tier}`;
+const upgradeId = ({ type, open, tier }: Upgrade) => idOf(open ? `${type}_open` : type, tier);
 
-const postId = ({ tier }: { tier: number }) => `wall_post_t${tier}`;
+const postId = ({ tier }: Post) => idOf("wall_post", tier);
 
 /** A whole ship: floor, hull, components, walls and doors, damage, shield, from bottom to top. One tile is 128 px. */
 export class ShipView extends Container {
@@ -33,8 +38,10 @@ export class ShipView extends Container {
 
   constructor(ship: Ship, hull: HullPiece[], objects: Objects) {
     super();
-    const centered = (id: string, x: number, y: number, angle: number, flip = false) =>
-      this.addChild(new Sprite({ texture: texture(objectOf(objects, id).image), anchor: .5, x: x * TILE, y: y * TILE, angle, scale: { x: flip ? -1 : 1, y: 1 } }));
+    const centered = (id: string, x: number, y: number, angle: number, flip = false) => {
+      const sprite = this.addChild(centeredSprite(objectOf(objects, id), x, y, angle));
+      if (flip) sprite.scale.x = -1;
+    };
 
     for (const { position: [x, y] } of ship.tiles) centered("floor", x + .5, y + .5, 0);
     for (const { id, x, y, turn, flip } of hull) centered(id, x, y, turn * 90, flip);
@@ -44,8 +51,7 @@ export class ShipView extends Container {
       this.components.push({ component, object, view });
     }
     for (const upgrade of ship.upgrades) {
-      const { x, y, angle } = SIDES[upgrade.side], [left, top] = upgrade.position;
-      centered(upgradeId(upgrade), left + x, top + y, angle);
+      this.addChild(upgradeSprite(upgrade, objects));
     }
     for (const post of postsOf(ship)) centered(postId(post), ...post.position, 0);
     for (const { position: [x, y], states = [] } of ship.tiles) for (const state of states) {
@@ -69,8 +75,18 @@ export class ShipView extends Container {
       return { object, state };
     });
     this.shield.update(shieldLevel(machines), seconds);
-    for (const view of this.damage) view.update({ powered: true, active: true, level: 0 }, seconds);
+    for (const view of this.damage) view.update(stateIn("action", 0), seconds);
   }
+}
+
+/** An image with its middle at a point, in tiles. */
+const centeredSprite = (object: GameObject, x: number, y: number, angle: number) =>
+  new Sprite({ texture: texture(object.image), anchor: .5, x: x * TILE, y: y * TILE, angle });
+
+/** A wall or a door, at its place on the ship. Its image must be loaded. */
+export function upgradeSprite(upgrade: Upgrade, objects: Objects) {
+  const { x, y, angle } = MIDDLES[upgrade.side], [left, top] = upgrade.position;
+  return centeredSprite(objectOf(objects, upgradeId(upgrade)), left + x, top + y, angle);
 }
 
 /** Put an object on the grid of a ship: turned, with the top left corner of its rectangle at its position. */

@@ -1,7 +1,8 @@
 import { Container, Graphics, Text } from "pixi.js";
-import type { GameObject, MachineState } from "../../sim/objects";
+import { type GameObject, isShared, type MachineState, TIERS } from "../../sim/objects";
 import { Camera } from "../../view/camera";
-import { closeCanvas, openCanvas } from "../../view/canvas";
+import { closeCanvas, eachFrame, openCanvas } from "../../view/canvas";
+import { GOLD, INK, PAPER, SOFT } from "../../view/colors";
 import { OnTiles, TILE } from "../../view/objects";
 import { backdrop } from "./backdrop";
 
@@ -18,7 +19,8 @@ interface Cell {
   count?: Text;
 }
 
-const write = (text: string, fontSize: number, fill = "#F6F0E2") => new Text({ text, style: { fontFamily: "Segoe UI, sans-serif", fontSize, fontWeight: "600", fill } });
+const write = (text: string, fontSize: number, fill = PAPER) =>
+  new Text({ text, style: { fontFamily: "Segoe UI, sans-serif", fontSize, fontWeight: "600", fill } });
 
 /** Every version of a component, animated: one row per geometry, one column per tier. */
 export async function openSheet(host: HTMLElement, stateOf: (object: GameObject) => MachineState, choose: (object: GameObject) => void) {
@@ -27,14 +29,13 @@ export async function openSheet(host: HTMLElement, stateOf: (object: GameObject)
   world.addChild(cards, frame);
   app.stage.addChild(world);
 
-  let cells: Cell[] = [], size = LARGE, seconds = 0;
+  let cells: Cell[] = [], size = LARGE;
   const camera = new Camera(world, app.canvas, { wheel: "scroll", click: ({ x, y }) => {
     const cell = cells.find((c) => x >= c.x && x < c.x + size.width && y >= c.y && y < c.y + size.height);
     if (cell) choose(cell.object);
   } });
 
-  app.ticker.add(({ deltaMS }) => {
-    seconds += deltaMS / 1000;
+  eachFrame(app, (seconds) => {
     for (const { object, item, count } of cells) {
       const state = stateOf(object);
       item.view.update(state, seconds);
@@ -45,7 +46,7 @@ export async function openSheet(host: HTMLElement, stateOf: (object: GameObject)
   function draw(object: GameObject, x: number, y: number): Cell {
     // Cards stay behind every object: a flame can go beyond its cell.
     cards.addChildAt(new Graphics().roundRect(x, y, size.width, size.height, size.gap).fill(backdrop(object)), 0);
-    const item = new OnTiles(object), pad = size.text / 2, color = object.tiles ? "#B9B2C9" : "#2A1A1F";
+    const item = new OnTiles(object), pad = size.text / 2, color = object.tiles ? SOFT : INK;
     item.center(x + size.width / 2, y + (size.height + size.header) / 2);
     cards.addChild(item);
     if (object.tier) {
@@ -65,7 +66,7 @@ export async function openSheet(host: HTMLElement, stateOf: (object: GameObject)
     /** The images of the objects must be loaded. */
     show(objects: GameObject[], selected: GameObject) {
       for (const child of cards.removeChildren()) child.destroy({ children: true });
-      size = selected.component === "shared" ? SMALL : LARGE;
+      size = isShared(selected) ? SMALL : LARGE;
       const rows = [...new Set(objects.map((o) => o.geometry))], line = size.height + size.gap;
       cells = objects.map((o) => draw(o, size.label + ((o.tier ?? 1) - 1) * (size.width + size.gap), rows.indexOf(o.geometry) * line));
       rows.forEach((row, i) => {
@@ -74,7 +75,8 @@ export async function openSheet(host: HTMLElement, stateOf: (object: GameObject)
         label.position.set(0, i * line + size.height / 2);
         cards.addChild(label);
       });
-      camera.show({ x: -2 * size.gap, y: -2 * size.gap, width: size.label + 4 * (size.width + size.gap) + 3 * size.gap, height: rows.length * line + 3 * size.gap });
+      const width = size.label + TIERS.length * (size.width + size.gap);
+      camera.show({ x: -2 * size.gap, y: -2 * size.gap, width: width + 3 * size.gap, height: rows.length * line + 3 * size.gap });
       this.mark(selected);
     },
     /** Frame the selected object, and bring it into view. */
@@ -82,7 +84,7 @@ export async function openSheet(host: HTMLElement, stateOf: (object: GameObject)
       const cell = cells.find((c) => c.object === selected);
       frame.clear();
       if (!cell) return;
-      frame.roundRect(cell.x, cell.y, size.width, size.height, size.gap).stroke({ width: size.gap / 2, color: "#F5B92E" });
+      frame.roundRect(cell.x, cell.y, size.width, size.height, size.gap).stroke({ width: size.gap / 2, color: GOLD });
       camera.reveal({ x: cell.x - size.gap, y: cell.y - size.gap, width: size.width + 2 * size.gap, height: size.height + 2 * size.gap });
     },
     close() {

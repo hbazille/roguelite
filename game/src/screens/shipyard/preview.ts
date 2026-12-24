@@ -1,10 +1,4 @@
-import { type GameObject, isStorage, type MachineState } from "../../sim/objects";
-
-/** What a machine is shown doing: nothing, running, or doing what it is made for (its trigger). */
-export type Mode = "off" | "running" | "action";
-
-/** The trigger of a machine that does something at one moment. A machine that only runs has none. */
-export const actionOf = ({ trigger }: GameObject) => trigger === "powered" ? undefined : trigger;
+import { type GameObject, isStorage, type MachineState, type Mode, modeOf, stateIn } from "../../sim/objects";
 
 /** What the machines of the yard are shown doing: all of them follow "Activate", and the one looked at can be tried alone. */
 export class Preview {
@@ -28,12 +22,11 @@ export class Preview {
 
   /** `chosen`: the machine is selected or in hand. */
   mode(object: GameObject, chosen: boolean): Mode {
-    const mode = chosen && this.trial?.id === object.id ? this.trial.mode : this.on ? "action" : "off";
-    return mode === "action" && !actionOf(object) ? "running" : mode;
+    return modeOf(object, chosen && this.trial?.id === object.id ? this.trial.mode : this.on ? "action" : "off");
   }
 
   state(object: GameObject, chosen: boolean): MachineState {
-    const mode = this.mode(object, chosen), powered = mode !== "off";
-    return { powered, active: mode === "action", level: powered && !isStorage(object) ? object.levels ?? 0 : 0 };
+    const mode = this.mode(object, chosen);
+    return stateIn(mode, mode === "off" || isStorage(object) ? 0 : object.levels ?? 0);
   }
 }

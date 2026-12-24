@@ -40,14 +40,26 @@ export interface GameObject {
   overlay?: string;
 }
 
+/** From copper to obsidian. */
+export const TIERS = [1, 2, 3, 4];
+
+/** The id of an object that exists in several tiers: `weapon_laser_v2` or `wall`, then its tier. */
+export const idOf = (name: string, tier: number) => `${name}_t${tier}`;
+
+/** Hull, walls, doors, shots...: not a component to place on a ship. */
+export const isShared = (object: GameObject) => object.component === "shared";
+
 /** Its levels are stored items, not charges. */
 export const isStorage = (object: GameObject) => object.component === "nerve_storage";
+export const isBridge = (object: GameObject) => object.component === "nerve_bridge";
+export const isShield = (object: GameObject) => object.component === "shield_generator";
 
 export interface Part {
   kind: string;
   image: string;
   size: [number, number];
-  /** `always`, `powered` (while the machine runs), the trigger during which it is there, or `level`: once the charges or items reach the `level` of the place. */
+  /** `always`, `powered` (while the machine runs), the trigger during which it is there,
+   *  or `level`: once the charges or items reach the `level` of the place. */
   visible: string;
   /** Without it, the part never moves. */
   animation?: Animation;
@@ -66,7 +78,8 @@ export interface Place {
   level?: number;
 }
 
-/** Loops every `period` seconds, once its `trigger` is on: `always` (endless), `powered` (while the machine runs) or the trigger of the machine. Each type is computed in motion.ts. */
+/** Loops every `period` seconds, once its `trigger` is on: `always` (endless), `powered` (while the machine runs) or the trigger of the machine.
+ *  Each type is computed in motion.ts. */
 export type Animation = { trigger: string; period: number } & (
   | { type: "spin" }
   | { type: "sway"; angle: number }

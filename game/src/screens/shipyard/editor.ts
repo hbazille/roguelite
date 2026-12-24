@@ -1,4 +1,4 @@
-import { type GameObject, type Objects, objectOf } from "../../sim/objects";
+import { type GameObject, idOf, type Objects, objectOf } from "../../sim/objects";
 import {
   addComponent, addTile, componentAt, type Edge, hasTile, isUnique, newProblems, type PlacedComponent, type Position, type Problem,
   removeComponent, removeTile, removeUpgrade, type Rotation, setHull, setUpgrade, type Ship, sizeOf, type Upgrade, upgradeAt,
@@ -29,7 +29,8 @@ export class Editor {
   tool: Tool = "select";
   tier = 1;
   selected?: Exclude<Target, { tile: Position }>;
-  /** The component in hand: `from` is the ship it was taken from, when it was already placed. `last` is the one just placed, when more can follow. */
+  /** The component in hand: `from` is the ship it was taken from, when it was already placed.
+   *  `last` is the one just placed, when more can follow. */
   held?: { id: string; rotation: Rotation; from?: Ship; was?: PlacedComponent; last?: PlacedComponent };
   private past: Ship[] = [];
   private future: Ship[] = [];
@@ -40,6 +41,8 @@ export class Editor {
 
   get canUndo() { return this.past.length > 0; }
   get canRedo() { return this.future.length > 0; }
+  /** The selected component, when it is not a wall nor a door. */
+  get chosen() { return this.selected && "component" in this.selected ? this.selected.component : undefined; }
   object = (component: { id: string }): GameObject => objectOf(this.objects, component.id);
 
   // What the cursor shows
@@ -64,7 +67,7 @@ export class Editor {
       case "erase": {
         const target = this.targetAt(point);
         if (!target || lock.kind && !(lock.kind in target)) return undefined;
-        return this.change(target, "component" in target ? removeComponent(this.ship, target.component) : "upgrade" in target ? removeUpgrade(this.ship, target.upgrade) : removeTile(this.ship, target.tile));
+        return this.change(target, this.without(target));
       }
       case "select": {
         const target = this.targetAt(point);
@@ -75,6 +78,12 @@ export class Editor {
 
   private change(target: Target, next: Ship): Intent {
     return { target, next, problems: newProblems(this.ship, next, this.objects) };
+  }
+
+  /** The ship once something is taken away. */
+  private without(target: Target): Ship {
+    if ("component" in target) return removeComponent(this.ship, target.component);
+    return "upgrade" in target ? removeUpgrade(this.ship, target.upgrade) : removeTile(this.ship, target.tile);
   }
 
   private targetAt(point: Point): Target | undefined {
@@ -150,8 +159,11 @@ export class Editor {
 
   setTier(tier: number) {
     this.tier = tier;
-    const { held } = this, other = held && !held.from && this.objects.get(held.id.replace(/_t\d$/, `_t${tier}`));
-    if (other) this.held = { ...held, id: other.id };
+    const { held } = this;
+    if (held && !held.from) {
+      const { component, geometry } = this.object(held), other = this.objects.get(idOf(`${component}_${geometry}`, tier));
+      if (other) this.held = { ...held, id: other.id };
+    }
     this.changed();
   }
 
@@ -197,8 +209,8 @@ export class Editor {
     const next = (rotation: Rotation) => (rotation + 360 + quarters * 90) % 360 as Rotation;
     if (this.held) {
       if (this.canTurn(this.held)) this.held = { ...this.held, rotation: next(this.held.rotation) };
-    } else if (this.selected && "component" in this.selected && this.canTurn(this.selected.component)) {
-      const { component } = this.selected, rotation = next(component.rotation), object = this.object(component);
+    } else if (this.chosen && this.canTurn(this.chosen)) {
+      const component = this.chosen, rotation = next(component.rotation), object = this.object(component);
       const [w, h] = sizeOf(object, component.rotation), [a, b] = sizeOf(object, rotation), [x, y] = component.position;
       const turned: PlacedComponent = { id: component.id, rotation, position: [x + Math.floor((w - a) / 2), y + Math.floor((h - b) / 2)] };
       const ship = addComponent(removeComponent(this.ship, component), turned);
@@ -226,7 +238,7 @@ export class Editor {
       // What is in hand is thrown away.
       this.held = undefined;
       if (held.from) this.commit(this.ship, held.from);
-    } else if (selected) this.commit("component" in selected ? removeComponent(this.ship, selected.component) : removeUpgrade(this.ship, selected.upgrade));
+    } else if (selected) this.commit(this.without(selected));
     this.changed();
   }
 
@@ -248,7 +260,9 @@ export class Editor {
 
   private checkSelection() {
     const { selected, ship } = this;
-    if (selected && !("component" in selected ? ship.components.includes(selected.component) : ship.upgrades.includes(selected.upgrade))) this.selected = undefined;
+    if (!selected) return;
+    const isThere = "component" in selected ? ship.components.includes(selected.component) : ship.upgrades.includes(selected.upgrade);
+    if (!isThere) this.selected = undefined;
   }
 }
 
@@ -256,7 +270,8 @@ export class Editor {
 function edgeAt({ x, y }: Point, line?: Edge): Edge {
   const row = Math.round(y), column = Math.round(x);
   const flat = line ? line.side === "north" : Math.abs(y - row) < Math.abs(x - column);
-  return flat ? { position: [Math.floor(x), line ? line.position[1] : row], side: "north" } : { position: [line ? line.position[0] : column, Math.floor(y)], side: "west" };
+  return flat ? { position: [Math.floor(x), line ? line.position[1] : row], side: "north" }
+    : { position: [line ? line.position[0] : column, Math.floor(y)], side: "west" };
 }
 
 /** From a point to the line of an edge. */

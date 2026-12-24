@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "vitest";
 import boxShip from "./boxShip.json";
-import { Editor, type Point } from "../src/screens/shipyard/editor";
+import { Editor, type Lock, type Point } from "../src/screens/shipyard/editor";
 import { problems, type Ship } from "../src/sim/ship";
 import { objects } from "./objects";
 
@@ -68,7 +68,8 @@ test("a wall goes to the closest side, a door takes its place", () => {
   editor.setTool("wall");
   expect(editor.intent({ x: 13.5, y: 9.1 })!.target).toMatchObject({ upgrade: { position: [13, 9], side: "north" } });
   // Along a drag, the line stays the same.
-  expect(editor.intent({ x: 14.05, y: 9.4 }, { edge: { position: [13, 9], side: "north" } })!.target).toMatchObject({ upgrade: { position: [14, 9], side: "north" } });
+  const lock: Lock = { edge: { position: [13, 9], side: "north" } };
+  expect(editor.intent({ x: 14.05, y: 9.4 }, lock)!.target).toMatchObject({ upgrade: { position: [14, 9], side: "north" } });
   editor.setTool("door");
   editor.setTier(3);
   expect(click({ x: 12.5, y: 10.05 })).toBe(true);

@@ -1,4 +1,4 @@
-import { BOARD, key, type Position } from "../ship";
+import { around, BOARD, groupsOf, key, type Position, positionOf } from "../ship";
 import type { Random } from "./random";
 
 /** Middle column of every generated ship: they are the same on both sides of it. */
@@ -21,7 +21,8 @@ class Half {
     return this;
   }
 
-  /** A wing from the axis to `span`. `front` and `back`: how much each edge goes back for each tile outward (negative: forward). Never thinner than 2 tiles. */
+  /** A wing from the axis to `span`. `front` and `back`: how much each edge goes back for each tile outward (negative: forward).
+   *  Never thinner than 2 tiles. */
   wing(top: number, chord: number, span: number, front: number, back: number, from = 0) {
     for (let x = from; x <= span; x++) {
       const start = top + Math.floor((x - from) * front), end = top + chord - 1 + Math.floor((x - from) * back);
@@ -52,7 +53,8 @@ interface Shape {
   draw: (s: number, random: Random) => Half;
 }
 
-/** The silhouettes. Slopes of one tile per row (or every two rows) are joined by the hull in clean lines: draw with them. To add a silhouette, add an entry. */
+/** The silhouettes. Slopes of one tile per row (or every two rows) are joined by the hull in clean lines: draw with them.
+ *  To add a silhouette, add an entry. */
 export const SHAPES: Record<string, Shape> = {
   arrow: {
     name: "Arrow",
@@ -65,7 +67,8 @@ export const SHAPES: Record<string, Shape> = {
   cruiser: {
     name: "Cruiser",
     draw(s, r) {
-      const width = Math.max(1, Math.round(s * r.between(.1, .15))), neck = Math.max(1, width - r.whole(0, 1)), length = Math.min(LONGEST, Math.round(s * 1.15));
+      const width = Math.max(1, Math.round(s * r.between(.1, .15))), neck = Math.max(1, width - r.whole(0, 1));
+      const length = Math.min(LONGEST, Math.round(s * 1.15));
       const nose = slope(0, width, r.whole(1, 2)), front = Math.round(length * r.between(.25, .35)), middle = Math.round(length * .2);
       const half = new Half().body(0, [...nose, ...flat(width, front), ...flat(neck, middle), ...flat(width, length - nose.length - front - middle)]);
       const wing = Math.max(3, Math.round(s * r.between(.22, .3)));
@@ -75,9 +78,11 @@ export const SHAPES: Record<string, Shape> = {
   hammerhead: {
     name: "Hammerhead",
     draw(s, r) {
-      const head = Math.max(2, Math.round(s * r.between(.26, .36))), neck = Math.max(1, Math.round(s * r.between(.09, .14))), stern = Math.max(2, Math.round(s * r.between(.18, .28)));
+      const head = Math.max(2, Math.round(s * r.between(.26, .36))), neck = Math.max(1, Math.round(s * r.between(.09, .14)));
+      const stern = Math.max(2, Math.round(s * r.between(.18, .28)));
       const bow = Math.max(0, head - r.whole(1, 2)), deep = Math.max(2, Math.round(s * .14)), back = r.chance(.6) ? Math.min(head, neck + 1) : head;
-      return new Half().body(0, [...slope(bow, head), ...flat(head, deep), ...slope(back, neck), ...flat(neck, Math.round(s * r.between(.22, .36))), ...slope(neck, stern), ...flat(stern, Math.max(2, Math.round(s * .26)))]);
+      const front = [...slope(bow, head), ...flat(head, deep)], middle = [...slope(back, neck), ...flat(neck, Math.round(s * r.between(.22, .36)))];
+      return new Half().body(0, [...front, ...middle, ...slope(neck, stern), ...flat(stern, Math.max(2, Math.round(s * .26)))]);
     },
   },
   fork: {
@@ -85,15 +90,18 @@ export const SHAPES: Record<string, Shape> = {
     draw(s, r) {
       const gap = Math.max(1, Math.round(s * r.between(.08, .14))), arm = Math.max(2, Math.round(s * r.between(.13, .18))), length = Math.round(s * .95);
       const bridge = Math.round(length * r.between(.25, .4)), waist = Math.max(0, gap - 1);
-      const half = new Half().pod(gap + 1, arm, 0, length - r.whole(0, 2)).body(bridge, [...slope(0, gap), ...flat(gap + 1, length - bridge - gap - r.whole(0, 2))]);
-      if (r.chance(.6)) half.wing(Math.round(length * .55), Math.max(3, Math.round(length * .3)), gap + arm + Math.max(1, Math.round(s * .15)), 1, 0, gap + arm);
+      const half = new Half().pod(gap + 1, arm, 0, length - r.whole(0, 2));
+      half.body(bridge, [...slope(0, gap), ...flat(gap + 1, length - bridge - gap - r.whole(0, 2))]);
+      const tip = Math.max(1, Math.round(s * .15));
+      if (r.chance(.6)) half.wing(Math.round(length * .55), Math.max(3, Math.round(length * .3)), gap + arm + tip, 1, 0, gap + arm);
       return waist > 1 && r.chance(.5) ? half.body(bridge - 2, [0, 0]) : half;
     },
   },
   trident: {
     name: "Trident",
     draw(s, r) {
-      const width = Math.max(1, Math.round(s * r.between(.07, .1))), pod = s > 13 ? r.whole(2, 3) : 2, far = width + Math.max(2, Math.round(s * r.between(.12, .2))), length = Math.round(s * 1.05);
+      const width = Math.max(1, Math.round(s * r.between(.07, .1))), pod = s > 13 ? r.whole(2, 3) : 2;
+      const far = width + Math.max(2, Math.round(s * r.between(.12, .2))), length = Math.round(s * 1.05);
       const podTop = Math.round(length * r.between(.25, .42)), podLength = Math.round(length * r.between(.5, .6)), strut = Math.max(2, Math.round(length * .2));
       const half = new Half().body(0, [...slope(0, width, 2), ...flat(width, length - width * 2)]).pod(far + 1, pod, podTop, podLength);
       return half.wing(podTop + Math.round(podLength * r.between(.3, .5)), strut, far + 1, r.pick([0, -.5, .5]), r.pick([0, .5]));
@@ -102,7 +110,8 @@ export const SHAPES: Record<string, Shape> = {
   saucer: {
     name: "Saucer",
     draw(s, r) {
-      const radius = Math.max(2, Math.round(s * r.between(.29, .35))), flatSide = Math.max(1, Math.round(radius * .7)), tail = Math.max(1, Math.round(radius * r.between(.3, .55)));
+      const radius = Math.max(2, Math.round(s * r.between(.29, .35))), flatSide = Math.max(1, Math.round(radius * .7));
+      const tail = Math.max(1, Math.round(radius * r.between(.3, .55)));
       const disk = [...slope(radius - Math.ceil(radius * .6), radius), ...flat(radius, flatSide), ...slope(radius, tail)];
       const half = new Half().body(0, [...disk, ...flat(tail, Math.max(2, Math.round(s * r.between(.12, .3))))]);
       // Two mandibles at the bow, two engine arms at the stern when there is room, or a plain disk.
@@ -124,7 +133,8 @@ export const SHAPES: Record<string, Shape> = {
   crab: {
     name: "Crab",
     draw(s, r) {
-      const span = Math.round(s * r.between(.42, .52)), top = Math.round(s * .3), chord = Math.max(3, Math.round(s * r.between(.36, .44))), claw = Math.max(2, Math.round(s * .14));
+      const span = Math.round(s * r.between(.42, .52)), top = Math.round(s * .3);
+      const chord = Math.max(3, Math.round(s * r.between(.36, .44))), claw = Math.max(2, Math.round(s * .14));
       const half = new Half().wing(top, chord, span, -.5, -.5).body(top - 1, [...slope(0, 2), ...flat(2, chord + r.whole(1, 3))]);
       return half.pod(span - claw + 1, claw, top - Math.floor(span * .5) - Math.max(2, Math.round(s * .1)), Math.round(chord * .9));
     },
@@ -132,15 +142,14 @@ export const SHAPES: Record<string, Shape> = {
   falcon: {
     name: "Falcon",
     draw(s, r) {
-      const width = Math.max(1, Math.round(s * .1)), length = Math.min(LONGEST, Math.round(s * 1.05)), canard = Math.max(2, Math.round(s * .14)), wing = Math.max(3, Math.round(s * r.between(.28, .36)));
+      const width = Math.max(1, Math.round(s * .1)), length = Math.min(LONGEST, Math.round(s * 1.05));
+      const canard = Math.max(2, Math.round(s * .14)), wing = Math.max(3, Math.round(s * r.between(.28, .36)));
       const half = new Half().body(0, [...slope(0, width, 2), ...flat(width, length - width * 2)]);
       half.wing(Math.round(length * r.between(.18, .26)), canard, width + Math.max(1, Math.round(s * r.between(.1, .16))), 1, .5);
       return half.wing(Math.round(length * r.between(.5, .58)), wing, Math.round(s * r.between(.36, .46)), r.pick([.5, 1]), r.pick([.5, 0]));
     },
   },
 };
-
-const SIDES: Position[] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 /** The floor of a ship, in the middle of the yard, with a number of tiles in the range. Nothing when this drawing does not give one. */
 export function floorOf(shape: string, [least, most]: [number, number], random: Random): Position[] | undefined {
@@ -150,7 +159,7 @@ export function floorOf(shape: string, [least, most]: [number, number], random: 
     const half = tidy(draw(s, random.again(seed)).tiles), all = whole(half);
     if (all.length < wanted) continue;
     const ys = all.map(([, y]) => y), top = Math.min(...ys), length = Math.max(...ys) - top + 1, width = Math.max(...all.map(([x]) => x));
-    if (all.length > most || width > WIDEST || length > LONGEST || !holds(all)) return undefined;
+    if (all.length > most || width > WIDEST || length > LONGEST || groupsOf(all).length > 1) return undefined;
     const down = Math.floor((BOARD[1] - length) / 2) - top;
     return all.map(([x, y]) => [AXIS + x, y + down]);
   }
@@ -159,7 +168,7 @@ export function floorOf(shape: string, [least, most]: [number, number], random: 
 
 /** Both sides, from one. */
 const whole = (half: Set<string>): Position[] => [...half].flatMap((tile) => {
-  const [x, y] = tile.split(",").map(Number) as Position;
+  const [x, y] = positionOf(tile);
   return x ? [[x, y], [-x, y]] as Position[] : [[x, y] as Position];
 });
 
@@ -168,25 +177,11 @@ function tidy(half: Set<string>): Set<string> {
   const has = (x: number, y: number) => half.has(key(Math.abs(x), y));
   for (let again = true; again;) {
     again = false;
-    for (const tile of [...half]) {
-      const [x, y] = tile.split(",").map(Number) as Position;
-      for (const [dx, dy] of SIDES) {
-        const a = Math.abs(x + dx), b = y + dy;
-        if (has(a, b) || SIDES.filter(([p, q]) => has(a + p, b + q)).length < 3) continue;
-        half.add(key(a, b));
-        again = true;
-      }
+    for (const tile of [...half]) for (const [x, y] of around(positionOf(tile))) {
+      if (has(x, y) || around([x, y]).filter((t) => has(...t)).length < 3) continue;
+      half.add(key(Math.abs(x), y));
+      again = true;
     }
   }
   return half;
-}
-
-/** True when the tiles hold together, by their sides. */
-function holds(tiles: Position[]) {
-  const left = new Set(tiles.map((t) => key(...t))), todo = [tiles[0]!];
-  while (todo.length) {
-    const [x, y] = todo.pop()!;
-    if (left.delete(key(x, y))) todo.push(...SIDES.map(([dx, dy]): Position => [x + dx, y + dy]));
-  }
-  return !left.size;
 }

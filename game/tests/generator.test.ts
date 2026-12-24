@@ -1,15 +1,16 @@
 import { expect, test } from "vitest";
 import { generateShip, type Recipe, SHAPES, SIZES, STYLES } from "../src/sim/generator";
-import { objectOf } from "../src/sim/objects";
+import { objectOf, TIERS } from "../src/sim/objects";
 import { needed, outOfReach, problems, type Ship } from "../src/sim/ship";
 import { objects } from "./objects";
 import { openWalls } from "./rooms";
 
-const TIERS = [1, 2, 3, 4], sizes = Object.keys(SIZES), styles = Object.keys(STYLES), shapes = Object.keys(SHAPES);
+const sizes = Object.keys(SIZES), styles = Object.keys(STYLES), shapes = Object.keys(SHAPES);
 const componentsOf = (ship: Ship) => ship.components.map((c) => objectOf(objects, c.id).component);
 
 /** Every size, tier and silhouette, each time with the next style. */
-const recipes = sizes.flatMap((size) => TIERS.flatMap((tier) => shapes.map((shape, i): Recipe => ({ seed: tier * 100 + i, size, tier, shape, style: styles[(i + tier) % styles.length]! }))));
+const recipes = sizes.flatMap((size) => TIERS.flatMap((tier) => shapes.map((shape, i): Recipe =>
+  ({ seed: tier * 100 + i, size, tier, shape, style: styles[(i + tier) % styles.length]! }))));
 
 test.concurrent.for(recipes)("$size $shape T$tier ($style) can fly", (recipe) => {
   const { ship } = generateShip(recipe, objects), [least, most] = SIZES[recipe.size]!.tiles, components = componentsOf(ship);

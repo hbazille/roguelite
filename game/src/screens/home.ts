@@ -1,12 +1,12 @@
 import type { Application } from "pixi.js";
 import testShip from "../data/testShip.json";
-import type { Screen } from "../router";
-import { isStorage } from "../sim/objects";
+import { isStorage, stateIn } from "../sim/objects";
 import type { Ship } from "../sim/ship";
 import { el } from "../ui";
+import { closeCanvas, eachFrame, openCanvas } from "../view/canvas";
 import { loadCatalog } from "../view/objects";
-import { closeCanvas, openCanvas } from "../view/canvas";
 import { openShip } from "../view/ship";
+import type { Screen } from "./screen";
 
 export const home: Screen = async (root) => {
   const sky = el("div", { className: "sky" });
@@ -30,10 +30,8 @@ async function showShip(app: Application) {
   const ship = await openShip(testShip as Ship, objects);
   const { x, y, width, height } = ship.getLocalBounds();
   app.stage.addChild(ship);
-  let seconds = 0;
-  app.ticker.add(({ deltaMS }) => {
-    seconds += deltaMS / 1000;
-    ship.update((_, object) => ({ powered: true, active: true, level: Math.ceil((object.levels ?? 0) * (isStorage(object) ? .7 : 1)) }), seconds);
+  eachFrame(app, (seconds) => {
+    ship.update((_, object) => stateIn("action", Math.ceil((object.levels ?? 0) * (isStorage(object) ? .7 : 1))), seconds);
     const { screen } = app, scale = screen.height * .96 / height;
     ship.scale.set(scale);
     ship.position.set(Math.max(screen.width * .2, screen.width * 1.1 - width * scale) - x * scale, screen.height * .02 - y * scale);

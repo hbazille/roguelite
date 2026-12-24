@@ -1,10 +1,11 @@
 import generation from "../../data/generation.json";
-import type { GameObject, Objects } from "../objects";
-import { BOARD, cellsOf, key, type PlacedComponent, type Position, type Rotation, sizeOf, turnedBy } from "../ship";
+import { type GameObject, isBridge, type Objects } from "../objects";
+import { around, cellsOf, groupsOf, isOnBoard, key, type PlacedComponent, type Position, type Rotation, sizeOf, turnedBy } from "../ship";
 import type { Random } from "./random";
 import { AXIS } from "./shapes";
 
-/** Where a machine likes to be: `at` from the bow (0) to the stern (1), `out` from the axis (0) to the sides (1). `most`: how many in T4, for each size of ship. */
+/** Where a machine likes to be: `at` from the bow (0) to the stern (1), `out` from the axis (0) to the sides (1).
+ *  `most`: how many in T4, for each size of ship. */
 export interface Taste { at: number; out: number; most?: number[] }
 export const MACHINES: Record<string, Taste> = generation.machines;
 
@@ -54,9 +55,10 @@ export class Machines {
       const found = this.best(component, t, ways);
       if (!found) continue;
       const { form, x, y, pair } = found, first = this.random.pick(form.versions), added = [this.put(form, first, x, y)];
+      if (!pair) return added;
       // The same version on both sides, when it has this shape too.
-      if (pair) added.push(this.put(form.mirror!, form.mirror!.versions.find((v) => v.geometry === first.geometry) ?? this.random.pick(form.mirror!.versions), flip(x, form), y));
-      return added;
+      const { versions } = form.mirror!, twin = versions.find((v) => v.geometry === first.geometry) ?? this.random.pick(versions);
+      return [...added, this.put(form.mirror!, twin, flip(x, form), y)];
     }
     return [];
   }
@@ -78,13 +80,17 @@ export class Machines {
       // Its first floor tile goes on each tile of the ship.
       const [a, b] = form.floor[0]!, x = tx - a, y = ty - b;
       if (!this.fits(form, x, y)) continue;
-      const mirrored = form.floor.filter(([p, q]) => form.floor.some(([m, n]) => n === q && x + m === 2 * AXIS - x - p)).length;
-      const way = mirrored === form.floor.length && form.space.every(([p, q]) => form.space.some(([m, n]) => n === q && x + m === 2 * AXIS - x - p)) ? "axis"
+      /** The tile on the other side of the axis is in the form too. */
+      const isMirrored = (cells: Position[]) => ([p, q]: Position) => cells.some(([m, n]) => n === q && x + m === 2 * AXIS - x - p);
+      const mirrored = form.floor.filter(isMirrored(form.floor)).length;
+      const way = mirrored === form.floor.length && form.space.every(isMirrored(form.space)) ? "axis"
         : ways.pair !== undefined && !mirrored && form.mirror && this.fits(form.mirror, flip(x, form), y) ? "pair" : "side";
       if (ways[way] === undefined) continue;
       const score = ways[way] + this.score(form, x, y, taste, way === "side");
+      if (score <= most) continue;
       // The longest check goes last.
-      if (score > most && this.leavesPaths([standing(form, x, y), ...(way === "pair" ? [standing(form.mirror!, flip(x, form), y)] : [])])) [best, most] = [{ form, x, y, pair: way === "pair" }, score];
+      const pair = way === "pair", added = [standing(form, x, y), ...(pair ? [standing(form.mirror!, flip(x, form), y)] : [])];
+      if (this.leavesPaths(added)) [best, most] = [{ form, x, y, pair }, score];
     }
     return best;
   }
@@ -95,40 +101,35 @@ export class Machines {
     return form.space.every(([a, b]) => {
       let px = x + a, py = y + b;
       const tile = key(px, py);
-      if (px < 0 || py < 0 || px >= BOARD[0] || py >= BOARD[1] || floor.has(tile) || taken.has(tile) || clear.has(tile)) return false;
+      if (!isOnBoard([px, py]) || floor.has(tile) || taken.has(tile) || clear.has(tile)) return false;
       // Guns on the sides look outside.
       if (dx && dx !== Math.sign(px - AXIS)) return false;
       // Nothing of the ship in the line of fire, nor in the flames.
-      for (px += dx, py += dy; px >= 0 && py >= 0 && px < BOARD[0] && py < BOARD[1]; px += dx, py += dy) if (floor.has(key(px, py)) || taken.has(key(px, py))) return false;
+      for (px += dx, py += dy; isOnBoard([px, py]); px += dx, py += dy) if (floor.has(key(px, py)) || taken.has(key(px, py))) return false;
       return true;
     });
   }
 
   /** With these machines too, the free tiles hold together, and each machine is beside one of them: the crew is never stuck. */
   private leavesPaths(added: Position[][]) {
-    const blocked = new Set(added.flat().map((t) => key(...t))), free = new Set(this.tiles.map((t) => key(...t)).filter((t) => !this.taken.has(t) && !blocked.has(t)));
-    const around = ([x, y]: Position) => SIDES.map(([dx, dy]): Position => [x + dx, y + dy]);
-    if (![...this.machines, ...added].every((cells) => cells.some((c) => around(c).some((t) => free.has(key(...t)))))) return false;
-    const todo = [this.tiles.find((t) => free.has(key(...t)))!];
-    while (todo.length) {
-      const tile = todo.pop()!;
-      if (free.delete(key(...tile))) todo.push(...around(tile));
-    }
-    return !free.size;
+    const blocked = new Set(added.flat().map((t) => key(...t)));
+    const free = this.tiles.filter((t) => !this.taken.has(key(...t)) && !blocked.has(key(...t))), names = new Set(free.map((t) => key(...t)));
+    const isUsable = (cells: Position[]) => cells.some((c) => around(c).some((t) => names.has(key(...t))));
+    return [...this.machines, ...added].every(isUsable) && groupsOf(free).length === 1;
   }
 
   private score(form: Form, x: number, y: number, { at, out }: Taste, lonely: boolean) {
     const { floor: cells } = form, count = cells.length;
     const row = cells.reduce((sum, [, b]) => sum + y + b - this.top, 0) / count / this.length;
     const side = cells.reduce((sum, [a]) => sum + Math.abs(x + a - AXIS), 0) / count / this.reach;
-    let score = -3 * Math.abs(row - at) - 1.5 * Math.abs(side - out) - { 0: 0, 90: .25, 180: .6, 270: .25 }[form.rotation] + this.random.next() * .5;
+    const turned = { 0: 0, 90: .25, 180: .6, 270: .25 }[form.rotation];
+    let score = -3 * Math.abs(row - at) - 1.5 * Math.abs(side - out) - turned + this.random.next() * .5;
     // Alone on its side: better in front of another machine, to keep the balance.
     if (lonely) for (const [a, b] of cells) score += this.taken.has(key(2 * AXIS - x - a, y + b)) ? .8 / count : -.4 / count;
     return score;
   }
 }
 
-const SIDES: Position[] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 /** Floor tiles of a form, once placed. */
 const standing = (form: Form, x: number, y: number) => form.floor.map(([a, b]): Position => [x + a, y + b]);
 /** Left column of the mirrored form. */
@@ -146,11 +147,14 @@ function formsOf(objects: Objects, component: string, tier: number): Form[] {
 
 function prepare(versions: GameObject[]): Form[] {
   const forms = new Map<string, Form>();
-  const nameOf = (floor: Position[], space: Position[], aim: Position) => [floor, space].map((cells) => cells.map((c) => key(...c)).sort().join(" ")).join("/") + `/${key(...aim)}`;
+  const nameOf = (floor: Position[], space: Position[], aim: Position) =>
+    [floor, space, [aim]].map((cells) => cells.map((c) => key(...c)).sort().join(" ")).join("/");
   for (const object of versions) for (const rotation of rotationsOf(object)) {
     const cells = cellsOf(object, { id: object.id, position: [0, 0], rotation });
-    const [floor, space] = (["ship", "space"] as const).map((type) => cells.filter((c) => c.type === type).map((c): Position => [c.x, c.y])) as [Position[], Position[]];
-    const ahead: Position = object.family === "weapon" ? [0, -1] : object.family === "thruster" ? [0, 1] : [0, 0], aim = turnedBy(ahead, rotation).map((v) => v || 0) as Position;
+    const tilesIn = (type: "ship" | "space") => cells.filter((c) => c.type === type).map((c): Position => [c.x, c.y]);
+    const floor = tilesIn("ship"), space = tilesIn("space");
+    const ahead: Position = object.family === "weapon" ? [0, -1] : object.family === "thruster" ? [0, 1] : [0, 0];
+    const aim = turnedBy(ahead, rotation).map((v) => v || 0) as Position; // no -0
     const form = forms.get(nameOf(floor, space, aim));
     // A machine is shown upright when it can be.
     if (form && form.rotation === rotation) form.versions.push(object);
@@ -164,7 +168,7 @@ function prepare(versions: GameObject[]): Form[] {
 }
 
 /** Engines face the stern. No gun looks back, and the pilot looks ahead. */
-function rotationsOf({ family, component }: GameObject): Rotation[] {
-  if (family === "thruster" || component === "nerve_bridge") return [0];
-  return family === "weapon" ? [0, 90, 270] : [0, 90, 270, 180];
+function rotationsOf(object: GameObject): Rotation[] {
+  if (object.family === "thruster" || isBridge(object)) return [0];
+  return object.family === "weapon" ? [0, 90, 270] : [0, 90, 270, 180];
 }

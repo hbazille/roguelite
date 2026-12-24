@@ -1,7 +1,7 @@
 /* Dark glass in copper plates with cut corners, as the casings of the machines. Starlight for what is active. */
 .shipyard {
-  --glass: #7FE9FF; --plate: #17132B; --well: #0F0C1D; --alert: #FF5A4F; --good: #6FE39A;
-  --t1: #C96C3C; --t2: #BEC8D9; --t3: #F5B92E; --t4: #453A66;
+  --plate: #17132B; --well: #0F0C1D; --good: #6FE39A;
+  --t1: var(--copper); --t2: #BEC8D9; --t3: var(--gold); --t4: #453A66;
   position: fixed; inset: 0; overflow: hidden; user-select: none; font-size: 15px;
 }
 .shipyard .stage { position: absolute; inset: 0; }

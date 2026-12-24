@@ -1,2 +1,4 @@
+# Same line endings for everyone
+* text=auto eol=lf
 # A .bat file needs Windows line endings
 *.bat text eol=crlf

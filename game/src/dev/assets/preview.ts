@@ -1,16 +1,16 @@
 import { Container, Graphics } from "pixi.js";
 import type { GameObject, MachineState, Part } from "../../sim/objects";
-import { closeCanvas, openCanvas } from "../../view/canvas";
+import { closeCanvas, eachFrame, openCanvas } from "../../view/canvas";
+import { INK } from "../../view/colors";
 import { OnTiles, TILE } from "../../view/objects";
 import { backdrop } from "./backdrop";
 
 /** The selected object, as large as possible. */
 export async function openPreview(host: HTMLElement, stateOf: (object: GameObject) => MachineState) {
   const app = await openCanvas(host);
-  let item: OnTiles | undefined, places = new Container(), seconds = 0;
+  let item: OnTiles | undefined, places = new Container();
 
-  app.ticker.add(({ deltaMS }) => {
-    seconds += deltaMS / 1000;
+  eachFrame(app, (seconds) => {
     item?.view.update(stateOf(item.object), seconds);
     places.alpha = .8 + .2 * Math.cos(seconds * 6);
   });
@@ -36,7 +36,9 @@ export async function openPreview(host: HTMLElement, stateOf: (object: GameObjec
       for (const { x, y, rotation } of part.at) {
         const mark = new Graphics({ x, y, angle: rotation });
         // A stroke uses up its path, so the box is drawn twice: ink, then light.
-        for (const [thickness, color] of [[2 * width, "#2A1A1F"], [width, "#FFE94A"]] as const) mark.roundRect(-w / 2, -h / 2, w, h, 2 * width).stroke({ width: thickness, color });
+        for (const [thickness, color] of [[2 * width, INK], [width, "#FFE94A"]] as const) {
+          mark.roundRect(-w / 2, -h / 2, w, h, 2 * width).stroke({ width: thickness, color });
+        }
         places.addChild(mark);
       }
     },

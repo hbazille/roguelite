@@ -1,5 +1,6 @@
 import { Container, Graphics, Sprite } from "pixi.js";
 import type { GameObject } from "../../sim/objects";
+import { DEEP, LINE } from "../colors";
 import { texture } from "./images";
 import { ObjectView } from "./objectView";
 import { TILE } from "./tiles";
@@ -18,7 +19,7 @@ export class OnTiles extends Container {
     for (const tile of tiles) {
       const x = tile.x * TILE, y = tile.y * TILE;
       this.addChild(tile.type === "ship" ? new Sprite({ texture: texture("floor.png"), x, y })
-        : new Graphics().rect(x, y, TILE, TILE).fill("#14111F").stroke({ width: 2, color: "#5A5478", alignment: 1 }));
+        : new Graphics().rect(x, y, TILE, TILE).fill(DEEP).stroke({ width: 2, color: LINE, alignment: 1 }));
     }
     if (overlay) this.addChild(new Sprite(texture("floor.png")));
     this.addChild(this.view);

@@ -1,5 +1,5 @@
 import generation from "../../data/generation.json";
-import { type Objects, objectOf } from "../objects";
+import { isShield, type Objects, objectOf } from "../objects";
 import { needed, outOfReach, problems, type Ship, SHIELD_MAX } from "../ship";
 import { MACHINES, Machines, type Ways } from "./machines";
 import { Random } from "./random";
@@ -71,9 +71,11 @@ function build(shape: string, size: Size, style: Style, tier: number, objects: O
   const floor = floorOf(shape, size.tiles, random);
   if (!floor) return undefined;
   const machines = new Machines(floor, objects, random), order = Object.values(SIZES).indexOf(size);
+  const addIn = (component: string, tier: number, ways: Ways) => machines.add(component, tier, ways).map((c) => objectOf(objects, c.id));
   // A few machines are of the tier below: ships are patched up.
-  const add = (component: string, ways: Ways) => machines.add(component, tier > 1 && random.chance(generation.lowerTier) ? tier - 1 : tier, ways).map((c) => objectOf(objects, c.id));
-  const count = (component: string) => machines.placed.filter((c) => objectOf(objects, c.id).component === component).length;
+  const add = (component: string, ways: Ways) => addIn(component, tier > 1 && random.chance(generation.lowerTier) ? tier - 1 : tier, ways);
+  const placed = (component: string) => machines.placed.map((c) => objectOf(objects, c.id)).filter((o) => o.component === component);
+  const count = (component: string) => placed(component).length;
   // Machines of a low tier are smaller: there is room for more.
   const many = (most: number) => Math.ceil(most * (1 + (4 - tier) * .2));
   const between = ([least, most]: Range, times: number) => Math.max(1, Math.round(random.between(least, most) * times));
@@ -81,7 +83,8 @@ function build(shape: string, size: Size, style: Style, tier: number, objects: O
   // The stern, the bow, then the edges: what has the fewest places goes first.
   for (let left = between(size.nozzles, style.speed); left > 0;) {
     // Always balanced: in the middle, or on both sides.
-    const last = left <= tier, engines = machines.add("thruster_engine", last ? Math.max(left, tier - 1) : tier, last ? { axis: 2, pair: 0 } : { axis: random.pick([0, 2]), pair: 1 }).map((c) => objectOf(objects, c.id));
+    const engines = left <= tier ? addIn("thruster_engine", Math.max(left, tier - 1), { axis: 2, pair: 0 })
+      : addIn("thruster_engine", tier, { axis: random.pick([0, 2]), pair: 1 });
     if (!engines.length) break;
     left -= engines.reduce((sum, e) => sum + e.tier!, 0);
   }
@@ -91,7 +94,8 @@ function build(shape: string, size: Size, style: Style, tier: number, objects: O
   let power = between(size.firepower, style.guns), guns = Math.max(many(size.guns), kinds.length);
   while (kinds.some((k) => !count(k)) || power > 0 && guns > 0) {
     // The weapon that is the furthest from its share.
-    const next = kinds.reduce((a, b) => count(b) / style.weapons[b]! < count(a) / style.weapons[a]! ? b : a), others = kinds.filter((k) => k !== next && !count(k)).length;
+    const next = kinds.reduce((a, b) => count(b) / style.weapons[b]! < count(a) / style.weapons[a]! ? b : a);
+    const others = kinds.filter((k) => k !== next && !count(k)).length;
     const added = add(next, { axis: 0, side: -1.5, ...(power >= tier * (2 + others) && guns >= 2 + others && { pair: 1 }) });
     if (!added.length) {
       if (kinds.some((k) => !count(k))) return undefined;
@@ -110,9 +114,12 @@ function build(shape: string, size: Size, style: Style, tier: number, objects: O
   const systems = { ...style.systems }, full = floor.length * random.between(...generation.filled as Range);
   while (machines.used < full && Object.keys(systems).length) {
     const next = random.weighted(systems), most = many(MACHINES[next]!.most![order]!);
-    const shield = next === "shield_generator" && machines.placed.reduce((sum, c) => sum + (objectOf(objects, c.id).component === next ? objectOf(objects, c.id).levels! : 0), 0) >= SHIELD_MAX;
-    if (shield || count(next) >= most || !add(next, { axis: .4, side: 0, ...(count(next) + 2 <= most && order > 1 && { pair: .3 }) }).length) delete systems[next];
+    const shield = placed(next).filter(isShield).reduce((sum, o) => sum + o.levels!, 0);
+    const enough = count(next) >= most || shield >= SHIELD_MAX;
+    const ways: Ways = { axis: .4, side: 0, ...(count(next) + 2 <= most && order > 1 && { pair: .3 }) };
+    if (enough || !add(next, ways).length) delete systems[next];
   }
 
-  return { tiles: floor.map((position) => ({ position })), components: machines.placed, upgrades: roomsOf(floor, machines.placed, objects, tier, random), hull: tier };
+  const upgrades = roomsOf(floor, machines.placed, objects, tier, random);
+  return { tiles: floor.map((position) => ({ position })), components: machines.placed, upgrades, hull: tier };
 }

@@ -1,6 +1,7 @@
 import components from "../../data/components.json";
 import type { GameObject } from "../objects";
-import { type Cell, key, type Position } from "./ship";
+import { key, type Position } from "./grid";
+import type { Cell } from "./ship";
 
 interface Effect {
   does: string;

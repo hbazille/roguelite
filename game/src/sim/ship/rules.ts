@@ -1,9 +1,11 @@
 import building from "../../data/building.json";
-import { type GameObject, type Objects, objectOf } from "../objects";
-import { type Cell, cellsOf, edgeKey, key, type PlacedComponent, type Position, type Ship, tilesOf, turnedBy, type Upgrade } from "./ship";
+import { type GameObject, idOf, isBridge, type Objects, objectOf } from "../objects";
+import { edgeKey, groupsOf, key, largestOf, type Position, tilesOf, turnedBy } from "./grid";
+import { type Cell, cellsOf, type PlacedComponent, type Ship, type Upgrade } from "./ship";
 
 /** The largest ship: everything stands on this board, guns and nozzles too. In tiles, from 0, 0. */
 export const BOARD = building.board as [width: number, height: number];
+export const isOnBoard = ([x, y]: Position) => x >= 0 && y >= 0 && x < BOARD[0] && y < BOARD[1];
 
 /** What is wrong, and where, so that an editor can show the tile and say why. */
 export interface Problem {
@@ -32,15 +34,15 @@ interface Plan {
 }
 
 const at = ({ component, cell }: Use): Broken => ({ component, tile: [cell.x, cell.y] });
-const inside = ([x, y]: Position) => x >= 0 && y >= 0 && x < BOARD[0] && y < BOARD[1];
 
 /** The building rules of docs/tiles.md, section 2. Each one returns what breaks it. To add a rule, add an entry here. */
 const RULES: Record<string, (plan: Plan) => Broken[]> = {
-  "Outside the yard": ({ ship, uses }) => [...ship.tiles.map((t) => ({ tile: t.position })), ...uses.map(at)].filter(({ tile }) => !inside(tile)),
+  "Outside the yard": ({ ship, uses }) =>
+    [...ship.tiles.map((t) => ({ tile: t.position })), ...uses.map(at)].filter(({ tile }) => !isOnBoard(tile)),
 
-  "Not attached to the ship": ({ ship, floor }) => {
-    const main = largestGroup(ship, floor);
-    return ship.tiles.filter((t) => !main.has(key(...t.position))).map((t) => ({ tile: t.position }));
+  "Not attached to the ship": ({ ship }) => {
+    const tiles = ship.tiles.map((t) => t.position), main = new Set(largestOf(groupsOf(tiles)).map((t) => key(...t)));
+    return tiles.filter((t) => !main.has(key(...t))).map((tile) => ({ tile }));
   },
 
   "On another machine": ({ uses, taken }) => uses.filter(({ component, cell }) => taken.get(key(cell.x, cell.y)) !== component).map(at),
@@ -80,27 +82,8 @@ const RULES: Record<string, (plan: Plan) => Broken[]> = {
   },
 };
 
-/** Tiles that hold together by their sides. */
-function largestGroup(ship: Ship, floor: ReadonlySet<string>) {
-  const seen = new Set<string>();
-  let largest = new Set<string>();
-  for (const { position } of ship.tiles) {
-    if (seen.has(key(...position))) continue;
-    const group = new Set<string>(), todo = [position];
-    while (todo.length) {
-      const [x, y] = todo.pop()!, tile = key(x, y);
-      if (seen.has(tile) || !floor.has(tile)) continue;
-      seen.add(tile);
-      group.add(tile);
-      todo.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
-    }
-    if (group.size > largest.size) largest = group;
-  }
-  return largest;
-}
-
 /** A ship never has two of them. */
-export const isUnique = (object: GameObject) => object.component === "nerve_bridge";
+export const isUnique = isBridge;
 
 /** Everything that breaks the building rules. Empty when the ship is right. */
 export function problems(ship: Ship, objects: Objects): Problem[] {
@@ -117,5 +100,5 @@ export function problems(ship: Ship, objects: Objects): Problem[] {
 /** The machines a ship needs to fly, and if it has them. It can be built without them. */
 export function needed(ship: Ship, objects: Objects): { component: string; name: string; found: boolean }[] {
   const found = new Set(ship.components.map((c) => objectOf(objects, c.id).component));
-  return building.needed.map((component) => ({ component, name: objectOf(objects, `${component}_v1_t1`).name, found: found.has(component) }));
+  return building.needed.map((component) => ({ component, name: objectOf(objects, idOf(`${component}_v1`, 1)).name, found: found.has(component) }));
 }
