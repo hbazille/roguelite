@@ -198,6 +198,10 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 | No power | Glass dark, colors faded |
 | On fire, breached, ionized | See-through image laid over the tile: flames, hole showing space, cyan lightning |
 
+### Shield bubble
+
+A ship with a shield is wrapped in a see-through bluish bubble: an ellipse around the whole ship, clear in the middle so that the ship stays readable, brighter toward its edge. **The more shield levels are active, the more marked it is**: fuller, with a thicker and brighter edge. With no active level (no generator, no energy, no charge, turned off by ions) there is no bubble. It is drawn by the game, above the ship, and is not an image of the workshop.
+
 ### Still image and moving parts
 
 An object is drawn empty and still. What fills, empties or moves is a **separate image**, linked in the catalog with its place. The game puts the machine together: the main image alone has no fan, no plant and no charge.

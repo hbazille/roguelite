@@ -1,7 +1,8 @@
 import { Container, Sprite } from "pixi.js";
 import { type GameObject, type MachineState, type Objects, objectOf } from "../../sim/objects";
-import { type HullPiece, hullOf, type PlacedComponent, type Position, postsOf, type Rotation, type Ship, type Side } from "../../sim/ship";
+import { cellsOf, type HullPiece, hullOf, type PlacedComponent, type Position, postsOf, type Rotation, type Ship, shieldLevel, type Side } from "../../sim/ship";
 import { loadImages, ObjectView, texture, TILE } from "../objects";
+import { ShieldBubble } from "./bubble";
 
 /** Middle of each side of a tile, in tiles, and how to turn what is placed there. */
 export const SIDES: Record<Side, { x: number; y: number; angle: number }> = {
@@ -24,10 +25,11 @@ export const upgradeId = ({ type, open, tier }: Ship["upgrades"][number]) => `${
 
 const postId = ({ tier }: { tier: number }) => `wall_post_t${tier}`;
 
-/** A whole ship: floor, hull, components, walls and doors, damage, from bottom to top. One tile is 128 px. */
+/** A whole ship: floor, hull, components, walls and doors, damage, shield, from bottom to top. One tile is 128 px. */
 export class ShipView extends Container {
   private components: { component: PlacedComponent; object: GameObject; view: ObjectView }[] = [];
   private damage: ObjectView[] = [];
+  private shield: ShieldBubble;
 
   constructor(ship: Ship, hull: HullPiece[], objects: Objects) {
     super();
@@ -52,11 +54,21 @@ export class ShipView extends Container {
       this.addChild(view);
       this.damage.push(view);
     }
+    this.shield = new ShieldBubble([
+      ...ship.tiles.map(({ position: [x, y] }) => ({ x, y })),
+      ...this.components.flatMap(({ component, object }) => cellsOf(object, component)),
+    ]);
+    this.addChild(this.shield);
   }
 
   /** To call at each frame. `stateOf` says what each component is doing. */
   update(stateOf: (component: PlacedComponent, object: GameObject) => MachineState, seconds: number) {
-    for (const { component, object, view } of this.components) view.update(stateOf(component, object), seconds);
+    const machines = this.components.map(({ component, object, view }) => {
+      const state = stateOf(component, object);
+      view.update(state, seconds);
+      return { object, state };
+    });
+    this.shield.update(shieldLevel(machines), seconds);
     for (const view of this.damage) view.update({ powered: true, active: true, level: 0 }, seconds);
   }
 }

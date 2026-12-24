@@ -1,4 +1,5 @@
 {
   "life_extinguisher": {"effect": {"does": "Puts out fires", "range": [1, 2, 3, "ship"]}},
-  "life_infirmary": {"effect": {"does": "Heals the crew", "range": [1, 2, 3, "ship"]}}
+  "life_infirmary": {"effect": {"does": "Heals the crew", "range": [1, 2, 3, "ship"]}},
+  "shield_generator": {"maxLevel": 4}
 }

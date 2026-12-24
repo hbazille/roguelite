@@ -28,6 +28,8 @@ The shield covers the whole ship and has **1 to 4 levels**, equal to the tier of
 - Only ion shots turn levels off. They come back by themselves after 1 second.
 - Rockets pass through.
 - A destroyed, disabled or unpowered generator gives no shield.
+- Several generators add their levels, 4 at most **(proposal)**.
+- How it looks: see the shield bubble in [tiles.md](tiles.md), section 5.
 
 ## 3. Ion
 

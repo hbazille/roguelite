@@ -7,4 +7,5 @@ export * from "./effect";
 export * from "./hull";
 export * from "./posts";
 export * from "./rules";
+export * from "./shield";
 export * from "./ship";

@@ -3,7 +3,7 @@ import starterShip from "../src/data/starterShip.json";
 import testShip from "../src/data/testShip.json";
 import boxShip from "./boxShip.json";
 import { objectOf } from "../src/sim/objects";
-import { addComponent, addTile, BOARD, cellsOf, effectOf, hullAround, hullOf, needed, newProblems, type PlacedComponent, type Position, postsOf, problems, removeTile, type Rotation, setHull, setUpgrade, type Ship, tilesAround, type Upgrade } from "../src/sim/ship";
+import { addComponent, addTile, BOARD, cellsOf, effectOf, hullAround, hullOf, needed, newProblems, type PlacedComponent, type Position, postsOf, problems, removeTile, type Rotation, setHull, setUpgrade, shieldLevel, type Ship, tilesAround, type Upgrade } from "../src/sim/ship";
 import { objects } from "./objects";
 
 const ship = testShip as Ship;
@@ -156,4 +156,12 @@ test("effect tiles grow with the tier, up to the whole ship", () => {
   expect([18, 20]).toContain(count(2));
   expect(effectOf(infirmary(4))!.range).toBe("ship");
   expect(effectOf(objectOf(objects, "power_battery_v1_t1"))).toBeUndefined();
+});
+
+test("the shield has one level per charge of its running generators, four at most", () => {
+  const generator = (tier: number, powered = true) => ({ object: objectOf(objects, `shield_generator_v1_t${tier}`), state: { powered, active: false, level: tier } });
+  expect(shieldLevel([])).toBe(0);
+  expect(shieldLevel([generator(2)])).toBe(2);
+  expect(shieldLevel([generator(2), generator(1, false)])).toBe(2);
+  expect(shieldLevel([generator(3), generator(2)])).toBe(4);
 });
