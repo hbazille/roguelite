@@ -2,9 +2,9 @@ import { Application } from "pixi.js";
 import { NIGHT } from "./colors";
 
 /** A PixiJS drawing area that fills an element. */
-export async function openCanvas(host: HTMLElement): Promise<Application> {
+export async function openCanvas(host: HTMLElement, background = NIGHT): Promise<Application> {
   const app = new Application();
-  await app.init({ resizeTo: host, background: NIGHT, antialias: true, autoDensity: true, resolution: devicePixelRatio });
+  await app.init({ resizeTo: host, background, antialias: true, autoDensity: true, resolution: devicePixelRatio });
   host.append(app.canvas);
   return app;
 }

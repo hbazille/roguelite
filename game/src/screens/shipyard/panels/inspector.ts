@@ -41,7 +41,7 @@ export function inspector(editor: Editor, preview: Preview, picture: Picture, sc
 
   function component(object: GameObject, placed?: PlacedComponent) {
     return [
-      el("div", { className: "portrait" }, picture(object, Math.min(72, 210 / Math.max(...object.size!)))),
+      el("div", { className: "portrait" }, picture(object, Math.min(56, 180 / Math.max(...object.size!)))),
       el("h2", {}, object.name), el("div", { className: "line" }, tierBadge(object.tier), el("small", {}, placed ? "On the ship" : "In hand")),
       list(factsOf(object)),
     ];

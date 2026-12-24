@@ -16,7 +16,7 @@ function sidePicker(now: () => Side, pick: (side: Side) => void) {
   return root;
 }
 
-/** Bottom of the screen: what another ship can do to this one, with any weapon, and repairs. */
+/** Right side: what another ship can do to this one, with any weapon, and repairs. */
 export function attackPanel(helm: Helm) {
   const { live } = helm;
   const weapons = [...new Map([...live.objects.values()].filter((o) => !isShared(o) && specOf(o).shot).map((o) => [o.component, o])).values()];
@@ -60,12 +60,11 @@ export function attackPanel(helm: Helm) {
   ];
   const tiers = tierPicker((t) => `Enemy of tier ${t}`, () => tier, (t) => { tier = t; });
   const sides = sidePicker(() => toward, (side) => { toward = side; });
-  const extra = el("div", { className: "plate extra" }, tiers.root, sides);
 
   return {
-    root: el("div", { className: "panels" }, extra, el("div", { className: "plate tools" }, ...buttons.map((b) => b.button))),
+    root: el("div", { className: "plate panels" }, el("h2", {}, "Attacker"), tiers.root,
+      el("div", { className: "tools" }, ...buttons.map((b) => b.button)), sides),
     update() {
-      extra.hidden = !helm.tool || helm.tool === mend;
       sides.hidden = !guns.some((g) => g.tool === helm.tool);
       tiers.update();
       for (const { tool, button } of buttons) press(button, tool === helm.tool);

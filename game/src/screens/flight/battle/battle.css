@@ -1,13 +1,29 @@
-/* The enemy, on the right */
-.foe { display: grid; gap: 9px; }
-.foe h2 { font-size: 19px; }
+/* Right: the enemy, in its own frame */
+.plates .foe { grid-area: 2 / 3; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; width: clamp(300px, 29vw, 560px); margin: 16px 18px 16px 0; padding: 0; background: var(--foe); }
+.foe header { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 7px 14px; }
+.foe h2 { font-size: 16px; }
+.foe .sight { position: relative; min-height: 0; }
+.foe .scope { position: absolute; inset: 0; overflow: hidden; }
+.scope canvas { position: absolute; display: block; touch-action: none; }
+.foe strong { position: absolute; top: 4px; left: 0; right: 0; color: var(--alert); text-align: center; pointer-events: none; }
+.foe .discs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px 12px 4px; }
+.plates .foe .disc { width: 28px; height: 28px; background: radial-gradient(circle, var(--inside) 0 10.5px, var(--deep) 11px 11.5px, #0000 12px), conic-gradient(var(--ring) var(--left), var(--line) 0); }
+.plates .foe .disc .icon { width: 15px; height: 15px; }
+.foe footer { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 6px 14px 8px; }
+
+/* Over the enemy: how to choose the target */
+.foe .aim { position: absolute; left: 8px; right: 8px; bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 12px; border-radius: 2px; background: var(--alert); color: var(--deep); font-size: 14px; font-weight: 600; line-height: 17px; }
+.foe .aim button { padding: 4px 10px; border: 0; border-radius: 2px; background: var(--deep); color: var(--paper); font-weight: 600; }
+
+/* The way out */
+.plates .escape { padding: 3px 14px; border: 1px solid var(--paper); border-radius: 2px; background: none; color: var(--paper); font-weight: 600; font-variant-numeric: tabular-nums; }
+.escape:hover:not(:disabled) { background: var(--paper); color: var(--deep); }
+.escape[aria-pressed="true"] { border-color: var(--violet); background: var(--violet); }
+.escape:disabled { border-color: var(--faint); color: var(--soft); cursor: default; }
 
 /* What the enemy offers, and the end, in the middle */
-.flight .ending { position: absolute; top: 50%; left: 50%; display: grid; justify-items: center; gap: 10px; padding: 26px 56px; translate: -50% -50%; }
-.ending h2 { font-size: 38px; }
+.flight > .ending { grid-area: 2 / 1 / 3 / -1; place-self: center; z-index: 1; display: grid; justify-items: center; gap: 8px; padding: 22px 44px; }
+.ending h2 { font-size: 28px; }
 .ending .answers { display: flex; gap: 10px; margin: 6px 0; }
-.flight .ending .answers button { margin: 0; padding: 10px 22px; }
-.flight .ending .trial { margin: 6px 0 0; padding: 10px 22px; border: 0; }
-
-/* The way out, at the bottom */
-.flight .escape { display: flex; align-items: center; gap: 12px; }
+.flight .ending button { margin: 0; padding: 8px 20px; }
+.flight .ending > .trial { margin-top: 6px; }

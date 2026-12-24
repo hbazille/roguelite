@@ -5,11 +5,14 @@ import type { GameObject } from "../../sim/objects";
 import type { Run } from "../../sim/run";
 import type { Ship } from "../../sim/ship";
 import { el } from "../../ui";
+import { coverOf } from "../../view/camera";
 import type { Catalog } from "../../view/objects";
+import type { Link } from "../controls/controls";
 import type { Cleanup } from "../screen";
 import { openBoard } from "./board";
 import { Editor } from "./editor";
 import { listenKeys } from "./keys";
+import { checklist } from "./panels/checklist";
 import { dock } from "./panels/dock";
 import { generatorDock } from "./panels/generatorDock";
 import { inspector } from "./panels/inspector";
@@ -27,9 +30,9 @@ interface Options {
   trip?: { run: Run; depart: (run: Run) => void };
   /** The name of the screen, or something to choose the ship. */
   title?: string | HTMLElement;
-  exit: { label: string; href: string };
+  exit: Link;
   /** Where the ship can be tried, alive. */
-  trial?: { label: string; href: string };
+  trial?: Link;
   /** More commands, in the menu. */
   commands?: (editor: Editor) => Command[];
   /** Content of a panel that makes whole ships, opened by its own button. */
@@ -56,13 +59,13 @@ export async function openShipyard(root: HTMLElement, options: Options): Promise
     top.update();
     void right.update();
   });
-  const stage = el("div", { className: "stage" }), tip = el("div", { className: "tip", hidden: true });
-  const screen = el("main", { className: "plates shipyard" }, stage);
+  const stage = el("div", { className: "stage" }), room = el("div", { className: "room" }), tip = el("div", { className: "tip", hidden: true });
+  const screen = el("main", { className: "plates shipyard" }, stage, room);
   root.append(screen);
 
   const board = await openBoard(stage, editor, {
     preview,
-    cover: () => ({ left: 344, right: 284, top: 90, bottom: 130 }),
+    cover: () => coverOf(stage, room),
     say(text, x, y) {
       tip.hidden = !text;
       tip.textContent = text ?? "";
@@ -75,18 +78,19 @@ export async function openShipyard(root: HTMLElement, options: Options): Promise
   const right = inspector(editor, preview, picture, depot?.scrap);
   const depart = trip && depot && { label: "Jump", whyNot: depot.whyNotLeave, run: () => trip.depart(depot.leave()) };
   const bottom = dock(editor), top = topBar(editor, {
-    title, exit, trial, depart, commands: commands?.(editor) ?? [], power: preview, center: fit, find: free?.show,
-  });
-  const panels = [extra?.storage ?? free, right, bottom, top, extra?.shop].filter((panel) => panel !== undefined);
+    title, exit, trial, depart, commands: commands?.(editor) ?? [], power: preview, center: fit,
+  }), needs = checklist(editor, free?.show);
+  const panels = [top, extra?.storage ?? free, right, extra?.shop, bottom, needs].filter((panel) => panel !== undefined);
   const update = () => { for (const panel of panels) void panel.update(); };
-  screen.append(...panels.map((panel) => panel.root));
-  if (generator) {
-    maker = generatorDock(generator((made) => { editor.load(made); fit(); }));
-    screen.append(maker.root);
-  }
-  screen.append(tip);
+  maker = generator && generatorDock(generator((made) => { editor.load(made); fit(); }));
+  const corner = [extra?.shop.root, maker?.root].filter((panel) => panel !== undefined);
+  room.append(needs.root);
+  screen.append(top.root, ...[extra?.storage ?? free].flatMap((panel) => panel ? [panel.root] : []),
+    el("div", { className: "aside" }, right.root, ...corner), bottom.root, tip);
   if (!ship.tiles.length) editor.setTool("floor");
   update();
+  // The ship stands in what the panels leave free: they must be there first.
+  fit();
 
   const events = new AbortController();
   listenKeys(editor, { preview, fit, canCopy: !depot }, events.signal);

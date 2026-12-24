@@ -1,0 +1,32 @@
+/* What the ship has, at a glance: bars of cells, signs with a value, machines as discs */
+.cells { --fill: var(--soft); display: block; height: 9px; background: var(--card); mask: repeating-linear-gradient(90deg, #000 0 calc(100% / var(--cells) - 2px), #0000 0 calc(100% / var(--cells))); }
+.cells.upright { display: flex; align-items: end; width: 10px; height: 100%; mask: repeating-linear-gradient(0deg, #000 0 calc(100% / var(--cells) - 2px), #0000 0 calc(100% / var(--cells))); }
+.cells i { display: block; width: 100%; height: 100%; background: var(--fill); transition: width .2s, height .2s; }
+.cells.hull { --fill: var(--good); }
+.cells.energy { --fill: var(--gold); }
+.cells.hull.low { --fill: var(--alert); }
+
+.chip, .pips { display: inline-flex; align-items: center; gap: 5px; height: 24px; color: var(--soft); font-size: 14px; line-height: 1; white-space: nowrap; }
+.plates :is(.chip, .pips) .icon { width: 17px; height: 17px; }
+.chip b { color: var(--paper); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip.bad, .chip.bad :is(b, .icon) { color: var(--alert); }
+.points { display: inline-flex; gap: 4px; font-size: 13px; }
+.points i { width: 11px; height: 11px; border: 1.5px solid var(--glass); border-radius: 50%; opacity: .45; }
+.points .on { background: var(--glass); opacity: 1; }
+
+/* Cream when it works, hollow when it is off, and the color of what stops it */
+.plates .disc { --ring: var(--good); --inside: var(--deep); position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
+  background: radial-gradient(circle, var(--inside) 0 14px, var(--deep) 14.5px 15px, #0000 15.5px), conic-gradient(var(--ring) var(--left), var(--line) 0); color: var(--soft); transition: none; }
+.plates .disc .icon { width: 19px; height: 19px; }
+.plates .disc.low { --ring: var(--alert); }
+.plates .disc.running { --inside: var(--paper); color: var(--deep); }
+.plates .disc:is(.broken, .no-floor, .cut-off) { --inside: var(--alert); color: var(--deep); }
+.plates .disc.no-energy { color: var(--gold); }
+.plates .disc.ionized { --inside: var(--glass); color: var(--deep); }
+.plates .disc.hacked { --inside: #C79BFF; color: var(--deep); }
+.plates .disc.no-floor { opacity: .5; }
+.plates .disc.unknown { --inside: var(--card); color: var(--paper); }
+.plates button.disc:hover { filter: brightness(1.25); }
+.plates .disc:focus-visible { box-shadow: 0 0 0 2px var(--paper); }
+.plates .disc .tier { position: absolute; right: -3px; bottom: -3px; min-width: 13px; padding: 0 2px; border: 0; font-size: 10px; line-height: 13px; }
+.plates .disc .won { background: var(--good); color: var(--deep); }

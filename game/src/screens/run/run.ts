@@ -1,6 +1,7 @@
 import { isBeaten } from "../../sim/battle";
 import { afterBattle, nextBattle, type Run } from "../../sim/run";
 import type { Catalog } from "../../view/objects";
+import type { Link } from "../controls/controls";
 import { openFlight } from "../flight/flight";
 import { type Cleanup, openSeries } from "../screen";
 import { openShipyard } from "../shipyard/shipyard";
@@ -8,7 +9,7 @@ import { openShipyard } from "../shipyard/shipyard";
 interface Options {
   catalog: Catalog;
   run: Run;
-  exit: { label: string; href: string };
+  exit: Link;
   /** Called once the ship is lost. */
   over: () => void;
 }

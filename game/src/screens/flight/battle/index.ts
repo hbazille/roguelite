@@ -6,11 +6,14 @@ import { foePanel } from "./foe";
 import { offer } from "./offer";
 import "./battle.css";
 
-/** What a battle adds to the screen: the enemy, the way out, what the enemy offers, and the end. `finish`: once the player has read it. */
-export function battlePanels(helm: Helm, battle: Battle, finish: () => void) {
-  const foe = foePanel(battle), away = escape(helm, battle), deal = offer(helm, battle), end = ending(battle, finish);
+/**
+ * What a battle adds to the screen: the frame of the enemy, whose ship is drawn in `scope`, the way out, what the enemy offers, and the end.
+ * `aim`: what is written over the enemy while a target is chosen. `finish`: once the player has read the end.
+ */
+export function battlePanels(helm: Helm, battle: Battle, aim: HTMLElement, finish: () => void) {
+  const foe = foePanel(battle, aim), away = escape(helm, battle), deal = offer(helm, battle), end = ending(battle, finish);
   return {
-    foe: foe.root, escape: away.root, notices: [deal.root, end.root],
+    foe: foe.root, scope: foe.scope, escape: away.root, notices: [deal.root, end.root],
     update() { for (const panel of [foe, away, deal, end]) panel.update(); },
   };
 }

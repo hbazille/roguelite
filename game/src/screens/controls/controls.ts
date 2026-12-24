@@ -5,6 +5,12 @@ import { type Icon, icon } from "./icons";
 /** Makes a still picture of an object. `scale`: pixels for a tile. */
 export type Picture = (object: GameObject, scale: number) => HTMLElement;
 
+export interface Link { label: string; href: string }
+
+/** Top left of a screen: the way back, and its name, or something to choose the ship. */
+export const brand = (title: string | HTMLElement, exit: Link) =>
+  el("div", { className: "brand" }, el("a", { href: exit.href }, `← ${exit.label}`), el("h1", {}, title));
+
 /** A button with an icon, its name and its shortcut, if it has one. */
 export function toolButton(image: Icon, label: string, key: string, run: () => void, className = "") {
   const parts = [icon(image), el("span", {}, label), ...(key ? [el("kbd", {}, key)] : [])];
@@ -22,13 +28,13 @@ export const tierBadge = (tier?: number) => el("span", { className: `tier t${tie
 
 export interface Gauge { root: HTMLElement; set: (value: number, max: number) => void }
 
-/** A bar with its name and its numbers. `kind` gives its color, in plates.css. */
-export function gauge(name: string, kind: string, write = (value: number, max: number) => `${Math.ceil(value)} / ${max}`): Gauge {
-  const text = el("b"), fill = el("i"), root = el("div", { className: `gauge ${kind}` }, el("span", {}, name), text, el("u", {}, fill));
+/** A bar with its name and its numbers. */
+export function gauge(name: string): Gauge {
+  const text = el("b"), fill = el("i"), root = el("div", { className: "gauge" }, el("span", {}, name), text, el("u", {}, fill));
   return {
     root,
     set(value, max) {
-      text.textContent = write(value, max);
+      text.textContent = `${Math.ceil(value)} / ${max}`;
       fill.style.width = `${max > 0 ? Math.min(100, value / max * 100) : 0}%`;
       root.classList.toggle("low", value < max * .35);
     },

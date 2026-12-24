@@ -1,69 +1,77 @@
-.checklist { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.shipyard .checklist button { padding: 3px 11px; border: 1px solid var(--alert); border-radius: 2px; background: #0F0C1DE6; color: var(--paper); font-size: 14px; font-weight: 600; }
+/* The view in the middle, the parts on the left, what is selected on the right, the tools below */
+.shipyard { grid-template-columns: 300px minmax(0, 1fr) 248px; }
+.checklist { position: absolute; top: 12px; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.shipyard .checklist button { padding: 2px 10px; border: 1px solid var(--alert); border-radius: 2px; background: #0F0C1DE6; color: var(--paper); font-size: 13px; font-weight: 600; pointer-events: auto; }
 .shipyard .checklist button:hover { background: #3B1730; }
 .shipyard .checklist .found { border-color: transparent; background: #0F0C1DD9; color: var(--good); }
 
 /* Top */
 .menu-box { position: relative; }
-.menu-box > .plate { position: absolute; top: 47px; right: -15px; display: grid; width: 250px; padding: 10px; }
-.menu-box .plate button { padding: 9px 12px; border: 0; border-radius: 2px; background: none; text-align: left; }
+.menu-box > .plate { position: absolute; z-index: 1; top: 45px; right: 6px; display: grid; width: 230px; padding: 8px; }
+.menu-box .plate button { padding: 7px 10px; border: 0; border-radius: 2px; background: none; text-align: left; }
 .menu-box .plate button:hover { background: var(--hover); }
 
 /* Left: parts */
-.parts-panel { display: flex; flex-direction: column; gap: 12px; }
-.shipyard .parts-panel { position: absolute; top: 69px; left: 14px; bottom: 14px; width: 316px; }
+.parts-panel { display: flex; flex-direction: column; gap: 10px; }
+.shipyard .parts-panel { grid-area: 2 / 1 / 4 / 2; margin: 16px 0 16px 16px; padding: 12px; }
 .parts-panel header { display: flex; align-items: center; justify-content: space-between; }
-.parts-panel footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--faint); }
-.parts-panel h2 { font-size: 19px; }
+.parts-panel footer { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--faint); }
+.parts-panel h2 { font-size: 16px; }
 .families { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-.shipyard .family { min-height: 38px; padding: 4px 8px 4px 10px; border: 0; border-left: 3px solid var(--family); border-radius: 2px; background: var(--ghost); color: var(--soft); font-size: 14px; font-weight: 600; line-height: 1.1; text-align: left; }
+.shipyard .family { min-height: 30px; padding: 3px 6px 3px 8px; border: 0; border-left: 3px solid var(--family); border-radius: 2px; background: var(--ghost); color: var(--soft); font-size: 13px; font-weight: 600; line-height: 1.05; text-align: left; }
 .shipyard .family:hover { background: var(--hover); color: var(--paper); }
 .shipyard .family[aria-pressed="true"] { background: color-mix(in srgb, var(--family) 30%, var(--deep)); color: var(--paper); box-shadow: inset 0 0 0 1px var(--family); }
-.kinds { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 12px; border-top: 1px solid var(--faint); }
-.shipyard .kind { padding: 5px 10px; border: 1px solid var(--thread); border-radius: 2px; background: none; color: var(--soft); font-size: 14px; font-weight: 600; }
+.kinds { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 10px; border-top: 1px solid var(--faint); }
+.shipyard .kind { padding: 3px 8px; border: 1px solid var(--thread); border-radius: 2px; background: none; color: var(--soft); font-size: 13px; font-weight: 600; }
 .shipyard .kind:hover { color: var(--paper); border-color: var(--soft); }
 .shipyard .kind[aria-pressed="true"] { border-color: var(--family); color: var(--paper); background: color-mix(in srgb, var(--family) 28%, transparent); }
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 104px; gap: 7px; flex: 1; min-height: 0; margin-right: -6px; padding-right: 6px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-.card { position: relative; display: grid; place-items: center; padding: 6px 0 20px; border: 1px solid transparent; border-radius: 2px; background: var(--well); cursor: grab; touch-action: none; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 94px; gap: 6px; flex: 1; min-height: 0; margin-right: -6px; padding-right: 6px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.card { position: relative; display: grid; place-items: center; padding: 3px 0 17px; border: 1px solid transparent; border-radius: 2px; background: var(--well); cursor: grab; touch-action: none; }
 .card canvas { pointer-events: none; }
 .card span { position: absolute; bottom: 2px; color: var(--soft); font-size: 12px; font-weight: 600; }
 .card:hover { border-color: var(--thread); background: var(--card); }
 .card[aria-pressed="true"] { border-color: var(--paper); background: var(--violet); }
 .card[aria-pressed="true"] span { color: var(--paper); }
 
-/* Right: what is selected */
-.shipyard .inspector { position: absolute; top: 69px; right: 14px; width: 256px; max-height: calc(100% - 176px); display: flex; flex-direction: column; }
-.inspector .head { display: grid; gap: 6px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--faint); }
-.inspector .acts { display: flex; gap: 3px; }
-.inspector .acts .tool { flex: 1; width: auto; }
-.inspector .states { display: flex; gap: 3px; padding: 3px; border-radius: 2px; background: var(--well); }
+/* Right: what is selected, then at the bottom the shop, or ships made by chance */
+.shipyard .aside { grid-area: 2 / 3 / 4 / 4; display: flex; flex-direction: column; gap: 16px; padding: 16px 16px 16px 0; pointer-events: none; }
+.aside > * { pointer-events: auto; }
+.shipyard .inspector { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; padding: 12px; }
+.shipyard .inspector .head { display: grid; gap: 6px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--faint); }
+.shipyard .inspector .acts { display: flex; gap: 3px; }
+.shipyard .inspector .acts .tool { flex: 1; width: auto; }
+.shipyard .inspector .states { display: flex; gap: 3px; padding: 3px; border-radius: 2px; background: var(--well); }
 .shipyard .states button { flex: 1; padding: 5px 0; border: 0; border-radius: 2px; background: none; color: var(--soft); font-size: 14px; font-weight: 600; }
 .shipyard .states button:hover { color: var(--paper); }
 .shipyard .states button[aria-pressed="true"] { background: var(--violet); color: var(--paper); }
-.inspector .body { display: flex; flex-direction: column; gap: 10px; min-height: 0; margin-right: -8px; padding-right: 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-.inspector .body > * { flex: none; }
-.inspector .portrait { display: grid; place-items: center; min-height: 150px; padding: 12px 0; border-radius: 2px; background: var(--well); }
+.shipyard .inspector .body { display: flex; flex-direction: column; gap: 10px; min-height: 0; margin-right: -8px; padding-right: 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.shipyard .inspector .body > * { flex: none; }
+.shipyard .inspector .portrait { display: grid; place-items: center; min-height: 116px; padding: 8px 0; border-radius: 2px; background: var(--well); }
 
-/* Bottom right: ships made by chance */
-.maker { position: absolute; right: 14px; bottom: 14px; width: 256px; }
+/* Ships made by chance */
+.maker { flex: none; margin-top: auto; }
 .maker .plate + .plate { margin-top: -1px; }
-.maker > .plate:last-child { padding: 8px; }
-.maker > .plate:last-child button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 46px; border: 0; border-radius: 2px; background: none; font-weight: 700; }
+.maker > .plate:last-child { padding: 5px; }
+.maker > .plate:last-child button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 34px; border: 0; border-radius: 2px; background: none; font-weight: 700; }
 .maker > .plate:last-child button:hover { background: var(--hover); }
 .maker > .plate:last-child button[aria-pressed="true"] { background: var(--violet); }
-.generator h2 { margin-bottom: 12px; font-size: 19px; }
+.generator h2 { margin-bottom: 8px; font-size: 16px; }
 .generator .fields { display: grid; gap: 6px; color: var(--soft); }
-.generator .fields label { display: grid; grid-template-columns: 54px 1fr; align-items: center; margin-top: 6px; }
-.generator :is(select, input) { width: 100%; min-width: 0; padding: 7px 9px; border: 1px solid var(--thread); border-radius: 2px; background: var(--well); color: var(--paper); font: inherit; }
+.generator .fields label { display: grid; grid-template-columns: 54px 1fr; align-items: center; margin-top: 3px; }
+.generator :is(select, input) { width: 100%; min-width: 0; padding: 5px 8px; border: 1px solid var(--thread); border-radius: 2px; background: var(--well); color: var(--paper); font: inherit; }
 .generator .choice { flex-wrap: nowrap; gap: 3px; }
 .generator .choice button { flex: 1 1 auto; padding: 6px 4px; border: 0; background: var(--well); color: var(--soft); font-size: 13px; font-weight: 600; }
 .generator .choice button:hover { color: var(--paper); }
 .generator .choice [aria-pressed="true"], .generator .choice [aria-pressed="true"]:hover { background: var(--violet); color: var(--paper); }
-.generator .make { width: 100%; margin: 14px 0 8px; padding: 10px; border: 0; border-radius: 2px; background: var(--paper); color: var(--deep); font-weight: 700; }
+.generator .make { width: 100%; margin: 12px 0 6px; padding: 8px; border: 0; border-radius: 2px; background: var(--paper); color: var(--deep); font-weight: 700; }
 .generator .make:hover { background: #FFFFFF; }
 
 /* Bottom: tools */
-.dock .hint { display: flex; gap: 16px; padding: 3px 14px; border-radius: 2px; background: #0F0C1DD9; font-size: 14px; }
+.dock { grid-area: 3 / 2; display: grid; justify-items: center; gap: 12px; padding-bottom: 16px; pointer-events: none; }
+.dock .plate { pointer-events: auto; }
+.dock .extra { padding: 6px 10px; }
+.dock .tools { display: flex; gap: 3px; padding: 6px 8px; }
+.dock .hint { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; padding: 0 12px; color: var(--soft); font-size: 13px; }
 .dock .hint span { display: flex; align-items: center; gap: 6px; }
 
-@media (max-height: 760px) { .cards { grid-auto-rows: 92px; } }
+@media (max-height: 760px) { .cards { grid-auto-rows: 88px; } }

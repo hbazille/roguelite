@@ -1,0 +1,25 @@
+import { cargoOf, isSpare, ITEMS, slotsOf, stockOf, store } from "../../../sim/live";
+import { el } from "../../../ui";
+import { sign } from "../../controls/signs";
+import type { Helm } from "../helm";
+
+/** What the ship keeps: a counter for each item, and the slots taken. `canFill`: a click adds a lot. */
+export function hold(helm: Helm, canFill: boolean) {
+  const { live } = helm, slots = el("b");
+  const counters = ITEMS.map(({ id, name, perSlot }) => {
+    const count = el("b"), lot = perSlot ?? 10;
+    const add = () => helm.say(store(live, id, lot) ? "The storage is full" : undefined);
+    const options = { className: "chip", disabled: !canFill, title: canFill ? `${name}: add ${lot}` : name, onclick: add };
+    return { id, count, root: el("button", options, sign(id), count) };
+  });
+  const storage = el("span", { className: "chip" }, sign("nerve_storage"), slots);
+  return {
+    root: el("div", { className: "hold" }, ...counters.map((c) => c.root), storage),
+    update() {
+      const { used, all } = slotsOf(live), spares = Object.entries(cargoOf(live)).reduce((sum, [id, count]) => sum + (isSpare(id) ? count : 0), 0);
+      slots.textContent = `${used}/${all}`;
+      storage.title = `Slots taken in the storages${spares ? `, ${spares} by spare components` : ""}`;
+      for (const { id, count } of counters) count.textContent = String(stockOf(live, id));
+    },
+  };
+}

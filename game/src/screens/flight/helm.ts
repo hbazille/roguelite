@@ -24,6 +24,8 @@ const LOG = 5;
 /** What the player does on a ship that lives: orders, selection, time. No display. */
 export class Helm {
   selected?: Position;
+  /** The place of the machine whose sign is under the cursor. */
+  pointed?: Position;
   tool?: Tool;
   /** Someone of the crew, waiting for a place to go. */
   member?: Member;

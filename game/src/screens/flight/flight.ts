@@ -1,18 +1,21 @@
 // First: the styles of the folders below complete them.
 import "../controls/plates.css";
+import "../controls/meters.css";
 import "./flight.css";
 import type { Battle } from "../../sim/battle";
 import type { LiveShip } from "../../sim/live";
 import { el } from "../../ui";
 import type { Catalog } from "../../view/objects";
+import type { Link } from "../controls/controls";
 import type { Cleanup } from "../screen";
 import { aimDock } from "./aiming";
 import { battlePanels } from "./battle";
 import { Helm } from "./helm";
+import { crewPanel } from "./panels/crew";
 import { inspector } from "./panels/inspector";
 import { logPanel } from "./panels/log";
-import { type Link, topBar } from "./panels/topBar";
-import { units } from "./panels/units";
+import { systemsPanel } from "./panels/systems";
+import { topBar } from "./panels/topBar";
 import { openStage } from "./stage";
 
 interface Options {
@@ -26,40 +29,34 @@ interface Options {
   restart?: () => void;
   /** The player can add items to the storage. */
   canFill?: boolean;
-  /** A panel at the bottom, to do more on the ship. */
+  /** A panel at the place of the enemy, to do more on the ship. */
   tools?: (helm: Helm) => { root: HTMLElement; update: () => void };
 }
 
 /** Seconds between two updates of the panels. The ship itself moves at each frame. */
 const REFRESH = .1;
 
-/** The screen where the player commands a ship that lives. */
+/** The screen where the player commands a ship that lives: the ship in the middle, the enemy in its frame on the right. */
 export async function openFlight(root: HTMLElement, options: Options): Promise<Cleanup> {
   const { catalog, live, fight, title, exit, restart, tools, canFill = false } = options;
-  const helm = new Helm(live, fight?.battle), stage = el("div", { className: "stage" });
-  const screen = el("main", { className: "plates flight" }, stage);
-  root.append(screen);
-
-  const left = units(helm, catalog.families, canFill), right = inspector(helm), log = logPanel(helm), more = tools?.(helm);
-  const aim = aimDock(helm.aiming, helm.cancel), enemy = fight && battlePanels(helm, fight.battle, fight.finish);
-  let shown = -1;
-  const { fit, close } = await openStage(stage, helm, {
-    cover: { left: 344, right: 284, top: 90, bottom: 130 },
-    refresh(seconds) {
-      if (seconds - shown < REFRESH) return;
-      shown = seconds;
-      update();
-    },
-  });
-  const top = topBar(helm, { title, exit, center: fit, restart });
-  const dock = el("div", { className: "dock" }, ...[aim.root, more?.root, enemy?.escape].filter((part) => part !== undefined));
-  const side = el("div", { className: "side" }, ...(enemy ? [enemy.foe] : []), right.root);
-  screen.append(left.root, side, dock, log.root, top.root, ...(enemy?.notices ?? []));
+  const helm = new Helm(live, fight?.battle), space = el("div", { className: "stage" });
+  const aim = aimDock(helm.aiming, helm.cancel), enemy = fight && battlePanels(helm, fight.battle, aim.root, fight.finish), more = tools?.(helm);
+  const about = inspector(helm), log = logPanel(helm), crew = crewPanel(helm), systems = systemsPanel(helm, catalog.families);
+  const top = topBar(helm, { title, exit, center: () => fit(), restart, canFill, more: enemy?.escape });
+  const room = el("div", { className: "room" }, about.root, log.root), aside = [enemy?.foe, more?.root].filter((panel) => panel !== undefined);
+  // The panels come first: the ships stand in what they leave free.
+  root.append(el("main", { className: "plates flight" }, space, top.root, crew.root, room, ...aside, systems.root, ...(enemy?.notices ?? [])));
 
   function update() {
-    for (const part of [left, right, top, more, aim, log, enemy]) part?.update();
+    for (const part of [top, crew, about, log, systems, more, aim, enemy]) part?.update();
   }
   update();
+  let shown = 0;
+  const { fit, close } = await openStage({ space, room, scope: enemy?.scope }, helm, (seconds) => {
+    if (seconds - shown < REFRESH) return;
+    shown = seconds;
+    update();
+  });
 
   const events = new AbortController();
   addEventListener("keydown", (e) => {

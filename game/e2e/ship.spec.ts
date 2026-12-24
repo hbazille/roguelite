@@ -1,9 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 import boxShip from "../tests/boxShip.json" with { type: "json" };
-import { putShips, savedShip as saved } from "./fleet";
+import { boxTiles, putShips, savedShip as saved } from "./fleet";
 
-/** Middle of a tile on the screen, when the box ship is in the middle of a 1440x900 view. */
-const at = (x: number, y: number): [number, number] => [750 + (x + .5 - 13.5) * 680 / 11, 430 + (y + .5 - 9) * 680 / 11];
+/** The shipyard shows a tile and a half around the ship, and its machines go one tile beyond the bow and the stern. */
+const tilesOf = (page: Page) => boxTiles(page, 5 + 3, 6 + 2 + 3);
 const shot = (page: Page, name: string) => page.waitForTimeout(250).then(() => page.screenshot({ path: `e2e/output/ship-${name}.png` }));
 
 test("build a ship by hand", async ({ page }) => {
@@ -24,6 +24,7 @@ test("build a ship by hand", async ({ page }) => {
   await expect(page.locator(".kind:visible")).toHaveCount(4);
   await expect(status).toHaveText("Ready to fly");
   await shot(page, "box");
+  const { at, size } = await tilesOf(page);
 
   // Drag a storage from the panel to the ship.
   await page.getByRole("button", { name: "Command and technical", exact: true }).click();
@@ -81,7 +82,7 @@ test("build a ship by hand", async ({ page }) => {
 
   // A line of walls, then a door in it.
   await keyboard.press("w");
-  const [x, y] = at(12, 7), top = y - 680 / 22 + 5;
+  const [x, y] = at(12, 7), top = y - size / 2 + 5;
   await mouse.move(x, top);
   await mouse.down();
   await mouse.move(at(14, 7)[0], top + 14, { steps: 4 });
@@ -150,7 +151,7 @@ test("build a ship by hand", async ({ page }) => {
   await page.waitForTimeout(500);
   await shot(page, "generated");
   // The panel gives way to what is selected.
-  await page.mouse.click(750, 660);
+  await page.mouse.click(746, 560);
   await expect(page.locator(".inspector")).toBeVisible();
   await expect(page.getByRole("button", { name: "New ship" })).toBeHidden();
   await page.getByRole("button", { name: "Generate a ship" }).click();
@@ -168,6 +169,7 @@ test("a machine that the crew cannot reach has a sign", async ({ page }) => {
   await putShips(page, { ...boxShip, upgrades: [...boxShip.upgrades, ...walls] });
   await page.reload();
   await expect(page.locator(".card").first()).toBeVisible();
+  const { at } = await tilesOf(page);
   await page.mouse.move(...at(15, 8));
   await expect(page.locator(".tip")).toHaveText("Out of reach of the crew");
   await shot(page, "reach");

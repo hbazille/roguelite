@@ -23,9 +23,12 @@ const PATHS = {
 };
 export type Icon = keyof typeof PATHS;
 
-export function icon(name: Icon): SVGSVGElement {
+/** A drawing on 24x24, from the inside of its SVG. */
+export function drawing(paths: string): SVGSVGElement {
   const box = document.createElement("template");
   const stroke = 'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
-  box.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" ${stroke}>${PATHS[name]}</svg>`;
+  box.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" ${stroke}>${paths}</svg>`;
   return box.content.firstElementChild as SVGSVGElement;
 }
+
+export const icon = (name: Icon) => drawing(PATHS[name]);

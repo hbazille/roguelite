@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import starterShip from "../src/data/starterShip.json" with { type: "json" };
 import testShip from "../src/data/testShip.json" with { type: "json" };
-import { putShips } from "./fleet";
+import { clickEnemy, putShips } from "./fleet";
 
 test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   const errors: string[] = [];
@@ -22,14 +22,13 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   await shot("start");
 
   // Without a target, a weapon refuses to shoot by itself.
-  const gun = page.locator(".unit:not(.off)", { has: page.locator(".row [aria-label^=Aim]") }).first();
+  const gun = page.locator(".weapon:not(.off)", { has: page.locator("[aria-label^=Aim]") }).first();
   await gun.getByText("Auto").click();
   await expect(page.locator(".log")).toContainText("Choose a target first");
   await gun.locator("[aria-label^=Aim]").click();
   await expect(page.locator(".aim")).toBeVisible();
 
-  // The enemy stands on the right: look for one of its tiles.
-  for (let y = 300; y < 640 && await page.locator(".aim").isVisible(); y += 25) await page.mouse.click(960, y);
+  await clickEnemy(page, () => page.locator(".aim").isHidden());
   await expect(page.locator(".aim")).toBeHidden();
   await expect(gun.getByText("Auto")).toHaveAttribute("aria-pressed", "true");
   await page.getByTitle("Twice as fast").click();
@@ -72,19 +71,16 @@ test("a rocket asks a tile, then the side it comes from", async ({ page }) => {
   await putShips(page, testShip);
   await page.getByRole("link", { name: "Battle" }).click();
   await page.getByRole("button", { name: "Ship 1" }).click();
-  const launcher = page.locator(".unit", { hasText: "Missile" }).first(), aim = page.locator(".aim");
+  const launcher = page.locator(".weapon", { hasText: "Missile" }).first(), aim = page.locator(".aim");
   await launcher.locator("[aria-label^=Aim]").click();
   await expect(aim).toContainText("choose a tile");
-  // The enemy stands on the right: look for one of its tiles.
-  for (let x = 1150; x > 800 && !(await aim.textContent())!.includes("comes from"); x -= 25) {
-    await page.mouse.click(x, 450);
-    await page.waitForTimeout(150);
-  }
+  await clickEnemy(page, async () => (await aim.textContent())!.includes("comes from"));
   await expect(aim).toContainText("comes from");
-  await page.mouse.move(1000, 200);
+  const { x, y } = (await page.locator(".scope").boundingBox())!;
+  await page.mouse.move(x + 20, y + 250);
   await page.waitForTimeout(200);
   await page.screenshot({ path: "e2e/output/battle-side.png" });
-  await page.mouse.click(1000, 200);
+  await page.mouse.click(x + 20, y + 250);
   await expect(aim).toBeHidden();
   await expect(launcher.getByText("Auto")).toHaveAttribute("aria-pressed", "true");
 });

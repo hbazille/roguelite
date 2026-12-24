@@ -1,16 +1,20 @@
-/* Panels over the view: they use the frame of style.css. Cream button for the next step, violet for what is chosen. */
+/* Panels around the view: they use the frame of style.css. Cream button for the next step, violet for what is chosen. */
 .plates {
   --t1: var(--copper); --t2: #BEC8D9; --t3: var(--gold); --t4: #453A66;
   --hover: #F6F0E217; --ghost: #F6F0E20D;
   position: fixed; inset: 0; overflow: hidden; user-select: none; font-size: 15px;
+  display: grid; grid-template: auto minmax(0, 1fr) auto / auto minmax(0, 1fr) auto;
 }
+/* The view fills the screen, the panels are around `room`: they share a grid, so that they never cover each other */
 .plates .stage { position: absolute; inset: 0; }
+.plates > :not(.stage) { position: relative; min-width: 0; min-height: 0; }
+.plates .room { grid-area: 2 / 2; pointer-events: none; }
 .plates h1, .plates h2 { font-weight: 600; line-height: 1.1; }
 .plates [hidden] { display: none !important; }
 .plates .plate { padding: 14px; }
 /* A title, then a line that ends with a star */
-.plates :is(.units h2, .foe h2, .generator h2, .stock h3) { display: flex; align-items: center; gap: 9px; }
-.plates :is(.units h2, .foe h2, .generator h2, .stock h3)::after { content: ""; flex: 1; height: 9px; background: var(--star) 100% 50% / 9px no-repeat, linear-gradient(var(--thread) 0 0) 50% / 100% 1px no-repeat; }
+.plates :is(.generator h2, .stock h3) { display: flex; align-items: center; gap: 9px; }
+.plates :is(.generator h2, .stock h3)::after { content: ""; flex: 1; height: 9px; background: var(--star) 100% 50% / 9px no-repeat, linear-gradient(var(--thread) 0 0) 50% / 100% 1px no-repeat; }
 
 .plates button { transition: background .12s, color .12s; }
 .plates button:focus-visible, .plates a:focus-visible, .plates summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--paper); }
@@ -25,29 +29,26 @@
 .plates button.tier:hover { opacity: .85; }
 .plates button.tier[aria-pressed="true"] { opacity: 1; border-color: var(--deep); outline: 1px solid var(--paper); }
 
-/* Top. The panels below touch it, so that they share their stars */
-.top { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: start; gap: 14px; pointer-events: none; }
-.top > * { pointer-events: auto; }
-.top .brand { width: 316px; display: flex; align-items: center; justify-content: space-between; padding: 8px 18px; }
+/* Top: one thin strip */
+.plates .top { grid-area: 1 / 1 / 2 / -1; display: flex; align-items: center; gap: 18px; height: 44px; padding: 0 10px 0 16px; border-bottom: 1px solid var(--thread); background: var(--deep); white-space: nowrap; }
+.top .brand { display: flex; align-items: center; gap: 14px; }
 .top .brand a { color: var(--soft); text-decoration: none; font-size: 14px; }
 .top .brand a:hover { color: var(--paper); }
-.top h1 { font-size: 24px; }
-.top h1 select { max-width: 176px; padding: 4px 6px; border: 1px solid var(--thread); border-radius: 2px; background: var(--well); color: var(--paper); font: 600 16px "Chakra Petch", sans-serif; }
-.top .state { display: flex; align-items: center; gap: 20px; padding: 8px 22px; color: var(--soft); }
-.top .state strong { color: var(--paper); font-size: 17px; font-variant-numeric: tabular-nums; }
-.top .middle { display: grid; justify-items: center; align-content: start; gap: 8px; pointer-events: none; }
-.top .middle > * { pointer-events: auto; }
-.top .plate:is(.brand, .state, .view) { height: 56px; }
-.top .status { display: flex; align-items: center; gap: 9px; color: var(--paper); font-weight: 600; }
-.top .status::before { content: ""; width: 15px; height: 15px; background: var(--soft); mask: var(--star) 50% / contain no-repeat; }
+.top h1 { font-size: 17px; }
+.top select { max-width: 150px; padding: 3px 6px; border: 1px solid var(--thread); border-radius: 2px; background: var(--well); color: var(--paper); font: 600 15px "Chakra Petch", sans-serif; }
+.top .middle { flex: 1; display: flex; align-items: center; justify-content: center; gap: 16px; min-width: 0; color: var(--soft); }
+.top .middle strong { color: var(--paper); font-variant-numeric: tabular-nums; }
+.top .status { display: flex; align-items: center; gap: 7px; color: var(--paper); font-weight: 600; }
+.top .status::before { content: ""; width: 13px; height: 13px; background: var(--soft); mask: var(--star) 50% / contain no-repeat; }
 .top .good::before { background: var(--good); }
 .top .bad::before { background: var(--alert); }
-.top .view { display: flex; gap: 4px; padding: 7px 14px; }
-.plates .round, .plates .menu-box summary { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 2px; background: none; cursor: pointer; list-style: none; }
+.top .view { display: flex; align-items: center; gap: 2px; }
+.plates .round, .plates .menu-box summary { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 2px; background: none; font-weight: 700; cursor: pointer; list-style: none; }
+.plates .top .icon { width: 20px; height: 20px; }
 .plates .round:hover:not(:disabled), .plates .menu-box summary:hover { background: var(--hover); }
 .plates .round:disabled { opacity: .3; cursor: default; }
 .plates .round[aria-pressed="true"] { background: var(--violet); }
-.plates .trial { display: grid; place-items: center; margin-right: 6px; padding: 0 16px; border-radius: 2px; background: var(--paper); color: var(--deep); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.plates .trial { display: grid; place-items: center; margin-right: 6px; padding: 5px 16px; border-radius: 2px; background: var(--paper); color: var(--deep); font-weight: 700; text-decoration: none; white-space: nowrap; }
 .plates .trial:disabled { opacity: .35; cursor: default; }
 .plates button.trial { border: 0; }
 .plates .trial:hover:not(:disabled) { background: #FFFFFF; }
@@ -58,37 +59,28 @@
 .plates .plain:disabled { opacity: .45; cursor: default; }
 
 /* Tools */
-.tool { position: relative; display: grid; justify-items: center; gap: 1px; width: 74px; padding: 7px 0 5px; border: 0; border-radius: 2px; background: none; font-size: 13px; font-weight: 600; }
-.tool kbd { position: absolute; top: 4px; right: 5px; padding: 0 4px; font-size: 10px; line-height: 14px; opacity: .7; }
-.tool .icon { width: 28px; height: 28px; }
+.tool { position: relative; display: grid; justify-items: center; gap: 1px; width: 64px; padding: 5px 0 4px; border: 0; border-radius: 2px; background: none; font-size: 12px; font-weight: 600; line-height: 16px; }
+.plates .tool kbd { position: absolute; top: 2px; right: 2px; padding: 0 3px; font-size: 9px; line-height: 12px; opacity: .7; }
+.plates .tool .icon { width: 22px; height: 22px; }
 .tool:hover:not(:disabled) { background: var(--hover); }
 .tool:disabled { opacity: .3; cursor: default; }
 .tool.danger:hover:not(:disabled) { background: var(--alert); color: var(--deep); }
 .tool[aria-pressed="true"] { background: var(--violet); }
 .tool:is(.erase, .attack)[aria-pressed="true"] { background: var(--alert); color: var(--deep); }
 
-/* Bottom: tools */
-.dock { position: absolute; bottom: 14px; left: 344px; right: 284px; display: grid; justify-items: center; gap: 17px; pointer-events: none; }
-.dock .plate { pointer-events: auto; }
-.dock .extra { padding: 9px 16px; }
-.dock .tools { display: flex; gap: 5px; padding: 9px 16px; }
-
 /* What is selected */
-.inspector h2 { font-size: 22px; }
+.inspector h2 { font-size: 17px; }
 .inspector .line { display: flex; align-items: center; gap: 10px; }
-:is(.inspector, .foe) dl { display: grid; grid-template-columns: auto auto; gap: 3px 12px; margin: 0; }
-:is(.inspector, .foe) dt { color: var(--soft); }
-:is(.inspector, .foe) dd { margin: 0; text-align: right; font-weight: 600; }
+.inspector dl { display: grid; grid-template-columns: auto auto; gap: 2px 12px; margin: 0; font-size: 14px; line-height: 19px; }
+.inspector dt { color: var(--soft); }
+.inspector dd { margin: 0; text-align: right; font-weight: 600; }
 
 /* A bar with its name and its numbers */
-.gauge { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; color: var(--soft); font-size: 13px; line-height: 16px; }
+.gauge { --fill: var(--good); display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; color: var(--soft); font-size: 13px; line-height: 16px; }
 .gauge b { color: var(--paper); font-variant-numeric: tabular-nums; }
 .gauge u { grid-column: 1 / -1; height: 5px; background: var(--card); }
-.gauge i { display: block; height: 100%; background: var(--fill, var(--soft)); }
-.gauge.structure { --fill: var(--good); }
-.gauge.structure.low { --fill: var(--alert); }
-.gauge.energy { --fill: var(--gold); }
-.gauge.charge { --fill: var(--glass); }
+.gauge i { display: block; height: 100%; background: var(--fill); }
+.gauge.low { --fill: var(--alert); }
 
 .plates .tip { position: absolute; top: 0; left: 0; padding: 5px 11px; border-radius: 2px; background: var(--alert); color: var(--deep); font-weight: 700; white-space: nowrap; pointer-events: none; }
 

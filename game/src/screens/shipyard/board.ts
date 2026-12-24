@@ -247,7 +247,6 @@ export async function openBoard(host: HTMLElement, editor: Editor, { preview, co
 
   loadedNow();
   await drawShip();
-  fit();
   draw();
 
   function loadedNow() {

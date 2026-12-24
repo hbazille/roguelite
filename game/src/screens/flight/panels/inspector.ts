@@ -5,15 +5,15 @@ import { gauge, tierBadge } from "../../controls/controls";
 import { type Fact, factsOf, list, percent } from "../../controls/facts";
 import type { Helm } from "../helm";
 
-/** Right side: the tile that is selected, and the machine on it. */
+/** Over the view: the machine whose sign is under the cursor, or the tile that is selected and the machine on it. */
 export function inspector(helm: Helm) {
   const body = el("div", { className: "body" }), root = el("aside", { className: "plate inspector" }, body);
-  const own = gauge("Machine", "structure"), floor = gauge("Tile", "structure"), says = el("small"), tile = el("div");
+  const own = gauge("Machine"), floor = gauge("Tile"), says = el("small"), tile = el("div");
   let drawn: unknown;
   return {
     root,
     update() {
-      const { machine, selected, live } = helm;
+      const { live } = helm, selected = helm.pointed ?? helm.selected, machine = selected && helm.machineOn(selected);
       root.hidden = !selected;
       if (!selected) return;
       if (drawn !== (machine ?? "tile")) {

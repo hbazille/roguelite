@@ -12,3 +12,23 @@ export const savedShip = (page: Page): Promise<Ship> => page.evaluate((key) => {
   const { index, ships } = JSON.parse(localStorage.getItem(key) ?? "");
   return ships[index].ship;
 }, KEY);
+
+/**
+ * Where the tiles of the box ship are on the screen: 5x6 tiles from 11,6, in the middle of what the panels leave free.
+ * `width` and `height`: tiles shown around it; `most`: pixels of a tile, at the largest zoom.
+ */
+export async function boxTiles(page: Page, width: number, height: number, most = 1.6 * 128) {
+  const box = (await page.locator(".room").boundingBox())!, size = Math.min(most, box.width / width, box.height / height);
+  const [left, top] = [box.x + box.width / 2 - 13 * size, box.y + box.height / 2 - 8.5 * size];
+  return { size, at: (x: number, y: number): [number, number] => [left + x * size, top + y * size] };
+}
+
+/** Clicks on the frame of the enemy, from place to place, until `isDone`. */
+export async function clickEnemy(page: Page, isDone: () => Promise<boolean>) {
+  const box = (await page.locator(".scope").boundingBox())!;
+  for (let part = .3; part < .75 && !await isDone(); part += .05) {
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * part);
+    // The panels follow a little later.
+    await page.waitForTimeout(150);
+  }
+}

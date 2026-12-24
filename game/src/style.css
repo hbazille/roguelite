@@ -1,6 +1,6 @@
 /* Flat obsidian, thin cream lines, and a star where they meet. Cream for what matters most, violet for what is chosen, gold for energy only. */
 :root {
-  --night: #17142B; --deep: #0F0C1D; --well: #1D1836; --card: #272047; --line: #4D4378; --violet: #6E4FC9;
+  --night: #17142B; --deep: #0F0C1D; --well: #1D1836; --card: #272047; --line: #4D4378; --violet: #6E4FC9; --foe: #27122B;
   --paper: #F6F0E2; --soft: #ACA4C9; --gold: #F5B92E; --copper: #C96C3C; --glass: #7FE9FF; --alert: #FF5A4F; --good: #6FE39A;
   --thread: #F6F0E24D; --faint: #F6F0E21F;
   --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23F6F0E2' d='M10 0Q10.7 9.3 20 10Q10.7 10.7 10 20Q9.3 10.7 0 10Q9.3 9.3 10 0Z'/%3E%3C/svg%3E");

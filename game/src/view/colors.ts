@@ -3,6 +3,8 @@ export const INK = "#2A1A1F";
 export const NIGHT = "#17142B";
 export const DEEP = "#0F0C1D";
 export const CARD = "#272047";
+/** The space around an enemy. */
+export const FOE = "#27122B";
 export const LINE = "#4D4378";
 export const PAPER = "#F6F0E2";
 export const SOFT = "#ACA4C9";

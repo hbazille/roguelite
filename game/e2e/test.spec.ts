@@ -1,11 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 import testShip from "../src/data/testShip.json" with { type: "json" };
 import boxShip from "../tests/boxShip.json" with { type: "json" };
-import { putShips } from "./fleet";
+import { boxTiles, putShips } from "./fleet";
 
 const shot = (page: Page, name: string) => page.waitForTimeout(200).then(() => page.screenshot({ path: `e2e/output/test-${name}.png` }));
-/** Middle of a tile of the box ship on the screen: 5x6 tiles from 11,6, in the middle of what the panels leave free. */
-const at = (x: number, y: number): [number, number] => [750 + (x + .5 - 13.5) * 68, 430 + (y + .5 - 9) * 68];
 
 test("a ship that lives", async ({ page }) => {
   const errors: string[] = [];
@@ -15,15 +13,16 @@ test("a ship that lives", async ({ page }) => {
   await putShips(page, boxShip, testShip);
   await page.getByRole("link", { name: "Ship editor" }).click();
   await page.getByRole("link", { name: "Test", exact: true }).click();
-  const status = page.getByRole("status"), energy = page.locator(".gauge.energy b"), { keyboard, mouse } = page;
+  const status = page.getByRole("status"), energy = page.locator(".reserve b"), { keyboard, mouse } = page;
   await expect(status).toHaveText("Flying");
   await shot(page, "start");
+  const { at, size } = await boxTiles(page, 5 * 1.16 + 3, 6 * 1.16 + 3);
 
   // Someone of the crew goes to work on the bridge; the hold gets full.
   await page.locator(".member").first().click();
   await mouse.click(...at(13, 7));
   await keyboard.press("Escape");
-  await page.locator(".counters button").first().click();
+  await page.locator(".hold button").first().click();
   await expect(page.locator(".log")).toContainText("The storage is full");
 
   // Energy: a machine off gives its share back.
@@ -56,7 +55,7 @@ test("a ship that lives", async ({ page }) => {
   await expect(status).toHaveText("Flying");
 
   // A door is opened by a click; a hacker closes it, then takes a machine.
-  const [x, y] = at(13, 10), doorway: [number, number] = [x, y - 34];
+  const [x, y] = at(13, 10), doorway: [number, number] = [x, y - size / 2];
   await keyboard.press("r");
   await expect(page.locator(".log")).toBeEmpty();
   await mouse.click(...doorway);
@@ -88,11 +87,11 @@ test("a ship that lives", async ({ page }) => {
   // A large ship: not everything runs at once, weapons act by themselves.
   await page.getByLabel("Ship", { exact: true }).selectOption("1");
   await expect(status).toHaveText("Flying");
-  await page.locator(".unit:not(.off) .auto").first().click();
+  await page.locator(".weapon:not(.off) .auto").first().click();
   await shot(page, "large");
   await page.waitForTimeout(5200);
   await shot(page, "shoots");
-  await page.getByRole("link", { name: "Shipyard" }).click();
-  await expect(page.locator(".card").first()).toBeVisible();
+  await page.getByRole("link", { name: "Development" }).click();
+  await expect(page.getByRole("link", { name: "Ship editor" })).toBeVisible();
   expect(errors).toEqual([]);
 });

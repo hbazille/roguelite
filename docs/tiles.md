@@ -242,7 +242,9 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 **Flat obsidian, with cream lines and stars.** The interface is sober, so that the ships stay the most colorful thing on screen.
 
 - Night blue and violet backgrounds, panels in dark obsidian. No gradient, no shadow, no metal, corners almost square.
-- **A thin cream line around each panel, with a four-pointed star where lines meet.** Panels that touch share their stars. Behind the pages, faint constellations.
+- **A thin cream line around each panel, with a four-pointed star in its corners.** The strips at the top and at the bottom only have a line. Behind the pages, faint constellations.
+- **The ship has the screen, the panels keep to the edges**, as in *FTL*: a thin strip at the top (hull, hold, time), the crew on the left, the enemy in its own reddish frame on the right, energy and machines at the bottom. Panels never cover each other, from 1280x720 up.
+- A machine is a round sign: cream when it works, hollow when it is off, red when it is broken. A ring shows its structure, a number its level. The signs hang on a thin line, as the stars of a constellation. Details only show under the pointer.
 - Cream button for the next step, violet for what is chosen, thin cream frame for the rest. Gold is for energy, red for danger, cyan for the shield and what is pointed at.
 - Families and tiers keep their own colors: a small star for a family, a plain badge for a tier.
 

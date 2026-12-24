@@ -75,7 +75,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 | HTML | `el()`, `choice()`, `press()`, `replace()` in `ui.ts` |
 | The tile under a point | `tileUnder()` |
 | Draw a panel only when it changes, with images | `painter()` in `screens/controls/` |
-| Buttons, gauges, icons, panels over a view | `screens/controls/` |
+| Buttons, gauges, icons, panels around a view | `screens/controls/`: `meters.ts` for bars, chips and machines as discs, `sign(id)` for a component or an item, the grid of `plates.css` for the places |
 | Ship that flies and fights, in the game or in development | `openFlight()`. `Helm` decides, `stage.ts` and `panels/` show. What a battle adds is in `aiming/` and `battle/` |
 | Ship editor, in the game or in development | `openShipyard()`. `Editor` decides, `board.ts` and `panels/` show. What a run adds is in `trip/`: `Depot` decides |
 

@@ -17,6 +17,12 @@ interface Options {
   zoom?: [number, number];
 }
 
+/** What hides the sides of a view, in pixels, when only `frame` is left free. */
+export function coverOf(host: HTMLElement, frame: HTMLElement) {
+  const whole = host.getBoundingClientRect(), free = frame.getBoundingClientRect();
+  return { left: free.left - whole.left, right: whole.right - free.right, top: free.top - whole.top, bottom: whole.bottom - free.bottom };
+}
+
 /** Moves a world in its canvas: drag, wheel, click. */
 export class Camera {
   private drag?: { x: number; y: number; moved: boolean };

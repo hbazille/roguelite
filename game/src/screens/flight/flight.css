@@ -1,83 +1,72 @@
-/* Left: the machines */
-.flight .units { position: absolute; top: 69px; left: 14px; bottom: 14px; width: 316px; }
-.units .scroll { height: 100%; overflow-y: auto; margin-right: -8px; padding-right: 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-.units section + section { margin-top: 14px; }
-.units h2 { margin-bottom: 7px; font-size: 15px; }
-.units h2::before { content: ""; width: 14px; height: 14px; background: var(--family, var(--paper)); mask: var(--star) 50% / contain no-repeat; }
-.units ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.unit { display: grid; grid-template-columns: 50px 1fr auto; align-items: stretch; gap: 5px; padding: 5px; border-radius: 2px; background: var(--ghost); }
-.unit.selected { box-shadow: inset 0 0 0 1px var(--paper); }
-.flight .unit button { border: 0; border-radius: 2px; background: none; }
-.flight .unit .power { display: grid; place-items: center; align-content: center; padding: 2px 0; background: var(--well); color: var(--soft); font-weight: 700; font-size: 13px; line-height: 16px; }
-.flight .unit .power:hover { color: var(--paper); }
-.flight .unit .power[aria-pressed="true"] { background: var(--gold); color: var(--deep); }
-.flight .unit:is(.no-energy, .broken, .no-floor, .cut-off) .power[aria-pressed="true"] { background: #6E5522; color: var(--paper); }
-.flight .unit .name { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1px 7px; min-width: 0; padding: 2px 4px; text-align: left; }
-.flight .unit .name:hover { background: var(--hover); }
-.unit .name span:first-child { grid-column: 1 / -1; overflow: hidden; font-weight: 600; font-size: 14px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
-.flight .unit .tier { min-width: 0; padding: 0 4px; border-width: 1px; border-radius: 2px; font-size: 11px; line-height: 14px; }
-.unit small { grid-column: 1 / -1; font-size: 12px; line-height: 15px; }
-.unit.running small { color: var(--good); }
-.unit:is(.broken, .no-floor, .cut-off, .no-energy) small { color: var(--alert); }
-.unit.ionized small { color: var(--glass); }
-.unit.hacked small { color: #C79BFF; }
-.unit u { height: 6px; border-radius: 2px; background: var(--well); overflow: hidden; }
-.unit u i { display: block; height: 100%; background: var(--good); }
-.unit u .low { background: var(--alert); }
-.unit b { font-size: 12px; line-height: 14px; font-variant-numeric: tabular-nums; }
-.unit.no-floor { opacity: .5; }
-.unit .acts { display: grid; gap: 4px; width: 68px; }
-.unit .row { display: grid; grid-auto-flow: column; gap: 4px; }
-.unit .row .icon { display: block; width: 18px; height: 18px; margin: 0 auto; }
-.flight .unit .row .set { background: #6B2B35; color: var(--paper); }
-.flight .unit .row [aria-label][aria-pressed="true"] { background: var(--alert); color: var(--deep); }
-.flight .unit .act { position: relative; overflow: hidden; padding: 4px 0; background: var(--well); font-weight: 700; font-size: 13px; }
-.unit .act i { position: absolute; inset: 0 auto 0 0; background: var(--line); }
-.unit .act span { position: relative; }
-.flight .unit .act:not(:disabled) { background: var(--paper); color: var(--deep); }
-.unit .act:not(:disabled) i { display: none; }
-.unit .act:disabled { color: var(--soft); cursor: default; }
-.flight .unit .auto { padding: 1px 0; background: var(--ghost); color: var(--soft); font-size: 12px; }
-.flight .unit .auto[aria-pressed="true"] { background: var(--violet); color: var(--paper); font-weight: 600; }
+/* Top: the hull and the hold */
+.flight .top .hull { width: clamp(110px, 13vw, 220px); }
+.hold { display: flex; gap: 14px; }
+.plates .hold button { padding: 0; border: 0; background: none; }
+.hold button:disabled { cursor: default; }
+.hold button:hover:not(:disabled) { color: var(--paper); }
 
-/* Right: what is selected */
-.flight .side { position: absolute; top: 69px; right: 14px; width: 256px; }
-.side .plate + .plate { margin-top: -1px; }
-.flight .inspector .body { display: grid; gap: 10px; }
-
-/* Top */
-.flight .state .gauge { width: 96px; white-space: nowrap; }
-.flight .state { gap: 12px; padding: 8px 16px; white-space: nowrap; }
-.flight .top > .plate { flex: none; }
-.flight .view { min-width: 256px; justify-content: end; }
-.flight .state .status { min-width: 76px; }
-.gauge.air { --fill: #EE5FA0; }
-.gauge.air.low { --fill: var(--alert); }
-.flight .round { font-weight: 700; }
-
-.flight .panels { display: grid; justify-items: center; gap: 17px; }
-.panels .extra { display: grid; gap: 9px; }
-
-/* What happened */
-.log { position: absolute; right: 14px; bottom: 14px; display: grid; justify-items: end; gap: 3px; margin: 0; padding: 0; list-style: none; pointer-events: none; }
-.log li { padding: 2px 10px; border-radius: 2px; background: #0F0C1DD9; color: var(--soft); font-size: 14px; }
-.log li:first-child { color: var(--paper); font-weight: 600; }
-
-/* The choice of a target */
-.flight .aim { display: flex; align-items: center; gap: 14px; }
-
-/* Crew and hold */
-.units .hold h2 small { display: inline; margin-left: 6px; }
-.members, .counters { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-.flight .member { display: grid; padding: 5px 8px; border: 0; border-radius: 2px; background: var(--ghost); text-align: left; line-height: 18px; }
-.flight .member:hover:not(:disabled) { background: var(--hover); }
-.flight .member[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--glass); }
+/* Left, over the view: the shield and the crew */
+.side { grid-area: 2 / 1; display: grid; align-content: start; gap: 12px; width: 150px; padding: 14px 0 14px 16px; pointer-events: none; }
+.side section { display: grid; justify-items: start; gap: 4px; }
+.side > section > * { pointer-events: auto; }
+.crew { max-height: 100%; }
+.flight .member { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 3px 8px; width: 100%; padding: 3px 7px 5px; border: 0; border-left: 2px solid var(--line); border-radius: 2px; background: #0F0C1DB3; text-align: left; font-size: 14px; line-height: 17px; }
+.flight .member:hover:not(:disabled) { background: var(--card); }
+.flight .member[aria-pressed="true"] { border-color: var(--glass); background: var(--card); }
 .flight .member:disabled { opacity: .45; }
-.member small { font-size: 12px; line-height: 15px; }
-.member u { height: 5px; margin-top: 3px; border-radius: 2px; background: var(--well); overflow: hidden; }
+.member b { font-weight: 600; }
+.member small { font-size: 12px; text-align: right; }
+.member u { grid-column: 1 / -1; height: 3px; background: var(--card); }
 .member u i { display: block; height: 100%; background: var(--good); }
 .member u .low { background: var(--alert); }
-.flight .counters button { display: flex; justify-content: space-between; padding: 4px 9px; border: 0; border-radius: 2px; background: var(--well); color: var(--soft); font-size: 14px; }
-.counters button:disabled { cursor: default; }
-.flight .counters button:hover:not(:disabled) { color: var(--paper); background: var(--card); }
-.counters b { color: var(--paper); font-variant-numeric: tabular-nums; }
+
+/* Middle: over the ship, only when there is something to say */
+.flight .inspector { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 7px 12px; }
+.flight .inspector .body, .flight .inspector dl { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; font-size: 13px; }
+.flight .inspector h2 { font-size: 15px; }
+.flight .inspector .gauge { min-width: 96px; white-space: nowrap; }
+.flight .inspector dd { margin-left: -9px; }
+.flight .inspector .tier { min-width: 0; padding: 0 5px; font-size: 12px; line-height: 16px; }
+.log { position: absolute; top: 12px; right: 14px; display: grid; justify-items: end; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.log li { color: var(--soft); font-size: 13px; line-height: 18px; text-shadow: 0 0 4px var(--night), 0 0 4px var(--night); }
+.log li:first-child { color: var(--paper); font-weight: 600; }
+.log li:nth-child(n + 4) { display: none; }
+
+/* Bottom: the machines, as the stars of a constellation */
+.systems { grid-area: 3 / 1 / 4 / -1; display: flex; align-items: end; gap: 10px 20px; padding: 9px 16px; border-top: 1px solid var(--thread); background: var(--deep); }
+.systems .reserve { flex: none; display: grid; grid-template-rows: 50px auto; justify-items: center; gap: 4px; width: 44px; color: var(--gold); font-size: 13px; line-height: 14px; font-variant-numeric: tabular-nums; }
+.systems .reserve .cells { width: 20px; }
+.systems ul { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.systems .line { flex: 0 1 auto; gap: 8px; align-items: end; }
+.system { display: grid; justify-items: center; gap: 5px; }
+.systems .line .system { position: relative; }
+.systems .line .system + .system::before { content: ""; position: absolute; right: 100%; bottom: 17px; width: 8px; height: 1px; background: var(--thread); }
+.system > b { color: var(--gold); font-size: 12px; line-height: 13px; }
+.system.off > b { color: var(--soft); }
+.system.selected .disc { box-shadow: 0 0 0 2px var(--gold); }
+
+.weapons { flex: 1; gap: 6px; }
+.weapon { grid-template-columns: 10px 36px 64px 34px; align-items: center; justify-items: stretch; gap: 5px; height: 46px; padding: 0 4px 0 6px; border: 1px solid var(--thread); border-radius: 2px; }
+.weapon > .cells { align-self: end; margin-bottom: 5px; }
+.weapon.ready { border-color: var(--paper); }
+.weapon.off { opacity: .6; }
+.flight .weapon .main { display: grid; align-content: space-between; height: 38px; padding: 0; border: 0; background: none; text-align: left; font-size: 13px; font-weight: 600; line-height: 14px; }
+.weapon .main span { align-self: center; }
+.weapon .main:hover:not(:disabled) { color: #FFFFFF; text-decoration: underline; }
+.weapon .main:disabled { cursor: default; }
+.weapon .main u { height: 5px; background: var(--card); }
+.weapon .main i { display: block; height: 100%; background: var(--soft); }
+.weapon.ready .main i { background: var(--paper); }
+.weapon:has(.main[aria-pressed="true"]) { border-color: var(--alert); background: #FF5A4F26; opacity: 1; }
+.weapon .row { display: grid; gap: 2px; }
+.flight .weapon .row button { display: grid; place-items: center; height: 18px; padding: 0; border: 0; border-radius: 2px; background: var(--well); color: var(--soft); font-size: 12px; font-weight: 600; line-height: 18px; }
+.flight .weapon .row button:hover:not(:disabled) { color: var(--paper); background: var(--card); }
+.flight .weapon .row .icon { width: 15px; height: 15px; }
+.flight .weapon .now:disabled { opacity: .4; cursor: default; }
+.flight .weapon.aimed .now { color: var(--alert); }
+.flight .weapon .auto[aria-pressed="true"] { background: var(--violet); color: var(--paper); }
+
+/* Right, without an enemy: more tools */
+.flight .panels { grid-area: 2 / 3; align-self: start; display: grid; gap: 12px; width: 214px; margin: 16px 18px 0 0; }
+.panels .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.panels .tool { width: auto; }

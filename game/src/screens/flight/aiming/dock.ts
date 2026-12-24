@@ -2,10 +2,10 @@ import { landingOf } from "../../../sim/live";
 import { el } from "../../../ui";
 import type { Aiming } from "./aiming";
 
-/** Above the bottom of the screen, while the player chooses a target: what to do now. */
+/** Over the enemy, while the player chooses a target: what to do now. */
 export function aimDock(aiming: Aiming, cancel: () => void) {
   const text = el("span");
-  const root = el("div", { className: "plate extra aim", hidden: true }, text, el("button", { className: "plain", onclick: cancel }, "Cancel"));
+  const root = el("div", { className: "aim", hidden: true }, text, el("button", { onclick: cancel }, "Cancel"));
   root.setAttribute("aria-label", "Aim");
   return {
     root,
