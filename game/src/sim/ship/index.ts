@@ -3,6 +3,7 @@
  * Knows nothing about images nor animations. Drawn by view/ship.
  */
 export * from "./build";
+export * from "./crew";
 export * from "./effect";
 export * from "./hull";
 export * from "./posts";

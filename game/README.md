@@ -26,7 +26,7 @@ npm run dev
 | Path | Content |
 |---|---|
 | `src/sim/` | Rules and calculations, with no display, one folder per subject. Only imports from `data/` |
-| `src/data/` | Rules and content, in JSON: `components.json` (rules of each component), `building.json` (largest ship, machines needed to fly), `starterShip.json` and `testShip.json` (ships in the format of the save file; the second is behind the title) |
+| `src/data/` | Rules and content, in JSON: `components.json` (rules of each component), `building.json` (largest ship, machines needed to fly), `generation.json` (sizes and styles of the generated ships), `starterShip.json` and `testShip.json` (ships in the format of the save file; the second is behind the title) |
 | `src/view/` | Drawing with PixiJS, with the same folders as `sim/`; canvas and camera |
 | `src/screens/` | Screens of the game, in HTML/CSS |
 | `src/dev/` | Development modules, one folder each |
@@ -37,17 +37,18 @@ npm run dev
 
 To come, with the first need: `src/audio/` for sounds, started by the same triggers as the animations (`shoot`, `scan`...), and in `src/data/` the events, dialogues, enemies and sectors.
 
-## Two subjects, two modules
+## Two subjects, two modules, and a generator
 
 | | Objects | Ship |
 |---|---|---|
 | Question | How is a machine put together from its images? | How is a ship built from tiles and machines? |
-| Rules | `sim/objects/`: `catalog` (what an object is made of), `machine` (which parts are visible), `motion` (how they move) | `sim/ship/`: `ship` (the save file, tiles taken by a component), `rules` (what is allowed), `build` (add and remove, each gives a new ship), `hull` (the plain hull), `posts` (pillars of the walls), `effect` (effect tiles), `shield` (levels of the shield) |
+| Rules | `sim/objects/`: `catalog` (what an object is made of), `machine` (which parts are visible), `motion` (how they move) | `sim/ship/`: `ship` (the save file, tiles taken by a component), `rules` (what is allowed), `build` (add and remove, each gives a new ship), `hull` (the plain hull), `posts` (pillars of the walls), `effect` (effect tiles), `shield` (levels of the shield), `crew` (what the crew cannot reach on foot) |
 | Drawing | `view/objects/`: `images` (loading), `objectView`, `tiles` (sizes) | `view/ship/`: `shipView`, `bubble` (the shield) |
 | To use it | `await loadImages(objects)`, `new ObjectView(object)`, then `update(state, seconds)` at each frame | `problems(ship, objects)`, `await openShip(ship, objects)`, then `update(stateOf, seconds)` |
 
 - **The ship knows the objects, never the opposite.** An object can be drawn alone, in a shop for example.
 - The `index.ts` of a module is its only door: other folders never import its inner files. `tests/architecture.test.ts` checks both.
+- `sim/generator/` makes whole ships: `generateShip({ seed, size, tier, style, shape }, objects)`. It knows the ship, never the opposite. `shapes` draws the floor, `machines` places the components, `rooms` adds walls and doors, `generate` runs them, checks the result with the building rules, and starts again when it is wrong.
 - A new subject (combat, crew...) is a new folder in `sim/`, and one in `view/` if it is drawn.
 
 | To add | Where |
@@ -55,6 +56,8 @@ To come, with the first need: `src/audio/` for sounds, started by the same trigg
 | An object, a version, a tier | Nothing to write in the game: it comes with the catalog |
 | A type of animation | `Animation` in `sim/objects/catalog.ts`, then `pose()` in `motion.ts` |
 | A building rule | One entry of `RULES` in `sim/ship/rules.ts` |
+| A size or a style of generated ship | One entry in `data/generation.json` |
+| A silhouette of generated ship | One entry of `SHAPES` in `sim/generator/shapes.ts` |
 | A property of a component (price, energy...) | `data/components.json` |
 
 ## The shipyard
@@ -64,7 +67,7 @@ To come, with the first need: `src/audio/` for sounds, started by the same trigg
 | File | Role |
 |---|---|
 | `editor.ts` | Tools, component in hand, selection, undo. No display. `intent()` says what a click would do and why it is refused: the preview and the click both use it |
-| `board.ts` | The yard, the ship and the gestures, with PixiJS |
+| `board.ts` | The yard, the ship, the sign on machines out of reach of the crew, and the gestures, with PixiJS |
 | `preview.ts` | What the machines are shown doing: the whole ship with Activate, or the selected one alone. No display |
 | `panels.ts`, `shipyard.css` | Parts, tools, selection (commands and details), top bar |
 | `shipyard.ts` | Puts them together, keyboard |
@@ -80,4 +83,4 @@ For a development module, make a folder in `src/dev/` and add an entry in `src/d
 | Module | What it does |
 |---|---|
 | Assets | Every version and tier of a component, animated. Click or use the arrow keys to select; wheel to scroll, Ctrl + wheel to zoom, drag to move. On the right: large view, state (off, running, in action), charges or stored items, separate parts (point at one to see its places), prompt to copy. Each object has its own address |
-| Ship editor | The shipyard, with every part for free. The ship is kept in the browser. Menu: starter ship, test ship, empty yard, export and import a file |
+| Ship editor | The shipyard, with every part for free. The ship is kept in the browser. **Generate a ship**, at the bottom right: choose its criteria, then **New ship**; changing a criterion keeps the seed. Menu: starter ship, test ship, empty yard, export and import a file |

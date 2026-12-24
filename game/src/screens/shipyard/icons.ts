@@ -12,6 +12,7 @@ const PATHS = {
   turn: '<path d="M19.500 12a7.500 7.500 0 11-2.300-5.400M19.500 3v4.500H15"/>',
   move: '<path d="M12 3v18M3 12h18M9.500 5.500L12 3l2.500 2.500M9.500 18.500L12 21l2.500-2.500M5.500 9.500L3 12l2.500 2.500M18.500 9.500L21 12l-2.500 2.500"/>',
   copy: '<path d="M8 8h12v12H8z" fill="currentColor" fill-opacity=".25"/><path d="M16 5V4H4v12h1"/>',
+  dice: '<path d="M4 4h16v16H4z" fill="currentColor" fill-opacity=".25"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
 export type Icon = keyof typeof PATHS;

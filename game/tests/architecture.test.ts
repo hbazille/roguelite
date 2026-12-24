@@ -22,9 +22,13 @@ test("objects know nothing about ships", () => {
   expect(wrong((file, target) => /^(sim|view)\/objects\//.test(file) && /^(sim|view)\//.test(target) && !/^(sim|view)\/objects(\/|$)/.test(target))).toEqual([]);
 });
 
+test("ships know nothing about the generator", () => {
+  expect(wrong((file, target) => /^sim\/ship\//.test(file) && target.startsWith("sim/generator"))).toEqual([]);
+});
+
 test("a module is only used through its index", () => {
   expect(wrong((file, target) => {
-    const module = /^(sim|view)\/(objects|ship)\//.exec(target)?.[0];
+    const module = /^(sim|view)\/(objects|ship|generator)\//.exec(target)?.[0];
     return !!module && !file.startsWith(module);
   })).toEqual([]);
 });

@@ -26,10 +26,10 @@ test("build a ship by hand", async ({ page }) => {
   await expect(status).toHaveText("Ready to fly");
   await shot(page, "box");
 
-  // Drag a battery from the panel to the ship.
-  await page.getByRole("button", { name: "Power", exact: true }).click();
-  await page.getByRole("button", { name: "Battery", exact: true }).click();
-  const card = page.getByRole("button", { name: "Battery V1 T1" });
+  // Drag a storage from the panel to the ship.
+  await page.getByRole("button", { name: "Command and technical", exact: true }).click();
+  await page.getByRole("button", { name: "Storage", exact: true }).click();
+  const card = page.getByRole("button", { name: "Storage V1 T1" });
   await card.hover();
   await mouse.down();
   await mouse.move(...at(12, 8), { steps: 8 });
@@ -39,7 +39,7 @@ test("build a ship by hand", async ({ page }) => {
   await expect(page.locator(".tip")).toBeHidden();
   await mouse.up();
   await expect.poll(async () => (await saved(page))?.components.length).toBe(8);
-  await expect(page.getByRole("heading", { name: "Battery" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Storage" })).toBeVisible();
   await shot(page, "placed");
   await keyboard.press("Escape"); // it was still in hand, for another one
 
@@ -52,7 +52,7 @@ test("build a ship by hand", async ({ page }) => {
   await mouse.down();
   await mouse.move(...at(12, 8), { steps: 6 });
   await mouse.up();
-  await expect(page.getByRole("heading", { name: "Battery" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Storage" })).toBeVisible();
   expect((await saved(page)).components.at(-1)!.position).toEqual([13, 9]);
 
   // Floor, in one drag and one undo.
@@ -119,7 +119,7 @@ test("build a ship by hand", async ({ page }) => {
   await expect(page.locator(".state")).toContainText("35 tiles");
 
   // A large ship, with everything on.
-  await page.locator("summary").click();
+  await page.getByTitle("Ship file").click();
   await shot(page, "menu");
   await page.getByRole("button", { name: "Test ship" }).click();
   await page.keyboard.press("Home");
@@ -128,5 +128,43 @@ test("build a ship by hand", async ({ page }) => {
   await page.waitForTimeout(700);
   await expect(status).toHaveText("Ready to fly");
   await shot(page, "large");
+
+  // Ships made by chance: the same seed with other criteria, then a new one.
+  await page.getByRole("button", { name: "Generate a ship" }).click();
+  await page.getByRole("button", { name: "Large" }).click();
+  await page.getByRole("button", { name: "T3" }).last().click();
+  await page.getByLabel("Style").selectOption("Carrier");
+  await page.getByLabel("Shape").selectOption("Trident");
+  await page.getByLabel("Seed").fill("1234");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("note")).toHaveText("Carrier, trident. Missiles and drones.");
+  await expect(status).toHaveText("Ready to fly");
+  await expect.poll(async () => (await saved(page)).hull).toBe(3);
+  await page.waitForTimeout(500);
+  await shot(page, "generated");
+  // The panel gives way to what is selected.
+  await page.mouse.click(750, 660);
+  await expect(page.locator(".inspector")).toBeVisible();
+  await expect(page.getByRole("button", { name: "New ship" })).toBeHidden();
+  await page.getByRole("button", { name: "Generate a ship" }).click();
+  const first = JSON.stringify(await saved(page));
+  await page.getByRole("button", { name: "New ship" }).click();
+  await expect.poll(async () => JSON.stringify(await saved(page))).not.toBe(first);
+  await expect(status).toHaveText("Ready to fly");
   expect(errors).toEqual([]);
+});
+
+test("a machine that the crew cannot reach has a sign", async ({ page }) => {
+  // Walls on the three free sides of the storage, at 15,8.
+  const walls = ["north", "south", "west"].map((side) => ({ type: "wall", tier: 1, position: [15, 8], side }));
+  await page.goto("/#/dev/ship");
+  await page.evaluate((ship) => localStorage.setItem("last-hope.dev.ship", ship), JSON.stringify({ ...boxShip, upgrades: [...boxShip.upgrades, ...walls] }));
+  await page.reload();
+  await expect(page.locator(".card").first()).toBeVisible();
+  await page.mouse.move(...at(15, 8));
+  await expect(page.locator(".tip")).toHaveText("Out of reach of the crew");
+  await shot(page, "reach");
+  await page.mouse.move(...at(13, 8));
+  await expect(page.locator(".tip")).toBeHidden();
+  await expect(page.getByRole("status")).toHaveText("Ready to fly");
 });

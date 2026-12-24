@@ -1,6 +1,6 @@
 import { Container, Graphics, Rectangle, Sprite, Text } from "pixi.js";
 import { type GameObject, isStorage, objectOf } from "../../sim/objects";
-import { BOARD, type Cell, cellsOf, effectOf, hasTile, key, type PlacedComponent, type Position, tilesAround } from "../../sim/ship";
+import { BOARD, type Cell, cellsOf, effectOf, hasTile, key, outOfReach, type PlacedComponent, type Position, tilesAround } from "../../sim/ship";
 import { Camera } from "../../view/camera";
 import { closeCanvas, openCanvas } from "../../view/canvas";
 import { loadImages, ObjectView, OnTiles, texture, TILE } from "../../view/objects";
@@ -25,10 +25,12 @@ export async function openBoard(host: HTMLElement, editor: Editor, { preview, co
   await loadImages([...editor.objects.values()].filter((o) => o.component === "shared"));
 
   const sky = drawSky(), world = new Container(), ground = drawBoard();
-  const below = new Graphics(), ships = new Container(), above = new Graphics(), hand = new Container();
-  world.addChild(ground, ships, below, hand, above);
+  const below = new Graphics(), ships = new Container(), above = new Graphics(), hand = new Container(), marks = new Container();
+  world.addChild(ground, ships, marks, below, hand, above);
   app.stage.addChild(sky, world);
 
+  /** Machines that the crew cannot use. */
+  let stuck: PlacedComponent[] = [];
   let view: ShipView | undefined, drawn: unknown, ghost: { id: string; view: ObjectView } | undefined;
   let cursor: Point | undefined, seconds = 0;
   /** What the pointer is doing since it was pressed. */
@@ -64,6 +66,15 @@ export async function openBoard(host: HTMLElement, editor: Editor, { preview, co
     view?.destroy({ children: true });
     view = next;
     ships.addChild(view);
+    stuck = outOfReach(ship, editor.objects).components;
+    marks.removeChildren().forEach((c) => c.destroy());
+    for (const component of stuck) {
+      // In the corner of its top right tile.
+      const [first] = cellsFor(component).filter((c) => c.type === "ship").sort((a, b) => a.y - b.y || b.x - a.x);
+      const mark = drawNoAccess();
+      mark.position.set((first!.x + .74) * TILE, (first!.y + .26) * TILE);
+      marks.addChild(mark);
+    }
   }
 
   function drawHand(component?: PlacedComponent) {
@@ -121,7 +132,8 @@ export async function openBoard(host: HTMLElement, editor: Editor, { preview, co
       for (const { tile: [x, y] } of intent.problems) cross(x, y);
     }
     canvas.style.cursor = editor.held ? "grabbing" : editor.tool !== "select" ? "crosshair" : intent ? "pointer" : "grab";
-    if (last) say(intent?.problems[0]?.rule, last.x, last.y);
+    const pointed = intent && !editor.held && "component" in intent.target ? intent.target.component : undefined;
+    if (last) say(intent?.problems[0]?.rule ?? (pointed && stuck.includes(pointed) ? "Out of reach of the crew" : undefined), last.x, last.y);
   }
   let last: { x: number; y: number } | undefined; // cursor on the screen
 
@@ -336,6 +348,13 @@ function drawBoard() {
   label.position.set(8, h * TILE + 40);
   board.addChild(dark, light, lines, rim, label);
   return board;
+}
+
+/** A small sign: a crew member, crossed out. */
+function drawNoAccess() {
+  const sign = new Graphics().circle(0, 0, 40).fill("#2A1A1F").circle(0, 0, 33).fill(PAPER);
+  sign.circle(0, -15, 8).fill("#2A1A1F").moveTo(0, -5).lineTo(0, 7).lineTo(-8, 21).moveTo(0, 7).lineTo(8, 21).moveTo(-12, 1).lineTo(12, 1).stroke({ width: 7, color: "#2A1A1F", cap: "round", join: "round" });
+  return sign.moveTo(-21, -21).lineTo(21, 21).stroke({ width: 8, color: ALERT }).circle(0, 0, 30).stroke({ width: 8, color: ALERT });
 }
 
 /** Stars, always at the same places. */

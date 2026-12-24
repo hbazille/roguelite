@@ -233,7 +233,7 @@ export class Editor {
   /** Upgrade the hull of the whole ship. */
   setHull(tier: number) {
     this.drop();
-    if (tier !== (this.ship.hull ?? 1)) this.commit(setHull(this.ship, tier));
+    if (tier !== this.ship.hull) this.commit(setHull(this.ship, tier));
     this.changed();
   }
 

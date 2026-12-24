@@ -10,7 +10,7 @@ beforeEach(() => { editor = new Editor(objects, start, () => {}); });
 const click = (point: Point) => editor.apply(editor.intent(point));
 
 test("a component is taken, placed, then undone in one step", () => {
-  editor.hold("power_battery_v1_t1");
+  editor.hold("nerve_storage_v1_t1");
   expect(editor.intent({ x: 11.5, y: 8.5 })!.problems[0]!.rule).toBe("On another machine");
   expect(click({ x: 11.5, y: 8.5 })).toBe(false);
   expect(click({ x: 14.5, y: 9.5 })).toBe(true);
@@ -21,7 +21,7 @@ test("a component is taken, placed, then undone in one step", () => {
 });
 
 test("a new component stays in hand for the next one", () => {
-  editor.hold("power_battery_v1_t1");
+  editor.hold("nerve_storage_v1_t1");
   expect(click({ x: 14.5, y: 9.5 })).toBe(true);
   expect(editor.intent({ x: 14.6, y: 9.6 })).toBeUndefined(); // nothing to say about the one just placed
   expect(click({ x: 13.5, y: 9.5 })).toBe(true);
@@ -42,12 +42,12 @@ test("a new component stays in hand for the next one", () => {
 });
 
 test("a moved component goes back when it is cancelled, and one undo is enough", () => {
-  const battery = start.components.find((c) => c.id.startsWith("power_battery"))!;
-  editor.lift(battery);
-  expect(editor.ship.components).not.toContain(battery);
+  const storage = start.components.find((c) => c.id.startsWith("nerve_storage"))!;
+  editor.lift(storage);
+  expect(editor.ship.components).not.toContain(storage);
   editor.cancel();
   expect(editor.ship).toBe(start);
-  editor.lift(battery);
+  editor.lift(storage);
   expect(click({ x: 13.5, y: 9.5 })).toBe(true);
   editor.undo();
   expect(editor.ship).toBe(start);

@@ -22,8 +22,8 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 1. A new tile shares at least one side with the ship. The ship, tips and nozzles included, stays inside a square yard of 26 x 26 tiles **(proposal)**.
 2. A component needs every tile of its shape to be free. Two families stick out in empty space, where there is no floor. **Weapons** stand in the ship and only their tip, one tile, is in space. **Engines** also stand in the ship and only their nozzles, at the back, are in space: one nozzle per tile, and one more nozzle at each tier. Nothing can be built in the tiles in space, nor right behind a nozzle or in front of a gun **(proposal)**. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
 3. A component that is bought is placed on the ship, or kept in free storage slots (section 4). With neither, the player must enlarge the ship or give up the offer.
-4. Crew can walk on every tile, including those with a component **(proposal)**.
-5. To fly, a ship needs at least an engine, a reactor, a battery, an oxygen generator, and its Bridge. It never has two Bridges. A tile no longer connected to it, side by side, loses power **(proposal)**.
+4. Crew only walk on tiles without a component, and pass through doors, never through walls. A component is used from a free tile beside it. A ship that is badly laid out can leave crew stuck, or a machine out of reach: the shipyard allows it, and shows a small sign (a crossed-out crew member) on each machine out of reach.
+5. To fly, a ship needs at least an engine, a reactor, an oxygen generator, and its Bridge. It never has two Bridges. A tile no longer connected to it, side by side, loses power **(proposal)**.
 6. Damage is local: each tile has its own integrity, and the ship has no global hull points. At zero, it is destroyed and leaves empty space.
 7. A component stops working when one of its tiles is destroyed **(proposal)**.
 
@@ -66,7 +66,6 @@ The shapes, tile counts and machines of every version are written in `art/object
 | `weapon_rocket` | Hits outer tiles through the shield |
 | `weapon_drone_bay` | Launches 1 to 4 autonomous drones, one hangar each |
 | `power_reactor` | Adds energy to the global reserve; off or on |
-| `power_battery` | Temporary extra energy: 2, 4, 6, 8 charges |
 | `shield_generator` | 1 to 4 shield levels, one charge each |
 | `thruster_engine` | Charges the jump, helps escape |
 | `life_oxygen` | Produces oxygen for the whole ship |
@@ -104,7 +103,23 @@ The shapes, tile counts and machines of every version are written in `art/object
 
 **Energy.** Reactors feed one reserve for the whole ship, which the player shares between components. A reactor is off or on, with nothing in between. Without energy, a component stops.
 
-## 5. Art direction: "Bottled Starlight"
+## 5. Generated ships
+
+The game makes enemy ships by itself, with the building rules above. A ship comes from a **seed** and four criteria; the same ones always give the same ship. All of this is **(proposal)**.
+
+| Criterion | What it decides |
+|---|---|
+| Size | Floor, engines, firepower, number of machines: small, medium, large, huge |
+| Tier | Hull, walls and machines. A few machines are of the tier below |
+| Style | Its weapons and its favorite machines: missiles only, missiles and drones, drones and lasers... |
+| Shape | Its silhouette: arrow, cruiser, hammerhead, fork, trident, saucer, manta, crab, falcon |
+
+- **It must look like a ship**: the floor is the same on both sides, with a bow, a stern and clean slopes. Engines are balanced, weapons go by pairs when there is room, the bridge is at the front, the reactors on the axis. Nothing of the ship is in front of a gun or behind a nozzle.
+- **The crew is never stuck**: every free tile leads to all the others, through doors, and every machine has a free tile beside it, in its own room.
+- A ship with missile launchers has storage. Every ship can fly.
+- The criteria and their numbers are in `game/src/data/generation.json`.
+
+## 6. Art direction: "Bottled Starlight"
 
 **Steampunk and cartoon.** The stars are dying, so people burn what is left of them: bottled starlight, in patched-up boilers. The ship is a warm, noisy, lovable machine lost in a cold galaxy.
 
@@ -124,7 +139,7 @@ One big object per machine, recognizable when the image is very small. What we t
 
 | Game | What we take |
 |---|---|
-| *Galaxy Trucker* | Real, chunky objects: big battery cells, a corkscrew coil on a squat cannon, a dome held by metal claws |
+| *Galaxy Trucker* | Real, chunky objects: a corkscrew coil on a squat cannon, a dome held by metal claws |
 | *FTL* | Compact weapons whose tip tells what they fire |
 | *Space Haven* | Lying drums with ribs, vents, machines set in heavy housings |
 | *The Last Starship* | A glowing reactor vessel in an armored block, warning stripes on the decks |
@@ -136,7 +151,7 @@ Most machines are a **casing**: a thick painted housing that follows the shape, 
 - **Missile launchers** are thick lying tubes. Seen from above, a cylinder is a plain rectangle: a flat metal collar at the front, metal bands, no mouth and no hole.
 - **Engines** are thick blocks with fuel tanks or a fuel pump, in the ship, and large metal nozzles in space, one per tile, from 1 to 4; the flames, which end in a point, are separate images.
 - **Drone bays** are casings with a big round landing pad marked with an H, like the one of a helicopter, a launch runway that starts from it toward the front, and closed hangar doors.
-- **Reactors** show a green vessel or ring, dark when off and glowing when on; **batteries** show their cells and how full they are.
+- **Reactors** show a green vessel or ring, dark when off and glowing when on.
 - **Shield generators** show glowing cyan glass: dome in claws, curved emitters or hexagonal cells.
 - **Telescopes** lie flat and look forward: from above, a tube made of rectangles, whose lens is only a thin strip at the end. Radar dishes face up, so they are round.
 - **Oxygen generators** show turbines, pale blue bubbles or plants, **infirmaries** show beds, a white cross and a heartbeat, **fire extinguishers** show red bottles, a rolled hose and a sprinkler.
@@ -145,7 +160,7 @@ Most machines are a **casing**: a thick painted housing that follows the shape, 
 
 ### Signs: what the machine does
 
-A round enamel sign in a metal ring of the tier, on a solid part of the machine. It has the same color and symbol in every tier and geometry, and there is one per machine (two on the longest battery). It is painted, never a light, and nothing hides it.
+A round enamel sign in a metal ring of the tier, on a solid part of the machine. It has the same color and symbol in every tier and geometry, and there is one per machine. It is painted, never a light, and nothing hides it.
 
 The signs are listed in `art/kit/shapes.py` (`SIGNS`).
 
@@ -230,7 +245,7 @@ Both must be read at first sight, and neither may hide the other.
 - When worn paint looks like the metal (orange and copper), change the paint: see `WORN_BODY` in the kit.
 - Exceptions, where the tier dominates: command machines (metal body, violet edge, screens and leather), and storages, walls and doors (bare metal).
 
-## 6. Open questions
+## 7. Open questions
 
 1. Can the player sell or move a component, and at what price?
 2. Can a component be upgraded from T1 to T2, or only replaced? An upgrade needs more tiles.
@@ -242,3 +257,4 @@ Both must be read at first sight, and neither may hide the other.
 8. Can the parts of a component that are in space (tip of a weapon, exhaust) be hit, and do they have their own integrity?
 9. Do the drones in storage replace those that are lost?
 10. How many missiles or drones fit in one storage slot?
+11. Who flies the generated ships? The robots that drain the stars should not look like them (section 6).

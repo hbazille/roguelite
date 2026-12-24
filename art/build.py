@@ -82,6 +82,9 @@ def load():
     order = list(FAMILIES)
     drawings = []
     for p in sorted((HERE / "objects").glob("*/*.py")):
+        # Drawings kept for later: neither built nor sent to the game.
+        if json.loads((p.parent / "properties.json").read_text(encoding="utf-8")).get("unused"):
+            continue
         source = f"{p.parent.name}/{p.stem}"
         versions = getattr(importlib.import_module("objects." + source.replace("/", ".")), "SHAPES", [None])
         drawings += [Drawing(source, v) for v in versions]

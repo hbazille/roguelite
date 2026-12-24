@@ -13,7 +13,7 @@ You can also type it directly:
 
 ```text
 /redraw power_reactor/v2 bigger cooling tanks, fewer bolts
-/redraw power_battery a new geometry, a big flywheel
+/redraw nerve_sensors a new geometry, two small dishes
 ```
 
 Claude changes the drawing, builds the images again, sends them to the game and shows the result. The prompt of each object, which describes the finished drawing, is at the top of its file. Reload the page of the game to see the new images, then commit them with the drawing.
@@ -54,8 +54,10 @@ In `output/`, and once sent in `game/public/objects/`:
 
 The tiles come from `SHAPES`, in the file of the drawing, where `O` is a tile in empty space, `.` a free tile, and any other letter a tile in the ship with the part drawn on it. `objects/<component>/properties.json` gives the `name`, and the `trigger`: what the machine does at one moment (`shoot`, `scan`...), or `powered` when it only runs. `kit/motion.py` says which parts move as long as it is running, and which ones only during this action.
 
+`"unused": true` keeps the drawings of a component in `objects/` but out of the build, so out of the game. Batteries (`power_battery`) are in this case: the game no longer has them.
+
 The rules of a component (effect, and later price, energy...) are not here but in `game/src/data/components.json`.
 
 A component is drawn 16 px inside the top-left tile of its shape. The game places everything else: see `game/src/sim/ship/hull.ts` and `game/src/view/ship/shipView.ts`.
 
-The style is described in [docs/tiles.md](../docs/tiles.md), section 5.
+The style is described in [docs/tiles.md](../docs/tiles.md), section 6.

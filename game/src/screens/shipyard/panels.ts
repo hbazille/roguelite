@@ -68,7 +68,7 @@ export function partsPanel(editor: Editor, parts: GameObject[], colors: Record<s
     return { id, button };
   });
   const names = components.map((id) => ({ id, family: kindOf(id).family, button: el("button", { className: "kind", onclick: () => show(id) }, kindOf(id).name) }));
-  const hull = tierPicker((tier) => `Hull of tier ${tier}`, () => editor.ship.hull ?? 1, (tier) => editor.setHull(tier));
+  const hull = tierPicker((tier) => `Hull of tier ${tier}`, () => editor.ship.hull, (tier) => editor.setHull(tier));
   const tiers = partTier(editor), kinds = el("div", { className: "kinds" }, ...names.map((k) => k.button)), cards = el("div", { className: "cards" });
   const root = el("aside", { className: "plate parts-panel" }, el("header", {}, el("h2", {}, "Parts"), tiers.root), el("nav", { className: "families" }, ...families.map((f) => f.button)), kinds, cards,
     el("footer", {}, el("h2", {}, "Hull"), hull.root));
@@ -199,6 +199,18 @@ export function inspector(editor: Editor, preview: Preview, picture: (object: Ga
       }
     },
   };
+}
+
+/** Bottom right corner: the button that makes whole ships, and its panel above. */
+export function generatorDock(content: HTMLElement) {
+  const panel = el("aside", { className: "plate generator", hidden: true }, content);
+  const button = el("button", { onclick: () => show(!!panel.hidden) }, icon("dice"), "Generate a ship");
+  const show = (open: boolean) => {
+    panel.hidden = !open;
+    press(button, open);
+  };
+  show(false);
+  return { root: el("div", { className: "maker" }, panel, el("div", { className: "plate" }, button)), close: () => show(false) };
 }
 
 export interface Command { name: string; run: () => void }

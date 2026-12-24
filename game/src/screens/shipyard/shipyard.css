@@ -56,6 +56,7 @@
 .menu-box .plate button { padding: 9px 12px; border: 0; border-radius: 6px; background: none; text-align: left; }
 .menu-box .plate button:hover { background: #FFFFFF1A; }
 
+
 /* Left: parts */
 .parts-panel { display: flex; flex-direction: column; gap: 12px; }
 .shipyard .parts-panel { position: absolute; top: 84px; left: 14px; bottom: 14px; width: 316px; }
@@ -78,7 +79,7 @@
 .card[aria-pressed="true"] { border-color: var(--glass); background: #1D3550; }
 
 /* Right: what is selected */
-.shipyard .inspector { position: absolute; top: 84px; right: 14px; width: 256px; max-height: calc(100% - 98px); display: flex; flex-direction: column; }
+.shipyard .inspector { position: absolute; top: 84px; right: 14px; width: 256px; max-height: calc(100% - 176px); display: flex; flex-direction: column; }
 .inspector .head { display: grid; gap: 6px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 2px solid #FFFFFF14; }
 .inspector .acts { display: flex; gap: 3px; }
 .inspector .acts .tool { flex: 1; width: auto; }
@@ -94,6 +95,24 @@
 .inspector dl { display: grid; grid-template-columns: auto auto; gap: 3px 12px; margin: 0; }
 .inspector dt { color: var(--soft); }
 .inspector dd { margin: 0; text-align: right; font-weight: 600; }
+
+/* Bottom right: ships made by chance */
+.maker { position: absolute; right: 14px; bottom: 14px; display: grid; gap: 10px; width: 256px; }
+.maker > .plate:last-child { padding: 8px; }
+.maker > .plate:last-child button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 46px; border: 0; border-radius: 8px; background: none; font-weight: 700; }
+.maker > .plate:last-child button:hover { background: #FFFFFF1A; }
+.maker > .plate:last-child button[aria-pressed="true"] { background: var(--glass); color: var(--ink); }
+.generator h2 { margin-bottom: 12px; font-size: 19px; }
+.generator .fields { display: grid; gap: 6px; color: var(--soft); }
+.generator .fields label { display: grid; grid-template-columns: 54px 1fr; align-items: center; margin-top: 6px; }
+.generator :is(select, input) { width: 100%; min-width: 0; padding: 7px 9px; border: 2px solid var(--line); border-radius: 7px; background: var(--well); color: var(--paper); font: inherit; }
+.generator .choice { flex-wrap: nowrap; gap: 3px; }
+.generator .choice button { flex: 1 1 auto; padding: 6px 4px; border: 0; background: var(--well); color: var(--soft); font-size: 13px; font-weight: 600; }
+.generator .choice button:hover { color: var(--paper); }
+.generator .choice [aria-pressed="true"], .generator .choice [aria-pressed="true"]:hover { background: var(--t3); color: var(--ink); }
+.generator .make { width: 100%; margin: 14px 0 8px; padding: 10px; border: 0; border-radius: 8px; background: var(--glass); color: var(--ink); font-weight: 700; }
+.generator .make:hover { background: #B5F2FF; }
+
 /* Bottom: tools */
 .dock { position: absolute; bottom: 14px; left: 344px; right: 284px; display: grid; justify-items: center; gap: 9px; pointer-events: none; }
 .dock .plate { pointer-events: auto; }

@@ -15,7 +15,7 @@ test("from the title to an animated object", async ({ page }) => {
   await page.screenshot({ path: "e2e/output/dev.png" });
   await page.getByRole("link", { name: "Assets" }).click();
 
-  for (const name of ["Laser", "Battery", "Engine", "Oxygen Generator", "Storage", "Hull, walls, doors, shots"]) {
+  for (const name of ["Laser", "Shield Generator", "Engine", "Oxygen Generator", "Storage", "Hull, walls, doors, shots"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(400);
@@ -70,19 +70,19 @@ test("from the title to an animated object", async ({ page }) => {
   await expect(page.locator("code")).toHaveText("weapon_laser_v1_t1");
 
   // Charges: full, then one by one.
-  await page.goto("/#/dev/assets/power_battery_v1_t4");
+  await page.goto("/#/dev/assets/shield_generator_v1_t4");
   const level = page.locator("output");
-  await expect(level).toHaveText("8 of 8");
+  await expect(level).toHaveText("4 of 4");
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(400);
-  await page.getByRole("button", { name: "3 of 8" }).click();
-  await expect(level).toHaveText("3 of 8");
+  await page.getByRole("button", { name: "2 of 4" }).click();
+  await expect(level).toHaveText("2 of 4");
   await page.getByRole("button", { name: "One more" }).click();
-  await expect(level).toHaveText("4 of 8");
-  await page.getByRole("link", { name: /^charge/ }).hover();
+  await expect(level).toHaveText("3 of 4");
+  await page.getByRole("link", { name: /^emitter/ }).hover();
   await page.waitForTimeout(150);
   await page.screenshot({ path: "e2e/output/level.png" });
   await page.getByRole("button", { name: "Empty" }).click();
-  await expect(level).toHaveText("0 of 8");
+  await expect(level).toHaveText("0 of 4");
   expect(errors).toEqual([]);
 });

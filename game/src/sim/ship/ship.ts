@@ -1,13 +1,12 @@
 import type { GameObject } from "../objects";
 
-/** A ship, as written in the save file. Unknown fields are ignored and missing ones get a default value,
- *  so that adding a property later breaks nothing. */
+/** A ship, as written in the save file. */
 export interface Ship {
   tiles: { position: Position; states?: string[] }[];
   components: PlacedComponent[];
   upgrades: Upgrade[];
-  /** Tier of the hull, 1 when it was never upgraded. */
-  hull?: number;
+  /** Tier of the hull. */
+  hull: number;
 }
 
 /** A wall or a door, on a side of a tile. Between two tiles, it is stored once only. */

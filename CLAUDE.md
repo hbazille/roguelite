@@ -19,7 +19,7 @@ Last Hope (working title): a 2D steampunk cartoon space roguelite where you buil
 | `art/objects/<component>/properties.json` | Name and `trigger` of a component, copied into the catalog. Never rules |
 | `art/output/` | Images just made by `build.py`, not in git |
 | `game/public/objects/` | Images of the game, sent there by `publish.py`: `catalog.json` describes every object, `prompts.json` is for the Assets module |
-| `game/src/data/` | Rules and content in JSON: `components.json` (effect; later prices, energy...), `building.json` (largest ship, machines needed to fly), `starterShip.json`, `testShip.json` |
+| `game/src/data/` | Rules and content in JSON: `components.json` (effect; later prices, energy...), `building.json` (largest ship, machines needed to fly), `generation.json` (sizes and styles of the generated ships), `starterShip.json`, `testShip.json` |
 
 Read the relevant document before working on its subject: see "Game and art rules".
 
@@ -38,7 +38,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 - **Python only makes the images, in `art/`.** The game never needs it, neither to run nor to be developed: any rule, tool or preview is written in TypeScript, in `game/`.
 - `game/src/sim/` holds the rules and calculations. It only imports from `sim/` and `data/`, never PixiJS nor HTML (a test checks it): the simulation decides, the view shows.
 - Screens and menus are HTML/CSS; ships, shots and effects are drawn by PixiJS.
-- Two modules, each in `sim/` and `view/`: `objects` (how a machine is put together from its images) and `ship` (how a ship is built). `ship` knows `objects`, never the opposite, and a module is only imported by its `index.ts` (tests check both). A new subject is a new folder. See `game/README.md`.
+- Two modules, each in `sim/` and `view/`: `objects` (how a machine is put together from its images) and `ship` (how a ship is built). `ship` knows `objects`, never the opposite, and a module is only imported by its `index.ts` (tests check both). `sim/generator` makes whole ships by chance and uses both. A new subject is a new folder. See `game/README.md`.
 - Draw any object with `ObjectView`, and a whole ship with `openShip()`. A building rule is an entry of `RULES` in `sim/ship/rules.ts`; a ship is changed only with the functions of `sim/ship/build.ts`.
 - The ship editor is `openShipyard()` in `screens/shipyard/`, the same for the game and for development. `Editor` decides, `board.ts` and `panels.ts` show.
 - A number to balance (price, energy, range...) goes in `game/src/data/components.json`, never in `art/`.
@@ -53,8 +53,9 @@ Read the relevant document before working on its subject: see "Game and art rule
 | Before working on | Read first |
 |---|---|
 | Ship, tiles, walls, doors, hull, components, storage, effect tiles, energy | `docs/tiles.md`, sections 1 to 4 |
+| Generated ships (enemies) | `docs/tiles.md`, section 5, then `game/src/sim/generator/` |
 | Combat: weapons, shields, damage | `docs/weapons.md` |
-| An image: style, colors, tiers, signs, moving parts | `docs/tiles.md`, section 5, then `art/README.md` and `art/kit/` |
+| An image: style, colors, tiers, signs, moving parts | `docs/tiles.md`, section 6, then `art/README.md` and `art/kit/` |
 | Shapes of the components | `art/build.py` (`check_composition`, `check_fairness`) |
 | Building rules in the code | `game/src/sim/ship/rules.ts` |
 | Save file, image catalog | `game/src/sim/ship/ship.ts`, `game/src/sim/objects/catalog.ts` |

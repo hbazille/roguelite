@@ -53,7 +53,7 @@ A 2D steampunk cartoon space roguelite in which you build your ship tile by tile
 Details: [tiles.md](tiles.md) for the ship, [weapons.md](weapons.md) for combat.
 
 ## 8. Art direction
-2D top-down view, for readability. **Steampunk and cartoon**: chunky machines running on bottled starlight, thick ink outlines, flat colors. Massive machines in the spirit of Galaxy Trucker. The color of the body gives the family of a component, the metal of its trims and its parts give its tier. Full rules in [tiles.md](tiles.md), section 5.
+2D top-down view, for readability. **Steampunk and cartoon**: chunky machines running on bottled starlight, thick ink outlines, flat colors. Massive machines in the spirit of Galaxy Trucker. The color of the body gives the family of a component, the metal of its trims and its parts give its tier. Full rules in [tiles.md](tiles.md), section 6.
 
 ## 9. Constraints
 - Small team, limited budget, AI-assisted development.

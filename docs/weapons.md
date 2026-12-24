@@ -29,7 +29,7 @@ The shield covers the whole ship and has **1 to 4 levels**, equal to the tier of
 - Rockets pass through.
 - A destroyed, disabled or unpowered generator gives no shield.
 - Several generators add their levels, 4 at most **(proposal)**.
-- How it looks: see the shield bubble in [tiles.md](tiles.md), section 5.
+- How it looks: see the shield bubble in [tiles.md](tiles.md), section 6.
 
 ## 3. Ion
 

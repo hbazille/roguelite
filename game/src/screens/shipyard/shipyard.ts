@@ -5,7 +5,7 @@ import { el } from "../../ui";
 import type { Catalog } from "../../view/objects";
 import { openBoard } from "./board";
 import { Editor, type Tool } from "./editor";
-import { type Command, dock, inspector, partsPanel, topBar } from "./panels";
+import { type Command, dock, generatorDock, inspector, partsPanel, topBar } from "./panels";
 import { Preview } from "./preview";
 import "./shipyard.css";
 
@@ -17,6 +17,8 @@ interface Options {
   exit: { label: string; href: string };
   /** More commands, in the menu. */
   commands?: (editor: Editor) => Command[];
+  /** Content of a panel that makes whole ships, opened by its own button. */
+  generator?: (show: (ship: Ship) => void) => HTMLElement;
   /** Called after each change of the ship. */
   save?: (ship: Ship) => void;
 }
@@ -24,11 +26,13 @@ interface Options {
 const TOOL_KEYS: Record<string, Tool> = { v: "select", f: "floor", w: "wall", d: "door", x: "erase" };
 
 /** The screen where the player builds the ship. */
-export async function openShipyard(root: HTMLElement, { catalog, ship, parts, exit, commands, save }: Options): Promise<Cleanup> {
-  let saved = ship;
+export async function openShipyard(root: HTMLElement, { catalog, ship, parts, exit, commands, generator, save }: Options): Promise<Cleanup> {
+  let saved = ship, maker: ReturnType<typeof generatorDock> | undefined;
   const editor = new Editor(catalog.objects, ship, () => {
     for (const part of [left, right, bottom, top]) void part.update();
     board.refresh();
+    // The same place shows what is selected.
+    if (editor.selected || editor.held) maker?.close();
     // While a component is in hand, the ship is not complete.
     if (!editor.held?.from && editor.ship !== saved) save?.(saved = editor.ship);
   });
@@ -52,11 +56,18 @@ export async function openShipyard(root: HTMLElement, { catalog, ship, parts, ex
   });
   const left = partsPanel(editor, parts, catalog.families, board.picture, board.carry), right = inspector(editor, preview, board.picture);
   const bottom = dock(editor), top = topBar(editor, { exit, commands: commands?.(editor) ?? [], power: preview, center: board.fit, find: left.show });
-  screen.append(left.root, right.root, bottom.root, top.root, tip);
+  screen.append(left.root, right.root, bottom.root, top.root);
+  if (generator) {
+    maker = generatorDock(generator((made) => { editor.load(made); board.fit(); }));
+    screen.append(maker.root);
+  }
+  screen.append(tip);
   for (const part of [left, right, bottom, top]) void part.update();
 
   const events = new AbortController();
   addEventListener("keydown", (e) => {
+    // The keys belong to the field being filled.
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
     const key = e.key.toLowerCase(), { selected } = editor, component = selected && "component" in selected ? selected.component : undefined;
     const run = e.ctrlKey || e.metaKey
       ? { z: e.shiftKey ? editor.redo : editor.undo, y: editor.redo }[key]

@@ -35,7 +35,7 @@ export function hullOf(ship: Ship, objects: Objects): HullPiece[] {
       if (!outside.has(key(x + dx, y + dy))) outside.set(key(x + dx, y + dy), "aim");
     }
   }
-  return hullAround(ship.tiles.map((t) => t.position), outside, guns).map((piece) => ({ ...piece, id: `${piece.id}_t${ship.hull ?? 1}` }));
+  return hullAround(ship.tiles.map((t) => t.position), outside, guns).map((piece) => ({ ...piece, id: `${piece.id}_t${ship.hull}` }));
 }
 
 /**
