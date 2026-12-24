@@ -2,6 +2,7 @@ import { act, reload } from "./action";
 import type { Position } from "../ship";
 import { shareEnergy, switchMachine } from "./energy";
 import { liveCrew } from "./crew";
+import { chargeJump, prepareJump } from "./drive";
 import { turnDoor } from "./hacking";
 import { breathe, burn } from "./hazards";
 import type { LiveShip } from "./live";
@@ -16,12 +17,15 @@ export type Order =
   /** Opens or closes a door, by its edgeKey(). */
   | { do: "door"; door: string }
   /** Sends someone of the crew to a tile, or to work on the machine that is there. */
-  | { do: "walk"; member: number; to: Position };
+  | { do: "walk"; member: number; to: Position }
+  /** Gets ready to jump away from the battle, or stays. */
+  | { do: "jump"; on: boolean };
 
 /** Gives an order. Returns why it is refused, ready to be read, or nothing. */
 export function give(live: LiveShip, order: Order): string | undefined {
   if (order.do === "door") return turnDoor(live, order.door);
   if (order.do === "walk") return walk(live, live.crew[order.member]!, order.to);
+  if (order.do === "jump") return prepareJump(live, order.on);
   const machine = live.machines[order.machine];
   if (!machine) throw new Error(`No machine ${order.machine}`);
   switch (order.do) {
@@ -34,7 +38,7 @@ export function give(live: LiveShip, order: Order): string | undefined {
 }
 
 /** The life of a ship, always in this order. To add a mechanic (boarders...), add a function here. */
-const SYSTEMS: ((live: LiveShip, seconds: number) => void)[] = [wearOff, liveCrew, shareEnergy, reload, burn, breathe];
+const SYSTEMS: ((live: LiveShip, seconds: number) => void)[] = [wearOff, liveCrew, shareEnergy, reload, burn, breathe, chargeJump];
 
 /** Seconds of one step. Always the same, so that the same orders always give the same battle, on any computer. */
 export const STEP = 1 / 30;

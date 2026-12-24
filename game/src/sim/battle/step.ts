@@ -1,15 +1,16 @@
 import combat from "../../data/combat.json";
-import { defeatOf, hack, hit, isStanding, step, STEP, takeEvents, totalOf } from "../live";
+import { defeatOf, hack, hit, isStanding, jumpIn, step, STEP, takeEvents, totalOf } from "../live";
 import type { Battle } from "./battle";
 import { command } from "./captain";
 import { spoilsOf } from "./spoils";
 
-/** One step of the two ships, always the same time: see STEP. Nothing moves after the end. */
+/** One step of the two ships, always the same time: see STEP. Nothing moves after the end, nor before the answer to an offer. */
 export function stepBattle(battle: Battle) {
-  if (battle.end) return;
+  if (battle.end || battle.offer) return;
   const { fighters } = battle;
   fighters.forEach((fighter, by) => {
     if (fighter.isCaptain) command(battle, by);
+    if (battle.end) return;
     step(fighter.live);
     collect(battle, by);
   });
@@ -17,6 +18,8 @@ export function stepBattle(battle: Battle) {
   fighters.forEach((_, by) => collect(battle, by));
   const losers = fighters.map((f) => defeatOf(f.live)), loser = losers.findIndex(Boolean);
   if (loser >= 0) battle.end = { winner: 1 - loser, reason: losers[loser]!, spoils: spoilsOf(fighters[loser]!.live) };
+  const fled = fighters.findIndex((f) => jumpIn(f.live) === 0);
+  if (!battle.end && fled >= 0) battle.end = { fled, reason: "Jumped away" };
 }
 
 /** Reads what a ship did, and sends it to the other one. */

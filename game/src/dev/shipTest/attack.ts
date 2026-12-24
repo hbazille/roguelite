@@ -1,10 +1,20 @@
 import type { Helm, Tool } from "../../screens/flight/helm";
-import { sidePicker } from "../../screens/flight/panels/aimDock";
 import { tierPicker, toolButton } from "../../screens/controls/controls";
 import { hack, hit, landingOf, repair } from "../../sim/live";
 import { isShared } from "../../sim/objects";
-import { key, type Side, specOf } from "../../sim/ship";
-import { el, press } from "../../ui";
+import { key, type Side, SIDES, specOf } from "../../sim/ship";
+import { choice, el, press } from "../../ui";
+
+/** What the arrows mean, for each side the shots fly to. */
+const ARROWS: Record<Side, string> = { north: "↑", east: "→", south: "↓", west: "←" };
+
+/** Four arrows to choose the side that shots fly to. */
+function sidePicker(now: () => Side, pick: (side: Side) => void) {
+  const root = el("div", { className: "sides", title: "Where the shots fly" });
+  const draw = () => root.replaceChildren(choice(SIDES.map((side): [Side, string] => [side, ARROWS[side]]), now(), (side) => { pick(side); draw(); }));
+  draw();
+  return root;
+}
 
 /** Bottom of the screen: what another ship can do to this one, with any weapon, and repairs. */
 export function attackPanel(helm: Helm) {

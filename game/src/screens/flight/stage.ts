@@ -1,14 +1,15 @@
 import { Container } from "pixi.js";
-import { landingOf, Sight, sightOf } from "../../sim/live";
-import type { Point, Position } from "../../sim/ship";
+import { Sight, sightOf } from "../../sim/live";
+import { type Point, tileUnder } from "../../sim/ship";
 import { Camera } from "../../view/camera";
 import { closeCanvas, eachFrame, openCanvas } from "../../view/canvas";
 import { ALERT, GLASS, GOLD } from "../../view/colors";
 import { Incoming } from "../../view/live";
 import { TILE } from "../../view/objects";
 import { drawSky } from "../../view/sky";
+import { drawAiming, drawAims } from "./aiming";
 import { boundsOf, type Deck, openDeck } from "./deck";
-import { doorIn, type Helm } from "./helm";
+import type { Helm } from "./helm";
 
 interface Options {
   /** What hides the sides of the view, in pixels. */
@@ -19,7 +20,6 @@ interface Options {
 
 /** Tiles between the two ships. */
 const GAP = 7;
-const tileOf = ({ x, y }: Point): Position => [Math.floor(x), Math.floor(y)];
 
 /** The ship in space, alive, in front of its enemy during a battle: their time passes here. */
 export async function openStage(host: HTMLElement, helm: Helm, { cover, refresh }: Options) {
@@ -41,12 +41,12 @@ export async function openStage(host: HTMLElement, helm: Helm, { cover, refresh 
     return shots;
   });
 
-  /** The enemy stands on the right of the middle of the gap. */
-  const deckAt = ({ x }: Point) => foe && x / TILE > own.right + GAP / 2 ? foe : deck;
+  /** The enemy stands on the right of the middle of the gap. Around a chosen tile, everywhere is the enemy. */
+  const deckAt = ({ x }: Point) => foe && (helm.aiming.tile || x / TILE > own.right + GAP / 2) ? foe : deck;
   const camera = new Camera(world, canvas, { zoom: [.12, 1.6], click(point) {
     const on = deckAt(point), at = on.toTiles(point);
     if (on === deck) helm.click(at);
-    else helm.target(at, on.machineAt(tileOf(at)));
+    else helm.target(at, on.machineAt(tileUnder(at)));
   } });
   canvas.addEventListener("pointermove", (e) => { cursor = camera.toWorld(e.offsetX, e.offsetY); }, { signal: events.signal });
   canvas.addEventListener("pointerleave", () => { cursor = undefined; }, { signal: events.signal });
@@ -55,34 +55,20 @@ export async function openStage(host: HTMLElement, helm: Helm, { cover, refresh 
     for (const d of [deck, foe]) d?.marks.clear();
     if (helm.member) deck.marks.outline([{ x: helm.member.state.position[0], y: helm.member.state.position[1] }], GLASS, 7);
     if (helm.selected) deck.marks.outline(deck.spotsAt(helm.selected), GOLD, 9);
-    if (foe) for (const at of battle!.fighters[0].aims.values()) if ("position" in at) foe.marks.outline([{ x: at.position[0], y: at.position[1] }], ALERT, 5);
-    canvas.style.cursor = helm.tool || helm.aiming || helm.member ? "crosshair" : "grab";
+    if (foe && battle) drawAims(foe, battle.fighters[0], !helm.aiming.weapon);
+    canvas.style.cursor = helm.tool || helm.aiming.weapon || helm.member ? "crosshair" : "grab";
     if (!cursor) return;
     const on = deckAt(cursor);
     if (on === deck) pointOwn(deck.toTiles(cursor));
-    else if (helm.aiming) pointFoe(on, on.toTiles(cursor));
+    else drawAiming(on, helm.aiming, on.toTiles(cursor));
   }
 
   function pointOwn(at: Point) {
-    const { marks } = deck, door = helm.doorAt(at), spots = deck.spotsAt(tileOf(at)), aimed = helm.tool?.aim(tileOf(at));
+    const { marks } = deck, tile = tileUnder(at), door = helm.doorAt(at), spots = deck.spotsAt(tile), aimed = helm.tool?.aim(tile);
     if (door) marks.edge(door.upgrade, helm.tool ? ALERT : GLASS, 6);
-    else if (aimed) attack(deck, aimed);
+    else if (aimed) marks.target(aimed);
     else marks.outline(spots, GLASS, 5);
-    if (!helm.tool && !helm.aiming && (door || spots.length)) canvas.style.cursor = "pointer";
-  }
-
-  /** What the weapon in hand would hit. */
-  function pointFoe(on: Deck, at: Point) {
-    const { shot } = helm.aiming!.spec, door = shot ? undefined : doorIn(on.live, at);
-    if (door) on.marks.edge(door.upgrade, ALERT, 6);
-    else if (shot) attack(on, landingOf(on.live, shot, tileOf(at), helm.toward));
-    else if (on.machineAt(tileOf(at))) on.marks.outline(on.spotsAt(tileOf(at)), ALERT, 6);
-  }
-
-  function attack({ marks }: Deck, tiles: Position[]) {
-    const spots = tiles.map(([x, y]) => ({ x, y }));
-    marks.fill(spots, ALERT, .35);
-    marks.outline(spots, ALERT, 6);
+    if (!helm.tool && !helm.aiming.weapon && (door || spots.length)) canvas.style.cursor = "pointer";
   }
 
   eachFrame(app, (seconds, passed) => {

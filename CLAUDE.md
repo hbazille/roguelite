@@ -50,7 +50,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 | `sim/` | Rules and calculations, no PixiJS nor HTML: the simulation decides, the view shows | `data` |
 | `data/`, `ui.ts` | JSON; HTML helpers | Nothing |
 
-- A subject (`objects`, `ship`, `generator`, `live`, `battle`...) is a folder in `sim/`, and one in `view/` if it is drawn. Others only import its `index.ts` **[test]**. `ship` knows `objects`; `generator` and `live` know `ship`; `battle` knows `live`; never the opposite **[test]**. No import loops **[test]**.
+- A subject (`objects`, `ship`, `generator`, `live`, `battle`, `run`...) is a folder in `sim/`, and one in `view/` if it is drawn. Others only import its `index.ts` **[test]**: any folder with an `index.ts` has this only door, also in `screens/`. `ship` knows `objects`; `generator` and `live` know `ship`; `battle` knows `live`; `run` knows them all; never the opposite **[test]**. No import loops **[test]**.
 - What the game will need is never written in `dev/`: a development tool only calls the code of the game.
 - A number to balance goes in `game/src/data/`, never in the code nor in `art/`.
 
@@ -66,13 +66,18 @@ Read the relevant document before working on its subject: see "Game and art rule
 | Rules of a component at its tier: structure, energy, shot... | `specOf(object)`, from `components.json`. A weapon is a sum of properties, never code of its own |
 | Make a ship live: energy, actions, damage | `sim/live`: `launch()`, then only `step()`, `give(order)`, `hit()`, `repair()`. The player, an enemy and a test give the same orders |
 | What a ship keeps | `store`, `take`, `stockOf`, `slotsOf` in `sim/live`: never touch the slots by hand |
-| Two ships that fight | `sim/battle`: `startBattle()`, then only `stepBattle()`, `giveIn()`, `claim()` |
+| Two ships that fight | `sim/battle`: `startBattle()`, then only `stepBattle()`, `giveIn()` |
+| A run: spoils, prices, what can be built, the next enemy | `sim/run`: each function gives a new `Run`. `whyNotBuild()`, `whyNotBuy()`, `whyNotLeave()` say why it is refused |
+| Screens that follow each other | `openSeries()` in `screens/screen.ts` |
 | Draw an object, a ship | `ObjectView`, `openShip()`, `openLiveShip()` |
 | Canvas, animation, colors | `openCanvas()`, `eachFrame()`, `view/colors.ts` (same values as `style.css` **[test]**) |
+| Look of a page: colors, frame, stars | The variables of `style.css`, `.panel` or `.plate`, `.trial` (next step), `.plain` (other buttons). Style: `docs/tiles.md`, section 7 |
 | HTML | `el()`, `choice()`, `press()`, `replace()` in `ui.ts` |
-| Buttons, gauges, icons, copper plates of a screen | `screens/controls/` |
-| Ship that flies and fights, in the game or in development | `openFlight()`. `Helm` decides, `stage.ts` and `panels/` show |
-| Ship editor, in the game or in development | `openShipyard()`. `Editor` decides, `board.ts` and `panels/` show |
+| The tile under a point | `tileUnder()` |
+| Draw a panel only when it changes, with images | `painter()` in `screens/controls/` |
+| Buttons, gauges, icons, panels over a view | `screens/controls/` |
+| Ship that flies and fights, in the game or in development | `openFlight()`. `Helm` decides, `stage.ts` and `panels/` show. What a battle adds is in `aiming/` and `battle/` |
+| Ship editor, in the game or in development | `openShipyard()`. `Editor` decides, `board.ts` and `panels/` show. What a run adds is in `trip/`: `Depot` decides |
 
 **How code is written**
 
@@ -100,9 +105,10 @@ Read the relevant document before working on its subject: see "Game and art rule
 | Before working on | Read first |
 |---|---|
 | Ship, tiles, walls, doors, hull, components, storage, crew, effect tiles, energy | `docs/tiles.md`, sections 1 to 4 |
-| Generated ships (enemies) | `docs/tiles.md`, section 5, then `game/src/sim/generator/` |
+| Between two battles: scrap, storage, building, jump | `docs/tiles.md`, section 5, then `game/src/sim/run/` |
+| Generated ships (enemies) | `docs/tiles.md`, section 6, then `game/src/sim/generator/` |
 | Combat: weapons, shields, damage, fire, air, jump, hacking, sensors | `docs/weapons.md`, then `game/src/sim/live/` and `game/src/sim/battle/` |
-| An image: style, colors, tiers, signs, moving parts | `docs/tiles.md`, section 6, then `art/README.md` and `art/kit/` |
+| An image: style, colors, tiers, signs, moving parts | `docs/tiles.md`, section 7, then `art/README.md` and `art/kit/` |
 | Shapes of the components | `art/build.py` (`check_composition`, `check_fairness`) |
 | Building rules in the code | `game/src/sim/ship/rules.ts` |
 | Save file, image catalog | `game/src/sim/ship/ship.ts` and `save.ts`, `game/src/sim/objects/catalog.ts` |

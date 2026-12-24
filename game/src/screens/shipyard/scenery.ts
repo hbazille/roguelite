@@ -1,29 +1,28 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { BOARD } from "../../sim/ship";
-import { ALERT, COPPER, GLASS, INK, PAPER } from "../../view/colors";
+import { ALERT, DEEP, INK, PAPER } from "../../view/colors";
 import { TILE } from "../../view/objects";
 
-/** The largest ship, as a checkerboard of dark glass. */
+/** Tiles between two stars of the grid. */
+const STEP = 5;
+
+/** The largest ship: a flat grid of thin lines, with a star every few tiles and in the corners. */
 export function drawBoard() {
-  const [w, h] = BOARD, board = new Container(), dark = new Graphics(), light = new Graphics(), lines = new Graphics();
-  dark.rect(0, 0, w * TILE, h * TILE).fill({ color: "#211D38", alpha: .92 });
-  for (let y = 0; y < h; y++) for (let x = y % 2; x < w; x += 2) light.rect(x * TILE, y * TILE, TILE, TILE);
-  light.fill("#292444");
+  const [w, h] = BOARD, board = new Container(), ground = new Graphics(), lines = new Graphics(), stars = new Graphics();
+  ground.rect(0, 0, w * TILE, h * TILE).fill({ color: DEEP, alpha: .75 });
   for (let x = 1; x < w; x++) lines.moveTo(x * TILE, 0).lineTo(x * TILE, h * TILE);
   for (let y = 1; y < h; y++) lines.moveTo(0, y * TILE).lineTo(w * TILE, y * TILE);
-  lines.stroke({ width: 2, color: GLASS, alpha: .1 });
-  // Edge of the yard: ink, copper, and glass in the corners.
-  const rim = new Graphics().roundRect(-14, -14, w * TILE + 28, h * TILE + 28, 26).stroke({ width: 34, color: INK });
-  rim.roundRect(-14, -14, w * TILE + 28, h * TILE + 28, 26).stroke({ width: 18, color: COPPER });
-  rim.roundRect(-18, -18, w * TILE + 36, h * TILE + 36, 28).stroke({ width: 4, color: "#F2A06F" });
-  for (const [x, y] of [[-14, -14], [w * TILE + 14, -14], [-14, h * TILE + 14], [w * TILE + 14, h * TILE + 14]] as const) {
-    rim.circle(x, y, 30).fill(INK).circle(x, y, 23).fill(COPPER).circle(x, y, 13).fill(INK).circle(x, y, 9).fill(GLASS);
-  }
+  lines.stroke({ width: 3, color: PAPER, alpha: .09 });
+  for (let y = STEP; y < h; y += STEP) for (let x = STEP; x < w; x += STEP) stars.star(x * TILE, y * TILE, 4, 17, 3);
+  stars.fill({ color: PAPER, alpha: .4 });
+  stars.rect(0, 0, w * TILE, h * TILE).stroke({ width: 5, color: PAPER, alpha: .5 });
+  for (const x of [0, w]) for (const y of [0, h]) stars.star(x * TILE, y * TILE, 4, 60, 9);
+  stars.fill(PAPER);
   const style = { fontFamily: "Chakra Petch, sans-serif", fontSize: 44, fontWeight: "600", fill: PAPER, letterSpacing: 4 } as const;
   const label = new Text({ text: `YARD ${w} × ${h}`, style });
   label.alpha = .6;
   label.position.set(8, h * TILE + 40);
-  board.addChild(dark, light, lines, rim, label);
+  board.addChild(ground, lines, stars, label);
   return board;
 }
 

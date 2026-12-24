@@ -1,12 +1,11 @@
-/** Colors of what PixiJS draws. The same as the variables of the same name in style.css (a test checks it). */
+/** Colors of what PixiJS draws. Those that are also in style.css have the same value there (a test checks it). INK is the outline of the images. */
 export const INK = "#2A1A1F";
-export const NIGHT = "#1B1829";
-export const DEEP = "#14111F";
-export const CARD = "#322D49";
-export const LINE = "#5A5478";
+export const NIGHT = "#17142B";
+export const DEEP = "#0F0C1D";
+export const CARD = "#272047";
+export const LINE = "#4D4378";
 export const PAPER = "#F6F0E2";
-export const SOFT = "#B9B2C9";
+export const SOFT = "#ACA4C9";
 export const GOLD = "#F5B92E";
-export const COPPER = "#C96C3C";
 export const GLASS = "#7FE9FF";
 export const ALERT = "#FF5A4F";

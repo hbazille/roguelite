@@ -3,12 +3,15 @@ import { type Objects, objectOf } from "../objects";
 import { cellsOf, edgeKey, key, type Ship, specOf } from "../ship";
 import { boardCrew } from "./crew";
 import { switchMachine } from "./energy";
-import { type Cargo, type Item, store } from "./hold";
+import { type Cargo, store } from "./hold";
 import type { Barrier, LiveShip, Machine, Tile } from "./live";
 import { isOuter } from "./tiles";
 
-/** Brings a ship to life, whole, with as many machines switched on as its energy allows. `cargo` fills the storages; what does not fit is left behind. */
-export function launch(ship: Ship, objects: Objects, cargo: Cargo = {}, seed = 1, crewSize = 0): LiveShip {
+/**
+ * Brings a ship to life, whole, with as many machines switched on as its energy allows.
+ * `cargo` fills the storages; what does not fit is left behind. `crew`: their names.
+ */
+export function launch(ship: Ship, objects: Objects, cargo: Cargo = {}, seed = 1, crew: readonly string[] = []): LiveShip {
   const plan = new Set(ship.tiles.map((t) => key(...t.position)));
   const tiles = new Map(ship.tiles.map(({ position }): [string, Tile] => {
     const max = combat.tile + (isOuter(position, (t) => plan.has(key(...t))) ? combat.hull[ship.hull - 1]! : 0);
@@ -22,7 +25,7 @@ export function launch(ship: Ship, objects: Objects, cargo: Cargo = {}, seed = 1
       index, placed, object, spec,
       tiles: names.flatMap((name) => tiles.get(name) ?? []),
       state: {
-        structure: spec.structure, powered: false, ionized: [], busy: [], hacked: [], manned: false, charge: 0, acting: 0, auto: false,
+        structure: spec.structure, powered: false, ionized: [], busy: [], hacked: [], launched: 0, manned: false, charge: 0, acting: 0, auto: false,
         slots: [],
       },
     };
@@ -38,6 +41,6 @@ export function launch(ship: Ship, objects: Objects, cargo: Cargo = {}, seed = 1
   const rank = new Map(machines.map((m) => [m, machines.filter((o) => o.object.component === m.object.component).indexOf(m)]));
   const order = (m: Machine) => combat.startOrder.indexOf(m.object.component);
   for (const machine of [...machines].sort((a, b) => rank.get(a)! - rank.get(b)! || order(a) - order(b))) switchMachine(live, machine, true);
-  for (const [item, count] of Object.entries(cargo)) store(live, item as Item, count);
-  return { ...live, crew: boardCrew(live, crewSize) };
+  for (const [item, count] of Object.entries(cargo)) store(live, item, count);
+  return { ...live, crew: boardCrew(live, crew) };
 }

@@ -1,0 +1,13 @@
+/* The enemy, on the right */
+.foe { display: grid; gap: 9px; }
+.foe h2 { font-size: 19px; }
+
+/* What the enemy offers, and the end, in the middle */
+.flight .ending { position: absolute; top: 50%; left: 50%; display: grid; justify-items: center; gap: 10px; padding: 26px 56px; translate: -50% -50%; }
+.ending h2 { font-size: 38px; }
+.ending .answers { display: flex; gap: 10px; margin: 6px 0; }
+.flight .ending .answers button { margin: 0; padding: 10px 22px; }
+.flight .ending .trial { margin: 6px 0 0; padding: 10px 22px; border: 0; }
+
+/* The way out, at the bottom */
+.flight .escape { display: flex; align-items: center; gap: 12px; }

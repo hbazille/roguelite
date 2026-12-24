@@ -18,6 +18,8 @@ const TINTS: Partial<Record<Status, string>> = { broken: "#57464E", "cut off": "
 const PLAIN = "#FFFFFF";
 /** The tiles of a machine that sensors find, but do not recognize. */
 const UNKNOWN = "#4A4270";
+/** The floor, when the sensors do not see inside. */
+const FOG = "#6B6584";
 /** How it looks before the sensors see what it is doing. */
 const STILL = stateIn("off", 0);
 
@@ -69,6 +71,7 @@ export class LiveShipView extends Container {
   update(seconds: number) {
     const { live, ship, sight } = this, states = shownStates(live), of = new Map(live.machines.map((m) => [m.placed, m]));
     ship.walls.visible = this.over.visible = this.people.visible = sight >= Sight.Inside;
+    ship.floor.tint = sight >= Sight.Inside ? PLAIN : FOG;
     this.wear.visible = sight >= Sight.States;
     ship.tintBy((component) => this.colorOf(of.get(component)!));
     ship.update((component) => sight >= Sight.Inside ? states[of.get(component)!.index]! : STILL, seconds, shieldOf(live).level);

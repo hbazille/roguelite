@@ -106,12 +106,15 @@ test("a rocket flies straight in from the edge, and stops at the first tile on i
 });
 
 test("each drone shoots down one rocket, then needs a moment", () => {
-  live = launch({ ...ship, components: [...ship.components, put("weapon_drone_bay_v1_t1", 4, 8, 270)] }, objects);
+  live = launch({ ...ship, components: [...ship.components, put("weapon_drone_bay_v1_t1", 4, 8, 270)] }, objects, { drone: 1 });
   const { shot, shots } = specOf(objectOf(objects, "weapon_rocket_v1_t2")), salvo = () => {
     tileAt(6, 4).structure = 1000;
     for (let i = 0; i < shots!; i++) hit(live, shot!, [6, 4]);
     return takeEvents(live).map((e) => e.type).filter((type) => type === "impact" || type === "shot down");
   };
+  expect(salvo()).toEqual(["impact", "impact"]);
+  wait(4.1);
+  expect(act("weapon_drone_bay")).toBeUndefined();
   expect(dronesOf(live)).toEqual({ ready: 1, all: 1 });
   expect(salvo()).toEqual(["shot down", "impact"]);
   expect(salvo()).toEqual(["impact", "impact"]);
@@ -119,6 +122,26 @@ test("each drone shoots down one rocket, then needs a moment", () => {
   expect(salvo()).toEqual(["shot down", "impact"]);
   hit(live, shotOf("weapon_laser_v1_t4"), [6, 5]);
   expect(takeEvents(live)[0]!.type).toBe("impact");
+});
+
+test("a bay takes its drones from the storage, one per level, and loses them when it stops", () => {
+  live = launch({ ...ship, components: [...ship.components, put("weapon_drone_bay_v1_t2", 4, 8)] }, objects, { drone: 4 });
+  for (const name of ["weapon_laser", "weapon_rocket"]) order("switch", name, false);
+  order("switch", "weapon_drone_bay", true);
+  wait(4.1);
+  act("weapon_drone_bay");
+  expect([dronesOf(live).all, stockOf(live, "drone")]).toEqual([2, 2]);
+  wait(4.1);
+  expect(act("weapon_drone_bay")).toBe("Every drone is already out");
+  order("switch", "weapon_drone_bay", false);
+  expect([dronesOf(live).all, stockOf(live, "drone")]).toEqual([0, 2]);
+  order("switch", "weapon_drone_bay", true);
+  wait(4.1);
+  act("weapon_drone_bay");
+  order("switch", "weapon_drone_bay", false);
+  order("switch", "weapon_drone_bay", true);
+  wait(4.1);
+  expect(act("weapon_drone_bay")).toBe("No drone left");
 });
 
 test("what remains of a ship has no hole in its plan", () => {

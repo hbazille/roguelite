@@ -26,6 +26,8 @@ export interface LiveShip {
     queue: number[];
     /** One entry per level of shield turned off: the seconds before it comes back. */
     shieldOff: number[];
+    /** Seconds spent to get ready to jump. Nothing when the ship stays. */
+    jump?: number;
   };
   /** What happened since the last takeEvents(), for those who show it or answer to it. */
   events: LiveEvent[];
@@ -72,6 +74,8 @@ export interface Machine {
     powered: boolean;
     /** One entry per level turned off by an ion shot: the seconds before it comes back. */
     ionized: number[];
+    /** Drones taken from the storage, that guard the ship until the bay is off or broken. */
+    launched: number;
     /** One entry per drone that has just shot: the seconds before it can do it again. */
     busy: number[];
     /** One entry per level taken by the hacking of another ship: the seconds before it comes back. */
@@ -84,7 +88,7 @@ export interface Machine {
     acting: number;
     /** It acts by itself as soon as it is ready. */
     auto: boolean;
-    /** What a storage holds: a slot only has one kind of item. */
+    /** What a storage holds: a slot only has one kind of item, or one spare component. */
     slots: { item: string; count: number }[];
   };
 }
@@ -118,6 +122,8 @@ export type LiveEvent =
   /** The ship avoided a shot that was going there. */
   | { type: "dodged"; position: Position; shot: Shot }
   | { type: "fire" | "breach"; tile: Tile }
+  /** The ship was getting ready to jump, and no longer can. */
+  | { type: "grounded" }
   | { type: "door"; barrier: Barrier }
   | { type: "hacked"; machine: Machine }
   | { type: "dead"; member: Member }

@@ -38,3 +38,12 @@ export function remainsOf(live: LiveShip): Ship {
     upgrades: [...barriers.values()].filter((b) => isHeld(live, b)).map((b) => ({ ...b.upgrade, open: b.state.open })),
   };
 }
+
+/**
+ * The plan of a ship after a battle: its lost tiles are gone, with their walls, but every machine can be recovered,
+ * even cut off or without floor under it.
+ */
+export function wreckOf({ ship, tiles }: LiveShip): Ship {
+  const stands = (position: Position) => (tiles.get(key(...position))?.state.structure ?? 0) > 0;
+  return { ...ship, tiles: ship.tiles.filter((t) => stands(t.position)), upgrades: ship.upgrades.filter((u) => tilesOf(u).every(stands)) };
+}

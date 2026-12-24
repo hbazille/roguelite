@@ -7,9 +7,10 @@ import { ALERT, GLASS, GOLD } from "../../view/colors";
 import { loadImages, ObjectView, OnTiles, TILE } from "../../view/objects";
 import { Marks, openShip, type ShipView, turned, upgradeSprite } from "../../view/ship";
 import { drawSky } from "../../view/sky";
-import type { Editor, Lock } from "./editor";
+import type { Editor } from "./editor";
 import type { Preview } from "./preview";
 import { drawBoard, drawNoAccess } from "./scenery";
+import type { Lock } from "./target";
 
 interface Options {
   /** What the machines are doing. */

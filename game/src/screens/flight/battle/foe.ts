@@ -1,5 +1,5 @@
-import { type Battle } from "../../../sim/battle";
-import { airOf, dronesOf, hackReach, shieldOf, Sight, sightOf, totalOf } from "../../../sim/live";
+import type { Battle } from "../../../sim/battle";
+import { airOf, dronesOf, hackReach, jumpIn, shieldOf, Sight, sightOf, totalOf } from "../../../sim/live";
 import { el } from "../../../ui";
 import { gauge } from "../../controls/controls";
 import { type Fact, list, percent } from "../../controls/facts";
@@ -20,6 +20,8 @@ export function foePanel(battle: Battle) {
       const hacking = !reach ? "No" : reach === 1 ? "Doors" : `−${reach - 1} levels`;
       const lines: Fact[] = [["Sensors", SEEN[sight]], ["Drones", String(dronesOf(live).all)], ["Hacking", hacking]];
       if (sight >= Sight.Inside) lines.push(["Oxygen", percent(airOf(live))]);
+      const leaves = jumpIn(live);
+      if (leaves !== undefined) lines.push(["Jumps away in", `${Math.ceil(leaves)} s`]);
       facts.replaceChildren(list(lines));
     },
   };

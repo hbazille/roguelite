@@ -107,8 +107,8 @@ function build(shape: string, size: Size, style: Style, tier: number, objects: O
 
   for (let i = 0; i < size.reactors; i++) if (!add("power_reactor", { axis: .8, side: 0 }).length && !i) return undefined;
   if (!add("life_oxygen", { axis: 0, side: 0 }).length) return undefined;
-  // Missiles are kept in storage.
-  if (count("weapon_rocket") && !add("nerve_storage", { axis: 0, side: 0 }).length) return undefined;
+  // Missiles and drones are kept in storage.
+  if ((count("weapon_rocket") || count("weapon_drone_bay")) && !add("nerve_storage", { axis: 0, side: 0 }).length) return undefined;
 
   // The rest, until the ship is full enough. What is left is corridors.
   const systems = { ...style.systems }, full = floor.length * random.between(...generation.filled as Range);

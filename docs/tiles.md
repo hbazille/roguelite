@@ -21,7 +21,7 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 
 1. A new tile shares at least one side with the ship. The ship, tips and nozzles included, stays inside a square yard of 26 x 26 tiles **(proposal)**.
 2. A component needs every tile of its shape to be free. Two families stick out in empty space, where there is no floor. **Weapons** stand in the ship and only their tip, one tile, is in space. **Engines** also stand in the ship and only their nozzles, at the back, are in space: one nozzle per tile, and one more nozzle at each tier. Nothing can be built in the tiles in space, nor right behind a nozzle or in front of a gun **(proposal)**. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
-3. A component that is bought is placed on the ship, or kept in free storage slots (section 4). With neither, the player must enlarge the ship or give up the offer.
+3. A component that is bought is placed on the ship, or kept in a free storage slot (section 4). With neither, the player must enlarge the ship, throw something away or give up the offer.
 4. Crew only walk on tiles without a component, and pass through doors, never through walls. A component is used from a free tile beside it. A ship that is badly laid out can leave crew stuck, or a machine out of reach: the shipyard allows it, and shows a small sign (a crossed-out crew member) on each machine out of reach.
 5. To fly, a ship needs at least an engine, a reactor, an oxygen generator, and its Bridge. To jump, its engines must carry all its tiles: see [weapons.md](weapons.md), section 8. It never has two Bridges. A tile no longer connected to it, side by side, loses power **(proposal)**.
 6. Damage is local: **each tile and each component has its own points of structure**, more with its tier, and the ship has no global hull points. A tile at zero is destroyed and leaves empty space.
@@ -111,9 +111,23 @@ The shapes, tile counts and machines of every version are written in `art/object
 - They lose health little by little when **the oxygen of their tile is under 50%**, and when a laser hits their tile. An infirmary heals them.
 - **They can put out a fire**, and lose health as long as they do it.
 - They close breaches, lay lost tiles again and repair components beside them, the most urgent first, without an order **(proposal)**.
-- A ship has one person for 15 tiles, 2 at least and 8 at most **(proposal)**.
+- A new ship has one person for 15 tiles, 2 at least and 8 at most. It has room for 2 more, recruited on the way **(proposal)**.
 
-## 5. Generated ships
+## 5. Between two battles
+
+The player builds in the shipyard, with the storage of the ship only, and buys in the shop.
+
+- **Scrap buys tiles, and a better hull** for the whole ship. Walls and doors cost a little scrap too **(proposal)**. The prices are in `game/src/data/run.json`.
+- What was just built can be taken back for the same price. A tile that was there before gives nothing back **(proposal)**.
+- **Components come from the storage and go back to it**, one slot each. When it is full, a component of the ship cannot be removed. Anything can be thrown away to make room.
+- **Lost tiles stay lost**: they are bought again. Everything else is repaired for free **(proposal)**.
+- **Components cut off from the ship, or without floor under them, are recovered**: they are still where they stood, and the player moves them, stores them, or buys the missing tiles. What does not hold to the bridge at the jump is left behind.
+- The dead do not come back, the others are healed **(proposal)**.
+- **The shop sells missiles, drones, components and crew, for money.** It is there at each stop. It has a limited stock, and what is not bought is gone after the jump **(proposal)**: 12 missiles at 3, 4 drones at 5, 2 people at 30, and 3 components of different kinds at 25 per tier, in the tier of the next enemy. Money comes from the enemies: found after a victory, or paid for their life ([weapons.md](weapons.md), sections 8 and 12).
+- What is bought needs room: storage slots, or a place in the crew.
+- The jump follows the rules to fly (section 2), then comes the next enemy, stronger and stronger.
+
+## 6. Generated ships
 
 The game makes enemy ships by itself, with the building rules above. A ship comes from a **seed** and four criteria; the same ones always give the same ship. All of this is **(proposal)**.
 
@@ -121,15 +135,15 @@ The game makes enemy ships by itself, with the building rules above. A ship come
 |---|---|
 | Size | Floor, engines, firepower, number of machines: small, medium, large, huge |
 | Tier | Hull, walls and machines. A few machines are of the tier below |
-| Style | Its weapons and its favorite machines: missiles only, missiles and drones, drones and lasers... |
+| Style | Its weapons and its favorite machines: missiles, missiles and drones, drones and lasers... |
 | Shape | Its silhouette: arrow, cruiser, hammerhead, fork, trident, saucer, manta, crab, falcon |
 
 - **It must look like a ship**: the floor is the same on both sides, with a bow, a stern and clean slopes. Engines are balanced, weapons go by pairs when there is room, the bridge is at the front, the reactors on the axis. Nothing of the ship is in front of a gun or behind a nozzle.
 - **The crew is never stuck**: every free tile leads to all the others, through doors, and every machine has a free tile beside it, in its own room.
-- A ship with missile launchers has storage. Every ship can fly.
+- **Every ship has at least one laser**, which needs no ammunition. A ship with missile launchers or drone bays has storage. Every ship can fly.
 - The criteria and their numbers are in `game/src/data/generation.json`.
 
-## 6. Art direction: "Bottled Starlight"
+## 7. Art direction: "Bottled Starlight"
 
 **Steampunk and cartoon.** The stars are dying, so people burn what is left of them: bottled starlight, in patched-up boilers. The ship is a warm, noisy, lovable machine lost in a cold galaxy.
 
@@ -223,6 +237,15 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 | No power | Glass dark, colors faded |
 | On fire, breached, ionized | See-through image laid over the tile: flames, hole showing space, cyan lightning |
 
+### Pages and panels
+
+**Flat obsidian, with cream lines and stars.** The interface is sober, so that the ships stay the most colorful thing on screen.
+
+- Night blue and violet backgrounds, panels in dark obsidian. No gradient, no shadow, no metal, corners almost square.
+- **A thin cream line around each panel, with a four-pointed star where lines meet.** Panels that touch share their stars. Behind the pages, faint constellations.
+- Cream button for the next step, violet for what is chosen, thin cream frame for the rest. Gold is for energy, red for danger, cyan for the shield and what is pointed at.
+- Families and tiers keep their own colors: a small star for a family, a plain badge for a tier.
+
 ### Shield bubble
 
 A ship with a shield is wrapped in a see-through bluish bubble: an ellipse around the whole ship, clear in the middle so that the ship stays readable, brighter toward its edge. **The more shield levels are active, the more marked it is**: fuller, with a thicker and brighter edge. With no active level (no generator, no energy, no charge, turned off by ions) there is no bubble. It is drawn by the game, above the ship, and is not an image of the workshop.
@@ -255,7 +278,7 @@ Both must be read at first sight, and neither may hide the other.
 - When worn paint looks like the metal (orange and copper), change the paint: see `WORN_BODY` in the kit.
 - Exceptions, where the tier dominates: command machines (metal body, violet edge, screens and leather), and storages, walls and doors (bare metal).
 
-## 7. Open questions
+## 8. Open questions
 
 1. Can the player sell or move a component, and at what price?
 2. Can a component be upgraded from T1 to T2, or only replaced? An upgrade needs more tiles.
@@ -265,6 +288,6 @@ Both must be read at first sight, and neither may hide the other.
 6. How does the player find legendary components?
 7. Should some geometries change the rules, and not only the shape?
 8. Can the parts of a component that are in space (tip of a weapon, exhaust) be hit, and do they have their own structure?
-9. Do the drones in storage replace those that are lost?
-10. How does the player find crew, and what makes one different from another?
-11. Who flies the generated ships? The robots that drain the stars should not look like them (section 6), and their crew may not need oxygen.
+9. A battle can be lost by the storage alone: one rocket destroys all the scrap. Is it too harsh with a small ship?
+10. What makes someone of the crew different from another? For now, only the name: to decide later.
+11. Who flies the generated ships? The robots that drain the stars should not look like them (section 7), and their crew may not need oxygen.

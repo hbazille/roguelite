@@ -9,7 +9,7 @@ Request: $ARGUMENTS
 
 The first word is usually the object name, `<component>/v<number>`. A file of `art/objects/<component>/` draws one machine in several versions: find the one whose `SHAPES` holds this number. Changing its drawing changes all its versions. With only a component name, change every geometry of the folder. The rest says what to change. If the object does not exist, create it, using a file of the same folder as a model. A new version is a line in `SHAPES`; a new machine is a new file. It needs the next free number, and **at each tier, the same number of tiles, slots and charges as the others of its folder**, with a T4 shape they do not have (`build.py` checks it).
 
-1. Read the file of the machine, `art/kit/shapes.py`, and section 6 of `docs/tiles.md`: the style, silhouettes, signs, tiers and moving parts. Every rule there applies; this file only says how to use the kit.
+1. Read the file of the machine, `art/kit/shapes.py`, and section 7 of `docs/tiles.md`: the style, silhouettes, signs, tiers and moving parts. Every rule there applies; this file only says how to use the kit.
 2. **Update the prompt first**: the text at the top of the file describes the finished object, in plain words, part by part. Keep it complete: it must be enough to redraw the object from nothing. A general description comes first, then one line per tier (`T1:` to `T4:`) saying what is special in it.
 3. Change `draw(tier, shape)` to match the prompt.
    - Build a real machine from nameable parts, using the kit. Add a part to the kit if several objects can use it.

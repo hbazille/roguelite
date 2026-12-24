@@ -76,6 +76,7 @@ export function hurt(live: LiveShip, tile: Tile, damage: number, floorToo = fals
     if (!machine || !machine.state.structure) return;
     machine.state.structure = 0;
     machine.state.slots = [];
+    machine.state.launched = 0;
     live.events.push({ type: "broken", machine });
   };
 

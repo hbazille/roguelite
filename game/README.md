@@ -28,7 +28,7 @@ If every test fails with "Vitest failed to find...", the terminal is in `d:\` in
 | Path | Content |
 |---|---|
 | `src/sim/` | Rules and calculations, with no display, one folder per subject. Only imports from `data/` |
-| `src/data/` | Rules and content, in JSON: `components.json` (rules of each component: a list is one value per tier), `combat.json` (structure of the tiles, shield, fire, air, evasion, hacking, spoils, choices of the enemy), `crew.json` (number of people, what heals and hurts them, speed of their work), `cargo.json` (what a ship keeps, and how many in a slot), `building.json` (largest ship, machines needed to fly), `generation.json` (sizes and styles of the generated ships), `starterShip.json` and `testShip.json` (ships in the format of the save file; the second is behind the title) |
+| `src/data/` | Rules and content, in JSON: `components.json` (rules of each component: a list is one value per tier), `combat.json` (structure of the tiles, shield, fire, air, evasion, hacking, spoils, ransom, choices of the enemy), `crew.json` (number of people, what heals and hurts them, speed of their work), `cargo.json` (what a ship keeps, and how many in a slot), `run.json` (enemies of a run in order, prices, shop, what a ship starts with), `building.json` (largest ship, machines needed to fly), `generation.json` (sizes and styles of the generated ships), `starterShip.json` and `testShip.json` (ships in the format of the save file; the second is behind the title) |
 | `src/view/` | Drawing with PixiJS, with the same folders as `sim/`; canvas, camera and colors |
 | `src/screens/` | Screens of the game, in HTML/CSS |
 | `src/dev/` | Development modules, one folder each, and their menu |
@@ -52,7 +52,7 @@ To come, with the first need: `src/audio/` for sounds, started by the same trigg
 - The `index.ts` of a module is its only door: other folders never import its inner files.
 - `tests/architecture.test.ts` checks these limits. All the code rules are in [CLAUDE.md](../CLAUDE.md).
 - `sim/generator/` makes whole ships: `generateShip({ seed, size, tier, style, shape }, objects)`. It knows the ship, never the opposite. `shapes` draws the floor, `machines` places the components, `rooms` adds walls and doors, `generate` runs them, checks the result with the building rules, and starts again when it is wrong.
-- `sim/live/` makes a ship live, and `sim/battle/` makes two of them fight, see below. The battle knows the living ship, never the opposite.
+- `sim/live/` makes a ship live, and `sim/battle/` makes two of them fight, see below. The battle knows the living ship, never the opposite. `sim/run/` puts battles one after the other, see below.
 - `sim/random.ts` is the only source of chance.
 - A new subject (sectors...) is a new folder in `sim/`, and one in `view/` if it is drawn.
 
@@ -89,25 +89,30 @@ takeEvents(live);                                 // what happened: shots, impac
 
 - **The same orders always give the same battle**: fixed steps, and chance comes from a seed kept in the ship. 
 - Inside `sim/live/`: `energy` (status and level of a machine), `action` (reload, shots), `damage`, `shield`, `drones`, `hazards` (fire, breach, air of each tile), `crew` (health and work), `walk` (ways on foot), `hold` (storages), `hacking`, `sight`, `drive` (jump and evasion), `defeat`.
-- **A battle is two living ships**: `startBattle(first, second)`, then `stepBattle(battle)` and `giveIn(battle, who, order)`. The `shot` events of one become the `hit()` of the other. `captain` commands the enemy, with the orders of the player and what its sensors show. At the end, `battle.end` has the winner and the spoils, then `claim(battle, choice)`.
+- **A battle is two living ships**: `startBattle(first, second)`, then `stepBattle(battle)` and `giveIn(battle, who, order)`. The `shot` events of one become the `hit()` of the other. `captain` commands the enemy, with the orders of the player and what its sensors show: `targets` chooses where to shoot, `truce` when to pay or flee. While `battle.offer` is there, an enemy waits for the answer and time stops. At the end, `battle.end` has the winner and the spoils, who jumped away, or who paid.
+- **A run is plain data that never changes**: `startRun(ship, objects, seed)`, then `nextBattle(run)`, `afterBattle(run, battle)`, `claim(run, choice)` and `leave(run, ship)` each give a new one. `sim/run/build.ts` compares the ship of the run with the one being built: the difference is the price, so that undoing costs nothing. One file per thing the player does at a stop: `spoils`, `build`, `hold` (the storage), `shop`, `jump`; `trip` goes from one battle to the next.
+- `screens/run/run.ts` shows it: `openFlight()`, then `openShipyard()` with its `trip`, and again.
 - `view/live/` draws it and never decides: `openLiveShip(live)`, then `show(events, seconds)` and `update(seconds)`. When a tile is lost, the ship is drawn again from `remainsOf(live)`.
-- `screens/flight/` is the screen where it is commanded: `helm` (orders, selection, time, log, with no display), `deck` (one ship on the screen), `stage` (one or two decks, the shots between them and the pointer), `panels/`. The game will use it as it is; the development module only adds its `tools`.
+- `screens/flight/` is the screen where it is commanded: `helm` (orders, selection, time, log, with no display), `news` (what an event tells), `pointing` (what is under the cursor), `deck` (one ship on the screen), `stage` (one or two decks, the shots between them and the pointer), `panels/`. Two folders are only for a battle, each behind its `index.ts`: `aiming/` (the choice of a target: the choice, its marks on the ship, its text) and `battle/` (enemy, escape, ransom, end). The game will use it as it is; the development module only adds its `tools`.
 - What another ship does to it: `hit()` for a shot, `hack()` for its hacking station. What it sees of it: `sightOf(ship)`, then `sight` of `LiveShipView`.
-- Not done yet: boarders, the jump itself (`driveOf()` says if it is possible), a use for the drones in storage, and what becomes of a component taken after a battle: nothing is kept between two battles. The crew is drawn by code in `view/live/people.ts` until it has images.
+- Not done yet: boarders, the jump itself (`driveOf()` says if it is possible), and keeping a run when the page is closed. The crew is drawn by code in `view/live/people.ts` until it has images.
 
 ## The shipyard
 
-`screens/shipyard/` is the screen where the player builds the ship. It is made for the game: `openShipyard()` receives the ship, the `parts` that can be taken (all of them in the development module, the offers of the shop later) and `save`.
+`screens/shipyard/` is the screen where the player builds the ship. It is made for the game: `openShipyard()` receives the ship, the `parts` that can be taken for free, or the `trip` of a run, and `save`.
 
 | File | Role |
 |---|---|
 | `editor.ts` | Tools, component in hand, selection, undo. No display. `intent()` says what a click would do and why it is refused: the preview and the click both use it |
+| `target.ts` | What the player points at, and the ship without it |
+| `keys.ts` | The keyboard |
 | `board.ts` | The yard, the ship, what is in hand, and the gestures, with PixiJS |
 | `scenery.ts` | What `board.ts` draws around the ship: the board, the sign on machines out of reach of the crew |
 | `preview.ts` | What the machines are shown doing: the whole ship with Activate, or the selected one alone. No display |
-| `panels/`, `shipyard.css` | One file per panel: `partsPanel`, `dock` (tools), `inspector` (selection: commands and details), `topBar`, `generatorDock` |
-| `../controls/` | Shared with the other screens: buttons, tier choice, gauges, icons, facts of a component, style of the plates |
-| `shipyard.ts` | Puts them together, keyboard |
+| `panels/`, `shipyard.css` | One file per panel: `partsPanel` (every part), `partCard`, `dock` (tools), `inspector` (selection: commands and details), `topBar`, `generatorDock` |
+| `trip/` | All that a run adds, behind its `index.ts`: `Depot` (an editor that pays with the storage, with no display), `storagePanel` (made of `spoils` and `stock`), `shopPanel` |
+| `../controls/` | Shared with the other screens: buttons, tier choice, gauges, icons, facts of a component, `painter` (draws a panel once its images are loaded), style of the panels over a view. The frame with its stars is in `src/style.css` |
+| `shipyard.ts` | Puts them together |
 
 Keys: `V` `F` `W` `D` `X` tools, `1` to `4` tier, `R` turn, `M` move, `C` copy, `O` open a door, `Del` remove, `P` activate the ship, `Home` center, `Ctrl+Z` / `Ctrl+Y`, `Esc`. Right drag always moves the view.
 
@@ -120,6 +125,6 @@ For a development module, make a folder in `src/dev/` and add an entry in `src/d
 | Module | What it does |
 |---|---|
 | Assets | Every version and tier of a component, animated. Click or use the arrow keys to select; wheel to scroll, Ctrl + wheel to zoom, drag to move. On the right: large view, state (off, running, in action), charges or stored items, separate parts (point at one to see its places), prompt to copy. Each object has its own address |
-| Ship editor | The shipyard, with every part for free. The ship is kept in the browser. **Generate a ship**, at the bottom right: choose its criteria, then **New ship**; changing a criterion keeps the seed. Menu: starter ship, test ship, empty yard, export and import a file. **Test** opens the next module |
-| Ship test | The ship of the editor, alive. Left: every machine, its switch and energy, its structure, its action (**Auto**: as soon as it is ready). Right: the selected tile. Bottom: what an enemy of any tier can do: shoot with any weapon and from any side, hack a door or a machine, see the ship with its sensors; and repair. A click on a door opens it; a click on someone, then on a tile or a machine, sends them there; a click on a counter of the hold adds some. `Space` pause, `R` start again, `Home` center, `Esc` |
-| Battle | The ship of the editor against a generated one. Aim each weapon with its target button, then a click on the enemy; it shoots by itself from there. Bottom: size and tier of the enemy, **New enemy** |
+| Ship editor | The shipyard, with every part for free. The ships are kept in the browser (`dev/fleet.ts`): choose one at the top left. **Generate a ship**, at the bottom right: choose its criteria, then **New ship**; changing a criterion keeps the seed. Menu: new ship, copy, rename, delete, export and import a file. **Test** opens the next module |
+| Ship test | One of your ships, alive: choose it at the top left. Left: every machine, its switch and energy, its structure, its action (**Auto**: as soon as it is ready). Right: the selected tile. Bottom: what an enemy of any tier can do: shoot with any weapon and from any side, hack a door or a machine, see the ship with its sensors; and repair. A click on a door opens it; a click on someone, then on a tile or a machine, sends them there; a click on a counter of the hold adds some. `Space` pause, `R` start again, `Home` center, `Esc` |
+| Battle | A draft of the game. Choose a ship and the first enemy. Aim each weapon with its target button, then a click on the enemy; for missiles and large lasers, a second click chooses the side. It shoots by itself from there. **Launch** sends drones, **Jump away** flees. An enemy that is losing may offer a ransom. After the battle, the shipyard: take the scrap or one component, build, buy in the shop, then **Jump** |

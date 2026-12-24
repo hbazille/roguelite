@@ -38,16 +38,23 @@ test.for(Object.entries(LAYERS))("%s only knows what is below it", ([layer, know
 });
 
 test("objects know nothing about ships, ships know nothing about the generator nor their life", () => {
-  expect(wrong((file, target) => /^(sim|view)\/objects\//.test(file) && /^(sim|view)\/(ship|generator|live|battle)/.test(target))).toEqual([]);
-  expect(wrong((file, target) => /^(sim|view)\/ship\//.test(file) && /^(sim|view)\/(generator|live|battle)/.test(target))).toEqual([]);
-  expect(wrong((file, target) => /^(sim|view)\/live\//.test(file) && /^(sim|view)\/(generator|battle)/.test(target))).toEqual([]);
+  expect(wrong((file, target) => /^(sim|view)\/objects\//.test(file) && /^(sim|view)\/(ship|generator|live|battle|run)/.test(target))).toEqual([]);
+  expect(wrong((file, target) => /^(sim|view)\/ship\//.test(file) && /^(sim|view)\/(generator|live|battle|run)/.test(target))).toEqual([]);
+  expect(wrong((file, target) => /^(sim|view)\/live\//.test(file) && /^(sim|view)\/(generator|battle|run)/.test(target))).toEqual([]);
+  expect(wrong((file, target) => /^sim\/(battle|generator)\//.test(file) && /^sim\/run/.test(target))).toEqual([]);
 });
 
-test("a module is only used through its index", () => {
-  expect(wrong((file, target) => {
-    const module = /^(sim|view)\/[^/]+\//.exec(target)?.[0];
-    return !!module && !file.startsWith(module);
-  })).toEqual([]);
+/** Folders with one door: their index.ts. */
+const modules = files.flatMap(([file]) => file.startsWith("src/") && file.endsWith("/index.ts") ? [file.slice("src/".length, -"index.ts".length)] : []);
+
+test("a folder with an index is only used through it", () => {
+  expect(modules).toEqual(expect.arrayContaining(["sim/run/", "view/ship/", "screens/flight/battle/", "screens/shipyard/trip/"]));
+  expect(wrong((file, target) => modules.some((module) => target.startsWith(module) && !file.startsWith(module)))).toEqual([]);
+});
+
+test("every subject of sim/ and view/ has an index", () => {
+  const folders = new Set(files.flatMap(([file]) => /^src\/((?:sim|view)\/[^/]+\/)/.exec(file)?.[1] ?? []));
+  expect([...folders].filter((folder) => !modules.includes(folder))).toEqual([]);
 });
 
 test("no file imports itself through others", () => {
@@ -74,7 +81,8 @@ test("files and lines stay short", () => {
 
 test("a color has the same value in the drawings and in the pages", () => {
   const css = readFileSync(new URL("src/style.css", root), "utf8"), colors = readFileSync(new URL("src/view/colors.ts", root), "utf8");
-  const shared = [...colors.matchAll(/const (\w+) = "(#\w+)"/g)].map(([, name, value]) => [name!.toLowerCase(), value]);
+  const inPages = (name: string) => new RegExp(`--${name.toLowerCase()}: (#\\w+)`).exec(css)?.[1];
+  const shared = [...colors.matchAll(/const (\w+) = "(#\w+)"/g)].flatMap(([, name, value]) => inPages(name!) ? [[name!, value]] : []);
   expect(shared.length).toBeGreaterThan(0);
-  for (const [name, value] of shared) expect(new RegExp(`--${name}: (#\\w+)`).exec(css)?.[1], name).toBe(value);
+  for (const [name, value] of shared) expect(inPages(name!), name).toBe(value);
 });

@@ -1,10 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
-import type { Ship } from "../src/sim/ship";
 import boxShip from "../tests/boxShip.json" with { type: "json" };
+import { putShips, savedShip as saved } from "./fleet";
 
 /** Middle of a tile on the screen, when the box ship is in the middle of a 1440x900 view. */
 const at = (x: number, y: number): [number, number] => [750 + (x + .5 - 13.5) * 680 / 11, 430 + (y + .5 - 9) * 680 / 11];
-const saved = (page: Page): Promise<Ship> => page.evaluate(() => JSON.parse(localStorage.getItem("last-hope.dev.ship") ?? "null"));
 const shot = (page: Page, name: string) => page.waitForTimeout(250).then(() => page.screenshot({ path: `e2e/output/ship-${name}.png` }));
 
 test("build a ship by hand", async ({ page }) => {
@@ -18,7 +17,7 @@ test("build a ship by hand", async ({ page }) => {
   await shot(page, "start");
 
   // The test works on a plain rectangle, whose places are easy to know.
-  await page.evaluate((ship) => localStorage.setItem("last-hope.dev.ship", ship), JSON.stringify(boxShip));
+  await putShips(page, boxShip);
   await page.reload();
   await expect(page.locator(".card").first()).toBeVisible();
   await expect(page.locator(".family")).toHaveCount(6);
@@ -121,13 +120,21 @@ test("build a ship by hand", async ({ page }) => {
   // A large ship, with everything on.
   await page.getByTitle("Ship file").click();
   await shot(page, "menu");
-  await page.getByRole("button", { name: "Test ship" }).click();
+  await page.getByRole("button", { name: "New from the test ship" }).click();
+  await expect(page.getByLabel("Ship", { exact: true })).toHaveValue("1");
+  await expect(page.locator(".state")).not.toContainText("35 tiles");
+  await expect(page.locator(".card").first()).toBeVisible();
   await page.keyboard.press("Home");
   await page.keyboard.press("p");
   await page.keyboard.press("4");
   await page.waitForTimeout(700);
   await expect(status).toHaveText("Ready to fly");
   await shot(page, "large");
+
+  // The first ship did not change.
+  await page.getByLabel("Ship", { exact: true }).selectOption({ label: "Ship 1" });
+  await expect(page.locator(".state")).toContainText("35 tiles");
+  await expect(page.locator(".card").first()).toBeVisible();
 
   // Ships made by chance: the same seed with other criteria, then a new one.
   await page.getByRole("button", { name: "Generate a ship" }).click();
@@ -137,7 +144,7 @@ test("build a ship by hand", async ({ page }) => {
   await page.getByLabel("Shape").selectOption("Trident");
   await page.getByLabel("Seed").fill("1234");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("note")).toHaveText("Carrier, trident. Missiles and drones.");
+  await expect(page.getByRole("note")).toHaveText("Carrier, trident. Missiles and drones, a laser in reserve.");
   await expect(status).toHaveText("Ready to fly");
   await expect.poll(async () => (await saved(page)).hull).toBe(3);
   await page.waitForTimeout(500);
@@ -158,7 +165,7 @@ test("a machine that the crew cannot reach has a sign", async ({ page }) => {
   // Walls on the three free sides of the storage, at 15,8.
   const walls = ["north", "south", "west"].map((side) => ({ type: "wall", tier: 1, position: [15, 8], side }));
   await page.goto("/#/dev/ship");
-  await page.evaluate((ship) => localStorage.setItem("last-hope.dev.ship", ship), JSON.stringify({ ...boxShip, upgrades: [...boxShip.upgrades, ...walls] }));
+  await putShips(page, { ...boxShip, upgrades: [...boxShip.upgrades, ...walls] });
   await page.reload();
   await expect(page.locator(".card").first()).toBeVisible();
   await page.mouse.move(...at(15, 8));

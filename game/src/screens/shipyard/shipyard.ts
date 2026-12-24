@@ -1,24 +1,32 @@
+// First: the styles of the folders below complete them.
+import "../controls/plates.css";
+import "./shipyard.css";
 import type { GameObject } from "../../sim/objects";
+import type { Run } from "../../sim/run";
 import type { Ship } from "../../sim/ship";
 import { el } from "../../ui";
 import type { Catalog } from "../../view/objects";
 import type { Cleanup } from "../screen";
 import { openBoard } from "./board";
-import { Editor, type Tool } from "./editor";
+import { Editor } from "./editor";
+import { listenKeys } from "./keys";
 import { dock } from "./panels/dock";
 import { generatorDock } from "./panels/generatorDock";
 import { inspector } from "./panels/inspector";
 import { partsPanel } from "./panels/partsPanel";
 import { type Command, topBar } from "./panels/topBar";
 import { Preview } from "./preview";
-import "../controls/plates.css";
-import "./shipyard.css";
+import { Depot, tripPanels } from "./trip";
 
 interface Options {
   catalog: Catalog;
   ship: Ship;
-  /** What the player can take. The game will give the offers of the shop. */
-  parts: GameObject[];
+  /** What the player can take for free. */
+  parts?: GameObject[];
+  /** During a run: the player builds with its storage, then jumps. */
+  trip?: { run: Run; depart: (run: Run) => void };
+  /** The name of the screen, or something to choose the ship. */
+  title?: string | HTMLElement;
   exit: { label: string; href: string };
   /** Where the ship can be tried, alive. */
   trial?: { label: string; href: string };
@@ -30,19 +38,19 @@ interface Options {
   save?: (ship: Ship) => void;
 }
 
-const TOOL_KEYS: Record<string, Tool> = { v: "select", f: "floor", w: "wall", d: "door", x: "erase" };
-
 /** The screen where the player builds the ship. */
-export async function openShipyard(root: HTMLElement, { catalog, ship, parts, exit, trial, commands, generator, save }: Options): Promise<Cleanup> {
+export async function openShipyard(root: HTMLElement, options: Options): Promise<Cleanup> {
+  const { catalog, ship, parts = [], trip, title = "Shipyard", exit, trial, commands, generator, save } = options;
   let saved = ship, maker: ReturnType<typeof generatorDock> | undefined;
-  const editor = new Editor(catalog.objects, ship, () => {
-    for (const part of [left, right, bottom, top]) void part.update();
+  const changed = () => {
+    update();
     board.refresh();
     // The same place shows what is selected.
     if (editor.selected || editor.held) maker?.close();
     // While a component is in hand, the ship is not complete.
     if (!editor.held?.from && editor.ship !== saved) save?.(saved = editor.ship);
-  });
+  };
+  const depot = trip && new Depot(trip.run, changed), editor = depot?.editor ?? new Editor(catalog.objects, ship, changed);
 
   const preview = new Preview(() => {
     top.update();
@@ -62,41 +70,26 @@ export async function openShipyard(root: HTMLElement, { catalog, ship, parts, ex
     },
   });
   const { picture, carry, fit } = board;
-  const left = partsPanel(editor, { parts, colors: catalog.families, picture, carry }), right = inspector(editor, preview, picture);
-  const bottom = dock(editor), top = topBar(editor, { exit, trial, commands: commands?.(editor) ?? [], power: preview, center: fit, find: left.show });
-  screen.append(left.root, right.root, bottom.root, top.root);
+  const extra = depot && tripPanels(depot, { picture, carry });
+  const free = extra ? undefined : partsPanel(editor, { parts, colors: catalog.families, picture, carry });
+  const right = inspector(editor, preview, picture, depot?.scrap);
+  const depart = trip && depot && { label: "Jump", whyNot: depot.whyNotLeave, run: () => trip.depart(depot.leave()) };
+  const bottom = dock(editor), top = topBar(editor, {
+    title, exit, trial, depart, commands: commands?.(editor) ?? [], power: preview, center: fit, find: free?.show,
+  });
+  const panels = [extra?.storage ?? free, right, bottom, top, extra?.shop].filter((panel) => panel !== undefined);
+  const update = () => { for (const panel of panels) void panel.update(); };
+  screen.append(...panels.map((panel) => panel.root));
   if (generator) {
     maker = generatorDock(generator((made) => { editor.load(made); fit(); }));
     screen.append(maker.root);
   }
   screen.append(tip);
-  for (const part of [left, right, bottom, top]) void part.update();
+  if (!ship.tiles.length) editor.setTool("floor");
+  update();
 
   const events = new AbortController();
-  addEventListener("keydown", (e) => {
-    // The keys belong to the field being filled.
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
-    const key = e.key.toLowerCase(), component = editor.chosen;
-    const run = e.ctrlKey || e.metaKey
-      ? { z: e.shiftKey ? editor.redo : editor.undo, y: editor.redo }[key]
-      : e.altKey ? undefined
-      : TOOL_KEYS[key] ? () => editor.setTool(TOOL_KEYS[key]!)
-      : /^[1-4]$/.test(key) ? () => editor.setTier(Number(key))
-      : {
-        r: () => editor.turn(e.shiftKey ? -1 : 1),
-        m: () => component && editor.lift(component),
-        c: () => component && editor.hold(component.id, component.rotation),
-        o: () => editor.toggleDoor(),
-        p: preview.toggle,
-        home: fit,
-        delete: () => editor.remove(),
-        backspace: () => editor.remove(),
-        escape: () => editor.cancel(),
-      }[key];
-    if (!run) return;
-    e.preventDefault();
-    run();
-  }, { signal: events.signal });
+  listenKeys(editor, { preview, fit, canCopy: !depot }, events.signal);
 
   return () => {
     events.abort();

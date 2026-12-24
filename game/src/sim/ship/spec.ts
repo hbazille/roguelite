@@ -22,8 +22,8 @@ export interface Spec {
   reload?: number;
   /** It does its action as long as it runs. */
   constant?: boolean;
-  /** Item of the storage used by each shot. */
-  ammo?: "rocket";
+  /** Item of the storage used by each shot, or by each drone launched. */
+  ammo?: "rocket" | "drone";
   shot?: Shot;
   /** Shots of one action. One without it. */
   shots?: number;

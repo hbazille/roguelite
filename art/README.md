@@ -60,4 +60,4 @@ The rules of a component (effect, and later price, energy...) are not here but i
 
 A component is drawn 16 px inside the top-left tile of its shape. The game places everything else: see `game/src/sim/ship/hull.ts` and `game/src/view/ship/shipView.ts`.
 
-The style is described in [docs/tiles.md](../docs/tiles.md), section 6.
+The style is described in [docs/tiles.md](../docs/tiles.md), section 7.

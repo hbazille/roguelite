@@ -30,6 +30,10 @@ test.concurrent.for(recipes)("$size $shape T$tier ($style) can fly", (recipe) =>
   expect(ship.tiles.every(({ position: [x, y] }) => floor.has([sum - x, y].join()))).toBe(true);
 });
 
+test("every style has a laser, which never lacks ammunition", () => {
+  expect(styles.filter((style) => !STYLES[style]!.weapons.weapon_laser)).toEqual([]);
+});
+
 test("a seed always gives the same ship, another seed another ship", () => {
   const make = (seed: number) => JSON.stringify(generateShip({ seed, size: "medium", tier: 2 }, objects));
   expect(make(7)).toBe(make(7));

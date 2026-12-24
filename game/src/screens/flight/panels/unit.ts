@@ -1,5 +1,5 @@
 import { needsAim } from "../../../sim/battle";
-import { hasAction, hasSwitch, isReady, isSwitchedOn, levelOf, levelsWon, type Machine, statusOf, stockOf } from "../../../sim/live";
+import { hasAction, hasSwitch, isSwitchedOn, levelOf, levelsWon, type Machine, statusOf, whyIdle } from "../../../sim/live";
 import { actionOf, isStorage } from "../../../sim/objects";
 import { el, press } from "../../../ui";
 import { tierBadge } from "../../controls/controls";
@@ -40,9 +40,11 @@ export function unit(helm: Helm, machine: Machine) {
       points.textContent = `${Math.ceil(state.structure)}/${spec.structure}`;
       if (!hasAction(machine)) return;
       charge.style.width = `${state.charge / spec.reload! * 100}%`;
-      act.disabled = !isReady(machine) || !!spec.ammo && !stockOf(live, spec.ammo);
+      const refused = whyIdle(live, machine);
+      act.disabled = !!refused;
+      act.title = refused ?? "";
       press(auto, state.auto);
-      press(aim, helm.aiming === machine);
+      press(aim, helm.aiming.weapon === machine);
       aim.classList.toggle("set", !!helm.battle?.fighters[0].aims.has(index));
     },
   };

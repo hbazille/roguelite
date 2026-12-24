@@ -11,6 +11,8 @@ export interface Fighter {
   readonly aims: Map<number, Aim | HackTarget>;
   /** The game commands it. */
   readonly isCaptain: boolean;
+  /** What a captain chose when the battle turned badly: pay for its life then flee, or fight to the end. */
+  lastStand?: "flee" | "fight";
   /** What happened to this ship, for those who show it. */
   events: LiveEvent[];
 }
@@ -30,19 +32,27 @@ export interface Flight {
 export interface Battle {
   readonly fighters: readonly [Fighter, Fighter];
   flights: Flight[];
-  end?: { winner: number; reason: string; spoils: Spoils };
+  /** What a ship offers for its life. Everything waits for the answer of the other one. */
+  offer?: { by: number; ransom: Ransom };
+  end?: End;
 }
+
+/** What a ship that can no longer win pays to leave. */
+export interface Ransom { money: number; scrap: number }
+
+/** How a battle ended: one ship has lost, has jumped away, or has paid for its life. */
+export type End = { reason: string } & ({ winner: number; spoils: Spoils } | { fled: number } | { spared: number; ransom: Ransom });
 
 /** What the winner finds on the other ship: it takes one of the components, or the scrap. */
 export interface Spoils {
   /** Ids of the objects that are not broken. */
   components: string[];
   scrap: number;
-  /** Its choice, once made. `lost`: the scrap that did not fit in the storages. */
-  taken?: { component: string } | { scrap: number; lost: number };
+  /** Found in any case. */
+  money: number;
 }
 
-export type BattleOrder = Order | { do: "aim"; machine: number; at: Aim | HackTarget };
+export type BattleOrder = Order | { do: "aim"; machine: number; at: Aim | HackTarget } | { do: "answer"; accept: boolean };
 
 /** It acts on the other ship, so it needs a target. */
 export const needsAim = ({ spec }: Machine) => !!spec.shot || !!spec.hacks;
@@ -54,8 +64,9 @@ export function startBattle(first: LiveShip, second: LiveShip, captains = [false
 }
 
 /** Gives an order to a ship of the battle. Returns why it is refused, or nothing. */
-export function giveIn({ fighters }: Battle, who: number, order: BattleOrder): string | undefined {
-  const { live, aims } = fighters[who]!;
+export function giveIn(battle: Battle, who: number, order: BattleOrder): string | undefined {
+  const { live, aims } = battle.fighters[who]!;
+  if (order.do === "answer") return answer(battle, who, order.accept);
   if (order.do === "aim") {
     aims.set(order.machine, order.at);
     return undefined;
@@ -63,4 +74,13 @@ export function giveIn({ fighters }: Battle, who: number, order: BattleOrder): s
   const isAction = order.do === "act" || order.do === "auto" && order.on;
   if (isAction && needsAim(live.machines[order.machine]!) && !aims.has(order.machine)) return "Choose a target first";
   return give(live, order);
+}
+
+/** The other ship pays and leaves, or the battle goes on. */
+function answer(battle: Battle, who: number, accept: boolean): string | undefined {
+  const { offer } = battle;
+  if (!offer || offer.by === who) return "Nobody offers anything";
+  if (accept) battle.end = { spared: offer.by, ransom: offer.ransom, reason: "Paid for its life" };
+  battle.offer = undefined;
+  return undefined;
 }

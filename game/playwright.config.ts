@@ -5,6 +5,7 @@ const url = "http://localhost:5199";
 export default defineConfig({
   testDir: "e2e",
   outputDir: "e2e/output",
+  fullyParallel: true,
   // Edge is already on Windows: no browser to download.
   use: { baseURL: url, channel: "msedge", viewport: { width: 1440, height: 900 } },
   // The built game, on its own port: it works while `npm run dev` is open.

@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
-import { type Battle, claim, giveIn, spoilsOf, startBattle, stepBattle } from "../src/sim/battle";
+import { type Battle, gainsOf, giveIn, isBeaten, spoilsOf, startBattle, stepBattle } from "../src/sim/battle";
 import { generateShip } from "../src/sim/generator";
-import { launch, STEP, stockOf } from "../src/sim/live";
+import { launch, STEP } from "../src/sim/live";
 import type { Ship } from "../src/sim/ship";
 import { put, ship } from "./livingShip";
 import { objects } from "./objects";
@@ -53,23 +53,59 @@ test("a hacking station acts on the other ship", () => {
 test("the battle ends when a reactor is destroyed", () => {
   find(1, "power_reactor").state.structure = 0;
   wait(.1);
-  expect(battle.end).toMatchObject({ winner: 0, reason: "Reactor destroyed" });
+  expect(battle.end).toMatchObject({ winner: 0, reason: "Reactor destroyed", spoils: { components: expect.not.arrayContaining(["power_reactor_v1_t1"]) } });
 });
 
-test("the winner takes one component that is not broken, or scrap", () => {
-  expect(claim(battle, "scrap")).toBe("The battle is not over");
-  find(1, "power_reactor").state.structure = 0;
+test("a ship jumps away after some seconds, if its engines hold until then", () => {
+  const fast: Ship = { ...ship, components: [...ship.components, put("thruster_engine_v1_t2", 4, 8)] };
+  const jump = () => giveIn(battle, 0, { do: "jump", on: true });
+  expect(jump()).toBe("No jump: no engine");
+  start(fast);
+  expect(jump()).toBeUndefined();
+  wait(9.8);
+  expect(battle.end).toBeUndefined();
+  wait(.4);
+  expect(battle.end).toMatchObject({ fled: 0 });
+  start(fast);
+  jump();
+  wait(5);
+  find(0, "nerve_bridge").state.structure = 0;
   wait(.1);
-  const { spoils } = battle.end!;
-  expect(spoils.components).toContain("life_oxygen_v1_t1");
-  expect(spoils.components).not.toContain("power_reactor_v1_t1");
-  expect(claim(battle, { component: "power_reactor_v1_t1" })).toBe("Not on the enemy ship");
-  expect(claim(battle, "scrap")).toBeUndefined();
-  // Two slots of the four are taken by rockets: 20 scrap fit.
-  const kept = Math.min(20, spoils.scrap);
-  expect(spoils.taken).toEqual({ scrap: kept, lost: spoils.scrap - kept });
-  expect(stockOf(battle.fighters[0].live, "scrap")).toBe(kept);
-  expect(claim(battle, { component: "life_oxygen_v1_t1" })).toBe("Already taken");
+  expect(battle.fighters[0].live.state.jump).toBeUndefined();
+  expect(happened(0)).toContain("grounded");
+});
+
+test("a captain without anything to shoot offers to pay for its life, then jumps away", () => {
+  const gunless = { ...ship, components: [...ship.components.filter((c) => !c.id.startsWith("weapon")), put("thruster_engine_v1_t2", 4, 8)] };
+  start(ship, gunless, [false, true]);
+  wait(32);
+  const { ransom } = battle.offer!, { seconds } = battle.fighters[0].live.state;
+  expect([ransom.money, ransom.scrap].every((n) => n > 0)).toBe(true);
+  wait(5);
+  expect(battle.fighters[0].live.state.seconds).toBe(seconds);
+  expect(giveIn(battle, 1, { do: "answer", accept: true })).toBe("Nobody offers anything");
+  expect(giveIn(battle, 0, { do: "answer", accept: false })).toBeUndefined();
+  wait(12);
+  expect(battle.offer).toBeUndefined();
+  expect(battle.end).toMatchObject({ fled: 1 });
+  start(ship, gunless, [false, true]);
+  wait(32);
+  giveIn(battle, 0, { do: "answer", accept: true });
+  expect(battle.end).toMatchObject({ spared: 1, ransom });
+  // Only the one that is paid gets the ransom, and nobody was beaten.
+  expect([gainsOf(battle, 0), gainsOf(battle, 1), isBeaten(battle, 0), isBeaten(battle, 1)]).toEqual([{ ransom }, {}, false, false]);
+});
+
+test("a captain that loses all its guns gives up or fights to the end, by chance", () => {
+  const armed: Ship = { ...ship, components: [...ship.components, put("thruster_engine_v1_t2", 4, 8)] };
+  const choices = Array.from({ length: 12 }, (_, seed) => {
+    battle = startBattle(launch(ship, objects), launch(armed, objects, { rocket: 2 }, seed), [false, true]);
+    for (const m of battle.fighters[1].live.machines) if (m.spec.shot) m.state.structure = 0;
+    battle.fighters[1].live.state.seconds = 30;
+    wait(2);
+    return battle.offer ? "offers" : "fights";
+  });
+  expect(new Set(choices).size).toBe(2);
 });
 
 test("scrap follows the tier of the lost ship, with some chance around it", () => {

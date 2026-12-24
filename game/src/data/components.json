@@ -5,7 +5,7 @@
     "shot": {"look": "laser", "damage": [1, 2, 3, 4], "tiles": [1, 2, 3, 4], "fire": 0.2, "hurtsCrew": 15}},
   "weapon_rocket": {"structure": [4, 6, 8, 10], "needs": [1, 2, 3, 4], "reload": 8, "shots": [1, 2, 3, 4], "ammo": "rocket",
     "shot": {"look": "rocket", "damage": 3, "breaksFloor": true, "ignoresShield": true, "fromEdge": true, "canBeDodged": true, "canBeShotDown": true, "breach": 0.3}},
-  "weapon_drone_bay": {"structure": [4, 6, 8, 10], "needs": [1, 2, 3, 4], "guard": {"drones": [1, 2, 3, 4], "seconds": 4}},
+  "weapon_drone_bay": {"structure": [4, 6, 8, 10], "needs": [1, 2, 3, 4], "reload": 4, "ammo": "drone", "guard": {"drones": [1, 2, 3, 4], "seconds": 4}},
   "power_reactor": {"structure": [6, 9, 12, 15], "gives": [8, 12, 16, 20]},
   "shield_generator": {"structure": [5, 7, 9, 11], "needs": [1, 2, 3, 4]},
   "thruster_engine": {"structure": [5, 7, 9, 11], "needs": [1, 2, 3, 4], "carries": [30, 60, 90, 120]},

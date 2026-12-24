@@ -1,23 +1,11 @@
 import { type GameObject, idOf, type Objects, objectOf } from "../../sim/objects";
 import {
-  addComponent, addTile, componentAt, type Edge, edgeAt, edgeNear, hasTile, isUnique, newProblems, type PlacedComponent, type Point, type Position,
-  type Problem, removeComponent, removeTile, removeUpgrade, type Rotation, setHull, setUpgrade, type Ship, sizeOf, type Upgrade, upgradeAt,
+  addComponent, addTile, edgeAt, hasTile, isUnique, newProblems, type PlacedComponent, type Point, type Position, removeComponent, type Rotation, setHull,
+  setUpgrade, type Ship, sizeOf, tileUnder, type Upgrade, upgradeAt,
 } from "../../sim/ship";
+import { type Intent, type Lock, type Target, targetAt, turnedTo, without } from "./target";
 
 export type Tool = "select" | "floor" | "wall" | "door" | "erase";
-export type Target = { component: PlacedComponent } | { upgrade: Upgrade } | { tile: Position };
-
-/** What a click would do here. The same object is drawn under the cursor, then applied: what you see is what you get. */
-export interface Intent {
-  /** What is added, removed or pointed at. */
-  target: Target;
-  /** The ship after the click. Nothing changes without it. */
-  next?: Ship;
-  problems: Problem[];
-}
-
-/** Keeps a drag on one line of walls, or on one kind of thing to erase. */
-export interface Lock { edge?: Edge; kind?: string }
 
 /** The state of the shipyard and everything the player can do with it. Knows nothing about the screen. */
 export class Editor {
@@ -32,19 +20,26 @@ export class Editor {
   /** During a drag, all the changes are a single step to undo. */
   private stroke?: { saved: boolean };
 
-  constructor(readonly objects: Objects, public ship: Ship, private changed: () => void) {}
+  /** Why the last command was refused. */
+  notice?: string;
+
+  /** `limits`: why the player cannot afford a ship, or nothing. Without it, everything is free. */
+  constructor(readonly objects: Objects, public ship: Ship, private changed: () => void, private limits?: (ship: Ship) => string | undefined) {}
 
   get canUndo() { return this.past.length > 0; }
   get canRedo() { return this.future.length > 0; }
   /** The selected component, when it is not a wall nor a door. */
   get chosen() { return this.selected && "component" in this.selected ? this.selected.component : undefined; }
+  get isLimited() { return !!this.limits; }
+  /** The ship with what is being moved back in its place. */
+  get whole() { return this.held?.from ?? this.ship; }
   object = (component: { id: string }): GameObject => objectOf(this.objects, component.id);
 
   // What the cursor shows
 
   /** What a click would do at a point. Nothing when there is nothing to do. */
   intent(point: Point, lock: Lock = {}): Intent | undefined {
-    const tile: Position = [Math.floor(point.x), Math.floor(point.y)];
+    const tile = tileUnder(point);
     if (this.held) {
       const component = this.placeAt(point), { last } = this.held;
       // Still on the one just placed: wait for the cursor to go elsewhere.
@@ -60,34 +55,21 @@ export class Editor {
         return old?.type === upgrade.type && old.tier === upgrade.tier ? undefined : this.change({ upgrade }, setUpgrade(this.ship, upgrade));
       }
       case "erase": {
-        const target = this.targetAt(point);
+        const target = targetAt(this.ship, this.objects, point);
         if (!target || lock.kind && !(lock.kind in target)) return undefined;
-        return this.change(target, this.without(target));
+        return this.change(target, without(this.ship, target));
       }
       case "select": {
-        const target = this.targetAt(point);
+        const target = targetAt(this.ship, this.objects, point);
         return target && !("tile" in target) ? { target, problems: [] } : undefined;
       }
     }
   }
 
   private change(target: Target, next: Ship): Intent {
-    return { target, next, problems: newProblems(this.ship, next, this.objects) };
-  }
-
-  /** The ship once something is taken away. */
-  private without(target: Target): Ship {
-    if ("component" in target) return removeComponent(this.ship, target.component);
-    return "upgrade" in target ? removeUpgrade(this.ship, target.upgrade) : removeTile(this.ship, target.tile);
-  }
-
-  private targetAt(point: Point): Target | undefined {
-    const tile: Position = [Math.floor(point.x), Math.floor(point.y)], edge = edgeNear(point);
-    const upgrade = edge ? upgradeAt(this.ship, edge) : undefined;
-    if (upgrade) return { upgrade };
-    const component = componentAt(this.ship, this.objects, tile);
-    if (component) return { component };
-    return hasTile(this.ship, tile) ? { tile } : undefined;
+    const problems = newProblems(this.ship, next, this.objects), rule = this.limits?.(next);
+    const tile = "tile" in target ? target.tile : ("component" in target ? target.component : target.upgrade).position;
+    return { target, next, problems: rule ? [...problems, { rule, tile }] : problems };
   }
 
   /** The component in hand, with its middle under the cursor. */
@@ -104,8 +86,8 @@ export class Editor {
     const { held } = this;
     this.commit(intent.next, held?.from);
     if (held && "component" in intent.target) {
-      const more = !held.from && !isUnique(this.object(held));
-      this.held = more ? { id: held.id, rotation: held.rotation, last: intent.target.component } : undefined;
+      const last = intent.target.component, more = !held.from && !isUnique(this.object(held)) && !this.limits?.(addComponent(this.ship, last));
+      this.held = more ? { id: held.id, rotation: held.rotation, last } : undefined;
       if (!more) this.selected = intent.target;
     }
     this.changed();
@@ -120,6 +102,7 @@ export class Editor {
     if (!this.stroke?.saved) this.past.push(before);
     if (this.stroke) this.stroke.saved = true;
     this.future = [];
+    this.notice = undefined;
     this.ship = next;
     this.checkSelection();
   }
@@ -141,6 +124,27 @@ export class Editor {
     this.drop();
     this.commit(ship);
     this.changed();
+  }
+
+  /** Starts again from a ship, when something was done that cannot be undone. */
+  rebase(ship: Ship) {
+    this.held = undefined;
+    this.past = [];
+    this.future = [];
+    this.ship = ship;
+    this.checkSelection();
+    this.changed();
+  }
+
+  tell(notice?: string) {
+    this.notice = notice;
+    this.changed();
+  }
+
+  /** Says why the player cannot afford a ship, if it is so. */
+  private refuses(next: Ship): boolean {
+    this.notice = this.limits?.(next);
+    return !!this.notice;
   }
 
   // The hand
@@ -194,7 +198,7 @@ export class Editor {
 
   private drop() {
     if (this.held?.from) this.ship = this.held.from;
-    this.held = undefined;
+    this.held = this.notice = undefined;
   }
 
   canTurn = (component: { id: string }) => this.object(component).family !== "thruster";
@@ -205,9 +209,7 @@ export class Editor {
     if (this.held) {
       if (this.canTurn(this.held)) this.held = { ...this.held, rotation: next(this.held.rotation) };
     } else if (this.chosen && this.canTurn(this.chosen)) {
-      const component = this.chosen, rotation = next(component.rotation), object = this.object(component);
-      const [w, h] = sizeOf(object, component.rotation), [a, b] = sizeOf(object, rotation), [x, y] = component.position;
-      const turned: PlacedComponent = { id: component.id, rotation, position: [x + Math.floor((w - a) / 2), y + Math.floor((h - b) / 2)] };
+      const component = this.chosen, rotation = next(component.rotation), turned = turnedTo(component, this.objects, rotation);
       const ship = addComponent(removeComponent(this.ship, component), turned);
       if (newProblems(this.ship, ship, this.objects).length) {
         this.lift(component);
@@ -224,23 +226,29 @@ export class Editor {
 
   select(target?: Target) {
     this.selected = target && !("tile" in target) ? target : undefined;
+    this.notice = undefined;
     this.changed();
   }
 
   remove() {
     const { held, selected } = this;
     if (held) {
-      // What is in hand is thrown away.
+      // What is in hand leaves the ship.
+      if (held.from && this.refuses(this.ship)) return this.changed();
       this.held = undefined;
       if (held.from) this.commit(this.ship, held.from);
-    } else if (selected) this.commit(this.without(selected));
+    } else if (selected) {
+      const next = without(this.ship, selected);
+      if (!this.refuses(next)) this.commit(next);
+    }
     this.changed();
   }
 
   /** Upgrade the hull of the whole ship. */
   setHull(tier: number) {
     this.drop();
-    if (tier !== this.ship.hull) this.commit(setHull(this.ship, tier));
+    const next = setHull(this.ship, tier);
+    if (tier !== this.ship.hull && !this.refuses(next)) this.commit(next);
     this.changed();
   }
 

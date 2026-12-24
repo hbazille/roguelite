@@ -10,7 +10,7 @@ let live: LiveShip, ada: Member;
 const { the, order, wait, tileAt, tileOf, destroy } = wordsFor(() => live);
 const go = (to: Position) => give(live, { do: "walk", member: 0, to });
 const board = (plan = ship, size = 1) => {
-  live = launch(plan, objects, {}, 1, size);
+  live = launch(plan, objects, {}, 1, crewFor(ship).slice(0, size));
   ada = live.crew[0]!;
 };
 beforeEach(() => board());
@@ -98,7 +98,7 @@ test("a laser hurts the crew; a ship without crew left has lost", () => {
   expect(defeatOf(live)).toBeUndefined();
   hit(live, { ...laser, damage: 10 }, ada.state.position);
   expect([ada.state.task, defeatOf(live)]).toEqual(["dead", "Crew dead"]);
-  expect(crewFor(ship)).toBe(3);
+  expect(crewFor(ship)).toHaveLength(3);
 });
 
 test("missiles and drones take one slot each, scrap one slot for ten, money none", () => {

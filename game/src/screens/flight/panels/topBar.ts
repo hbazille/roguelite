@@ -7,12 +7,12 @@ import type { Helm } from "../helm";
 export interface Link { label: string; href: string }
 
 interface Options {
-  title: string;
+  title: string | HTMLElement;
   exit: Link;
   /** Puts the ship in the middle of the view. */
   center: () => void;
   /** Starts again with a new ship. */
-  restart: () => void;
+  restart?: () => void;
 }
 
 /** Top of the screen: what the whole ship has, and its time. */
@@ -34,7 +34,7 @@ export function topBar(helm: Helm, { title, exit, center, restart }: Options) {
     el("div", { className: "middle" }, el("div", { className: "plate state" }, status, energy.root, shield.root, air.root,
       ...values.map(({ name, text }) => el("span", {}, name, " ", text)))),
     el("div", { className: "plate view" }, pause, fast,
-      roundButton("center", "Center the ship", "Home", center), roundButton("undo", "Start again", "R", restart)));
+      roundButton("center", "Center the ship", "Home", center), ...(restart ? [roundButton("undo", "Start again", "R", restart)] : [])));
   return {
     root,
     update() {

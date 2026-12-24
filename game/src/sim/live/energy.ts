@@ -58,7 +58,10 @@ export function shareEnergy(live: LiveShip) {
 export function switchMachine(live: LiveShip, machine: Machine, on: boolean): string | undefined {
   const { queue } = live.state, { spec, index } = machine;
   if (!hasSwitch(machine) || on === queue.includes(index)) return undefined;
-  if (!on) queue.splice(queue.indexOf(index), 1);
+  if (!on) {
+    queue.splice(queue.indexOf(index), 1);
+    machine.state.launched = 0;
+  }
   else {
     const status = statusOf(live, machine);
     if (status !== "off") return `${machine.object.name}: ${status}`;

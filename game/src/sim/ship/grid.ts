@@ -8,6 +8,9 @@ export type Rotation = 0 | 90 | 180 | 270;
 /** A point between the tiles: a position with decimals. */
 export interface Point { x: number; y: number }
 
+/** The tile where a point is. */
+export const tileUnder = ({ x, y }: Point): Position => [Math.floor(x), Math.floor(y)];
+
 /** The index is the number of quarter turns, clockwise, here and in DIRECTIONS. */
 export const SIDES = ["north", "east", "south", "west"] as const;
 export type Side = typeof SIDES[number];

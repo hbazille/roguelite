@@ -6,6 +6,7 @@ import { el } from "../ui";
 import { closeCanvas, eachFrame, openCanvas } from "../view/canvas";
 import { loadCatalog } from "../view/objects";
 import { openShip } from "../view/ship";
+import { drawSky } from "../view/sky";
 import type { Screen } from "./screen";
 
 export const home: Screen = async (root) => {
@@ -19,6 +20,7 @@ export const home: Screen = async (root) => {
         el("a", { className: "button", href: "#/dev" }, "Development")))));
 
   const app = await openCanvas(sky);
+  app.stage.addChild(drawSky());
   // The menu works without the ship behind it.
   await showShip(app).catch(console.error);
   return () => closeCanvas(app);

@@ -10,18 +10,27 @@ import type { LiveShip, Member, Task } from "./live";
 import { isStanding } from "./tiles";
 import { atHand, isWalkable, walk } from "./walk";
 
-/** How many people a ship needs. */
-export const crewFor = (ship: Ship) => Math.min(rules.names.length, Math.max(rules.least, Math.round(ship.tiles.length / rules.tilesPerMember)));
+/** Everyone that a player can meet. */
+export const NAMES: readonly string[] = rules.names;
+
+const needed = (ship: Ship) => Math.min(rules.most, Math.max(rules.least, Math.round(ship.tiles.length / rules.tilesPerMember)));
+
+/** The people that a new ship needs, by their names. */
+export const crewFor = (ship: Ship): string[] => rules.names.slice(0, needed(ship));
+
+/** How many people a ship can take: always a little more than it needs, for those recruited on the way. */
+export const roomFor = (ship: Ship) => needed(ship) + rules.spare;
 
 /** Puts the crew on the ship, each one beside a machine, the most useful first. */
-export function boardCrew(live: LiveShip, size: number): Member[] {
+export function boardCrew(live: LiveShip, names: readonly string[]): Member[] {
   const order = [...live.machines].filter((m) => combat.startOrder.includes(m.object.component))
     .sort((a, b) => combat.startOrder.indexOf(a.object.component) - combat.startOrder.indexOf(b.object.component));
   const floor = [...live.tiles.values()].map((t) => t.position).filter((t) => isWalkable(live, t)), crew: Member[] = [];
   const aboard = { ...live, crew };
-  for (let index = 0; index < size && floor.length; index++) {
-    const position = floor[index % floor.length]!;
-    const member: Member = { index, name: rules.names[index]!, state: { health: rules.health, position, path: [], moved: 0, work: 0, task: "idle" } };
+  for (const [index, name] of names.entries()) {
+    const position = floor[index % floor.length];
+    if (!position) break;
+    const member: Member = { index, name, state: { health: rules.health, position, path: [], moved: 0, work: 0, task: "idle" } };
     crew.push(member);
     while (order.length && walk(aboard, member, order.shift()!.tiles[0]!.position)) { /* This one is out of reach: the next one. */ }
     const { state } = member;

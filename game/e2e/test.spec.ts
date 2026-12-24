@@ -1,18 +1,18 @@
 import { expect, type Page, test } from "@playwright/test";
 import testShip from "../src/data/testShip.json" with { type: "json" };
 import boxShip from "../tests/boxShip.json" with { type: "json" };
+import { putShips } from "./fleet";
 
 const shot = (page: Page, name: string) => page.waitForTimeout(200).then(() => page.screenshot({ path: `e2e/output/test-${name}.png` }));
 /** Middle of a tile of the box ship on the screen: 5x6 tiles from 11,6, in the middle of what the panels leave free. */
 const at = (x: number, y: number): [number, number] => [750 + (x + .5 - 13.5) * 68, 430 + (y + .5 - 9) * 68];
-const put = (page: Page, ship: unknown) => page.evaluate((text) => localStorage.setItem("last-hope.dev.ship", text), JSON.stringify(ship));
 
 test("a ship that lives", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("/#/dev");
-  await put(page, boxShip);
+  await putShips(page, boxShip, testShip);
   await page.getByRole("link", { name: "Ship editor" }).click();
   await page.getByRole("link", { name: "Test", exact: true }).click();
   const status = page.getByRole("status"), energy = page.locator(".gauge.energy b"), { keyboard, mouse } = page;
@@ -86,8 +86,7 @@ test("a ship that lives", async ({ page }) => {
   await expect(page.locator(".log")).toBeEmpty();
 
   // A large ship: not everything runs at once, weapons act by themselves.
-  await put(page, testShip);
-  await page.reload();
+  await page.getByLabel("Ship", { exact: true }).selectOption("1");
   await expect(status).toHaveText("Flying");
   await page.locator(".unit:not(.off) .auto").first().click();
   await shot(page, "large");

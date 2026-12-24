@@ -1,4 +1,5 @@
 import combat from "../../data/combat.json";
+import { berthsOf } from "./drones";
 import { isWorking, specNow, statusOf } from "./energy";
 import { stockOf, take } from "./hold";
 import type { LiveShip, Machine } from "./live";
@@ -7,16 +8,24 @@ import type { LiveShip, Machine } from "./live";
 export const hasAction = ({ spec }: Machine) => spec.reload !== undefined;
 export const isReady = ({ spec, state }: Machine) => spec.reload !== undefined && state.charge >= spec.reload;
 
-/** A machine does what it is made for. Returns why it cannot, or nothing. */
-export function act(live: LiveShip, machine: Machine): string | undefined {
-  const { spec, state, object } = machine;
+/** Why a machine cannot do its action now, or nothing. */
+export function whyIdle(live: LiveShip, machine: Machine): string | undefined {
+  const { spec, object } = machine;
   if (!isWorking(live, machine)) return `${object.name}: ${statusOf(live, machine)}`;
   if (!isReady(machine)) return `${object.name} is not ready`;
-  if (spec.ammo && !stockOf(live, spec.ammo)) return `No ${spec.ammo} left`;
+  if (spec.guard && !berthsOf(machine)) return "Every drone is already out";
+  return spec.ammo && !stockOf(live, spec.ammo) ? `No ${spec.ammo} left` : undefined;
+}
+
+/** A machine does what it is made for. Returns why it cannot, or nothing. */
+export function act(live: LiveShip, machine: Machine): string | undefined {
+  const { spec, state } = machine, refused = whyIdle(live, machine);
+  if (refused) return refused;
   state.charge = 0;
   state.acting = combat.actionSeconds;
   const { shot, shots = 1, ammo } = specNow(machine);
   if (spec.hacks) live.events.push({ type: "hack", machine });
+  if (spec.guard) while (berthsOf(machine) && take(live, spec.ammo!, 1)) state.launched++;
   // The last ones left are fired, even if they are too few.
   if (shot) for (let i = 0; i < shots && (!ammo || take(live, ammo, 1)); i++) live.events.push({ type: "shot", machine, shot });
   return undefined;

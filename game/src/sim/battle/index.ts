@@ -3,7 +3,7 @@
  * startBattle(), then only stepBattle() and giveIn(). Each ship lives by the rules of sim/live.
  */
 export {
-  type Aim, type Battle, type BattleOrder, type Fighter, type Flight, giveIn, needsAim, type Spoils, startBattle,
+  type Aim, type Battle, type BattleOrder, type End, type Fighter, type Flight, giveIn, needsAim, type Ransom, type Spoils, startBattle,
 } from "./battle";
-export { claim, spoilsOf } from "./spoils";
+export { gainsOf, isBeaten, spoilsOf } from "./spoils";
 export { stepBattle } from "./step";

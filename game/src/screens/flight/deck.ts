@@ -4,7 +4,7 @@ import { cellsOf, key, type Point, type Position } from "../../sim/ship";
 import { openLiveShip } from "../../view/live";
 import { TILE } from "../../view/objects";
 import { Marks } from "../../view/ship";
-import { machinesAt } from "./helm";
+import { machinesAt } from "./pointing";
 
 /** First and last tiles taken by the floor of a ship. */
 export function boundsOf({ ship }: LiveShip) {

@@ -10,20 +10,22 @@ Rules without a mark are decided. **(proposal)** marks what was added to complet
 |---|---|---|---|---|
 | Role | Opens the shield | Main damage | Bypasses the shield | Protects the ship from rockets |
 | Against the shield | Each shot turns off 1 level for a moment | Loses 1 power per active level | Ignores it | - |
-| Can target | Any tile | Any tile | Any tile, in a straight line from the edge | Incoming rockets |
+| Can target | Any tile | Any tile, then a side when it hits several | Any tile, and the side it comes from | Incoming rockets |
 | Can be avoided | No **(proposal)** | No **(proposal)** | Dodged by the engines, shot down by drones | - |
 | Damages tiles | No | Yes, once the component on it is broken | Yes, always | No |
 | Hurts crew | No | Yes | No **(proposal)** | No |
 | Turns components off | Yes, 1 level per shot | No | No | No |
 | Can cause | - | Fire | Breach | - |
-| Uses | Energy | Energy | Energy and rockets | Energy **(proposal)** |
+| Uses | Energy | Energy | Energy and rockets | Energy and drones |
 | A better tier gives | More shots **(proposal)** | More power, more tiles | More rockets per salvo | More drones |
 
 Combat runs in **real time**, since weapons are timed in seconds. Pausing to give orders, as in FTL, is a **(proposal)**.
 
-**A ship loses when its whole crew is dead, or when its reactor is destroyed.** With several reactors, all of them must be **(proposal)**. What the winner takes: section 12.
+**A ship loses when its whole crew is dead, or when its reactor is destroyed.** With several reactors, all of them must be **(proposal)**. What the winner takes: section 12. A battle also ends when a ship jumps away: section 8. **A reactor cut off from the bridge is not destroyed**: the battle goes on.
 
-Each weapon and each hacking station keeps its own target, and can act by itself as soon as it is ready **(proposal)**. A shot takes a little more than a second to reach the other ship **(proposal)**.
+Each weapon and each hacking station keeps its own target, and can act by itself as soon as it is ready **(proposal)**. **Lasers and ions never lack ammunition: every generated ship, like the starter ship, has at least one laser**, so that it is never left without anything to shoot. The player is advised to keep one, not forced to.
+
+A shot takes a little more than a second to reach the other ship **(proposal)**.
 
 ## 2. Shield
 
@@ -34,7 +36,7 @@ The shield covers the whole ship and has **1 to 4 levels**, equal to the tier of
 - Rockets pass through.
 - A destroyed, disabled or unpowered generator gives no shield.
 - Several generators add their levels, 4 at most **(proposal)**.
-- How it looks: see the shield bubble in [tiles.md](tiles.md), section 6.
+- How it looks: see the shield bubble in [tiles.md](tiles.md), section 7.
 
 ## 3. Ion
 
@@ -61,7 +63,7 @@ The main source of damage, best fired while the shield is down.
 | Tiles hit | 1 | 2 | 3 | 4 |
 | Time between shots | 5 s | 5 s | 5 s | 5 s |
 
-1. The player targets any tile. When a shot hits several tiles, they are in a straight line starting from the target **(proposal)**.
+1. The player targets any tile. When a shot hits several tiles, they are in a straight line starting from the target, toward the side the player chooses **(proposal)**.
 2. **Damage = power - active shield levels**, with a minimum of 0. A T1 laser does nothing against 1 level.
 3. This damage applies to each tile hit: to its structure and to the crew standing on it, 15% of its health per point **(proposal)**.
 4. On each tile it damages, it has a chance to **start a fire**: 20% **(proposal)**.
@@ -76,8 +78,8 @@ Reliable damage against the outline of the ship, limited by its ammunition.
 | Damage of each | 3 | 3 | 3 | 3 |
 | Time between salvos | 8 s | 8 s | 8 s | 8 s |
 
-1. The player targets **any tile, and the side the rocket comes from**. It flies **in a straight line from the edge of the ship**.
-2. It explodes on the first tile on its way **(proposal)**. To reach the inside, rockets first dig through what is in front.
+1. The player targets **any tile, then the side the rocket comes from**: a first click marks the tile, the pointer then turns around it, and arrows show the four ways and the tile that would really be hit. A second click confirms. The rocket flies **in a straight line from the edge of the ship**.
+2. **It explodes on the first tile on its way.** To reach the inside, rockets first dig through what is in front.
 3. It ignores the shield.
 4. **It destroys the floor**: its damage goes to the component and also, in full, to the tile under it.
 5. It has a chance to **open a breach** where it explodes: 30% **(proposal)**.
@@ -86,15 +88,16 @@ Reliable damage against the outline of the ship, limited by its ammunition.
 
 ## 6. Drone
 
-Drones defend the ship that carries them. They need no orders.
+Drones defend the ship that carries them. Once launched, they need no orders.
 
 | | T1 | T2 | T3 | T4 |
 |---|---|---|---|---|
 | Drones | 1 | 2 | 3 | 4 |
 | Time before the next target, per drone **(proposal)** | 4 s | 4 s | 4 s | 4 s |
 
-1. Each drone that is ready destroys one incoming rocket, then needs a moment before the next one.
-2. If the drone bay is destroyed, disabled or unpowered, its drones stop.
+1. **Launching uses drones from the storage, one per level of the bay.** The bay needs 4 s to get ready **(proposal)**. When its level rises, it can launch one more.
+2. Each drone that is ready destroys one incoming rocket, then needs a moment before the next one.
+3. If the drone bay is unpowered, ionized or hacked, its drones wait. **If it is switched off or broken, they are lost**, and they are not recovered after the battle **(proposal)**.
 
 *Example: 1 drone against a salvo of 2 rockets lets one through.*
 
@@ -114,6 +117,10 @@ Drones defend the ship that carries them. They need no orders.
 1. **Each engine carries a number of tiles**, more with its tier: 30, 60, 90, 120 **(proposal)**. The ship can jump when its engines carry all its tiles.
 2. **What the engines can carry on top of that helps to dodge rockets**: 20% for each time they could carry the ship again, 50% at most **(proposal)**. Lost tiles still count: a ship does not dodge better because it was damaged.
 3. Without a working bridge, there is no jump and no evasion.
+4. **A ship can flee a battle by jumping.** It gets ready for 10 s while the battle goes on, and stops if it can no longer jump **(proposal)**. Nobody wins, and there is nothing to take.
+5. **An enemy that is losing may offer money and scrap for its life**, once, and the battle waits for the answer. If the player accepts, it leaves and pays. If not, it tries to jump away: when it succeeds, there is nothing to take. Breaking its engines or its bridge keeps it there.
+6. It is losing when no weapon that damages is left in one piece, or when a third of its crew is left, after 30 s of battle. Then it gives up one time out of two, and fights to the end otherwise. An enemy that can no longer shoot at all always gives up **(proposal)**.
+7. The ransom is about 25 money and 10 scrap per tier **(proposal)**: more money than a victory, but less scrap, and no component.
 
 *Example: a ship of 30 tiles with two T1 engines carries 60 tiles. It jumps, and dodges 1 rocket out of 5. An engine lost, and it no longer dodges.*
 
@@ -138,13 +145,13 @@ They show the enemy ship step by step. The best sensors of the ship count alone 
 
 | | What is seen |
 |---|---|
-| Without | The hull and the floor |
+| Without | The hull and the floor, in gray |
 | T1 | Where the components are |
 | T2 | Which components they are |
 | T3 | Inside the ship: walls, doors, crew, fires, breaches, what the components are doing |
 | T4 **(proposal)** | The damage, and what stops each component |
 
-Without sensors, the player can aim at any tile, but does not know what is there. The enemy has the same limits **(proposal)**.
+Without sensors, the player can aim at any tile, but does not know what is there. **The floor of the enemy stays gray until the sensors see inside.** The enemy has the same limits **(proposal)**.
 
 ## 11. How they work together
 
@@ -165,18 +172,16 @@ Without sensors, the player can aim at any tile, but does not know what is there
 
 The winner chooses **one** of these:
 
-- **One component of the enemy ship that is not destroyed**: neither broken, nor on a lost tile. As a component that is bought, it is then placed on the ship or kept in one free storage slot.
+- **One component of the enemy ship that is not destroyed**: neither broken, nor on a lost tile. It needs a free storage slot: **without room, it cannot be taken**, but the player can throw things away first.
 - **Scrap**, in proportion to the tier of the enemy ship, with a small random part (a bell curve). The tier of a ship is the mean of those of its components: 20 scrap per tier, with a deviation of 15% **(proposal)**. What does not fit in the storages is lost.
+
+The winner also finds **money**, about 10 per tier **(proposal)**. After a ransom or an escape, there is nothing else to choose.
+
+The player then builds with what the storage holds, buys what is missing in the shop, and jumps to the next enemy: see [tiles.md](tiles.md), section 5.
 
 ## 13. Open questions
 
-1. Does a rocket explode on the first tile on its way (as now), or does it reach the tile that is aimed at?
-2. Can drones be lost, and do they then cost a resource?
-3. Can lasers and ion shots be dodged too, or only rockets (as now)?
-4. Does a burnt wall also let the air out?
-5. How long is a turn of hacking, and can the crew free a hacked component?
-6. Should a legendary weapon also have a unique rule, and not only higher numbers?
-7. Two ships without rockets nor working lasers cannot finish: can one flee, and what does it lose?
-8. Does a reactor cut off from the bridge, but not destroyed, count as lost?
-9. Does the winner still take a component when it has no room for it, and can it throw items away?
-10. What is scrap for: repairs, tiles, better components?
+1. Can lasers and ion shots be dodged too, or only rockets (as now)?
+2. Does a burnt wall also let the air out?
+3. How long is a turn of hacking, and can the crew free a hacked component?
+4. Should a legendary weapon also have a unique rule, and not only higher numbers?

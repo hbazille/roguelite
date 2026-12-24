@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
 import boxShip from "./boxShip.json";
-import { Editor, type Lock } from "../src/screens/shipyard/editor";
+import { Editor } from "../src/screens/shipyard/editor";
+import type { Lock } from "../src/screens/shipyard/target";
 import { type Point, problems, type Ship } from "../src/sim/ship";
 import { objects } from "./objects";
 

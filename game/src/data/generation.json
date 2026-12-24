@@ -6,12 +6,12 @@
     "huge": {"name": "Huge", "tiles": [165, 205], "nozzles": [8, 12], "firepower": [22, 30], "guns": 10, "reactors": 3}
   },
   "styles": {
-    "siege": {"name": "Siege", "about": "Missiles only, and the storage to feed them", "guns": 1.2, "speed": 0.8, "weapons": {"weapon_rocket": 1}, "systems": {"nerve_storage": 4, "nerve_sensors": 2, "shield_generator": 2, "life_extinguisher": 1}},
-    "carrier": {"name": "Carrier", "about": "Missiles and drones", "guns": 1, "speed": 0.8, "weapons": {"weapon_rocket": 1, "weapon_drone_bay": 1}, "systems": {"nerve_storage": 4, "nerve_sensors": 2, "shield_generator": 2, "life_infirmary": 1}},
+    "siege": {"name": "Siege", "about": "Missiles and the storage to feed them, a laser in reserve", "guns": 1.2, "speed": 0.8, "weapons": {"weapon_rocket": 4, "weapon_laser": 1}, "systems": {"nerve_storage": 4, "nerve_sensors": 2, "shield_generator": 2, "life_extinguisher": 1}},
+    "carrier": {"name": "Carrier", "about": "Missiles and drones, a laser in reserve", "guns": 1, "speed": 0.8, "weapons": {"weapon_rocket": 2, "weapon_drone_bay": 2, "weapon_laser": 1}, "systems": {"nerve_storage": 4, "nerve_sensors": 2, "shield_generator": 2, "life_infirmary": 1}},
     "swarm": {"name": "Swarm", "about": "Drones and lasers", "guns": 1.1, "speed": 1.1, "weapons": {"weapon_drone_bay": 3, "weapon_laser": 2}, "systems": {"nerve_sensors": 3, "nerve_hacking": 2, "nerve_storage": 1, "shield_generator": 1}},
     "gunship": {"name": "Gunship", "about": "Lasers only", "guns": 1.3, "speed": 1, "weapons": {"weapon_laser": 1}, "systems": {"shield_generator": 3, "life_extinguisher": 2, "life_infirmary": 2, "nerve_storage": 1}},
     "breaker": {"name": "Breaker", "about": "Ions to open the shield, lasers to finish", "guns": 1.1, "speed": 1, "weapons": {"weapon_ion": 1, "weapon_laser": 1}, "systems": {"shield_generator": 3, "nerve_sensors": 1, "nerve_hacking": 1, "life_extinguisher": 1}},
-    "raider": {"name": "Raider", "about": "Fast, with ions, missiles and hacking", "guns": 0.8, "speed": 1.6, "weapons": {"weapon_ion": 1, "weapon_rocket": 1}, "systems": {"nerve_hacking": 4, "nerve_sensors": 1, "nerve_storage": 1, "life_infirmary": 1}},
+    "raider": {"name": "Raider", "about": "Fast, with ions, missiles, hacking and a laser in reserve", "guns": 0.8, "speed": 1.6, "weapons": {"weapon_ion": 2, "weapon_rocket": 2, "weapon_laser": 1}, "systems": {"nerve_hacking": 4, "nerve_sensors": 1, "nerve_storage": 1, "life_infirmary": 1}},
     "fortress": {"name": "Fortress", "about": "Slow and hard to kill, few weapons", "guns": 0.7, "speed": 0.6, "weapons": {"weapon_laser": 1, "weapon_rocket": 1}, "systems": {"shield_generator": 6, "life_extinguisher": 4, "life_infirmary": 4, "nerve_storage": 1}},
     "mixed": {"name": "Mixed", "about": "A little of everything", "guns": 1, "speed": 1, "weapons": {"weapon_laser": 1, "weapon_ion": 1, "weapon_rocket": 1, "weapon_drone_bay": 1}, "systems": {"shield_generator": 2, "nerve_sensors": 1, "nerve_hacking": 1, "life_infirmary": 1, "life_extinguisher": 1, "nerve_storage": 1}}
   },

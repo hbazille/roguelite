@@ -1,5 +1,5 @@
 import { Graphics } from "pixi.js";
-import { type Edge, key, type Position } from "../../sim/ship";
+import { type Edge, key, type Point, type Position } from "../../sim/ship";
 import { ALERT, DEEP, GLASS } from "../colors";
 import { TILE } from "../objects";
 import { MIDDLES } from "./shipView";
@@ -34,6 +34,24 @@ export class Marks {
         if (!own.has(key(x + dx, y + dy))) this.above.moveTo((x + x1) * TILE, (y + y1) * TILE).lineTo((x + x2) * TILE, (y + y2) * TILE);
       }
       this.above.stroke({ width: thickness, color: tint, cap: "round" });
+    }
+  }
+
+  /** The tiles that a shot would hit. */
+  target(tiles: Position[]) {
+    const spots = tiles.map(([x, y]) => ({ x, y }));
+    this.fill(spots, ALERT, .35);
+    this.outline(spots, ALERT, 6);
+  }
+
+  /** From a point to another, in tiles, with its head at the end. */
+  arrow(from: Point, to: Point, color: string, alpha = 1) {
+    const turn = Math.atan2(to.y - from.y, to.x - from.x), wing = (side: number) =>
+      [(to.x - Math.cos(turn + side * .6) * .6) * TILE, (to.y - Math.sin(turn + side * .6) * .6) * TILE] as const;
+    for (const [width, tint] of [[32, DEEP], [18, color]] as const) {
+      this.above.moveTo(from.x * TILE, from.y * TILE).lineTo(to.x * TILE, to.y * TILE);
+      this.above.moveTo(...wing(1)).lineTo(to.x * TILE, to.y * TILE).lineTo(...wing(-1));
+      this.above.stroke({ width, color: tint, alpha, cap: "round", join: "round" });
     }
   }
 

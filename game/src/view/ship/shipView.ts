@@ -33,6 +33,7 @@ const postId = ({ tier }: Post) => idOf("wall_post", tier);
 /** A whole ship: floor, hull, components, walls and doors, damage, shield, from bottom to top. One tile is 128 px. */
 export class ShipView extends Container {
   private components: { component: PlacedComponent; object: GameObject; view: ObjectView }[] = [];
+  readonly floor = new Container();
   /** Walls, doors and their pillars. */
   readonly walls = new Container();
   private damage: ObjectView[] = [];
@@ -45,7 +46,8 @@ export class ShipView extends Container {
       if (flip) sprite.scale.x = -1;
     };
 
-    for (const { position: [x, y] } of ship.tiles) centered("floor", x + .5, y + .5, 0);
+    this.addChild(this.floor);
+    for (const { position: [x, y] } of ship.tiles) this.floor.addChild(centeredSprite(objectOf(objects, "floor"), x + .5, y + .5, 0));
     for (const { id, x, y, turn, flip } of hull) centered(id, x, y, turn * 90, flip);
     for (const component of ship.components) {
       const object = objectOf(objects, component.id), view = new ObjectView(object);

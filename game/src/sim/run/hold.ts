@@ -1,0 +1,24 @@
+import { type Cargo, fill, slotsFor } from "../live";
+import { isStorage, type Objects, objectOf } from "../objects";
+import { type PlacedComponent, removeComponent, type Ship } from "../ship";
+import type { Run } from "./run";
+
+/** Storage slots of a ship, once repaired. */
+export const slotsOn = (ship: Ship, objects: Objects) =>
+  ship.components.map((c) => objectOf(objects, c.id)).reduce((sum, o) => sum + (isStorage(o) ? o.levels ?? 0 : 0), 0);
+
+/** The storage with one more item or spare component, or nothing when it has no room. */
+export function withOneMore({ hold, ship, objects }: Run, id: string): Cargo | undefined {
+  const next = fill(hold, id, 1, slotsOn(ship, objects));
+  return (next[id] ?? 0) > (hold[id] ?? 0) ? next : undefined;
+}
+
+/** Throws items away, to make room. */
+export const throwAway = (run: Run, id: string, count: number): Run =>
+  ({ ...run, hold: { ...run.hold, [id]: Math.max(0, (run.hold[id] ?? 0) - count) } });
+
+/** Throws away a component of the ship. Returns the same run when the storage is then too small. */
+export function scrapComponent(run: Run, component: PlacedComponent): Run {
+  const ship = removeComponent(run.ship, component);
+  return slotsFor(run.hold) > slotsOn(ship, run.objects) ? run : { ...run, ship };
+}

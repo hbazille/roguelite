@@ -4,6 +4,9 @@ import { el } from "../../ui";
 
 export type Fact = [name: string, value: string];
 
+/** A component in a few words. */
+export const named = ({ name, tier }: GameObject) => `${name} T${tier}`;
+
 const tiles = (count: number) => `${count} ${count === 1 ? "tile" : "tiles"}`;
 
 export const percent = (part: number) => `${Math.round(part * 100)}%`;

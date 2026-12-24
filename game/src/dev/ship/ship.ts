@@ -6,31 +6,52 @@ import { isShared } from "../../sim/objects";
 import { readShip, type Ship } from "../../sim/ship";
 import { el } from "../../ui";
 import { loadCatalog } from "../../view/objects";
-import { loadShip, saveShip } from "../savedShip";
+import { Fleet, shipPicker } from "../fleet";
+import { replay } from "../replay";
 import { generatorPanel } from "./generator";
 
-/** The shipyard of the game, with every part for free. The ship is kept in the browser. */
+/** The shipyard of the game, with every part for free, for each ship of the fleet. */
 export const ship: Screen = async (root) => {
-  const catalog = await loadCatalog();
-  return openShipyard(root, {
-    catalog,
-    ship: loadShip(catalog.objects),
-    parts: [...catalog.objects.values()].filter((o) => !isShared(o)),
-    exit: { label: "Development", href: "#/dev" },
-    trial: { label: "Test", href: "#/dev/test" },
-    save: saveShip,
-    generator: (show) => generatorPanel(catalog.objects, show),
-    commands: (editor) => [
-      { name: "Starter ship", run: () => editor.load(starterShip as Ship) },
-      { name: "Test ship", run: () => editor.load(testShip as Ship) },
-      { name: "Empty yard", run: () => { editor.load({ tiles: [], components: [], upgrades: [], hull: 1 }); editor.setTool("floor"); } },
-      { name: "Export to a file", run: () => download(editor.ship) },
-      { name: "Import a file", run: () => upload((text) => {
-        const next = readShip(text, catalog.objects);
-        if (next) editor.load(next);
-        else alert("This file is not a ship that this version of the game can read.");
-      }) },
-    ],
+  const catalog = await loadCatalog(), { objects } = catalog, fleet = new Fleet(objects);
+  return replay(root, (restart) => {
+    const add = (name: string, made: Ship) => {
+      fleet.add(name, made);
+      restart();
+    };
+    return openShipyard(root, {
+      catalog,
+      ship: fleet.chosen.ship,
+      parts: [...objects.values()].filter((o) => !isShared(o)),
+      title: shipPicker(fleet, restart),
+      exit: { label: "Development", href: "#/dev" },
+      trial: { label: "Test", href: "#/dev/test" },
+      save: (made) => fleet.save(made),
+      generator: (show) => generatorPanel(objects, show),
+      commands: () => [
+        { name: "New ship", run: () => add(`Ship ${fleet.ships.length + 1}`, { tiles: [], components: [], upgrades: [], hull: 1 }) },
+        { name: "New from the starter ship", run: () => add("Starter ship", starterShip as Ship) },
+        { name: "New from the test ship", run: () => add("Test ship", testShip as Ship) },
+        { name: "Copy this ship", run: () => add(`${fleet.chosen.name} (copy)`, fleet.chosen.ship) },
+        { name: "Rename", run: () => {
+          const name = prompt("Name of the ship", fleet.chosen.name)?.trim();
+          if (!name) return;
+          fleet.rename(name);
+          restart();
+        } },
+        { name: "Delete", run: () => {
+          if (fleet.ships.length < 2) return alert("This is the only ship.");
+          if (!confirm(`Delete ${fleet.chosen.name}?`)) return;
+          fleet.remove();
+          restart();
+        } },
+        { name: "Export to a file", run: () => download(fleet.chosen.ship) },
+        { name: "Import a file", run: () => upload((text) => {
+          const next = readShip(text, objects);
+          if (next) add("Imported ship", next);
+          else alert("This file is not a ship that this version of the game can read.");
+        }) },
+      ],
+    });
   });
 };
 

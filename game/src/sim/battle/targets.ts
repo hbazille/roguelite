@@ -1,0 +1,39 @@
+import combat from "../../data/combat.json";
+import { hackReach, type HackTarget, isStanding, levelOf, type LiveShip, type Machine, pickOne, Sight, sightOf, stockOf, totalOf } from "../live";
+import { SIDES } from "../ship";
+import type { Aim } from "./battle";
+
+// What a captain aims at, with what its sensors show.
+
+/** A weapon that can still damage a ship, once repaired and with energy. */
+export const canHurt = (live: LiveShip, { spec }: Machine) => !!spec.shot?.damage && (!spec.ammo || stockOf(live, spec.ammo) > 0);
+
+/** Its target is still something to shoot at. A hacker chooses again after each action. */
+export function isWorth(foe: LiveShip, at: Aim | HackTarget | undefined, { state }: Machine) {
+  if (!at) return false;
+  if (!("position" in at)) return state.charge > 1;
+  const machine = foe.machineOn.get(at.position.join());
+  return isStanding(foe, at.position) && (!machine || machine.state.structure > 0);
+}
+
+/** A tile for a weapon: any of them, or a machine once the sensors show it. */
+export function aimAt(live: LiveShip, foe: LiveShip): Aim | undefined {
+  const sight = sightOf(live), alive = foe.machines.filter((m) => m.state.structure > 0 && m.tiles.some((t) => isStanding(foe, t.position)));
+  const toward = pickOne(live, SIDES);
+  if (sight < Sight.Places || !alive.length) {
+    const tiles = [...foe.tiles.values()].filter((t) => t.state.structure > 0);
+    return tiles.length ? { position: pickOne(live, tiles).position, toward } : undefined;
+  }
+  // Knowing what they are, it prefers some of them.
+  const weights: Record<string, number> = combat.preferredTargets;
+  const wanted = sight < Sight.Natures ? alive : alive.flatMap((m) => Array<Machine>(weights[m.object.component] ?? 1).fill(m));
+  return { position: pickOne(live, pickOne(live, wanted).tiles.filter((t) => isStanding(foe, t.position))).position, toward };
+}
+
+/** What a hacking station can take, a machine first. */
+export function hackTarget(live: LiveShip, foe: LiveShip): HackTarget | undefined {
+  const reach = hackReach(foe, totalOf(live, "hacks")), doors = [...foe.barriers].filter(([, b]) => b.upgrade.type === "door");
+  const free = foe.machines.filter((m) => m.state.structure > 0 && levelOf(m) > 0);
+  if (reach >= 2 && free.length) return { machine: pickOne(live, free).index };
+  return reach >= 1 && doors.length ? { door: pickOne(live, doors)[0] } : undefined;
+}

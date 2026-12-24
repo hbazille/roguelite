@@ -2,7 +2,7 @@ import { Container, Graphics, Text } from "pixi.js";
 import { type GameObject, isShared, type MachineState, TIERS } from "../../sim/objects";
 import { Camera } from "../../view/camera";
 import { closeCanvas, eachFrame, openCanvas } from "../../view/canvas";
-import { GOLD, INK, PAPER, SOFT } from "../../view/colors";
+import { INK, PAPER, SOFT } from "../../view/colors";
 import { OnTiles, TILE } from "../../view/objects";
 import { backdrop } from "./backdrop";
 
@@ -84,7 +84,7 @@ export async function openSheet(host: HTMLElement, stateOf: (object: GameObject)
       const cell = cells.find((c) => c.object === selected);
       frame.clear();
       if (!cell) return;
-      frame.roundRect(cell.x, cell.y, size.width, size.height, size.gap).stroke({ width: size.gap / 2, color: GOLD });
+      frame.roundRect(cell.x, cell.y, size.width, size.height, size.gap).stroke({ width: size.gap / 2, color: PAPER });
       camera.reveal({ x: cell.x - size.gap, y: cell.y - size.gap, width: size.width + 2 * size.gap, height: size.height + 2 * size.gap });
     },
     close() {

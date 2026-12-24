@@ -1,4 +1,4 @@
-import { isAlive, ITEMS, slotsOf, stockOf, store } from "../../../sim/live";
+import { cargoOf, isAlive, isSpare, ITEMS, slotsOf, stockOf, store } from "../../../sim/live";
 import { el } from "../../../ui";
 import type { Helm } from "../helm";
 
@@ -32,11 +32,14 @@ export function hold(helm: Helm, canFill: boolean) {
     const add = () => helm.say(store(live, id, lot) ? "The storage is full" : undefined);
     return { id, count, root: el("button", { disabled: !canFill, title: canFill ? `Add ${lot}` : "", onclick: add }, name, " ", count) };
   });
+  const spares = el("small");
   return {
-    root: el("section", { className: "hold" }, el("h2", {}, "Hold ", slots), el("div", { className: "counters" }, ...counters.map((c) => c.root))),
+    root: el("section", { className: "hold" }, el("h2", {}, "Hold ", slots), el("div", { className: "counters" }, ...counters.map((c) => c.root)), spares),
     update() {
       const { used, all } = slotsOf(live);
       slots.textContent = `${used} of ${all} slots`;
+      const kept = Object.entries(cargoOf(live)).reduce((sum, [id, count]) => sum + (isSpare(id) ? count : 0), 0);
+      spares.textContent = kept ? `Spare components: ${kept}` : "";
       for (const { id, count } of counters) count.textContent = String(stockOf(live, id));
     },
   };

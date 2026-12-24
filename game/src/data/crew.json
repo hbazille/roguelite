@@ -1,7 +1,12 @@
 {
-  "names": ["Ada", "Bolt", "Cleo", "Dov", "Echo", "Fig", "Gus", "Hazel"],
+  "names": [
+    "Ada", "Bolt", "Cleo", "Dov", "Echo", "Fig", "Gus", "Hazel", "Iris", "Jory", "Kit", "Lark", "Moss", "Nova", "Otto", "Pim",
+    "Quill", "Rue", "Sol", "Tess", "Umber", "Vesper", "Wren", "Zeph"
+  ],
   "tilesPerMember": 15,
   "least": 2,
+  "most": 8,
+  "spare": 2,
   "health": 100,
   "tilesPerSecond": 2.5,
   "air": {"least": 0.5, "hurt": 4},

@@ -1,69 +1,69 @@
 .checklist { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.shipyard .checklist button { padding: 3px 11px; border: 2px solid var(--alert); border-radius: 14px; background: #2A1424E6; color: var(--paper); font-size: 14px; font-weight: 600; }
-.shipyard .checklist button:hover { background: #55203A; }
-.shipyard .checklist .found { border-color: transparent; background: #0F0C1DCC; color: var(--good); }
+.shipyard .checklist button { padding: 3px 11px; border: 1px solid var(--alert); border-radius: 2px; background: #0F0C1DE6; color: var(--paper); font-size: 14px; font-weight: 600; }
+.shipyard .checklist button:hover { background: #3B1730; }
+.shipyard .checklist .found { border-color: transparent; background: #0F0C1DD9; color: var(--good); }
 
 /* Top */
-.top .plate:has(details[open]) { clip-path: none; background: none; }
-.top .plate:has(details[open])::before { inset: 0; border: 3px solid var(--copper); border-radius: 10px; clip-path: none; }
 .menu-box { position: relative; }
-.menu-box > .plate { position: absolute; top: 58px; right: -14px; display: grid; width: 200px; padding: 10px; }
-.menu-box .plate button { padding: 9px 12px; border: 0; border-radius: 6px; background: none; text-align: left; }
-.menu-box .plate button:hover { background: #FFFFFF1A; }
+.menu-box > .plate { position: absolute; top: 47px; right: -15px; display: grid; width: 250px; padding: 10px; }
+.menu-box .plate button { padding: 9px 12px; border: 0; border-radius: 2px; background: none; text-align: left; }
+.menu-box .plate button:hover { background: var(--hover); }
 
 /* Left: parts */
 .parts-panel { display: flex; flex-direction: column; gap: 12px; }
-.shipyard .parts-panel { position: absolute; top: 84px; left: 14px; bottom: 14px; width: 316px; }
+.shipyard .parts-panel { position: absolute; top: 69px; left: 14px; bottom: 14px; width: 316px; }
 .parts-panel header { display: flex; align-items: center; justify-content: space-between; }
-.parts-panel footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 2px solid #FFFFFF14; }
+.parts-panel footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--faint); }
 .parts-panel h2 { font-size: 19px; }
 .families { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-.shipyard .family { min-height: 38px; padding: 4px 8px 4px 10px; border: 0; border-left: 5px solid var(--family); border-radius: 4px 8px 8px 4px; background: #FFFFFF0D; color: var(--soft); font-size: 14px; font-weight: 600; line-height: 1.1; text-align: left; }
-.shipyard .family:hover { background: #FFFFFF1F; color: var(--paper); }
-.shipyard .family[aria-pressed="true"] { background: var(--family); color: var(--ink); }
-.kinds { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 12px; border-top: 2px solid #FFFFFF14; }
-.shipyard .kind { padding: 5px 10px; border: 2px solid var(--line); border-radius: 16px; background: none; color: var(--soft); font-size: 14px; font-weight: 600; }
+.shipyard .family { min-height: 38px; padding: 4px 8px 4px 10px; border: 0; border-left: 3px solid var(--family); border-radius: 2px; background: var(--ghost); color: var(--soft); font-size: 14px; font-weight: 600; line-height: 1.1; text-align: left; }
+.shipyard .family:hover { background: var(--hover); color: var(--paper); }
+.shipyard .family[aria-pressed="true"] { background: color-mix(in srgb, var(--family) 30%, var(--deep)); color: var(--paper); box-shadow: inset 0 0 0 1px var(--family); }
+.kinds { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 12px; border-top: 1px solid var(--faint); }
+.shipyard .kind { padding: 5px 10px; border: 1px solid var(--thread); border-radius: 2px; background: none; color: var(--soft); font-size: 14px; font-weight: 600; }
 .shipyard .kind:hover { color: var(--paper); border-color: var(--soft); }
 .shipyard .kind[aria-pressed="true"] { border-color: var(--family); color: var(--paper); background: color-mix(in srgb, var(--family) 28%, transparent); }
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 104px; gap: 7px; flex: 1; min-height: 0; margin-right: -6px; padding-right: 6px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--copper) transparent; }
-.card { position: relative; display: grid; place-items: center; padding: 6px 0 20px; border: 2px solid transparent; border-radius: 9px; background: var(--well); cursor: grab; touch-action: none; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 104px; gap: 7px; flex: 1; min-height: 0; margin-right: -6px; padding-right: 6px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.card { position: relative; display: grid; place-items: center; padding: 6px 0 20px; border: 1px solid transparent; border-radius: 2px; background: var(--well); cursor: grab; touch-action: none; }
 .card canvas { pointer-events: none; }
 .card span { position: absolute; bottom: 2px; color: var(--soft); font-size: 12px; font-weight: 600; }
-.card:hover { border-color: var(--line); background: #211B3D; }
-.card[aria-pressed="true"] { border-color: var(--glass); background: #1D3550; }
+.card:hover { border-color: var(--thread); background: var(--card); }
+.card[aria-pressed="true"] { border-color: var(--paper); background: var(--violet); }
+.card[aria-pressed="true"] span { color: var(--paper); }
 
 /* Right: what is selected */
-.shipyard .inspector { position: absolute; top: 84px; right: 14px; width: 256px; max-height: calc(100% - 176px); display: flex; flex-direction: column; }
-.inspector .head { display: grid; gap: 6px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 2px solid #FFFFFF14; }
+.shipyard .inspector { position: absolute; top: 69px; right: 14px; width: 256px; max-height: calc(100% - 176px); display: flex; flex-direction: column; }
+.inspector .head { display: grid; gap: 6px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--faint); }
 .inspector .acts { display: flex; gap: 3px; }
 .inspector .acts .tool { flex: 1; width: auto; }
-.inspector .states { display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: var(--well); }
-.shipyard .states button { flex: 1; padding: 5px 0; border: 0; border-radius: 7px; background: none; color: var(--soft); font-size: 14px; font-weight: 600; }
+.inspector .states { display: flex; gap: 3px; padding: 3px; border-radius: 2px; background: var(--well); }
+.shipyard .states button { flex: 1; padding: 5px 0; border: 0; border-radius: 2px; background: none; color: var(--soft); font-size: 14px; font-weight: 600; }
 .shipyard .states button:hover { color: var(--paper); }
-.shipyard .states button[aria-pressed="true"] { background: var(--t3); color: var(--ink); }
-.inspector .body { display: flex; flex-direction: column; gap: 10px; min-height: 0; margin-right: -8px; padding-right: 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--copper) transparent; }
+.shipyard .states button[aria-pressed="true"] { background: var(--violet); color: var(--paper); }
+.inspector .body { display: flex; flex-direction: column; gap: 10px; min-height: 0; margin-right: -8px; padding-right: 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .inspector .body > * { flex: none; }
-.inspector .portrait { display: grid; place-items: center; min-height: 150px; padding: 12px 0; border-radius: 9px; background: var(--well); }
+.inspector .portrait { display: grid; place-items: center; min-height: 150px; padding: 12px 0; border-radius: 2px; background: var(--well); }
 
 /* Bottom right: ships made by chance */
-.maker { position: absolute; right: 14px; bottom: 14px; display: grid; gap: 10px; width: 256px; }
+.maker { position: absolute; right: 14px; bottom: 14px; width: 256px; }
+.maker .plate + .plate { margin-top: -1px; }
 .maker > .plate:last-child { padding: 8px; }
-.maker > .plate:last-child button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 46px; border: 0; border-radius: 8px; background: none; font-weight: 700; }
-.maker > .plate:last-child button:hover { background: #FFFFFF1A; }
-.maker > .plate:last-child button[aria-pressed="true"] { background: var(--glass); color: var(--ink); }
+.maker > .plate:last-child button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 46px; border: 0; border-radius: 2px; background: none; font-weight: 700; }
+.maker > .plate:last-child button:hover { background: var(--hover); }
+.maker > .plate:last-child button[aria-pressed="true"] { background: var(--violet); }
 .generator h2 { margin-bottom: 12px; font-size: 19px; }
 .generator .fields { display: grid; gap: 6px; color: var(--soft); }
 .generator .fields label { display: grid; grid-template-columns: 54px 1fr; align-items: center; margin-top: 6px; }
-.generator :is(select, input) { width: 100%; min-width: 0; padding: 7px 9px; border: 2px solid var(--line); border-radius: 7px; background: var(--well); color: var(--paper); font: inherit; }
+.generator :is(select, input) { width: 100%; min-width: 0; padding: 7px 9px; border: 1px solid var(--thread); border-radius: 2px; background: var(--well); color: var(--paper); font: inherit; }
 .generator .choice { flex-wrap: nowrap; gap: 3px; }
 .generator .choice button { flex: 1 1 auto; padding: 6px 4px; border: 0; background: var(--well); color: var(--soft); font-size: 13px; font-weight: 600; }
 .generator .choice button:hover { color: var(--paper); }
-.generator .choice [aria-pressed="true"], .generator .choice [aria-pressed="true"]:hover { background: var(--t3); color: var(--ink); }
-.generator .make { width: 100%; margin: 14px 0 8px; padding: 10px; border: 0; border-radius: 8px; background: var(--glass); color: var(--ink); font-weight: 700; }
-.generator .make:hover { background: #B5F2FF; }
+.generator .choice [aria-pressed="true"], .generator .choice [aria-pressed="true"]:hover { background: var(--violet); color: var(--paper); }
+.generator .make { width: 100%; margin: 14px 0 8px; padding: 10px; border: 0; border-radius: 2px; background: var(--paper); color: var(--deep); font-weight: 700; }
+.generator .make:hover { background: #FFFFFF; }
 
 /* Bottom: tools */
-.dock .hint { display: flex; gap: 16px; padding: 3px 14px; border-radius: 20px; background: #0F0C1DCC; font-size: 14px; }
+.dock .hint { display: flex; gap: 16px; padding: 3px 14px; border-radius: 2px; background: #0F0C1DD9; font-size: 14px; }
 .dock .hint span { display: flex; align-items: center; gap: 6px; }
 
 @media (max-height: 760px) { .cards { grid-auto-rows: 92px; } }

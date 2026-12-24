@@ -1,10 +1,8 @@
 import combat from "../../data/combat.json";
-import {
-  give, hackReach, type HackTarget, isAlive, isStanding, isSwitchedOn, isWorking, levelOf, type LiveShip, type Machine, pickOne, Sight, sightOf,
-  statusOf, STEP, stockOf, totalOf,
-} from "../live";
-import { SIDES } from "../ship";
-import { type Aim, type Battle, giveIn, needsAim } from "./battle";
+import { give, isAlive, isSwitchedOn, isWorking, type LiveShip, type Machine, statusOf, STEP } from "../live";
+import { type Battle, giveIn, needsAim } from "./battle";
+import { aimAt, canHurt, hackTarget, isWorth } from "./targets";
+import { flee } from "./truce";
 
 /** Commands a ship as the game does: about once per second, it gives the orders that a player could give, with what its sensors show. */
 export function command(battle: Battle, by: number) {
@@ -12,7 +10,9 @@ export function command(battle: Battle, by: number) {
   if (Math.floor(live.state.seconds) === Math.floor(live.state.seconds - STEP)) return;
   keepArmed(live);
   sendCrew(battle, by);
+  flee(battle, by);
   for (const machine of live.machines) {
+    if (machine.spec.guard && !machine.state.auto) giveIn(battle, by, { do: "auto", machine: machine.index, on: true });
     if (!needsAim(machine) || isWorth(foe, aims.get(machine.index), machine)) continue;
     const at = machine.spec.hacks ? hackTarget(live, foe) : aimAt(live, foe);
     if (!at) continue;
@@ -23,11 +23,10 @@ export function command(battle: Battle, by: number) {
 
 /** A weapon that damages must run: the energy comes from what matters less. */
 function keepArmed(live: LiveShip) {
-  const canHurt = ({ spec }: Machine) => !!spec.shot?.damage && (!spec.ammo || stockOf(live, spec.ammo) > 0);
-  const guns = live.machines.filter(canHurt), off = guns.find((m) => statusOf(live, m) === "off");
+  const guns = live.machines.filter((m) => m.state.structure > 0 && canHurt(live, m)), off = guns.find((m) => statusOf(live, m) === "off");
   if (!off || guns.some((m) => isWorking(live, m))) return;
   const rank = (m: Machine) => m.spec.shot?.damage ? 0 : 1 + combat.spareFirst.indexOf(m.object.component);
-  const spare = live.machines.filter((m) => isSwitchedOn(live, m) && m.spec.needs && !canHurt(m) && (m.spec.shot?.damage || rank(m) > 0));
+  const spare = live.machines.filter((m) => isSwitchedOn(live, m) && m.spec.needs && !guns.includes(m) && (m.spec.shot?.damage || rank(m) > 0));
   for (const machine of spare.sort((a, b) => rank(a) - rank(b))) {
     if (!give(live, { do: "switch", machine: off.index, on: true })) return;
     give(live, { do: "switch", machine: machine.index, on: false });
@@ -52,32 +51,4 @@ function sendCrew(battle: Battle, by: number) {
       if (!giveIn(battle, by, { do: "walk", member: index, to })) break;
     }
   }
-}
-
-/** Its target is still something to shoot at. A hacker chooses again after each action. */
-function isWorth(foe: LiveShip, at: Aim | HackTarget | undefined, { state }: Machine) {
-  if (!at) return false;
-  if (!("position" in at)) return state.charge > 1;
-  const machine = foe.machineOn.get(at.position.join());
-  return isStanding(foe, at.position) && (!machine || machine.state.structure > 0);
-}
-
-function aimAt(live: LiveShip, foe: LiveShip): Aim | undefined {
-  const sight = sightOf(live), alive = foe.machines.filter((m) => m.state.structure > 0 && m.tiles.some((t) => isStanding(foe, t.position)));
-  const toward = pickOne(live, SIDES);
-  if (sight < Sight.Places || !alive.length) {
-    const tiles = [...foe.tiles.values()].filter((t) => t.state.structure > 0);
-    return tiles.length ? { position: pickOne(live, tiles).position, toward } : undefined;
-  }
-  // Knowing what they are, it prefers some of them.
-  const weights: Record<string, number> = combat.preferredTargets;
-  const wanted = sight < Sight.Natures ? alive : alive.flatMap((m) => Array<Machine>(weights[m.object.component] ?? 1).fill(m));
-  return { position: pickOne(live, pickOne(live, wanted).tiles.filter((t) => isStanding(foe, t.position))).position, toward };
-}
-
-function hackTarget(live: LiveShip, foe: LiveShip): HackTarget | undefined {
-  const reach = hackReach(foe, totalOf(live, "hacks")), doors = [...foe.barriers].filter(([, b]) => b.upgrade.type === "door");
-  const free = foe.machines.filter((m) => m.state.structure > 0 && levelOf(m) > 0);
-  if (reach >= 2 && free.length) return { machine: pickOne(live, free).index };
-  return reach >= 1 && doors.length ? { door: pickOne(live, doors)[0] } : undefined;
 }
