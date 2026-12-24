@@ -1,4 +1,4 @@
-import { driveOf, dronesOf, energyOf, lacksOf, shieldOf, stockOf } from "../../../sim/live";
+import { airOf, defeatOf, driveOf, dronesOf, energyOf, lacksOf, shieldOf } from "../../../sim/live";
 import { el, press } from "../../../ui";
 import { gauge, roundButton } from "../../controls/controls";
 import { percent } from "../../controls/facts";
@@ -25,7 +25,6 @@ export function topBar(helm: Helm, { title, exit, center, restart }: Options) {
     Jump: () => driveOf(live).grounded ?? "ready",
     Dodge: () => percent(driveOf(live).evasion),
     Drones: () => { const { ready, all } = dronesOf(live); return `${ready}/${all}`; },
-    Rockets: () => stockOf(live, "rocket"),
   };
   const values = Object.entries(facts).map(([name, read]) => ({ read, text: el("strong"), name }));
   const pause = roundButton("pause", "Pause", "Space", helm.togglePause);
@@ -40,12 +39,13 @@ export function topBar(helm: Helm, { title, exit, center, restart }: Options) {
     root,
     update() {
       const lacks = lacksOf(live), { given, used } = energyOf(live), { level, full } = shieldOf(live);
-      status.textContent = !clock.speed ? "Paused" : lacks.length ? `No ${lacks[0]!.toLowerCase()}` : "Flying";
-      status.className = `status ${!clock.speed ? "" : lacks.length ? "bad" : "good"}`;
+      const defeat = defeatOf(live);
+      status.textContent = defeat ?? (!clock.speed ? "Paused" : lacks.length ? `No ${lacks[0]!.toLowerCase()}` : "Flying");
+      status.className = `status ${defeat ? "bad" : !clock.speed ? "" : lacks.length ? "bad" : "good"}`;
       status.title = lacks.map((name) => `No ${name.toLowerCase()}`).join("\n");
       energy.set(used, given);
       shield.set(level, full);
-      air.set(live.state.air, 1);
+      air.set(airOf(live), 1);
       const { carried, tiles } = driveOf(live);
       values[0]!.text.title = `The engines carry ${carried} tiles, the ship has ${tiles}`;
       for (const { read, text } of values) text.textContent = String(read());

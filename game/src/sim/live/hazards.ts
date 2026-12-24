@@ -5,9 +5,9 @@ import { chance } from "./chance";
 import { hurt } from "./damage";
 import { isWorking, specNow, totalOf } from "./energy";
 import type { Barrier, LiveShip, Machine, Tile } from "./live";
-import { barrierAt, openRooms } from "./tiles";
+import { barrierAt } from "./tiles";
 
-/** Fires damage what they burn, and spread. An extinguisher puts them out on its effect tiles. */
+/** Fires damage what they burn, and spread. An extinguisher or the lack of air puts them out on its effect tiles. */
 export function burn(live: LiveShip, seconds: number) {
   const fires = [...live.tiles.values()].filter((t) => t.state.fire > 0);
   if (!fires.length) return;
@@ -15,7 +15,7 @@ export function burn(live: LiveShip, seconds: number) {
   for (const tile of fires) {
     const near = extinguishers.filter((m) => reaches(m, tile.position));
     for (const machine of near) machine.state.acting = combat.actionSeconds;
-    tile.state.fire = Math.max(0, tile.state.fire - near.length * seconds / combat.fire.putOutSeconds);
+    tile.state.fire = Math.max(0, tile.state.fire - (near.length + (tile.state.air < combat.fire.leastAir ? 1 : 0)) * seconds / combat.fire.putOutSeconds);
     hurt(live, tile, combat.fire.damage * seconds);
     if (tile.state.fire > 0) spread(live, tile, seconds);
   }
@@ -39,14 +39,29 @@ export function holdOf({ upgrade, state }: Barrier): number {
 }
 
 /** The tile is one of its effect tiles, or under it. */
-function reaches(machine: Machine, [x, y]: Position) {
+export function reaches(machine: Machine, [x, y]: Position) {
   const range = specNow(machine).effect?.range ?? 0;
   return range === "ship" || machine.tiles.some(({ position: [a, b] }) => Math.abs(a - x) + Math.abs(b - y) <= range);
 }
 
-/** Oxygen generators fill the ship, its life empties it slowly, breaches empty it fast, and rooms open to space even faster. */
+/** Oxygen generators fill every tile and the ship uses it slowly. It leaves by breaches and holes, and flows between tiles until a wall or a closed door. */
 export function breathe(live: LiveShip, seconds: number) {
-  const { gain, use, leak, openRoom } = combat.air, breaches = [...live.tiles.values()].filter((t) => t.state.breached).length;
-  const change = gain * totalOf(live, "oxygen") - use - leak * breaches - openRoom * openRooms(live).length;
-  live.state.air = Math.min(1, Math.max(0, live.state.air + change * seconds));
+  const { gain, use, flow, leak, hole } = combat.air, change = gain * totalOf(live, "oxygen") - use;
+  const next = [...live.tiles.values()].filter((t) => t.state.structure > 0).map((tile) => {
+    let speed = (tile.state.linked ? change : -use) - (tile.state.breached ? leak : 0);
+    around(tile.position).forEach((place, i) => {
+      const beside = live.tiles.get(key(...place));
+      if (!beside || barrierAt(live, tile.position, SIDES[i]!)) return;
+      speed += beside.state.structure > 0 ? flow * (beside.state.air - tile.state.air) : -hole;
+    });
+    return { tile, air: Math.min(1, Math.max(0, tile.state.air + speed * seconds)) };
+  });
+  // All at once: the order of the tiles changes nothing.
+  for (const { tile, air } of next) tile.state.air = air;
+}
+
+/** Oxygen of the ship, from 0 to 1: the average of its tiles. */
+export function airOf(live: LiveShip): number {
+  const tiles = [...live.tiles.values()].filter((t) => t.state.structure > 0);
+  return tiles.reduce((sum, t) => sum + t.state.air, 0) / Math.max(1, tiles.length);
 }

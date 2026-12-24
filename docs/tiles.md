@@ -25,7 +25,7 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 4. Crew only walk on tiles without a component, and pass through doors, never through walls. A component is used from a free tile beside it. A ship that is badly laid out can leave crew stuck, or a machine out of reach: the shipyard allows it, and shows a small sign (a crossed-out crew member) on each machine out of reach.
 5. To fly, a ship needs at least an engine, a reactor, an oxygen generator, and its Bridge. To jump, its engines must carry all its tiles: see [weapons.md](weapons.md), section 8. It never has two Bridges. A tile no longer connected to it, side by side, loses power **(proposal)**.
 6. Damage is local: **each tile and each component has its own points of structure**, more with its tier, and the ship has no global hull points. A tile at zero is destroyed and leaves empty space.
-7. A component at zero is broken: it stops until it is repaired. When one of its tiles is destroyed, it is lost **(proposal)**.
+7. A component at zero is broken: it stops until it is repaired. When one of its tiles is destroyed, it stops too. **It can always be repaired**: the tile is laid again first.
 
 **What makes the layout matter**
 - Rockets come straight in from the edge: what is placed there is exposed, and protects what is behind.
@@ -86,14 +86,15 @@ The shapes, tile counts and machines of every version are written in `art/object
 
 "Nerve" is the name of command and technical machines: the ship's nervous system.
 
-**Storage.** There is only one kind. A slot holds any item: missiles, drones, spare weapons...
+**Storage.** There is only one kind. The ship keeps missiles, drones, scrap, money and spare components, with a counter for each.
+- **A missile or a drone takes one slot. So does each lot of 10 scrap**, even when it is not full. Money takes none **(proposal)**.
+- When every slot is taken, nothing can be added.
 - **The capacity grows with the size**: each tile holds 4 slots, from 1 tile in T1 to 4 tiles in T4. Every place is open: there are no closed slots.
 - A stored component takes one slot, whatever its size, and does not work until it is placed.
 - When a storage is destroyed, its content is lost.
-
 - **Places fill one by one**: one item, one more image. Never tile by tile.
 
-**Life support.** Oxygen generators, infirmaries and fire extinguishers work all the time and store nothing. The first adds to the oxygen production of the ship, a value shared by the whole ship. The two others act on effect tiles.
+**Life support.** Oxygen generators, infirmaries and fire extinguishers work all the time and store nothing. The first makes the oxygen of every tile rise. The two others act on effect tiles.
 
 **Effect tiles.** Beside the tiles in the ship and in space, some components have effect tiles: the tiles around them where they act. They are not occupied, and anything can be built there.
 - The area grows with the tier: up to 1 tile away in T1, 2 in T2, 3 in T3, and **the whole ship in T4**. The distance is counted from side to side, not diagonally.
@@ -104,6 +105,13 @@ The shapes, tile counts and machines of every version are written in `art/object
 **Energy.** Reactors feed one reserve for the whole ship, which the player shares between components. A reactor is off or on, with nothing in between. Without energy, a component stops.
 - Every component but the storage needs energy, more with its tier; the player switches each one on or off. **A ship usually cannot run everything at once**: choosing is part of the combat.
 - When the reserve falls, the components switched on last wait for more energy **(proposal)**.
+
+**Crew.** People walk on the ship and are sent by the player to a machine or to a tile.
+- **Someone who works on a component gives it 1 more level**, even above T4. One is enough: a second one adds nothing **(proposal)**.
+- They lose health little by little when **the oxygen of their tile is under 50%**, and when a laser hits their tile. An infirmary heals them.
+- **They can put out a fire**, and lose health as long as they do it.
+- They close breaches, lay lost tiles again and repair components beside them, the most urgent first, without an order **(proposal)**.
+- A ship has one person for 15 tiles, 2 at least and 8 at most **(proposal)**.
 
 ## 5. Generated ships
 
@@ -252,11 +260,11 @@ Both must be read at first sight, and neither may hide the other.
 1. Can the player sell or move a component, and at what price?
 2. Can a component be upgraded from T1 to T2, or only replaced? An upgrade needs more tiles.
 3. Does the price of a new tile rise with the size of the ship?
-4. Do walls and closed doors stop effect tiles? What happens when the ship lacks oxygen? Does rest need a component?
+4. Do walls and closed doors stop effect tiles? Does rest need a component?
 5. Does a damaged component work less well before it is broken? Do shots damage walls and doors too?
 6. How does the player find legendary components?
 7. Should some geometries change the rules, and not only the shape?
 8. Can the parts of a component that are in space (tip of a weapon, exhaust) be hit, and do they have their own structure?
 9. Do the drones in storage replace those that are lost?
-10. How many missiles or drones fit in one storage slot?
-11. Who flies the generated ships? The robots that drain the stars should not look like them (section 6).
+10. How does the player find crew, and what makes one different from another?
+11. Who flies the generated ships? The robots that drain the stars should not look like them (section 6), and their crew may not need oxygen.

@@ -38,8 +38,9 @@ test.for(Object.entries(LAYERS))("%s only knows what is below it", ([layer, know
 });
 
 test("objects know nothing about ships, ships know nothing about the generator nor their life", () => {
-  expect(wrong((file, target) => /^(sim|view)\/objects\//.test(file) && /^(sim|view)\/(ship|generator|live)/.test(target))).toEqual([]);
-  expect(wrong((file, target) => /^(sim|view)\/ship\//.test(file) && /^(sim|view)\/(generator|live)/.test(target))).toEqual([]);
+  expect(wrong((file, target) => /^(sim|view)\/objects\//.test(file) && /^(sim|view)\/(ship|generator|live|battle)/.test(target))).toEqual([]);
+  expect(wrong((file, target) => /^(sim|view)\/ship\//.test(file) && /^(sim|view)\/(generator|live|battle)/.test(target))).toEqual([]);
+  expect(wrong((file, target) => /^(sim|view)\/live\//.test(file) && /^(sim|view)\/(generator|battle)/.test(target))).toEqual([]);
 });
 
 test("a module is only used through its index", () => {

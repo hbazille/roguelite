@@ -1,0 +1,6 @@
+{
+  "rocket": {"name": "Missiles", "perSlot": 1},
+  "drone": {"name": "Drones", "perSlot": 1},
+  "scrap": {"name": "Scrap", "perSlot": 10},
+  "money": {"name": "Money"}
+}

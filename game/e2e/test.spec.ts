@@ -19,6 +19,13 @@ test("a ship that lives", async ({ page }) => {
   await expect(status).toHaveText("Flying");
   await shot(page, "start");
 
+  // Someone of the crew goes to work on the bridge; the hold gets full.
+  await page.locator(".member").first().click();
+  await mouse.click(...at(13, 7));
+  await keyboard.press("Escape");
+  await page.locator(".counters button").first().click();
+  await expect(page.locator(".log")).toContainText("The storage is full");
+
   // Energy: a machine off gives its share back.
   const before = await energy.textContent();
   await page.getByRole("button", { name: "Energy of Oxygen Generator" }).click();
@@ -38,7 +45,7 @@ test("a ship that lives", async ({ page }) => {
   await mouse.click(...at(13, 8));
   await expect(structure).not.toHaveText(full!);
   await shot(page, "hit");
-  await page.getByRole("button", { name: "Repair" }).click();
+  await page.getByRole("button", { name: "Repair", exact: true }).click();
   await mouse.click(...at(13, 8));
   await expect(structure).toHaveText(full!);
 

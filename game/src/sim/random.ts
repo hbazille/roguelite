@@ -16,6 +16,8 @@ export class Random {
   /** A whole number, both ends included. */
   whole = (from: number, to: number) => Math.floor(this.between(from, to + 1));
   chance = (odds: number) => this.next() < odds;
+  /** Around a value, rarely far from it: a bell curve. `spread` is its standard deviation. */
+  around = (value: number, spread: number) => value + spread * Math.sqrt(-2 * Math.log(1 - this.next())) * Math.cos(2 * Math.PI * this.next());
   pick = <T>(list: readonly T[]): T => list[Math.floor(this.next() * list.length)]!;
 
   /** One of the names, more often when its weight is large. */

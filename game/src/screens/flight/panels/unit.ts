@@ -1,4 +1,5 @@
-import { hasAction, hasSwitch, isReady, isSwitchedOn, type Machine, statusOf, stockOf } from "../../../sim/live";
+import { needsAim } from "../../../sim/battle";
+import { hasAction, hasSwitch, isReady, isSwitchedOn, levelOf, levelsWon, type Machine, statusOf, stockOf } from "../../../sim/live";
 import { actionOf, isStorage } from "../../../sim/objects";
 import { el, press } from "../../../ui";
 import { tierBadge } from "../../controls/controls";
@@ -18,7 +19,10 @@ export function unit(helm: Helm, machine: Machine) {
   const act = el("button", { className: "act", onclick: () => helm.order({ do: "act", machine: index }) }, charge, label);
   const auto = el("button", { className: "auto", title: "Acts by itself as soon as it is ready",
     onclick: () => helm.order({ do: "auto", machine: index, on: !state.auto }) }, "Auto");
-  const acts = hasAction(machine) ? [el("div", { className: "acts" }, act, auto)] : [];
+  const aim = el("button", { className: "auto", title: "Choose a target", onclick: () => helm.aim(machine) }, icon("target"));
+  aim.setAttribute("aria-label", `Aim ${object.name}`);
+  const row = el("div", { className: "row" }, auto, ...(helm.battle && needsAim(machine) ? [aim] : []));
+  const acts = hasAction(machine) ? [el("div", { className: "acts" }, act, row)] : [];
   const root = el("li", { className: "unit" }, hasSwitch(machine) ? power : el("span"), name, ...acts);
 
   return {
@@ -28,8 +32,9 @@ export function unit(helm: Helm, machine: Machine) {
       root.className = `unit ${status.replace(" ", "-")}`;
       root.classList.toggle("selected", helm.machine === machine);
       press(power, isSwitchedOn(live, machine));
-      says.textContent = status === "running" && isStorage(object) ? `${state.items.length} of ${object.levels} slots` : status;
-      if (state.ionized.length && status === "running") says.textContent = `ionized: ${state.ionized.length} level off`;
+      says.textContent = status === "running" && isStorage(object) ? `${state.slots.length} of ${object.levels} slots` : status;
+      const won = levelsWon(machine);
+      if (status === "running" && won) says.textContent = `level ${levelOf(machine)} (${won > 0 ? "+" : "−"}${Math.abs(won)})`;
       bar.style.width = `${left * 100}%`;
       bar.className = left < .35 ? "low" : "";
       points.textContent = `${Math.ceil(state.structure)}/${spec.structure}`;
@@ -37,6 +42,8 @@ export function unit(helm: Helm, machine: Machine) {
       charge.style.width = `${state.charge / spec.reload! * 100}%`;
       act.disabled = !isReady(machine) || !!spec.ammo && !stockOf(live, spec.ammo);
       press(auto, state.auto);
+      press(aim, helm.aiming === machine);
+      aim.classList.toggle("set", !!helm.battle?.fighters[0].aims.has(index));
     },
   };
 }

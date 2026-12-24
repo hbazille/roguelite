@@ -1,8 +1,9 @@
 import combat from "../../data/combat.json";
-import { BOARD, DIRECTIONS, edgeKey, key, type Position, type Shot, type Side, SIDES } from "../ship";
+import { around, BOARD, DIRECTIONS, edgeKey, key, type Position, type Shot, type Side, SIDES } from "../ship";
 import { chance } from "./chance";
 import { driveOf } from "./drive";
 import { shootDown } from "./drones";
+import { hurtCrew } from "./health";
 import { levelOf, shareEnergy } from "./energy";
 import type { LiveShip, Tile } from "./live";
 import { shieldOf } from "./shield";
@@ -36,8 +37,11 @@ export function hit(live: LiveShip, shot: Shot, position: Position, toward: Side
   for (const place of places) {
     const tile = live.tiles.get(key(...place))!;
     live.events.push({ type: "impact", position: place, shot, damage });
-    hurt(live, tile, damage);
-    if (damage) startHazards(live, tile, shot);
+    hurt(live, tile, damage, shot.breaksFloor);
+    if (damage) {
+      startHazards(live, tile, shot);
+      hurtCrew(live, place, damage * (shot.hurtsCrew ?? 0));
+    }
   }
   shareEnergy(live);
   return undefined;
@@ -65,13 +69,13 @@ function startHazards(live: LiveShip, tile: Tile, shot: Shot) {
   }
 }
 
-/** A machine protects the floor under it: it takes the damage first, and what is left goes to the tile. */
-export function hurt(live: LiveShip, tile: Tile, damage: number) {
+/** A machine protects the floor under it: it takes the damage first, and what is left goes to the tile. With `floorToo`, both take it all. */
+export function hurt(live: LiveShip, tile: Tile, damage: number, floorToo = false) {
   const machine = live.machineOn.get(key(...tile.position));
   const breakMachine = () => {
     if (!machine || !machine.state.structure) return;
     machine.state.structure = 0;
-    machine.state.items = [];
+    machine.state.slots = [];
     live.events.push({ type: "broken", machine });
   };
 
@@ -80,8 +84,9 @@ export function hurt(live: LiveShip, tile: Tile, damage: number) {
     if (absorbed === machine.state.structure) breakMachine();
     else machine.state.structure -= absorbed;
   }
-  if (damage <= absorbed) return;
-  tile.state.structure = Math.max(0, tile.state.structure - (damage - absorbed));
+  const left = floorToo ? damage : damage - absorbed;
+  if (left <= 0) return;
+  tile.state.structure = Math.max(0, tile.state.structure - left);
   if (tile.state.structure > 0) return;
   tile.state.fire = 0;
   tile.state.breached = false;
@@ -92,13 +97,19 @@ export function hurt(live: LiveShip, tile: Tile, damage: number) {
 
 /**
  * Closes the breach, puts out the fire, mends the walls around, then gives structure back to a tile, and to its machine.
- * What is gone cannot be repaired. Returns why it is refused, or nothing.
+ * A lost tile is laid again, from a tile beside it: everything can be repaired. Returns why it is refused, or nothing.
  */
 export function repair(live: LiveShip, position: Position, points = Infinity): string | undefined {
-  if (!isStanding(live, position)) return "Nothing left to repair";
-  const tile = live.tiles.get(key(...position))!, machine = live.machineOn.get(key(...position));
+  const tile = live.tiles.get(key(...position)), isLost = !isStanding(live, position);
+  if (!tile || isLost && !around(position).some((t) => isStanding(live, t))) return "Nothing to hold on to";
+  const machine = live.machineOn.get(key(...position));
   const onTile = Math.min(points, tile.max - tile.state.structure);
   tile.state.structure += onTile;
+  if (isLost) {
+    tile.state.air = 0;
+    updateLinks(live);
+    live.events.push({ type: "rebuilt", tile });
+  }
   tile.state.fire = 0;
   tile.state.breached = false;
   for (const side of SIDES) {

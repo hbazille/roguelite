@@ -14,6 +14,8 @@ export interface Spec {
   oxygen?: number;
   /** Strength of its hacking, to attack and to defend. */
   hacks?: number;
+  /** Added to the defense against hacking, never to the attack. */
+  firewall?: number;
   /** What it shows of another ship: see Sight in sim/live. */
   sight?: number;
   /** Seconds to be ready again after its action. Without it, there is nothing to order. */
@@ -21,7 +23,7 @@ export interface Spec {
   /** It does its action as long as it runs. */
   constant?: boolean;
   /** Item of the storage used by each shot. */
-  ammo?: string;
+  ammo?: "rocket";
   shot?: Shot;
   /** Shots of one action. One without it. */
   shots?: number;
@@ -41,12 +43,16 @@ export interface Shot {
   /** Levels turned off for a moment: those of the shield, or without a shield those of the machine on the tile. */
   ion?: number;
   ignoresShield?: boolean;
+  /** Damages the floor as much as the machine on it. Without it, the machine protects its floor. */
+  breaksFloor?: boolean;
   /** Flies straight in from the edge of the ship, and stops at the first tile on its way. */
   fromEdge?: boolean;
   /** A ship with strong engines can avoid it. */
   canBeDodged?: boolean;
   /** Drones can stop it. */
   canBeShotDown?: boolean;
+  /** Health taken from the crew on the tile, per point of damage. */
+  hurtsCrew?: number;
   /** Odds to start a fire, or to open a breach, from 0 to 1. */
   fire?: number;
   breach?: number;
@@ -68,8 +74,14 @@ export function specOf({ component, tier = 1 }: GameObject): Spec {
   return atTier(rules, tier) as Spec;
 }
 
+/** A crew member makes a legendary machine even better: one more step, as large as the last one. */
+function beyond(steps: unknown[]) {
+  const [before, last] = steps.slice(-2);
+  return typeof before === "number" && typeof last === "number" ? 2 * last - before : last;
+}
+
 function atTier(value: unknown, tier: number): unknown {
-  if (Array.isArray(value)) return value[tier - 1];
+  if (Array.isArray(value)) return tier <= value.length ? value[tier - 1] : beyond(value);
   if (typeof value !== "object" || !value) return value;
   return Object.fromEntries(Object.entries(value).map(([name, inner]) => [name, atTier(inner, tier)]));
 }

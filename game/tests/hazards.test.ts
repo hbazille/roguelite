@@ -1,22 +1,24 @@
 import { beforeEach, expect, test } from "vitest";
-import { give, hit, launch, type LiveShip, repair } from "../src/sim/live";
+import { airOf, give, hit, launch, type LiveShip, repair } from "../src/sim/live";
 import { edgeKey, type Position, type Ship } from "../src/sim/ship";
 import { put, ship, split, wordsFor } from "./livingShip";
 import { objects } from "./objects";
 
 let live: LiveShip;
-beforeEach(() => { live = launch(ship, objects, ["rocket", "rocket"]); });
-const { wait, tileAt, destroy } = wordsFor(() => live);
+beforeEach(() => { live = launch(ship, objects, { rocket: 2 }); });
+const { order, wait, tileAt, destroy } = wordsFor(() => live);
 
-test("a breach empties the ship of its air until it is closed", () => {
-  hit(live, { look: "rocket", damage: 1, ignoresShield: true, breach: 1 }, [4, 4]);
-  expect(tileAt(4, 4).breached).toBe(true);
+test("a breach lets the air of its room out until it is closed", () => {
+  order("switch", "life_oxygen", false);
+  tileAt(4, 4).breached = true;
   wait(10);
-  const { air } = live.state;
-  expect(air).toBeCloseTo(.7);
+  const air = airOf(live);
+  expect(tileAt(4, 4).air).toBeLessThan(tileAt(11, 9).air);
+  expect(air).toBeLessThan(.85);
   repair(live, [4, 4]);
+  order("switch", "life_oxygen", true);
   wait(5);
-  expect(live.state.air).toBeGreaterThan(air);
+  expect(airOf(live)).toBeGreaterThan(air);
 });
 
 test("a fire burns its tile until something puts it out", () => {
@@ -43,7 +45,7 @@ test("a fire spreads; a wall slows it down, then lets it through", () => {
   const throughAfter = (plan: Ship, change = () => {}) => {
     let total = 0;
     for (let seed = 0; seed < 20; seed++) {
-      live = launch(plan, objects, [], seed);
+      live = launch(plan, objects, {}, seed);
       keepWhole();
       change();
       tileAt(6, 6).fire = 1;
@@ -66,7 +68,7 @@ test("a room open to space loses its air faster than by a breach, unless a door 
     live = launch(plan, objects);
     change();
     wait(3);
-    return live.state.air;
+    return airOf(live);
   };
   const breach = after(ship, () => { tileAt(4, 9).breached = true; }), hole = after(ship, () => destroy(4, 9));
   expect(hole).toBeLessThan(breach);
@@ -75,16 +77,29 @@ test("a room open to space loses its air faster than by a breach, unless a door 
     { type: "door" as const, tier: 1, position: [4, 9] as Position, side: "north" as const },
     { type: "wall" as const, tier: 1, position: [4, 9] as Position, side: "east" as const },
   ] };
-  expect(after(corner, () => destroy(4, 9))).toBe(1);
-  expect(after(corner, () => { destroy(4, 9); give(live, { do: "door", door: edgeKey(corner.upgrades[0]!) }); })).toBeCloseTo(hole);
+  expect(after(corner, () => destroy(4, 9))).toBeCloseTo(1);
+  expect(after(corner, () => { destroy(4, 9); give(live, { do: "door", door: edgeKey(corner.upgrades[0]!) }); })).toBeLessThan(.9);
 });
 
 test("chance starts fires and breaches at the odds of the shot", () => {
   let fires = 0;
   for (let seed = 0; seed < 500; seed++) {
-    live = launch(ship, objects, [], seed);
+    live = launch(ship, objects, {}, seed);
     hit(live, { look: "laser", damage: 1, ignoresShield: true, fire: .2 }, [4, 4]);
     fires += tileAt(4, 4).fire;
   }
   expect(fires / 500).toBeCloseTo(.2, 1);
+});
+
+test("nothing burns without air, nor in a room open to space", () => {
+  tileAt(4, 9).fire = 1;
+  destroy(4, 8);
+  destroy(5, 9);
+  wait(4);
+  expect(tileAt(4, 9).fire).toBe(0);
+  live = launch({ ...ship, components: [] }, objects);
+  tileAt(4, 9).fire = 1;
+  for (const tile of live.tiles.values()) tile.state.air = 0;
+  wait(2.1);
+  expect(tileAt(4, 9).fire).toBe(0);
 });

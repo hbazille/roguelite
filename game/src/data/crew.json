@@ -1,0 +1,13 @@
+{
+  "names": ["Ada", "Bolt", "Cleo", "Dov", "Echo", "Fig", "Gus", "Hazel"],
+  "tilesPerMember": 15,
+  "least": 2,
+  "health": 100,
+  "tilesPerSecond": 2.5,
+  "air": {"least": 0.5, "hurt": 4},
+  "fire": {"seconds": 3, "hurt": 5},
+  "heal": 5,
+  "mendPerSecond": 0.7,
+  "breachSeconds": 4,
+  "floorSeconds": 6
+}

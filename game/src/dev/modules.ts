@@ -17,4 +17,6 @@ export const DEV_MODULES: DevModule[] = [
     load: async () => (await import("./ship/ship")).ship },
   { id: "test", name: "Ship test", about: "The ship of the editor, alive: energy, actions, damage, fire and air.",
     load: async () => (await import("./shipTest/shipTest")).shipTest },
+  { id: "battle", name: "Battle", about: "The ship of the editor against a ship made by chance.",
+    load: async () => (await import("./battle/battle")).battle },
 ];

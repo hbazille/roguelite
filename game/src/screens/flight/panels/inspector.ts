@@ -29,7 +29,7 @@ export function inspector(helm: Helm) {
       floor.root.hidden = !now;
       if (!now) return tile.replaceChildren(el("small", {}, "In space"));
       floor.set(now.state.structure, now.max);
-      const facts: Fact[] = [];
+      const facts: Fact[] = [["Oxygen", percent(now.state.air)]];
       if (now.state.fire) facts.push(["Fire", percent(now.state.fire)]);
       if (now.state.breached) facts.push(["Breach", "Leaks air"]);
       if (!now.state.structure) facts.push(["Tile", "Lost"]);

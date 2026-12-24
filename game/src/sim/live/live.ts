@@ -16,12 +16,12 @@ export interface LiveShip {
   readonly machineOn: ReadonlyMap<string, Machine>;
   /** Its walls and doors, by edgeKey(). */
   readonly barriers: ReadonlyMap<string, Barrier>;
+  readonly crew: readonly Member[];
   readonly state: {
     seconds: number;
     /** Where chance is, see Random: the same seed and the same orders give the same battle. */
     seed: number;
-    /** Air in the ship, from 0 to 1. */
-    air: number;
+    money: number;
     /** Machines switched on, by index. The first ones get their energy first. */
     queue: number[];
     /** One entry per level of shield turned off: the seconds before it comes back. */
@@ -42,6 +42,8 @@ export interface Tile {
     linked: boolean;
     /** Strength of its fire, from 0 to 1. */
     fire: number;
+    /** Oxygen, from 0 to 1. */
+    air: number;
     /** A hole that lets the air out. */
     breached: boolean;
   };
@@ -72,21 +74,44 @@ export interface Machine {
     ionized: number[];
     /** One entry per drone that has just shot: the seconds before it can do it again. */
     busy: number[];
-    /** Seconds before it is free from the hacking of another ship. */
-    hacked: number;
+    /** One entry per level taken by the hacking of another ship: the seconds before it comes back. */
+    hacked: number[];
+    /** Someone of the crew works on it: one more level. */
+    manned: boolean;
     /** Seconds of reload already done. */
     charge: number;
     /** Seconds left in its action. */
     acting: number;
     /** It acts by itself as soon as it is ready. */
     auto: boolean;
-    /** What a storage holds. */
-    items: string[];
+    /** What a storage holds: a slot only has one kind of item. */
+    slots: { item: string; count: number }[];
   };
 }
 
+/** Someone of the crew. */
+export interface Member {
+  readonly index: number;
+  readonly name: string;
+  readonly state: {
+    health: number;
+    position: Position;
+    /** The tiles to go through, and the part of the way to the first one, from 0 to 1. */
+    path: Position[];
+    moved: number;
+    /** The machine to work on, by index. */
+    station?: number;
+    /** Seconds spent on what takes a moment: a breach, a lost floor. */
+    work: number;
+    task: Task;
+  };
+}
+
+export type Task = "idle" | "walks" | "fights a fire" | "closes a breach" | "lays the floor" | "repairs" | "works" | "dead";
+
 export type LiveEvent =
   | { type: "shot"; machine: Machine; shot: Shot }
+  | { type: "hack"; machine: Machine }
   | { type: "impact"; position: Position; shot: Shot; damage: number }
   /** A drone stopped a shot before it landed there. */
   | { type: "shot down"; position: Position; shot: Shot }
@@ -95,8 +120,9 @@ export type LiveEvent =
   | { type: "fire" | "breach"; tile: Tile }
   | { type: "door"; barrier: Barrier }
   | { type: "hacked"; machine: Machine }
+  | { type: "dead"; member: Member }
   | { type: "broken"; machine: Machine }
-  | { type: "lost"; tile: Tile };
+  | { type: "lost" | "rebuilt"; tile: Tile };
 
 /** Reads what happened, once. */
 export const takeEvents = (live: LiveShip): LiveEvent[] => live.events.splice(0);

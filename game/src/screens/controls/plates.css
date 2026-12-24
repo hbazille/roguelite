@@ -67,9 +67,9 @@
 /* What is selected */
 .inspector h2 { font-size: 22px; }
 .inspector .line { display: flex; align-items: center; gap: 10px; }
-.inspector dl { display: grid; grid-template-columns: auto auto; gap: 3px 12px; margin: 0; }
-.inspector dt { color: var(--soft); }
-.inspector dd { margin: 0; text-align: right; font-weight: 600; }
+:is(.inspector, .foe) dl { display: grid; grid-template-columns: auto auto; gap: 3px 12px; margin: 0; }
+:is(.inspector, .foe) dt { color: var(--soft); }
+:is(.inspector, .foe) dd { margin: 0; text-align: right; font-weight: 600; }
 
 /* A bar with its name and its numbers */
 .gauge { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; color: var(--soft); font-size: 13px; line-height: 16px; }

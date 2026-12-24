@@ -1,12 +1,10 @@
 import type { Helm, Tool } from "../../screens/flight/helm";
+import { sidePicker } from "../../screens/flight/panels/aimDock";
 import { tierPicker, toolButton } from "../../screens/controls/controls";
 import { hack, hit, landingOf, repair } from "../../sim/live";
 import { isShared } from "../../sim/objects";
-import { key, type Side, SIDES, specOf } from "../../sim/ship";
-import { choice, el, press } from "../../ui";
-
-/** From where the shots come, for each side they fly to. */
-const FROM: Record<Side, string> = { south: "↓", west: "←", north: "↑", east: "→" };
+import { key, type Side, specOf } from "../../sim/ship";
+import { el, press } from "../../ui";
 
 /** Bottom of the screen: what another ship can do to this one, with any weapon, and repairs. */
 export function attackPanel(helm: Helm) {
@@ -38,7 +36,10 @@ export function attackPanel(helm: Helm) {
   const watch: Tool = { aim: () => [], use: () => undefined, sight: () => tier };
   const mend: Tool = { aim: (position) => live.tiles.has(key(...position)) ? [position] : [], use: (position) => repair(live, position) };
 
-  const pick = (tool?: Tool) => () => { helm.tool = tool; };
+  const pick = (tool?: Tool) => () => {
+    helm.tool = tool;
+    helm.member = undefined;
+  };
   const guns = weapons.map(({ component, name }) => ({ name, tool: attack(component) }));
   const buttons: { tool?: Tool; button: HTMLElement }[] = [
     { button: toolButton("select", "Select", "Esc", pick()) },
@@ -48,17 +49,11 @@ export function attackPanel(helm: Helm) {
     { tool: mend, button: toolButton("repair", "Repair", "", pick(mend)) },
   ];
   const tiers = tierPicker((t) => `Enemy of tier ${t}`, () => tier, (t) => { tier = t; });
-  const sides = el("div", { className: "sides" });
-  const drawSides = () => sides.replaceChildren(choice(SIDES.map((side): [Side, string] => [side, FROM[side]]), toward, (side) => {
-    toward = side;
-    drawSides();
-  }));
-  sides.title = "Where the shots fly";
-  drawSides();
+  const sides = sidePicker(() => toward, (side) => { toward = side; });
   const extra = el("div", { className: "plate extra" }, tiers.root, sides);
 
   return {
-    root: el("div", { className: "dock" }, extra, el("div", { className: "plate tools" }, ...buttons.map((b) => b.button))),
+    root: el("div", { className: "panels" }, extra, el("div", { className: "plate tools" }, ...buttons.map((b) => b.button))),
     update() {
       extra.hidden = !helm.tool || helm.tool === mend;
       sides.hidden = !guns.some((g) => g.tool === helm.tool);

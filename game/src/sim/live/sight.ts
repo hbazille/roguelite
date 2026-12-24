@@ -17,4 +17,4 @@ export enum Sight {
 
 /** What a ship sees of the others: its best sensors count alone. */
 export const sightOf = (live: LiveShip): Sight =>
-  Math.max(Sight.Outside, ...live.machines.map((m) => m.spec.sight && isWorking(live, m) ? specNow(m).sight! : Sight.Outside));
+  Math.min(Sight.States, Math.max(Sight.Outside, ...live.machines.map((m) => m.spec.sight && isWorking(live, m) ? specNow(m).sight! : 0)));

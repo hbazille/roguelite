@@ -50,7 +50,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 | `sim/` | Rules and calculations, no PixiJS nor HTML: the simulation decides, the view shows | `data` |
 | `data/`, `ui.ts` | JSON; HTML helpers | Nothing |
 
-- A subject (`objects`, `ship`, `generator`, `live`, later crew...) is a folder in `sim/`, and one in `view/` if it is drawn. Others only import its `index.ts` **[test]**. `ship` knows `objects`; `generator` and `live` know `ship`; never the opposite **[test]**. No import loops **[test]**.
+- A subject (`objects`, `ship`, `generator`, `live`, `battle`...) is a folder in `sim/`, and one in `view/` if it is drawn. Others only import its `index.ts` **[test]**. `ship` knows `objects`; `generator` and `live` know `ship`; `battle` knows `live`; never the opposite **[test]**. No import loops **[test]**.
 - What the game will need is never written in `dev/`: a development tool only calls the code of the game.
 - A number to balance goes in `game/src/data/`, never in the code nor in `art/`.
 
@@ -60,11 +60,13 @@ Read the relevant document before working on its subject: see "Game and art rule
 |---|---|
 | Tiles: neighbors, sides, names in a Set, groups that hold together | `sim/ship/grid.ts`: `around`, `key`, `edgeKey`, `groupsOf`... Never compare or walk through tiles by hand |
 | Tiers, id of an object in a tier | `TIERS`, `idOf(name, tier)` |
-| What kind of object it is | `isShared`, `isStorage`, `isBridge`, `isShield`, `isExtinguisher`, `actionOf` in `sim/objects`: a component name is compared in one place only |
+| What kind of object it is | `isShared`, `isStorage`, `isBridge`, `isShield`, `isExtinguisher`, `isInfirmary`, `actionOf` in `sim/objects`: a component name is compared in one place only |
 | What a machine is doing | `Mode` and `stateIn(mode, level)` |
 | Change, check, read a ship | `sim/ship/build.ts`, an entry of `RULES` in `rules.ts`, `readShip()` |
 | Rules of a component at its tier: structure, energy, shot... | `specOf(object)`, from `components.json`. A weapon is a sum of properties, never code of its own |
 | Make a ship live: energy, actions, damage | `sim/live`: `launch()`, then only `step()`, `give(order)`, `hit()`, `repair()`. The player, an enemy and a test give the same orders |
+| What a ship keeps | `store`, `take`, `stockOf`, `slotsOf` in `sim/live`: never touch the slots by hand |
+| Two ships that fight | `sim/battle`: `startBattle()`, then only `stepBattle()`, `giveIn()`, `claim()` |
 | Draw an object, a ship | `ObjectView`, `openShip()`, `openLiveShip()` |
 | Canvas, animation, colors | `openCanvas()`, `eachFrame()`, `view/colors.ts` (same values as `style.css` **[test]**) |
 | HTML | `el()`, `choice()`, `press()`, `replace()` in `ui.ts` |
@@ -77,7 +79,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 - Names say what it is, in plain English: a function is a verb or what it returns (`cellsOf`, `hullOf`), a yes/no starts with `is`, `has` or `can`. Constants are in `CAPITALS`, files in `camelCase.ts`.
 - One file, one job, 300 lines at most; one line, 160 characters at most **[test]**. A function that needs titles inside to be read is cut into functions with these names.
 - Plain functions and objects. A class only for what keeps a state (`Editor`, `Camera`) or extends PixiJS.
-- What `sim/` exports changes nothing it receives: it returns a new value. Only `sim/live` changes the `state` of a living ship, as plain data; its plan never changes. Chance comes from a seed (`Random`), never from `Math.random()`.
+- What `sim/` exports changes nothing it receives: it returns a new value. Only `sim/live` changes the `state` of a living ship, and `sim/battle` its battle, as plain data; the plan of a ship never changes. Chance comes from a seed (`Random`), never from `Math.random()`.
 - Types: no `any`; `as` only for JSON, positions, rotations and HTML elements; `!` only when the line before proves it.
 - A comment says why, or what a name cannot say, in one or two sentences. Every exported function has one, unless its name is enough.
 - What is opened is closed: a screen returns its cleanup, listeners use an `AbortController`, and an `await` is followed by a check that the screen is still open.
@@ -97,9 +99,9 @@ Read the relevant document before working on its subject: see "Game and art rule
 
 | Before working on | Read first |
 |---|---|
-| Ship, tiles, walls, doors, hull, components, storage, effect tiles, energy | `docs/tiles.md`, sections 1 to 4 |
+| Ship, tiles, walls, doors, hull, components, storage, crew, effect tiles, energy | `docs/tiles.md`, sections 1 to 4 |
 | Generated ships (enemies) | `docs/tiles.md`, section 5, then `game/src/sim/generator/` |
-| Combat: weapons, shields, damage, fire, air, jump, hacking, sensors | `docs/weapons.md`, then `game/src/sim/live/` |
+| Combat: weapons, shields, damage, fire, air, jump, hacking, sensors | `docs/weapons.md`, then `game/src/sim/live/` and `game/src/sim/battle/` |
 | An image: style, colors, tiers, signs, moving parts | `docs/tiles.md`, section 6, then `art/README.md` and `art/kit/` |
 | Shapes of the components | `art/build.py` (`check_composition`, `check_fairness`) |
 | Building rules in the code | `game/src/sim/ship/rules.ts` |

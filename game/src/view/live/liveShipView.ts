@@ -2,10 +2,11 @@ import { Container, Graphics } from "pixi.js";
 import { holdOf, type LiveEvent, type LiveShip, type Machine, remainsOf, shieldOf, shownStates, Sight, type Status, statusOf } from "../../sim/live";
 import { objectOf, stateIn } from "../../sim/objects";
 import { cellsOf, key, type Position } from "../../sim/ship";
-import { ALERT, INK } from "../colors";
+import { ALERT, DEEP, INK } from "../colors";
 import { loadImages, ObjectView, TILE } from "../objects";
 import { MIDDLES, openShip, type ShipView } from "../ship";
 import { effectImages, Effects } from "./effects";
+import { People } from "./people";
 import { droneImages, Squadron } from "./squadron";
 
 /** Images laid over a tile. */
@@ -40,6 +41,7 @@ export class LiveShipView extends Container {
   private readonly places = new Graphics();
   private readonly wear = new Graphics();
   private readonly over = new Container();
+  private readonly people: People;
   private readonly drones: Squadron;
   private readonly moments: Effects;
   private readonly overlays = new Map<string, ObjectView>();
@@ -50,28 +52,30 @@ export class LiveShipView extends Container {
 
   constructor(private readonly live: LiveShip, private ship: ShipView) {
     super();
+    this.people = new People(live);
     this.drones = new Squadron(live);
     this.moments = new Effects(live.objects);
     this.hull.addChild(ship);
-    this.addChild(this.hull, this.places, this.wear, this.over, this.drones, this.moments);
+    this.addChild(this.hull, this.places, this.wear, this.over, this.people, this.drones, this.moments);
   }
 
   /** What just happened. `seconds`: the time of the ship. */
   show(events: LiveEvent[], seconds: number) {
     for (const event of events) this.moments.show(event, seconds);
-    if (events.some((e) => e.type === "lost" || e.type === "door")) void this.rebuild();
+    if (events.some((e) => ["lost", "rebuilt", "door"].includes(e.type))) void this.rebuild();
   }
 
   /** To call at each frame, with the time of the ship: it does not move during a pause. */
   update(seconds: number) {
     const { live, ship, sight } = this, states = shownStates(live), of = new Map(live.machines.map((m) => [m.placed, m]));
-    ship.walls.visible = this.over.visible = sight >= Sight.Inside;
+    ship.walls.visible = this.over.visible = this.people.visible = sight >= Sight.Inside;
     this.wear.visible = sight >= Sight.States;
     ship.tintBy((component) => this.colorOf(of.get(component)!));
     ship.update((component) => sight >= Sight.Inside ? states[of.get(component)!.index]! : STILL, seconds, shieldOf(live).level);
     this.drawPlaces();
     this.drawWear();
     this.drawOverlays(seconds);
+    this.people.update(seconds);
     this.drones.update(seconds);
     this.moments.update(seconds);
   }
@@ -95,7 +99,7 @@ export class LiveShipView extends Container {
   private drawPlaces() {
     this.places.clear();
     if (this.sight !== Sight.Places) return;
-    for (const machine of this.live.machines) if (statusOf(this.live, machine) !== "destroyed") {
+    for (const machine of this.live.machines) if (statusOf(this.live, machine) !== "no floor") {
       for (const { x, y } of cellsOf(machine.object, machine.placed)) this.places.roundRect(x * TILE + 8, y * TILE + 8, TILE - 16, TILE - 16, 20);
     }
     this.places.fill(UNKNOWN).stroke({ width: 7, color: INK });
@@ -110,13 +114,17 @@ export class LiveShipView extends Container {
       return left < 1 ? [{ position: tile.position, lost: Math.ceil((1 - left) * 10) / 10 }] : [];
     });
     const burnt = [...this.live.barriers.values()].flatMap((b) => holdOf(b) < 1 ? [{ edge: b.upgrade, lost: Math.ceil((1 - holdOf(b)) * 10) / 10 }] : []);
-    const now = JSON.stringify([spots, burnt]);
+    // Tiles where the crew cannot breathe get dark.
+    const airless = [...this.live.tiles.values()].filter((t) => t.state.structure > 0 && t.state.air < .5)
+      .map((t) => ({ position: t.position, lost: Math.ceil((.5 - t.state.air) * 10) / 5 }));
+    const now = JSON.stringify([spots, burnt, airless]);
     if (now === this.worn) return;
     this.worn = now;
     this.wear.clear();
     for (const { position: [x, y], lost } of spots) {
       this.wear.rect(x * TILE, y * TILE, TILE, TILE).fill({ color: ALERT, alpha: .12 + .3 * lost });
     }
+    for (const { position: [x, y], lost } of airless) this.wear.rect(x * TILE, y * TILE, TILE, TILE).fill({ color: DEEP, alpha: .2 + .4 * lost });
     for (const { edge: { position: [x, y], side }, lost } of burnt) {
       const middle = MIDDLES[side], [w, h] = middle.angle ? [26, TILE] : [TILE, 26];
       this.wear.rect((x + middle.x) * TILE - w / 2, (y + middle.y) * TILE - h / 2, w, h).fill({ color: INK, alpha: .75 * lost });

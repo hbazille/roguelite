@@ -2,16 +2,21 @@
  * How a ship lives: energy, actions, shield, damage. The plan of the ship (sim/ship) never changes here.
  * launch() brings it to life; then it only changes by step(), give(), hit() and repair(). Drawn by view/live.
  */
-export { hasAction, isReady, stockOf } from "./action";
+export { hasAction, isReady } from "./action";
+export { pickOne } from "./chance";
 export { Clock } from "./clock";
 export { hit, landingOf, repair } from "./damage";
+export { crewFor, placeOf } from "./crew";
+export { defeatOf } from "./defeat";
 export { type Drive, driveOf } from "./drive";
 export { dronesOf } from "./drones";
-export { energyOf, hasSwitch, isSwitchedOn, isWorking, levelOf, type Status, statusOf, totalOf } from "./energy";
+export { energyOf, hasSwitch, isSwitchedOn, isWorking, levelOf, levelsWon, type Status, statusOf, totalOf } from "./energy";
 export { hack, hackReach, type HackTarget } from "./hacking";
-export { holdOf } from "./hazards";
+export { airOf, holdOf } from "./hazards";
+export { isAlive } from "./health";
+export { type Cargo, type Item, ITEMS, slotsOf, stockOf, store, take } from "./hold";
 export { launch } from "./launch";
-export { type Barrier, type LiveEvent, type LiveShip, type Machine, takeEvents, type Tile } from "./live";
+export { type Barrier, type LiveEvent, type LiveShip, type Machine, type Member, takeEvents, type Tile } from "./live";
 export { shieldOf } from "./shield";
 export { lacksOf, shownStates } from "./show";
 export { Sight, sightOf } from "./sight";

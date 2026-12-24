@@ -1,5 +1,5 @@
 import { isBridge } from "../objects";
-import { around, edgeKey, groupsOf, key, largestOf, type Position, type Ship, type Side, SIDES, tilesOf } from "../ship";
+import { around, edgeKey, groupsOf, key, largestOf, type Position, type Ship, type Side, tilesOf } from "../ship";
 import type { Barrier, LiveShip } from "./live";
 
 /** It still has its floor. */
@@ -26,15 +26,6 @@ export const isHeld = (live: LiveShip, { upgrade }: Barrier) => tilesOf(upgrade)
 export function barrierAt(live: LiveShip, position: Position, side: Side) {
   const barrier = live.barriers.get(edgeKey({ position, side }));
   return barrier?.state.open ? undefined : barrier;
-}
-
-/** Rooms open to space: with a side, without a wall nor a closed door, where a tile was lost. */
-export function openRooms(live: LiveShip): Position[][] {
-  const tiles = [...live.tiles.values()], standing = tiles.filter((t) => t.state.structure > 0 && t.state.linked).map((t) => t.position);
-  if (tiles.every((t) => t.state.structure > 0)) return [];
-  const isHole = (position: Position) => live.tiles.has(key(...position)) && !isStanding(live, position);
-  return groupsOf(standing, (position, _, side) => !barrierAt(live, position, side))
-    .filter((room) => room.some((position) => around(position).some((next, i) => isHole(next) && !barrierAt(live, position, SIDES[i]!))));
 }
 
 /** The plan of what is left: without the lost tiles nor the machines that stood on them, with its doors as they are now. */

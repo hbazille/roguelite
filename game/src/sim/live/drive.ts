@@ -18,7 +18,7 @@ export function driveOf(live: LiveShip): Drive {
   const carried = totalOf(live, "carries"), tiles = [...live.tiles.values()].filter((t) => t.state.structure > 0 && t.state.linked).length;
   const isSteered = live.machines.some((m) => isBridge(m.object) && isWorking(live, m));
   const grounded = !isSteered ? "No bridge" : !carried ? "No engine" : carried < tiles ? "Too heavy" : undefined;
-  // What the engines could carry on top of the ship, counted in ships of this size.
-  const spare = tiles ? carried / tiles - 1 : 0, { perSpareShip, max } = combat.evasion;
+  // What the engines could carry on top of the ship, counted in ships of this size. As it was built: losing tiles never helps.
+  const spare = Math.max(0, carried / live.tiles.size - 1), { perSpareShip, max } = combat.evasion;
   return { carried, tiles, grounded, evasion: grounded ? 0 : Math.min(max, spare * perSpareShip) };
 }

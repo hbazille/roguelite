@@ -1,6 +1,6 @@
 import { isShield, isStorage, type MachineState } from "../objects";
 import { needed } from "../ship";
-import { isWorking } from "./energy";
+import { isWorking, levelsWon } from "./energy";
 import type { LiveShip, Machine } from "./live";
 import { shieldOf } from "./shield";
 
@@ -10,9 +10,9 @@ export function shownStates(live: LiveShip): MachineState[] {
   let off = full - level;
   return live.machines.map((machine) => {
     const { object, spec, state } = machine, powered = isWorking(live, machine);
-    const shield = powered && isShield(object) ? (object.levels ?? 0) - state.ionized.length : 0, dark = Math.min(off, shield);
+    const shield = powered && isShield(object) ? (object.levels ?? 0) + levelsWon(machine) : 0, dark = Math.min(off, shield);
     off -= dark;
-    return { powered, active: powered && (state.acting > 0 || !!spec.constant), level: isStorage(object) ? state.items.length : shield - dark };
+    return { powered, active: powered && (state.acting > 0 || !!spec.constant), level: isStorage(object) ? state.slots.length : shield - dark };
   });
 }
 
