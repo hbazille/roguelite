@@ -1,8 +1,8 @@
 import { Graphics } from "pixi.js";
 import { type Edge, key, type Position } from "../../sim/ship";
-import { ALERT, DEEP, GLASS } from "../../view/colors";
-import { TILE } from "../../view/objects";
-import { MIDDLES } from "../../view/ship";
+import { ALERT, DEEP, GLASS } from "../colors";
+import { TILE } from "../objects";
+import { MIDDLES } from "./shipView";
 
 interface Spot { x: number; y: number }
 

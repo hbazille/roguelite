@@ -2,7 +2,7 @@ import generation from "../../data/generation.json";
 import { isShield, type Objects, objectOf } from "../objects";
 import { needed, outOfReach, problems, type Ship, SHIELD_MAX } from "../ship";
 import { MACHINES, Machines, type Ways } from "./machines";
-import { Random } from "./random";
+import { Random } from "../random";
 import { roomsOf } from "./rooms";
 import { floorOf, SHAPES } from "./shapes";
 

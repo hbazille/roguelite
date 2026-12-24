@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { generateShip, type Recipe, SHAPES, SIZES, STYLES } from "../src/sim/generator";
 import { objectOf, TIERS } from "../src/sim/objects";
-import { needed, outOfReach, problems, type Ship } from "../src/sim/ship";
+import { carriedBy, needed, outOfReach, problems, type Ship } from "../src/sim/ship";
 import { objects } from "./objects";
 import { openWalls } from "./rooms";
 
@@ -16,6 +16,7 @@ test.concurrent.for(recipes)("$size $shape T$tier ($style) can fly", (recipe) =>
   const { ship } = generateShip(recipe, objects), [least, most] = SIZES[recipe.size]!.tiles, components = componentsOf(ship);
   expect(problems(ship, objects)).toEqual([]);
   expect(needed(ship, objects).filter((n) => !n.found)).toEqual([]);
+  expect(carriedBy(ship, objects)).toBeGreaterThanOrEqual(ship.tiles.length);
   expect(outOfReach(ship, objects)).toEqual({ tiles: [], components: [] });
   expect(openWalls(ship)).toEqual([]);
   expect(ship.hull).toBe(recipe.tier);

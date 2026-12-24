@@ -20,9 +20,10 @@ const FLANK = ["hull_flank", "hull_window", "hull_flank", "hull_vent"];
 const LOOKS = [["hull_front", "hull_window"], FLANK, ["hull_back"], FLANK];
 const modulo = (a: number, b: number) => ((a % b) + b) % b;
 
-/** The hull around a ship, from bottom to top, in the color of its tier. There is none in front of the nozzles of an engine, and a trench for each gun. */
-export function hullOf(ship: Ship, objects: Objects): HullPiece[] {
-  const outside = new Map<string, string>(), guns = new Map<string, number>();
+/** The hull around a ship, from bottom to top, in the color of its tier. There is none in front of the nozzles of an engine, and a trench for each gun.
+ * `holes`: where tiles were lost. The sides that face them are bare. */
+export function hullOf(ship: Ship, objects: Objects, holes: Position[] = []): HullPiece[] {
+  const outside = new Map(holes.map((t) => [key(...t), "hole"])), guns = new Map<string, number>();
   for (const component of ship.components) {
     const object = objectOf(objects, component.id);
     for (const { x, y, type } of cellsOf(object, component)) if (type === "space") outside.set(key(x, y), object.family);
@@ -41,14 +42,14 @@ export function hullOf(ship: Ship, objects: Objects): HullPiece[] {
 
 /**
  * Each piece only depends on the tiles next to it: a new tile changes nothing further away. The hull takes no tile, and gives way to what is built.
- * `outside`: family of the component on each used tile in space, or `aim` for a tile right in front of a gun.
+ * `outside`: family of the component on each used tile in space, `hole` for a lost tile, or `aim` for a tile right in front of a gun.
  * `guns`: where the gun points on its tile in space, in quarter turns.
  */
 export function hullAround(tiles: Position[], outside: ReadonlyMap<string, string>, guns: ReadonlyMap<string, number> = new Map()): HullPiece[] {
   const floor = new Set(tiles.map((t) => key(...t)));
   const sides: HullPiece[] = [], hollows: HullPiece[] = [], corners: HullPiece[] = [], tops: HullPiece[] = [];
   const isFloor = (x: number, y: number) => floor.has(key(x, y)), used = (x: number, y: number) => outside.get(key(x, y));
-  const opens = (x: number, y: number) => used(x, y) === "thruster"; // nothing behind a nozzle
+  const opens = (x: number, y: number) => ["thruster", "hole"].includes(used(x, y) ?? ""); // nothing behind a nozzle
   const free = (...spots: Position[]) => spots.every(([x, y]) => !isFloor(x, y) && !used(x, y));
   const sorted = [...tiles].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 

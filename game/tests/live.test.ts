@@ -1,0 +1,223 @@
+import { beforeEach, expect, test } from "vitest";
+import starterShip from "../src/data/starterShip.json";
+import {
+  Clock, driveOf, dronesOf, energyOf, give, hack, hit, lacksOf, landingOf, launch, type LiveShip, remainsOf, repair, shieldOf, shownStates, Sight,
+  sightOf, statusOf, stockOf, takeEvents, totalOf,
+} from "../src/sim/live";
+import { objectOf } from "../src/sim/objects";
+import { type Position, type Ship, specOf } from "../src/sim/ship";
+import { put, ship, split, wordsFor } from "./livingShip";
+import { objects } from "./objects";
+
+let live: LiveShip;
+beforeEach(() => { live = launch(ship, objects, ["rocket", "rocket"]); });
+const { the, status, order, act, wait, tileOf, tileAt, destroy } = wordsFor(() => live);
+const shotOf = (id: string) => specOf(objectOf(objects, id)).shot!;
+
+test("a ship starts whole and running, its plan does not change", () => {
+  const plan = JSON.stringify(ship);
+  expect(live.machines.map((m) => statusOf(live, m))).toEqual(live.machines.map(() => "running"));
+  expect(energyOf(live)).toEqual({ given: 8, used: 6 });
+  expect(tileAt(5, 5).structure).toBe(4); // inside
+  expect(tileAt(4, 5).structure).toBe(8); // with the hull in T2
+  destroy(7, 4);
+  wait(1);
+  expect(JSON.stringify(ship)).toBe(plan);
+});
+
+test("a machine only starts with enough energy, and waits when it is gone", () => {
+  live = launch({ ...ship, components: [...ship.components, put("life_infirmary_v1_t3", 4, 9)] }, objects);
+  expect(status("life_infirmary")).toBe("off");
+  expect(order("switch", "life_infirmary", true)).toBe("Infirmary needs 3 energy, 2 left");
+  order("switch", "shield_generator", false);
+  expect(order("switch", "life_infirmary", true)).toBeUndefined();
+  expect(energyOf(live)).toEqual({ given: 8, used: 7 });
+  order("switch", "power_reactor", false);
+  expect(energyOf(live)).toEqual({ given: 0, used: 0 });
+  expect(status("nerve_bridge")).toBe("no energy");
+  expect(status("nerve_storage")).toBe("running");
+  order("switch", "power_reactor", true);
+  expect(status("life_infirmary")).toBe("running");
+});
+
+test("a weapon gets ready while it runs, then shoots", () => {
+  expect(act("weapon_laser")).toBe("Laser is not ready");
+  wait(5.1);
+  expect(act("weapon_laser")).toBeUndefined();
+  expect(takeEvents(live)).toMatchObject([{ type: "shot", shot: { damage: 1 } }]);
+  expect(shownStates(live)[the("weapon_laser").index]).toMatchObject({ active: true });
+  wait(1);
+  expect(shownStates(live)[the("weapon_laser").index]).toMatchObject({ powered: true, active: false });
+  order("switch", "weapon_laser", false);
+  wait(5);
+  expect(the("weapon_laser").state.charge).toBe(0);
+});
+
+test("missiles come from the storage, until there are none", () => {
+  order("auto", "weapon_rocket", true);
+  expect(stockOf(live, "rocket")).toBe(2);
+  wait(30);
+  expect(takeEvents(live).filter((e) => e.type === "shot")).toHaveLength(2);
+  expect(stockOf(live, "rocket")).toBe(0);
+  expect(act("weapon_rocket")).toBe("No rocket left");
+});
+
+test("the shield weakens a laser, an ion shot turns it off, a rocket ignores it", () => {
+  const laser = shotOf("weapon_laser_v1_t3"), empty: Position = [4, 4]; // 3 damage on 3 tiles
+  expect(shieldOf(live)).toEqual({ level: 2, full: 2 });
+  hit(live, laser, empty);
+  expect([tileAt(4, 4), tileAt(4, 5), tileAt(5, 4)].map((t) => t.structure)).toEqual([7, 7, 8]);
+  hit(live, shotOf("weapon_laser_v1_t2"), empty);
+  expect(tileAt(4, 4).structure).toBe(7);
+  hit(live, shotOf("weapon_ion_v1_t1"), empty);
+  expect(shieldOf(live).level).toBe(1);
+  expect(shownStates(live)[the("shield_generator").index]!.level).toBe(1);
+  wait(1.1);
+  expect(shieldOf(live).level).toBe(2);
+  hit(live, shotOf("weapon_rocket_v1_t1"), empty);
+  expect(tileAt(4, 4).structure).toBe(5);
+});
+
+test("without a shield, each ion shot turns off one level of the machine, for a moment", () => {
+  const ion = shotOf("weapon_ion_v1_t1"), aim = (component: string) => hit(live, ion, tileOf(the(component)));
+  aim("life_oxygen");
+  aim("life_oxygen");
+  expect(status("life_oxygen")).toBe("running"); // both levels of the shield were still there
+  aim("life_oxygen");
+  expect(status("life_oxygen")).toBe("ionized");
+  expect(totalOf(live, "oxygen")).toBe(0);
+  wait(1.1);
+  expect(status("life_oxygen")).toBe("running");
+
+  // A better machine only loses a part of what it does.
+  live = launch({ ...ship, components: ship.components.map((c) => c.id === "life_oxygen_v1_t1" ? { ...c, id: "life_oxygen_v1_t3" } : c) }, objects);
+  order("switch", "shield_generator", false);
+  aim("life_oxygen");
+  expect([status("life_oxygen"), totalOf(live, "oxygen")]).toEqual(["running", 2]);
+});
+
+test("a rocket flies straight in from the edge, and stops at the first tile on its way", () => {
+  const rocket = shotOf("weapon_rocket_v1_t1");
+  expect(landingOf(live, rocket, [6, 6], "south")).toEqual([[6, 4]]);
+  expect(landingOf(live, rocket, [6, 6], "west")).toEqual([[11, 6]]);
+  destroy(6, 4);
+  expect(landingOf(live, rocket, [6, 6], "south")).toEqual([[6, 5]]);
+  expect(landingOf(live, shotOf("weapon_laser_v1_t2"), [6, 6], "south")).toEqual([[6, 6], [6, 7]]);
+});
+
+test("each drone shoots down one rocket, then needs a moment", () => {
+  live = launch({ ...ship, components: [...ship.components, put("weapon_drone_bay_v1_t1", 4, 8, 270)] }, objects);
+  const { shot, shots } = specOf(objectOf(objects, "weapon_rocket_v1_t2")), salvo = () => {
+    for (let i = 0; i < shots!; i++) hit(live, shot!, [6, 4]);
+    return takeEvents(live).map((e) => e.type).filter((type) => type === "impact" || type === "shot down");
+  };
+  expect(dronesOf(live)).toEqual({ ready: 1, all: 1 });
+  expect(salvo()).toEqual(["shot down", "impact"]);
+  expect(salvo()).toEqual(["impact", "impact"]);
+  wait(4.1);
+  expect(salvo()).toEqual(["shot down", "impact"]);
+  hit(live, shotOf("weapon_laser_v1_t4"), [6, 5]);
+  expect(takeEvents(live)[0]!.type).toBe("impact");
+});
+
+test("what remains of a ship has no hole in its plan", () => {
+  destroy(...tileOf(the("nerve_storage")));
+  const left = remainsOf(live);
+  expect(left.tiles).toHaveLength(ship.tiles.length - 1);
+  expect(left.components.map((c) => c.id)).not.toContain("nerve_storage_v1_t1");
+  expect(left.components).toHaveLength(ship.components.length - 1);
+});
+
+test("engines carry the ship; what they have left helps to dodge, with a bridge", () => {
+  expect(driveOf(live)).toMatchObject({ carried: 0, tiles: 48, grounded: "No engine", evasion: 0 });
+  const with_ = (id: string) => launch({ ...ship, components: [...ship.components, put(id, 4, 9)] }, objects);
+  expect(driveOf(live = with_("thruster_engine_v1_t1"))).toMatchObject({ carried: 30, grounded: "Too heavy", evasion: 0 });
+  live = with_("thruster_engine_v1_t3");
+  order("switch", "weapon_rocket", false);
+  order("switch", "weapon_laser", false);
+  order("switch", "thruster_engine", true);
+  expect(driveOf(live)).toMatchObject({ carried: 90, grounded: undefined, evasion: expect.closeTo((90 / 48 - 1) * .2) });
+  let dodged = 0;
+  for (let i = 0; i < 400; i++) hit(live, { look: "rocket", canBeDodged: true }, [4, 4]);
+  for (const event of takeEvents(live)) if (event.type === "dodged") dodged++;
+  expect(dodged / 400).toBeCloseTo(.175, 1);
+  order("switch", "nerve_bridge", false);
+  expect(driveOf(live)).toMatchObject({ grounded: "No bridge", evasion: 0 });
+});
+
+test("hacking goes as far as the difference: the doors, then one machine, then two", () => {
+  live = launch({ ...split("door"), components: [...split("door").components, put("nerve_hacking_v1_t1", 4, 8)] }, objects);
+  const [door] = [...live.barriers.keys()] as [string], own = totalOf(live, "hacks"), laser = the("weapon_laser").index, oxygen = the("life_oxygen").index;
+  expect(own).toBe(1);
+  expect(hack(live, own, { door })).toBe("Its hacking station holds");
+  expect(hack(live, own + 1, { door })).toBeUndefined();
+  expect(live.barriers.get(door)!.state.open).toBe(true);
+  expect(hack(live, own + 1, { machine: laser })).toBe("Only strong enough for the doors");
+  expect(hack(live, own + 2, { machine: laser })).toBeUndefined();
+  expect(status("weapon_laser")).toBe("hacked");
+  expect(hack(live, own + 2, { machine: oxygen })).toBe("Cannot hold more than 1 machine");
+  expect(hack(live, own + 3, { machine: oxygen })).toBeUndefined();
+  wait(25.1);
+  expect([status("weapon_laser"), status("life_oxygen")]).toEqual(["running", "running"]);
+});
+
+test("the best sensors that work say what is seen of another ship", () => {
+  expect(sightOf(live)).toBe(Sight.Outside);
+  live = launch({ ...ship, components: [...ship.components, put("nerve_sensors_v1_t2", 4, 8)] }, objects);
+  expect(sightOf(live)).toBe(Sight.Natures);
+  order("switch", "nerve_sensors", false);
+  expect(sightOf(live)).toBe(Sight.Outside);
+});
+
+test("a machine takes the damage before its tile; broken, it can be repaired", () => {
+  const laser = the("weapon_laser"), place = tileOf(laser), full = tileAt(...place).structure;
+  hit(live, { look: "rocket", damage: 3, ignoresShield: true }, place);
+  expect([laser.state.structure, tileAt(...place).structure]).toEqual([1, full]);
+  hit(live, { look: "rocket", damage: 3, ignoresShield: true }, place);
+  expect([laser.state.structure, tileAt(...place).structure]).toEqual([0, full - 2]);
+  expect(status("weapon_laser")).toBe("broken");
+  expect(takeEvents(live).map((e) => e.type)).toEqual(["impact", "impact", "broken"]);
+  repair(live, place, 3);
+  expect([laser.state.structure, tileAt(...place).structure]).toEqual([1, full]);
+  expect(status("weapon_laser")).toBe("running");
+});
+
+test("a machine without all its tiles is lost, with what it holds", () => {
+  destroy(...tileOf(the("nerve_storage")));
+  expect(status("nerve_storage")).toBe("destroyed");
+  expect(stockOf(live, "rocket")).toBe(0);
+  expect(repair(live, tileOf(the("nerve_storage")))).toBe("Nothing left to repair");
+});
+
+test("a part of the ship cut from the bridge has no energy", () => {
+  // Everything below the third row, but the reactor is there: the whole ship stops.
+  for (let x = 4; x < 12; x++) destroy(x, 6);
+  expect(status("shield_generator")).toBe("cut off");
+  expect(status("nerve_bridge")).toBe("no energy");
+  expect(energyOf(live)).toEqual({ given: 0, used: 0 });
+  expect(lacksOf(live)).toEqual(["Bridge", "Reactor", "Engine", "Oxygen Generator"]);
+});
+
+test("the same orders always give the same battle", () => {
+  const play = () => {
+    live = launch(starterShip as Ship, objects);
+    give(live, { do: "auto", machine: the("weapon_laser").index, on: true });
+    wait(3);
+    hit(live, shotOf("weapon_laser_v1_t4"), tileOf(the("power_reactor")));
+    wait(9);
+    return JSON.stringify([live.state, live.machines.map((m) => m.state), [...live.tiles.values()].map((t) => t.state)]);
+  };
+  expect(lacksOf(launch(starterShip as Ship, objects))).toEqual([]);
+  expect(play()).toBe(play());
+});
+
+test("the clock follows the screen, whatever its pace", () => {
+  let steps = 0;
+  const clock = new Clock(() => steps++);
+  for (let i = 0; i < 144; i++) clock.pass(1 / 144);
+  expect(steps).toBeGreaterThanOrEqual(29);
+  expect(steps).toBeLessThanOrEqual(30);
+  clock.speed = 0;
+  clock.pass(1);
+  expect(steps).toBeLessThanOrEqual(30);
+});

@@ -11,8 +11,8 @@ export async function openCanvas(host: HTMLElement): Promise<Application> {
 
 export const closeCanvas = (app: Application) => app.destroy(true, { children: true });
 
-/** Calls `draw` at each frame, with the seconds since the start. */
-export function eachFrame(app: Application, draw: (seconds: number) => void) {
+/** Calls `draw` at each frame, with the seconds since the start, and since the last frame. */
+export function eachFrame(app: Application, draw: (seconds: number, passed: number) => void) {
   let seconds = 0;
-  app.ticker.add(({ deltaMS }) => draw(seconds += deltaMS / 1000));
+  app.ticker.add(({ deltaMS }) => draw(seconds += deltaMS / 1000, deltaMS / 1000));
 }

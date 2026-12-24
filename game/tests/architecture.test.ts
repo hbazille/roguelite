@@ -37,9 +37,9 @@ test.for(Object.entries(LAYERS))("%s only knows what is below it", ([layer, know
   expect(wrong((file, target) => file.split("/")[0] === layer && !known.includes(target.split("/")[0]!))).toEqual([]);
 });
 
-test("objects know nothing about ships, ships know nothing about the generator", () => {
-  expect(wrong((file, target) => /^(sim|view)\/objects\//.test(file) && /^(sim|view)\/(ship|generator)/.test(target))).toEqual([]);
-  expect(wrong((file, target) => /^sim\/ship\//.test(file) && target.startsWith("sim/generator"))).toEqual([]);
+test("objects know nothing about ships, ships know nothing about the generator nor their life", () => {
+  expect(wrong((file, target) => /^(sim|view)\/objects\//.test(file) && /^(sim|view)\/(ship|generator|live)/.test(target))).toEqual([]);
+  expect(wrong((file, target) => /^(sim|view)\/ship\//.test(file) && /^(sim|view)\/(generator|live)/.test(target))).toEqual([]);
 });
 
 test("a module is only used through its index", () => {

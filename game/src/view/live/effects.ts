@@ -1,0 +1,103 @@
+import { Container, Sprite, Text } from "pixi.js";
+import { idOf, objectOf, type Objects } from "../../sim/objects";
+import { cellsOf, type Position, turnedBy } from "../../sim/ship";
+import type { LiveEvent, Machine } from "../../sim/live";
+import { ALERT, GLASS, INK, PAPER } from "../colors";
+import { texture, TILE } from "../objects";
+
+interface Effect {
+  view: Container;
+  /** When it started, and how long it lasts, in seconds. */
+  from: number;
+  lasts: number;
+  /** `t`: 0 at its start, 1 at its end. */
+  draw: (view: Container, t: number) => void;
+}
+
+const BLAST = "impact_explosion", FLIGHT = TILE * 9;
+
+/** Everything the effects can show. To load before. */
+export const effectImages = [BLAST, "impact_ion", "shot_laser", "shot_ion", "shot_rocket"].flatMap((name) => [1, 2, 3, 4].map((tier) => idOf(name, tier)));
+
+/** What lasts a moment over the ship: shots that leave, impacts, numbers. */
+export class Effects extends Container {
+  private running: Effect[] = [];
+
+  constructor(private readonly objects: Objects) {
+    super();
+  }
+
+  show(event: LiveEvent, seconds: number) {
+    switch (event.type) {
+      case "shot": return this.leave(event.machine, event.shot.look, seconds);
+      case "impact":
+        this.blast(event.position, event.shot.ion ? "impact_ion" : BLAST, event.shot.ion || event.damage ? 2 : 1, seconds);
+        if (event.shot.damage) this.write(event.position, event.damage ? `-${event.damage}` : "Blocked", event.damage ? ALERT : GLASS, seconds);
+        return undefined;
+      case "shot down":
+        this.blast(event.position, BLAST, 1, seconds);
+        return this.write(event.position, "Shot down", GLASS, seconds);
+      case "dodged": return this.write(event.position, "Dodged", GLASS, seconds);
+      case "hacked": return event.machine.tiles[0] && this.write(event.machine.tiles[0].position, "Hacked", "#C79BFF", seconds);
+      case "fire": return this.write(event.tile.position, "Fire", ALERT, seconds);
+      case "breach": return this.write(event.tile.position, "Breach", PAPER, seconds);
+      case "broken": return event.machine.tiles[0] && this.blast(event.machine.tiles[0].position, BLAST, 3, seconds);
+      case "lost": return this.blast(event.tile.position, BLAST, 4, seconds);
+    }
+  }
+
+  update(seconds: number) {
+    this.running = this.running.filter((effect) => {
+      const t = (seconds - effect.from) / effect.lasts;
+      if (t >= 1) effect.view.destroy({ children: true });
+      else {
+        effect.view.visible = t >= 0;
+        effect.draw(effect.view, Math.max(0, t));
+      }
+      return t < 1;
+    });
+  }
+
+  private add(effect: Effect) {
+    this.addChild(effect.view);
+    this.running.push(effect);
+  }
+
+  private image(name: string, tier: number) {
+    return new Sprite({ texture: texture(objectOf(this.objects, idOf(name, tier)).image), anchor: .5 });
+  }
+
+  /** From the tip of the gun, straight out. Several shots of one gun follow each other. */
+  private leave(machine: Machine, look: string, seconds: number) {
+    const { placed, object } = machine, tip = cellsOf(object, placed).find((c) => c.type === "space");
+    if (!tip) return;
+    const [dx, dy] = turnedBy([0, -1], placed.rotation), x = (tip.x + .5) * TILE, y = (tip.y + .5) * TILE;
+    const view = this.image(`shot_${look}`, object.tier ?? 1), before = this.running.filter((e) => e.view.label === placed.id && e.from >= seconds).length;
+    view.angle = placed.rotation;
+    view.label = placed.id;
+    this.add({ view, from: seconds + before * .12, lasts: .6, draw: (v, t) => {
+      v.position.set(x + dx * t * FLIGHT, y + dy * t * FLIGHT);
+      v.alpha = Math.min(1, (1 - t) * 3);
+    } });
+  }
+
+  private blast([x, y]: Position, name: string, tier: number, seconds: number) {
+    const view = this.image(name, tier);
+    view.position.set((x + .5) * TILE, (y + .5) * TILE);
+    this.add({ view, from: seconds, lasts: .45, draw: (v, t) => {
+      v.scale.set(.6 + 1.1 * Math.sqrt(t));
+      v.alpha = Math.min(1, (1 - t) * 2);
+    } });
+  }
+
+  private write([x, y]: Position, text: string, color: string, seconds: number) {
+    const style = { fontFamily: "Chakra Petch", fontSize: 52, fontWeight: "700", fill: color, stroke: { color: INK, width: 12, join: "round" } } as const;
+    // One after the other, when several are written on one tile at once.
+    const label = `text ${x},${y}`, before = this.running.filter((e) => e.view.label === label && e.from >= seconds).length;
+    const view = new Text({ text, style, anchor: .5, label });
+    this.add({ view, from: seconds + before * .3, lasts: 1.1, draw: (v, t) => {
+      v.position.set((x + .5) * TILE, (y + .3 - .7 * t) * TILE);
+      v.alpha = Math.min(1, (1 - t) * 2.5);
+    } });
+  }
+}

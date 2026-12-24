@@ -1,15 +1,15 @@
 import { Container, Rectangle } from "pixi.js";
 import { type GameObject, isShared, isStorage, stateIn } from "../../sim/objects";
-import { around, BOARD, cellsOf, effectOf, hasTile, key, outOfReach, type PlacedComponent, type Position, tilesAround } from "../../sim/ship";
+import { around, BOARD, cellsOf, effectOf, hasTile, key, outOfReach, type PlacedComponent, type Point, type Position, tilesAround } from "../../sim/ship";
 import { Camera } from "../../view/camera";
 import { closeCanvas, eachFrame, openCanvas } from "../../view/canvas";
 import { ALERT, GLASS, GOLD } from "../../view/colors";
 import { loadImages, ObjectView, OnTiles, TILE } from "../../view/objects";
-import { openShip, type ShipView, turned, upgradeSprite } from "../../view/ship";
-import type { Editor, Lock, Point } from "./editor";
-import { Marks } from "./marks";
+import { Marks, openShip, type ShipView, turned, upgradeSprite } from "../../view/ship";
+import { drawSky } from "../../view/sky";
+import type { Editor, Lock } from "./editor";
 import type { Preview } from "./preview";
-import { drawBoard, drawNoAccess, drawSky } from "./scenery";
+import { drawBoard, drawNoAccess } from "./scenery";
 
 interface Options {
   /** What the machines are doing. */

@@ -1,0 +1,15 @@
+{
+  "tile": 4,
+  "hull": [2, 4, 6, 8],
+  "shieldMax": 4,
+  "ionSeconds": 1,
+  "fire": {"damage": 0.2, "putOutSeconds": 2, "spread": 0.06, "wallSeconds": [12, 18, 24, 30], "doorSeconds": [6, 9, 12, 15]},
+  "air": {"gain": 0.03, "use": 0.01, "leak": 0.05, "openRoom": 0.15},
+  "evasion": {"perSpareShip": 0.2, "max": 0.5},
+  "hackSeconds": 25,
+  "actionSeconds": 0.6,
+  "startOrder": [
+    "power_reactor", "nerve_bridge", "life_oxygen", "thruster_engine", "shield_generator", "weapon_laser", "weapon_ion", "weapon_rocket",
+    "weapon_drone_bay", "nerve_sensors", "nerve_hacking", "life_extinguisher", "life_infirmary"
+  ]
+}

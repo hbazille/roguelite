@@ -1,4 +1,4 @@
-/** Icons of the shipyard: thick strokes, as the ink of the machines. Drawn on 24x24. */
+/** Icons of the screens: thick strokes, as the ink of the machines. Drawn on 24x24. */
 const PATHS = {
   select: '<path d="M5 3l13 8-6 1.6L9 19z" fill="currentColor" fill-opacity=".25"/>',
   floor: '<path d="M4 4h16v16H4z" fill="currentColor" fill-opacity=".25"/><path d="M12 8.5v7M8.5 12h7"/>',
@@ -15,6 +15,10 @@ const PATHS = {
   copy: '<path d="M8 8h12v12H8z" fill="currentColor" fill-opacity=".25"/><path d="M16 5V4H4v12h1"/>',
   dice: '<path d="M4 4h16v16H4z" fill="currentColor" fill-opacity=".25"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01' +
     'M8.500 15.500h.01M15.500 15.500h.01"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
+  target: '<circle cx="12" cy="12" r="7"/><path d="M12 2.500v5M12 16.500v5M2.500 12h5M16.500 12h5"/>',
+  eye: '<path d="M2.500 12s3.500-6 9.500-6 9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z"/><circle cx="12" cy="12" r="2.500" fill="currentColor"/>',
+  repair: '<path d="M9 3v6H3v6h6v6h6v-6h6V9h-6V3z" fill="currentColor" fill-opacity=".25"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
 export type Icon = keyof typeof PATHS;

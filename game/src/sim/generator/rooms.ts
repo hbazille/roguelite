@@ -1,6 +1,6 @@
 import { type Objects, objectOf } from "../objects";
 import { around, cellsOf, type Edge, groupsOf, key, type PlacedComponent, type Position, tilesOf, type Upgrade } from "../ship";
-import type { Random } from "./random";
+import type { Random } from "../random";
 import { AXIS } from "./shapes";
 
 /** Rooms smaller than this join the one next to them. */

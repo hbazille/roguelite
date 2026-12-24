@@ -6,19 +6,19 @@ import { isShared } from "../../sim/objects";
 import { readShip, type Ship } from "../../sim/ship";
 import { el } from "../../ui";
 import { loadCatalog } from "../../view/objects";
+import { loadShip, saveShip } from "../savedShip";
 import { generatorPanel } from "./generator";
-
-const KEY = "last-hope.dev.ship";
 
 /** The shipyard of the game, with every part for free. The ship is kept in the browser. */
 export const ship: Screen = async (root) => {
   const catalog = await loadCatalog();
   return openShipyard(root, {
     catalog,
-    ship: readShip(localStorage.getItem(KEY) ?? "", catalog.objects) ?? starterShip as Ship,
+    ship: loadShip(catalog.objects),
     parts: [...catalog.objects.values()].filter((o) => !isShared(o)),
     exit: { label: "Development", href: "#/dev" },
-    save: (now) => localStorage.setItem(KEY, JSON.stringify(now)),
+    trial: { label: "Test", href: "#/dev/test" },
+    save: saveShip,
     generator: (show) => generatorPanel(catalog.objects, show),
     commands: (editor) => [
       { name: "Starter ship", run: () => editor.load(starterShip as Ship) },

@@ -1,0 +1,102 @@
+import type { GameObject, Objects } from "../objects";
+import type { PlacedComponent, Position, Ship, Shot, Spec, Upgrade } from "../ship";
+
+/**
+ * A ship that lives: it flies, fights and breaks. What never changes comes from its plan (`ship`) and from the rules (`spec`).
+ * What changes is only in `state`, at each level, as plain data.
+ */
+export interface LiveShip {
+  readonly ship: Ship;
+  readonly objects: Objects;
+  /** By key(x, y). */
+  readonly tiles: ReadonlyMap<string, Tile>;
+  /** In the order of the plan: the index of a machine is its name in the orders. */
+  readonly machines: readonly Machine[];
+  /** The machine that stands on each tile, by key(x, y). */
+  readonly machineOn: ReadonlyMap<string, Machine>;
+  /** Its walls and doors, by edgeKey(). */
+  readonly barriers: ReadonlyMap<string, Barrier>;
+  readonly state: {
+    seconds: number;
+    /** Where chance is, see Random: the same seed and the same orders give the same battle. */
+    seed: number;
+    /** Air in the ship, from 0 to 1. */
+    air: number;
+    /** Machines switched on, by index. The first ones get their energy first. */
+    queue: number[];
+    /** One entry per level of shield turned off: the seconds before it comes back. */
+    shieldOff: number[];
+  };
+  /** What happened since the last takeEvents(), for those who show it or answer to it. */
+  events: LiveEvent[];
+}
+
+export interface Tile {
+  readonly position: Position;
+  /** Points of structure of a new tile, with those of the hull for an outer one. */
+  readonly max: number;
+  readonly state: {
+    /** At zero, the tile is gone. */
+    structure: number;
+    /** It still holds to the part of the ship with the bridge. */
+    linked: boolean;
+    /** Strength of its fire, from 0 to 1. */
+    fire: number;
+    /** A hole that lets the air out. */
+    breached: boolean;
+  };
+}
+
+/** A wall or a door. */
+export interface Barrier {
+  readonly upgrade: Upgrade;
+  readonly state: {
+    open: boolean;
+    /** Seconds spent beside a fire. After a time, the fire goes through. */
+    heat: number;
+  };
+}
+
+export interface Machine {
+  readonly index: number;
+  readonly placed: PlacedComponent;
+  readonly object: GameObject;
+  readonly spec: Spec;
+  /** Those under it, in the ship. */
+  readonly tiles: readonly Tile[];
+  readonly state: {
+    structure: number;
+    /** It gets the energy it needs. */
+    powered: boolean;
+    /** One entry per level turned off by an ion shot: the seconds before it comes back. */
+    ionized: number[];
+    /** One entry per drone that has just shot: the seconds before it can do it again. */
+    busy: number[];
+    /** Seconds before it is free from the hacking of another ship. */
+    hacked: number;
+    /** Seconds of reload already done. */
+    charge: number;
+    /** Seconds left in its action. */
+    acting: number;
+    /** It acts by itself as soon as it is ready. */
+    auto: boolean;
+    /** What a storage holds. */
+    items: string[];
+  };
+}
+
+export type LiveEvent =
+  | { type: "shot"; machine: Machine; shot: Shot }
+  | { type: "impact"; position: Position; shot: Shot; damage: number }
+  /** A drone stopped a shot before it landed there. */
+  | { type: "shot down"; position: Position; shot: Shot }
+  /** The ship avoided a shot that was going there. */
+  | { type: "dodged"; position: Position; shot: Shot }
+  | { type: "fire" | "breach"; tile: Tile }
+  | { type: "door"; barrier: Barrier }
+  | { type: "hacked"; machine: Machine }
+  | { type: "broken"; machine: Machine }
+  | { type: "lost"; tile: Tile };
+
+/** Reads what happened, once. */
+export const takeEvents = (live: LiveShip): LiveEvent[] => live.events.splice(0);

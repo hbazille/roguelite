@@ -1,7 +1,7 @@
 import generation from "../../data/generation.json";
 import { type GameObject, isBridge, type Objects } from "../objects";
 import { around, cellsOf, groupsOf, isOnBoard, key, type PlacedComponent, type Position, type Rotation, sizeOf, turnedBy } from "../ship";
-import type { Random } from "./random";
+import type { Random } from "../random";
 import { AXIS } from "./shapes";
 
 /** Where a machine likes to be: `at` from the bow (0) to the stern (1), `out` from the axis (0) to the sides (1).

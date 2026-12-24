@@ -23,12 +23,12 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 2. A component needs every tile of its shape to be free. Two families stick out in empty space, where there is no floor. **Weapons** stand in the ship and only their tip, one tile, is in space. **Engines** also stand in the ship and only their nozzles, at the back, are in space: one nozzle per tile, and one more nozzle at each tier. Nothing can be built in the tiles in space, nor right behind a nozzle or in front of a gun **(proposal)**. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
 3. A component that is bought is placed on the ship, or kept in free storage slots (section 4). With neither, the player must enlarge the ship or give up the offer.
 4. Crew only walk on tiles without a component, and pass through doors, never through walls. A component is used from a free tile beside it. A ship that is badly laid out can leave crew stuck, or a machine out of reach: the shipyard allows it, and shows a small sign (a crossed-out crew member) on each machine out of reach.
-5. To fly, a ship needs at least an engine, a reactor, an oxygen generator, and its Bridge. It never has two Bridges. A tile no longer connected to it, side by side, loses power **(proposal)**.
-6. Damage is local: each tile has its own integrity, and the ship has no global hull points. At zero, it is destroyed and leaves empty space.
-7. A component stops working when one of its tiles is destroyed **(proposal)**.
+5. To fly, a ship needs at least an engine, a reactor, an oxygen generator, and its Bridge. To jump, its engines must carry all its tiles: see [weapons.md](weapons.md), section 8. It never has two Bridges. A tile no longer connected to it, side by side, loses power **(proposal)**.
+6. Damage is local: **each tile and each component has its own points of structure**, more with its tier, and the ship has no global hull points. A tile at zero is destroyed and leaves empty space.
+7. A component at zero is broken: it stops until it is repaired. When one of its tiles is destroyed, it is lost **(proposal)**.
 
 **What makes the layout matter**
-- Rockets only hit **outer tiles**: what is placed at the edge is exposed.
+- Rockets come straight in from the edge: what is placed there is exposed, and protects what is behind.
 - Lasers hit several tiles in a line: grouping precious components is risky.
 - Fire, air leaks and boarders spread between tiles that are not separated.
 - Weapons and engines compete for the edge of the ship. Depending on their geometry, they need a straight edge, a corner or a tile that sticks out.
@@ -40,18 +40,18 @@ Both exist in T1, T2, T3 and T4 (legendary). A higher tier resists more damage. 
 
 **The hull** is drawn automatically around the ship, on every side of a tile that faces space: a thick dark steel body with a bright edge, that sticks out 28 px in space. It gives the ship its silhouette **(proposal)**: a tapered front, armored flanks, a stern with its pipes. Each piece depends only on the tiles next to it, so a new tile changes nothing further away. Its shape gives no bonus and takes no place: a tile or a gun can always be built there. **A straight channel is cut in it for each gun**, 72 px wide, with nothing across its end, so that what is shot flies straight out. The hull is no deeper than the side of this channel (28 px): both line up, even in a slope. It is drawn under the components. **There is no hull in front of the nozzles of an engine**: it stops on each side, and only the thin edge of the floor remains.
 
-**The player upgrades the hull of the whole ship at once**, from T1 to T4. It keeps its shape and only changes color: dark steel, silver, gold, amethyst. A better hull absorbs more of the damage from outside **(proposal)**.
+**The player upgrades the hull of the whole ship at once**, from T1 to T4. It keeps its shape and only changes color: dark steel, silver, gold, amethyst. A better hull gives more structure to the outer tiles **(proposal)**.
 
 | Upgrade | Where | Effect |
 |---|---|---|
-| Wall | Between two tiles | Blocks fire, air leaks, boarders and crew |
-| Door | Between two tiles | Blocks fire, air leaks and boarders while closed; crew can pass |
+| Wall | Between two tiles | Blocks air leaks, boarders and crew; slows fire down |
+| Door | Between two tiles | While closed, blocks air leaks and boarders, and slows fire down less than a wall; crew can pass |
 
 **Pillars** (`wall_post`) stand where walls and doors end, turn, cross or change tier, and on each side of a door. The game adds them, in the best metal of what they join.
 
 A side holds one upgrade at most. None can be placed inside the area of a component. A wall is stronger than a door of the same tier **(proposal)**.
 
-A **zone** is a group of tiles with no wall or closed door between them: a disaster stays inside its zone until something breaks.
+A **zone** is a group of tiles with no wall or closed door between them: a disaster stays inside its zone until something breaks, or until the fire goes through.
 
 ## 4. Components
 
@@ -63,17 +63,17 @@ The shapes, tile counts and machines of every version are written in `art/object
 |---|---|
 | `weapon_ion` | Turns off shields and components |
 | `weapon_laser` | Damages tiles and crew |
-| `weapon_rocket` | Hits outer tiles through the shield |
-| `weapon_drone_bay` | Launches 1 to 4 autonomous drones, one hangar each |
+| `weapon_rocket` | Hits from the edge, through the shield; can open a breach |
+| `weapon_drone_bay` | Launches 1 to 4 drones that shoot down rockets, one hangar each |
 | `power_reactor` | Adds energy to the global reserve; off or on |
 | `shield_generator` | 1 to 4 shield levels, one charge each |
-| `thruster_engine` | Charges the jump, helps escape |
-| `life_oxygen` | Produces oxygen for the whole ship |
+| `thruster_engine` | Carries a number of tiles in a jump; what is left helps to dodge rockets |
+| `life_oxygen` | Keeps the oxygen of the whole ship up |
 | `life_infirmary` | Heals the crew on its effect tiles |
 | `life_extinguisher` | Puts out fires on its effect tiles |
-| `nerve_bridge` | Controls the ship; unique, present from the start |
-| `nerve_sensors` | Reveals the enemy ship and the map |
-| `nerve_hacking` | Disrupts an enemy component |
+| `nerve_bridge` | Controls the ship: no jump nor evasion without it; unique, present from the start |
+| `nerve_sensors` | Reveals the enemy ship step by step, and the map |
+| `nerve_hacking` | Takes control of the enemy doors, then of its components |
 | `nerve_storage` | Holds any item, missiles and drones included: 4, 8, 12, 16 slots |
 
 **Geometries.** The same component exists in many geometries, or versions, numbered `v1`, `v2`... A component has one to four machines, each used in several shapes.
@@ -102,6 +102,8 @@ The shapes, tile counts and machines of every version are written in `art/object
 - The number of effect tiles changes a little with the shape (18 or 20 in T2, 36 or 39 in T3) **(proposal)**.
 
 **Energy.** Reactors feed one reserve for the whole ship, which the player shares between components. A reactor is off or on, with nothing in between. Without energy, a component stops.
+- Every component but the storage needs energy, more with its tier; the player switches each one on or off. **A ship usually cannot run everything at once**: choosing is part of the combat.
+- When the reserve falls, the components switched on last wait for more energy **(proposal)**.
 
 ## 5. Generated ships
 
@@ -251,10 +253,10 @@ Both must be read at first sight, and neither may hide the other.
 2. Can a component be upgraded from T1 to T2, or only replaced? An upgrade needs more tiles.
 3. Does the price of a new tile rise with the size of the ship?
 4. Do walls and closed doors stop effect tiles? What happens when the ship lacks oxygen? Does rest need a component?
-5. Does a damaged tile weaken its component before it is destroyed?
+5. Does a damaged component work less well before it is broken? Do shots damage walls and doors too?
 6. How does the player find legendary components?
 7. Should some geometries change the rules, and not only the shape?
-8. Can the parts of a component that are in space (tip of a weapon, exhaust) be hit, and do they have their own integrity?
+8. Can the parts of a component that are in space (tip of a weapon, exhaust) be hit, and do they have their own structure?
 9. Do the drones in storage replace those that are lost?
 10. How many missiles or drones fit in one storage slot?
 11. Who flies the generated ships? The robots that drain the stars should not look like them (section 6).

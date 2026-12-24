@@ -1,12 +1,10 @@
 import { type GameObject, idOf, type Objects, objectOf } from "../../sim/objects";
 import {
-  addComponent, addTile, componentAt, type Edge, hasTile, isUnique, newProblems, type PlacedComponent, type Position, type Problem,
-  removeComponent, removeTile, removeUpgrade, type Rotation, setHull, setUpgrade, type Ship, sizeOf, type Upgrade, upgradeAt,
+  addComponent, addTile, componentAt, type Edge, edgeAt, edgeNear, hasTile, isUnique, newProblems, type PlacedComponent, type Point, type Position,
+  type Problem, removeComponent, removeTile, removeUpgrade, type Rotation, setHull, setUpgrade, type Ship, sizeOf, type Upgrade, upgradeAt,
 } from "../../sim/ship";
 
 export type Tool = "select" | "floor" | "wall" | "door" | "erase";
-/** A point of the board, in tiles, with decimals. */
-export interface Point { x: number; y: number }
 export type Target = { component: PlacedComponent } | { upgrade: Upgrade } | { tile: Position };
 
 /** What a click would do here. The same object is drawn under the cursor, then applied: what you see is what you get. */
@@ -20,9 +18,6 @@ export interface Intent {
 
 /** Keeps a drag on one line of walls, or on one kind of thing to erase. */
 export interface Lock { edge?: Edge; kind?: string }
-
-/** How close to a side the cursor must be to point at its wall, in tiles. */
-const NEAR = .16;
 
 /** The state of the shipyard and everything the player can do with it. Knows nothing about the screen. */
 export class Editor {
@@ -87,8 +82,8 @@ export class Editor {
   }
 
   private targetAt(point: Point): Target | undefined {
-    const tile: Position = [Math.floor(point.x), Math.floor(point.y)], edge = edgeAt(point);
-    const upgrade = distance(point, edge) < NEAR ? upgradeAt(this.ship, edge) : undefined;
+    const tile: Position = [Math.floor(point.x), Math.floor(point.y)], edge = edgeNear(point);
+    const upgrade = edge ? upgradeAt(this.ship, edge) : undefined;
     if (upgrade) return { upgrade };
     const component = componentAt(this.ship, this.objects, tile);
     if (component) return { component };
@@ -265,14 +260,3 @@ export class Editor {
     if (!isThere) this.selected = undefined;
   }
 }
-
-/** The side of a tile closest to a point; with `line`, on the same line as this edge. Always named north or west. */
-function edgeAt({ x, y }: Point, line?: Edge): Edge {
-  const row = Math.round(y), column = Math.round(x);
-  const flat = line ? line.side === "north" : Math.abs(y - row) < Math.abs(x - column);
-  return flat ? { position: [Math.floor(x), line ? line.position[1] : row], side: "north" }
-    : { position: [line ? line.position[0] : column, Math.floor(y)], side: "west" };
-}
-
-/** From a point to the line of an edge. */
-const distance = ({ x, y }: Point, { position, side }: Edge) => side === "north" ? Math.abs(y - position[1]) : Math.abs(x - position[0]);

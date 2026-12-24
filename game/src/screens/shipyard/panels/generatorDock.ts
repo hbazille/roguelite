@@ -1,5 +1,5 @@
 import { el, press } from "../../../ui";
-import { icon } from "../icons";
+import { icon } from "../../controls/icons";
 
 /** Bottom right corner: the button that makes whole ships, and its panel above. */
 export function generatorDock(content: HTMLElement) {

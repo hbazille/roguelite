@@ -1,6 +1,6 @@
 /** Chance that can be played again: the same seed always gives the same numbers. */
 export class Random {
-  constructor(private state: number) {}
+  constructor(public state: number) {}
 
   /** From 0 to 1, 1 excluded (mulberry32). */
   next = () => {

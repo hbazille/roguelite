@@ -1,8 +1,8 @@
-import components from "../../data/components.json";
+import combat from "../../data/combat.json";
 import { type GameObject, isShield, type MachineState } from "../objects";
 
 /** The most levels a shield can have, whatever the number of generators. */
-export const SHIELD_MAX = components.shield_generator.maxLevel;
+export const SHIELD_MAX = combat.shieldMax;
 
 /** Levels of the shield of a ship: one per charge of its running generators. */
 export function shieldLevel(machines: { object: GameObject; state: MachineState }[]) {

@@ -12,3 +12,4 @@ export * from "./rules";
 export * from "./save";
 export * from "./shield";
 export * from "./ship";
+export * from "./spec";

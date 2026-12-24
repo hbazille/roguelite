@@ -1,8 +1,9 @@
 import type { GameObject } from "../../../sim/objects";
 import { el, press, replace } from "../../../ui";
 import { type Catalog, loadImages } from "../../../view/objects";
-import { type Picture, partTier, tierPicker } from "../controls";
+import { type Picture, tierPicker } from "../../controls/controls";
 import type { Editor } from "../editor";
+import { partTier } from "./partTier";
 
 interface Options {
   /** What the player can take: everything in the development module, the offers of a shop in the game. */

@@ -24,7 +24,7 @@ A 2D steampunk cartoon space roguelite in which you build your ship tile by tile
 1. **The ship is built by the player**, and its layout must matter.
 2. **The story is at the center.**
 3. **Dying makes you progress**: you keep advantages and get further into the story.
-4. **Localized damage**: each tile has its own integrity, with no global hull.
+4. **Localized damage**: each tile and each component has its own structure, with no global hull.
 
 ## 5. Universe and story (first draft)
 - A distant robotic species is draining the energy from the galaxy's stars.

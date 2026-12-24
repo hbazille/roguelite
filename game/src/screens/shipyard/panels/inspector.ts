@@ -1,8 +1,9 @@
-import { actionOf, type GameObject, isStorage, type Mode } from "../../../sim/objects";
-import { effectOf, type PlacedComponent } from "../../../sim/ship";
+import { actionOf, type GameObject, type Mode } from "../../../sim/objects";
+import type { PlacedComponent } from "../../../sim/ship";
 import { el, press, replace } from "../../../ui";
 import { loadImages } from "../../../view/objects";
-import { type Picture, tierBadge, toolButton } from "../controls";
+import { type Picture, tierBadge, toolButton } from "../../controls/controls";
+import { factsOf, list } from "../../controls/facts";
 import type { Editor } from "../editor";
 import type { Preview } from "../preview";
 
@@ -34,11 +35,10 @@ export function inspector(editor: Editor, preview: Preview, picture: Picture) {
   }
 
   function component(object: GameObject, placed?: PlacedComponent) {
-    const facts = factsOf(object);
     return [
       el("div", { className: "portrait" }, picture(object, Math.min(72, 210 / Math.max(...object.size!)))),
       el("h2", {}, object.name), el("div", { className: "line" }, tierBadge(object.tier), el("small", {}, placed ? "On the ship" : "In hand")),
-      el("dl", {}, ...facts.flatMap(([name, value]) => [el("dt", {}, name), el("dd", {}, value)])),
+      list(factsOf(object)),
     ];
   }
 
@@ -65,17 +65,4 @@ export function inspector(editor: Editor, preview: Preview, picture: Picture) {
       }
     },
   };
-}
-
-const tiles = (count: number) => `${count} ${count === 1 ? "tile" : "tiles"}`;
-
-/** What the player reads about a component: a name and a value for each line. */
-function factsOf(object: GameObject): [string, string][] {
-  const effect = effectOf(object), count = (type: string) => object.tiles?.filter((t) => t.type === type).length ?? 0;
-  const facts: [string, string][] = [];
-  if (count("ship")) facts.push(["Floor", tiles(count("ship"))]);
-  if (count("space")) facts.push(["In space", tiles(count("space"))]);
-  if (object.levels) facts.push([isStorage(object) ? "Slots" : "Charges", String(object.levels)]);
-  if (effect) facts.push(["Reach", effect.range === "ship" ? "Whole ship" : tiles(effect.range)]);
-  return facts;
 }

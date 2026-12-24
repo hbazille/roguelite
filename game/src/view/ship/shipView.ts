@@ -14,9 +14,9 @@ export const MIDDLES: Record<Side, { x: number; y: number; angle: number }> = {
   west: { x: 0, y: .5, angle: 90 },
 };
 
-/** Load what a ship needs, then draw it. */
-export async function openShip(ship: Ship, objects: Objects) {
-  const hull = hullOf(ship, objects);
+/** Load what a ship needs, then draw it. `holes`: where it lost tiles. */
+export async function openShip(ship: Ship, objects: Objects, holes: Position[] = []) {
+  const hull = hullOf(ship, objects, holes);
   const ids = new Set([
     "floor", ...ship.tiles.flatMap((t) => t.states ?? []), ...[...hull, ...ship.components].map((o) => o.id),
     ...ship.upgrades.map(upgradeId), ...postsOf(ship).map(postId),
@@ -33,6 +33,8 @@ const postId = ({ tier }: Post) => idOf("wall_post", tier);
 /** A whole ship: floor, hull, components, walls and doors, damage, shield, from bottom to top. One tile is 128 px. */
 export class ShipView extends Container {
   private components: { component: PlacedComponent; object: GameObject; view: ObjectView }[] = [];
+  /** Walls, doors and their pillars. */
+  readonly walls = new Container();
   private damage: ObjectView[] = [];
   private shield: ShieldBubble;
 
@@ -50,10 +52,9 @@ export class ShipView extends Container {
       this.addChild(turned(view, object, component.position, component.rotation));
       this.components.push({ component, object, view });
     }
-    for (const upgrade of ship.upgrades) {
-      this.addChild(upgradeSprite(upgrade, objects));
-    }
-    for (const post of postsOf(ship)) centered(postId(post), ...post.position, 0);
+    this.addChild(this.walls);
+    for (const upgrade of ship.upgrades) this.walls.addChild(upgradeSprite(upgrade, objects));
+    for (const post of postsOf(ship)) this.walls.addChild(centeredSprite(objectOf(objects, postId(post)), ...post.position, 0));
     for (const { position: [x, y], states = [] } of ship.tiles) for (const state of states) {
       const view = new ObjectView(objectOf(objects, state));
       view.position.set(x * TILE, y * TILE);
@@ -67,14 +68,23 @@ export class ShipView extends Container {
     this.addChild(this.shield);
   }
 
-  /** To call at each frame. `stateOf` says what each component is doing. */
-  update(stateOf: (component: PlacedComponent, object: GameObject) => MachineState, seconds: number) {
+  /** Colors the components: white leaves them as they are, and nothing hides them. */
+  tintBy(colorOf: (component: PlacedComponent) => string | undefined) {
+    for (const { component, view } of this.components) {
+      const color = colorOf(component);
+      view.visible = !!color;
+      if (color) view.tint = color;
+    }
+  }
+
+  /** To call at each frame. `stateOf` says what each component is doing. `shield`: its levels, when the machines do not say it all. */
+  update(stateOf: (component: PlacedComponent, object: GameObject) => MachineState, seconds: number, shield?: number) {
     const machines = this.components.map(({ component, object, view }) => {
       const state = stateOf(component, object);
       view.update(state, seconds);
       return { object, state };
     });
-    this.shield.update(shieldLevel(machines), seconds);
+    this.shield.update(shield ?? shieldLevel(machines), seconds);
     for (const view of this.damage) view.update(stateIn("action", 0), seconds);
   }
 }

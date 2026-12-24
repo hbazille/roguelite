@@ -5,6 +5,9 @@ export type Position = [x: number, y: number];
 /** In degrees, clockwise. */
 export type Rotation = 0 | 90 | 180 | 270;
 
+/** A point between the tiles: a position with decimals. */
+export interface Point { x: number; y: number }
+
 /** The index is the number of quarter turns, clockwise, here and in DIRECTIONS. */
 export const SIDES = ["north", "east", "south", "west"] as const;
 export type Side = typeof SIDES[number];
@@ -41,6 +44,23 @@ export function tilesOf({ position: [x, y], side }: Edge): [Position, Position] 
 
 /** Name of an edge, the same for its two sides. */
 export const edgeKey = (edge: Edge) => tilesOf(edge).map((t) => key(...t)).join("|");
+
+/** The side of a tile closest to a point; with `line`, on the same line as this edge. Always named north or west. */
+export function edgeAt({ x, y }: Point, line?: Edge): Edge {
+  const row = Math.round(y), column = Math.round(x);
+  const flat = line ? line.side === "north" : Math.abs(y - row) < Math.abs(x - column);
+  return flat ? { position: [Math.floor(x), line ? line.position[1] : row], side: "north" }
+    : { position: [line ? line.position[0] : column, Math.floor(y)], side: "west" };
+}
+
+/** How close to a side a point must be to mean its wall or its door, in tiles. */
+const NEAR = .16;
+
+/** The side that a point means, when it is close enough. */
+export function edgeNear(point: Point): Edge | undefined {
+  const edge = edgeAt(point), { position: [x, y], side } = edge;
+  return (side === "north" ? Math.abs(point.y - y) : Math.abs(point.x - x)) < NEAR ? edge : undefined;
+}
 
 /** Tiles that hold together by their sides, group by group. `joined` can refuse the way from a tile to the next one: a wall, another room... */
 export function groupsOf(tiles: Position[], joined?: (from: Position, to: Position, side: Side) => boolean): Position[][] {

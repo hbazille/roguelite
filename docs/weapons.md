@@ -1,22 +1,23 @@
 # Weapons
 
-How weapons behave in combat. Ship, tiles and components: [tiles.md](tiles.md).
+How weapons behave in combat. Ship, tiles and components: [tiles.md](tiles.md). They can all be tried in the game: Development, Ship test.
 
-Rules without a mark are decided. **(proposal)** marks what was added to complete them. All proposed numbers are placeholders until balancing.
+Rules without a mark are decided. **(proposal)** marks what was added to complete them. All numbers are placeholders until balancing; they are in `game/src/data/components.json` and `combat.json`.
 
 ## 1. Overview
 
 | | Ion | Laser | Rocket | Drone |
 |---|---|---|---|---|
-| Role | Opens the shield | Main damage | Bypasses the shield | Constant random pressure |
-| Against the shield | Turns levels off for 1 s | Loses 1 power per active level | Ignores it | Same as laser |
-| Can target | Any tile | Any tile | Outer tiles only | Random |
-| Tiles hit per shot | 1 | 1 or more | 1 | 1 |
-| Damages tiles | No | Yes | Yes | Yes |
-| Hurts crew | No | Yes | No **(proposal)** | Yes |
-| Disables components | Yes | No | No | No |
-| Uses | Energy | Energy | Rockets | Energy **(proposal)** |
-| Tiles in the ship, from T1 to T4 (plus 1 in space) | 2, 3, 4, 5 | 2, 3, 4, 5 | 2, 3, 4, 5 | 2, 3, 4, 5 |
+| Role | Opens the shield | Main damage | Bypasses the shield | Protects the ship from rockets |
+| Against the shield | Each shot turns off 1 level for a moment | Loses 1 power per active level | Ignores it | - |
+| Can target | Any tile | Any tile | Any tile, in a straight line from the edge | Incoming rockets |
+| Can be avoided | No **(proposal)** | No **(proposal)** | Dodged by the engines, shot down by drones | - |
+| Damages tiles | No | Yes | Yes | No |
+| Hurts crew | No | Yes | No **(proposal)** | No |
+| Turns components off | Yes, 1 level per shot | No | No | No |
+| Can cause | - | Fire | Breach | - |
+| Uses | Energy | Energy | Energy and rockets | Energy **(proposal)** |
+| A better tier gives | More shots **(proposal)** | More power, more tiles | More rockets per salvo | More drones |
 
 Combat runs in **real time**, since weapons are timed in seconds. Pausing to give orders, as in FTL, is a **(proposal)**.
 
@@ -35,19 +36,16 @@ The shield covers the whole ship and has **1 to 4 levels**, equal to the tier of
 
 Fast fire that opens a short window for the other weapons.
 
-| | T1 | T2 | T3 | T4 **(proposal)** |
+| | T1 | T2 | T3 | T4 |
 |---|---|---|---|---|
-| Time between shots | 2 s | 2 s | 2 s | 2 s |
-| Shield levels turned off | 1 | 2 | 3 | 4 |
-| Duration | 1 s | 1 s | 1 s | 1 s |
-| Energy **(proposal)** | 1 | 2 | 3 | 4 |
+| Shots at once **(proposal)** | 1 | 2 | 3 | 4 |
+| Time between actions | 2 s | 2 s | 2 s | 2 s |
 
-1. The player targets any tile. Each shot hits one tile.
-2. The shot turns off as many shield levels as its tier.
-3. **Leftover power disables the component (proposal).** If the shot has more power than there are active levels, it also turns off the component on the target tile, 1 second per leftover level.
-4. It never damages tiles or crew.
+1. The player targets any tile. Each shot turns off **1 level of the shield**, for 1 second.
+2. **Without a shield, it ionizes the target tile**: the component there loses 1 level, for 1 second. A T3 component works as a T2, a T1 stops. It keeps its share of energy **(proposal)**.
+3. It never damages tiles or crew.
 
-*Example: a T3 shot against 1 active level turns off the shield for 1 s and the target component for 2 s.*
+*Example: 3 shots against 1 level of shield turn off the shield, then 2 levels of the target component.*
 
 ## 4. Laser
 
@@ -55,21 +53,14 @@ The main source of damage, best fired while the shield is down.
 
 | **(proposal)** | T1 | T2 | T3 | T4 |
 |---|---|---|---|---|
-| Power | 2 | 3 | 4 | 5 |
+| Power | 1 | 2 | 3 | 4 |
 | Tiles hit | 1 | 2 | 3 | 4 |
 | Time between shots | 5 s | 5 s | 5 s | 5 s |
-| Energy | 1 | 2 | 3 | 4 |
 
 1. The player targets any tile. When a shot hits several tiles, they are in a straight line starting from the target **(proposal)**.
-2. **Damage = power - active shield levels**, with a minimum of 0.
-3. This damage applies to each tile hit: to its integrity and to the crew standing on it.
-
-| Damage per tile | No shield | 1 level | 2 levels | 3 levels | 4 levels |
-|---|---|---|---|---|---|
-| T1 | 2 | 1 | 0 | 0 | 0 |
-| T2 | 3 | 2 | 1 | 0 | 0 |
-| T3 | 4 | 3 | 2 | 1 | 0 |
-| T4 | 5 | 4 | 3 | 2 | 1 |
+2. **Damage = power - active shield levels**, with a minimum of 0. A T1 laser does nothing against 1 level.
+3. This damage applies to each tile hit: to its structure and to the crew standing on it.
+4. On each tile it damages, it has a chance to **start a fire**: 20% **(proposal)**.
 
 ## 5. Rocket
 
@@ -77,47 +68,98 @@ Reliable damage against the outline of the ship, limited by its ammunition.
 
 | **(proposal)** | T1 | T2 | T3 | T4 |
 |---|---|---|---|---|
-| Damage | 2 | 3 | 4 | 5 |
-| Time between shots | 8 s | 8 s | 8 s | 8 s |
-| Rockets used per shot | 1 | 1 | 1 | 1 |
+| Rockets per salvo | 1 | 2 | 3 | 4 |
+| Damage of each | 2 | 2 | 2 | 2 |
+| Time between salvos | 8 s | 8 s | 8 s | 8 s |
 
-1. The player targets an **outer tile**: a tile with at least one side facing space.
-2. The rocket ignores the shield.
-3. It damages the integrity of that tile. The hull absorbs part of the damage, more with its tier **(proposal)**.
-4. When an outer tile is destroyed, the tiles behind it become outer tiles. Rockets therefore dig into a ship from the outside.
-5. Rockets are kept in the storage slots of the ship. Without rockets in stock, the launcher does not fire.
+1. The player targets **any tile, and the side the rocket comes from**. It flies **in a straight line from the edge of the ship**.
+2. It explodes on the first tile on its way **(proposal)**. To reach the inside, rockets first dig through what is in front.
+3. It ignores the shield.
+4. It has a chance to **open a breach** where it explodes: 30% **(proposal)**.
+5. The ship can dodge it (section 8). If it does not, a drone can shoot it down before it lands.
+6. Rockets are kept in the storage slots of the ship, one per rocket fired. Without rockets in stock, the launcher does not fire.
 
 ## 6. Drone
 
-Autonomous lasers that need no orders.
+Drones defend the ship that carries them. They need no orders.
 
-| | T1 | T2 | T3 | T4 **(proposal)** |
+| | T1 | T2 | T3 | T4 |
 |---|---|---|---|---|
 | Drones | 1 | 2 | 3 | 4 |
-| Laser power **(proposal)** | 2 | 2 | 2 | 2 |
-| Time between shots, per drone **(proposal)** | 4 s | 4 s | 4 s | 4 s |
-| Energy **(proposal)** | 1 | 2 | 3 | 4 |
+| Time before the next target, per drone **(proposal)** | 4 s | 4 s | 4 s | 4 s |
 
-1. Drones fly around the enemy ship and fire at random tiles.
-2. Their shots follow the laser rules, including the loss of 1 power per active shield level.
-3. If the drone bay is destroyed, disabled or unpowered, its drones stop firing.
+1. Each drone that is ready destroys one incoming rocket, then needs a moment before the next one.
+2. If the drone bay is destroyed, disabled or unpowered, its drones stop.
 
-## 7. How they work together
+*Example: 1 drone against a salvo of 2 rockets lets one through.*
+
+## 7. Damage, fire and breach
+
+1. A component protects the floor under it: it takes the damage first, and what is left goes to the tile **(proposal)**.
+2. **Fire** takes structure from the component on its tile, then from the tile, until it is put out. A fire extinguisher puts it out on its effect tiles: a radius that grows with the tier, then the whole ship.
+3. **Fire spreads** to the tiles beside it. **Walls slow it down, but in the end it goes through.** They hold longer with their tier; a closed door holds half as long as a wall, an open one does not hold at all **(proposal)**.
+4. **Oxygen** is one level for the whole ship. The oxygen generators keep it up and make it rise at a certain speed, more with their tier.
+5. **Breach**: the air leaks out until it is repaired. The more breaches, the faster the oxygen goes down.
+6. **A room open to space is even worse.** It happens when a tile is destroyed: every room with a side on the hole, without a wall nor a closed door, loses its air. Closing a door saves the others.
+7. Repairing a tile closes its breach, puts out its fire and mends the walls around it **(proposal)**.
+
+## 8. Jump and evasion
+
+1. **Each engine carries a number of tiles**, more with its tier: 30, 60, 90, 120 **(proposal)**. The ship can jump when its engines carry all its tiles.
+2. **What the engines can carry on top of that helps to dodge rockets**: 20% for each time they could carry the ship again, 50% at most **(proposal)**.
+3. Without a working bridge, there is no jump and no evasion.
+
+*Example: a ship of 30 tiles with two T1 engines carries 60 tiles. It jumps, and dodges 1 rocket out of 5. A tile more, or an engine lost, and it dodges less.*
+
+## 9. Hacking
+
+A hacking station takes control of the other ship, step by step. What counts is **the difference** between its strength, equal to its tier, and that of the enemy stations. Several stations add up **(proposal)**.
+
+| Difference | What it can do |
+|---|---|
+| 0 or less | Nothing |
+| 1 | Open and close the doors |
+| 2 | Also turn off 1 component |
+| 3, 4... | 2 components, 3 components... |
+
+- **One action per turn.** Combat is in real time: a turn is the reload of the station, 10 s **(proposal)**. A door or a component takes one action, so several components are taken one after the other.
+- A component stays hacked for 25 s, and keeps its share of energy **(proposal)**.
+- Hacking the enemy station lowers its defense.
+
+## 10. Sensors
+
+They show the enemy ship step by step. The best sensors of the ship count alone **(proposal)**.
+
+| | What is seen |
+|---|---|
+| Without | The hull and the floor |
+| T1 | Where the components are |
+| T2 | Which components they are |
+| T3 | Inside the ship: walls, doors, crew, fires, breaches, what the components are doing |
+| T4 **(proposal)** | The damage, and what stops each component |
+
+## 11. How they work together
 
 | Combination | Effect |
 |---|---|
 | Ion, then laser | The laser fires at full power during the 1-second window |
-| Ion on the shield generator | Leftover power disables the generator, so the shield stays down longer |
+| Ion on the shield generator | Once the shield is down, the generator loses levels too |
 | Several ions, offset | The shield can stay down almost all the time |
+| Two launchers, or a better one | More rockets at once than drones can stop |
+| Hacking, then fire | Open doors let the fire and the emptiness in |
+| Hacking or ion on the bridge | The ship no longer dodges: time for rockets |
 | Rocket + laser | Rockets open the hull, lasers finish the inside |
 
-**To watch when balancing:** two offset ion cannons can cancel a shield permanently. If this is too strong, the shield can become immune for a short time after coming back.
+**To watch when balancing:** two offset ion cannons can cancel a shield permanently. If this is too strong, the shield can become immune for a short time after coming back. A T1 laser is useless against any shield without an ion cannon.
 
-## 8. Open questions
+## 12. Open questions
 
-1. Is "leftover power" the right way to disable components, or should it be a chance on each shot?
-2. Can drones be shot down, and do they then cost a resource?
+1. Does a rocket explode on the first tile on its way (as now), or does it reach the tile that is aimed at?
+2. Can drones be lost, and do they then cost a resource?
 3. Do weapons need a crew member to fire, or only to fire faster?
-4. Can shots miss? This decides whether engines give evasion.
-5. Can a rocket cause an air breach or a fire?
-6. Should a legendary weapon also have a unique rule, and not only higher numbers?
+4. Can lasers and ion shots be dodged too, or only rockets (as now)?
+5. Does a fire need oxygen, and go out without it?
+6. What happens when the oxygen of the ship is at zero?
+7. Does a burnt wall also let the air out?
+8. How long is a turn of hacking, and can the crew free a hacked component?
+9. Should a legendary weapon also have a unique rule, and not only higher numbers?

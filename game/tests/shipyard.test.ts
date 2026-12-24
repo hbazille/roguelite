@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
 import boxShip from "./boxShip.json";
-import { Editor, type Lock, type Point } from "../src/screens/shipyard/editor";
-import { problems, type Ship } from "../src/sim/ship";
+import { Editor, type Lock } from "../src/screens/shipyard/editor";
+import { type Point, problems, type Ship } from "../src/sim/ship";
 import { objects } from "./objects";
 
 const start = boxShip as Ship;

@@ -1,0 +1,69 @@
+import type { Helm, Tool } from "../../screens/flight/helm";
+import { tierPicker, toolButton } from "../../screens/controls/controls";
+import { hack, hit, landingOf, repair } from "../../sim/live";
+import { isShared } from "../../sim/objects";
+import { key, type Side, SIDES, specOf } from "../../sim/ship";
+import { choice, el, press } from "../../ui";
+
+/** From where the shots come, for each side they fly to. */
+const FROM: Record<Side, string> = { south: "↓", west: "←", north: "↑", east: "→" };
+
+/** Bottom of the screen: what another ship can do to this one, with any weapon, and repairs. */
+export function attackPanel(helm: Helm) {
+  const { live } = helm;
+  const weapons = [...new Map([...live.objects.values()].filter((o) => !isShared(o) && specOf(o).shot).map((o) => [o.component, o])).values()];
+  let tier = 1, toward: Side = "south";
+
+  const attack = (component: string): Tool => {
+    const spec = () => specOf({ ...weapons.find((w) => w.component === component)!, tier });
+    return {
+      aim: (position) => landingOf(live, spec().shot!, position, toward),
+      use(position) {
+        const { shot, shots = 1 } = spec();
+        let refused: string | undefined;
+        for (let i = 0; i < shots; i++) refused = hit(live, shot!, position, toward);
+        return refused;
+      },
+    };
+  };
+  /** A hacking station of the tier chosen, against those of the ship. */
+  const intrude: Tool = {
+    doors: true,
+    aim: (position) => helm.machineOn(position)?.tiles.map((t) => t.position) ?? [],
+    use(position, door) {
+      const machine = helm.machineOn(position);
+      return door ? hack(live, tier, { door }) : machine ? hack(live, tier, { machine: machine.index }) : "Choose a door or a machine";
+    },
+  };
+  const watch: Tool = { aim: () => [], use: () => undefined, sight: () => tier };
+  const mend: Tool = { aim: (position) => live.tiles.has(key(...position)) ? [position] : [], use: (position) => repair(live, position) };
+
+  const pick = (tool?: Tool) => () => { helm.tool = tool; };
+  const guns = weapons.map(({ component, name }) => ({ name, tool: attack(component) }));
+  const buttons: { tool?: Tool; button: HTMLElement }[] = [
+    { button: toolButton("select", "Select", "Esc", pick()) },
+    ...guns.map(({ name, tool }) => ({ tool, button: toolButton("target", name, "", pick(tool), "attack") })),
+    { tool: intrude, button: toolButton("door", "Hack", "", pick(intrude), "attack") },
+    { tool: watch, button: toolButton("eye", "Seen by", "", pick(watch)) },
+    { tool: mend, button: toolButton("repair", "Repair", "", pick(mend)) },
+  ];
+  const tiers = tierPicker((t) => `Enemy of tier ${t}`, () => tier, (t) => { tier = t; });
+  const sides = el("div", { className: "sides" });
+  const drawSides = () => sides.replaceChildren(choice(SIDES.map((side): [Side, string] => [side, FROM[side]]), toward, (side) => {
+    toward = side;
+    drawSides();
+  }));
+  sides.title = "Where the shots fly";
+  drawSides();
+  const extra = el("div", { className: "plate extra" }, tiers.root, sides);
+
+  return {
+    root: el("div", { className: "dock" }, extra, el("div", { className: "plate tools" }, ...buttons.map((b) => b.button))),
+    update() {
+      extra.hidden = !helm.tool || helm.tool === mend;
+      sides.hidden = !guns.some((g) => g.tool === helm.tool);
+      tiers.update();
+      for (const { tool, button } of buttons) press(button, tool === helm.tool);
+    },
+  };
+}

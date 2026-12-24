@@ -1,5 +1,5 @@
 import { around, BOARD, groupsOf, key, type Position, positionOf } from "../ship";
-import type { Random } from "./random";
+import type { Random } from "../random";
 
 /** Middle column of every generated ship: they are the same on both sides of it. */
 export const AXIS = Math.floor((BOARD[0] - 1) / 2);

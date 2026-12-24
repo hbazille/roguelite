@@ -2,6 +2,7 @@ import building from "../../data/building.json";
 import { type GameObject, idOf, isBridge, type Objects, objectOf } from "../objects";
 import { edgeKey, groupsOf, key, largestOf, type Position, tilesOf, turnedBy } from "./grid";
 import { type Cell, cellsOf, type PlacedComponent, type Ship, type Upgrade } from "./ship";
+import { specOf } from "./spec";
 
 /** The largest ship: everything stands on this board, guns and nozzles too. In tiles, from 0, 0. */
 export const BOARD = building.board as [width: number, height: number];
@@ -96,6 +97,10 @@ export function problems(ship: Ship, objects: Objects): Problem[] {
   const plan: Plan = { ship, floor: new Set(ship.tiles.map((t) => key(...t.position))), uses, taken };
   return Object.entries(RULES).flatMap(([rule, check]) => check(plan).map((broken) => ({ rule, ...broken })));
 }
+
+/** Tiles that its engines can carry: a ship with more tiles cannot jump. */
+export const carriedBy = (ship: Ship, objects: Objects) =>
+  ship.components.reduce((sum, c) => sum + (specOf(objectOf(objects, c.id)).carries ?? 0), 0);
 
 /** The machines a ship needs to fly, and if it has them. It can be built without them. */
 export function needed(ship: Ship, objects: Objects): { component: string; name: string; found: boolean }[] {

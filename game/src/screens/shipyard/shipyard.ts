@@ -11,6 +11,7 @@ import { inspector } from "./panels/inspector";
 import { partsPanel } from "./panels/partsPanel";
 import { type Command, topBar } from "./panels/topBar";
 import { Preview } from "./preview";
+import "../controls/plates.css";
 import "./shipyard.css";
 
 interface Options {
@@ -19,6 +20,8 @@ interface Options {
   /** What the player can take. The game will give the offers of the shop. */
   parts: GameObject[];
   exit: { label: string; href: string };
+  /** Where the ship can be tried, alive. */
+  trial?: { label: string; href: string };
   /** More commands, in the menu. */
   commands?: (editor: Editor) => Command[];
   /** Content of a panel that makes whole ships, opened by its own button. */
@@ -30,7 +33,7 @@ interface Options {
 const TOOL_KEYS: Record<string, Tool> = { v: "select", f: "floor", w: "wall", d: "door", x: "erase" };
 
 /** The screen where the player builds the ship. */
-export async function openShipyard(root: HTMLElement, { catalog, ship, parts, exit, commands, generator, save }: Options): Promise<Cleanup> {
+export async function openShipyard(root: HTMLElement, { catalog, ship, parts, exit, trial, commands, generator, save }: Options): Promise<Cleanup> {
   let saved = ship, maker: ReturnType<typeof generatorDock> | undefined;
   const editor = new Editor(catalog.objects, ship, () => {
     for (const part of [left, right, bottom, top]) void part.update();
@@ -46,7 +49,7 @@ export async function openShipyard(root: HTMLElement, { catalog, ship, parts, ex
     void right.update();
   });
   const stage = el("div", { className: "stage" }), tip = el("div", { className: "tip", hidden: true });
-  const screen = el("main", { className: "shipyard" }, stage);
+  const screen = el("main", { className: "plates shipyard" }, stage);
   root.append(screen);
 
   const board = await openBoard(stage, editor, {
@@ -60,7 +63,7 @@ export async function openShipyard(root: HTMLElement, { catalog, ship, parts, ex
   });
   const { picture, carry, fit } = board;
   const left = partsPanel(editor, { parts, colors: catalog.families, picture, carry }), right = inspector(editor, preview, picture);
-  const bottom = dock(editor), top = topBar(editor, { exit, commands: commands?.(editor) ?? [], power: preview, center: fit, find: left.show });
+  const bottom = dock(editor), top = topBar(editor, { exit, trial, commands: commands?.(editor) ?? [], power: preview, center: fit, find: left.show });
   screen.append(left.root, right.root, bottom.root, top.root);
   if (generator) {
     maker = generatorDock(generator((made) => { editor.load(made); fit(); }));

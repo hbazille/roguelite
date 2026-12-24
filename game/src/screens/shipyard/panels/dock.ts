@@ -1,6 +1,7 @@
 import { el, press } from "../../../ui";
-import { partTier, toolButton } from "../controls";
+import { toolButton } from "../../controls/controls";
 import type { Editor, Tool } from "../editor";
+import { partTier } from "./partTier";
 
 const TOOLS: { id: Tool; name: string; key: string }[] = [
   { id: "select", name: "Select", key: "V" },
