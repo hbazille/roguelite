@@ -6,12 +6,13 @@ import { closeCanvas, openCanvas } from "../../view/canvas";
 import { loadImages, ObjectView, OnTiles, texture, TILE } from "../../view/objects";
 import { openShip, type ShipView, SIDES, turned, upgradeId } from "../../view/ship";
 import type { Editor, Lock, Point } from "./editor";
+import type { Preview } from "./preview";
 
 const GLASS = "#7FE9FF", GOLD = "#F5B92E", ALERT = "#FF5A4F", PAPER = "#F6F0E2";
 
 interface Options {
-  /** The machines run. */
-  power: () => boolean;
+  /** What the machines are doing. */
+  preview: Preview;
   /** What hides the sides of the view, in pixels. */
   cover: () => { left: number; right: number; top: number; bottom: number };
   /** Something to say next to the cursor. */
@@ -19,7 +20,7 @@ interface Options {
 }
 
 /** The yard: the board, the ship, and what the cursor is about to do. */
-export async function openBoard(host: HTMLElement, editor: Editor, { power, cover, say }: Options) {
+export async function openBoard(host: HTMLElement, editor: Editor, { preview, cover, say }: Options) {
   const app = await openCanvas(host), { canvas } = app;
   await loadImages([...editor.objects.values()].filter((o) => o.component === "shared"));
 
@@ -45,9 +46,9 @@ export async function openBoard(host: HTMLElement, editor: Editor, { power, cove
 
   app.ticker.add(({ deltaMS }) => {
     seconds += deltaMS / 1000;
-    const on = power(), stateOf = (o: GameObject) => ({ powered: on, active: false, level: on && !isStorage(o) ? o.levels ?? 0 : 0 });
-    view?.update((_, object) => stateOf(object), seconds);
-    if (ghost) ghost.view.update(stateOf(editor.object(ghost)), seconds);
+    const selected = editor.selected && "component" in editor.selected ? editor.selected.component : undefined;
+    view?.update((component, object) => preview.state(object, component === selected), seconds);
+    if (ghost) ghost.view.update(preview.state(editor.object(ghost), true), seconds);
     above.alpha = .85 + .15 * Math.cos(seconds * 4);
     sky.position.set(world.x * .04 - 60, world.y * .04 - 60);
   });

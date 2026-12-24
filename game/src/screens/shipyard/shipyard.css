@@ -78,20 +78,22 @@
 .card[aria-pressed="true"] { border-color: var(--glass); background: #1D3550; }
 
 /* Right: what is selected */
-.shipyard .inspector { position: absolute; top: 84px; right: 14px; width: 256px; display: grid; gap: 10px; }
+.shipyard .inspector { position: absolute; top: 84px; right: 14px; width: 256px; max-height: calc(100% - 98px); display: flex; flex-direction: column; }
+.inspector .head { display: grid; gap: 6px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 2px solid #FFFFFF14; }
+.inspector .acts { display: flex; gap: 3px; }
+.inspector .acts .tool { flex: 1; width: auto; }
+.inspector .states { display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: var(--well); }
+.shipyard .states button { flex: 1; padding: 5px 0; border: 0; border-radius: 7px; background: none; color: var(--soft); font-size: 14px; font-weight: 600; }
+.shipyard .states button:hover { color: var(--paper); }
+.shipyard .states button[aria-pressed="true"] { background: var(--t3); color: var(--ink); }
+.inspector .body { display: flex; flex-direction: column; gap: 10px; min-height: 0; margin-right: -8px; padding-right: 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--copper) transparent; }
+.inspector .body > * { flex: none; }
 .inspector .portrait { display: grid; place-items: center; min-height: 150px; padding: 12px 0; border-radius: 9px; background: var(--well); }
 .inspector h2 { font-size: 22px; }
 .inspector .line { display: flex; align-items: center; gap: 10px; }
 .inspector dl { display: grid; grid-template-columns: auto auto; gap: 3px 12px; margin: 0; }
 .inspector dt { color: var(--soft); }
 .inspector dd { margin: 0; text-align: right; font-weight: 600; }
-.inspector .acts { display: grid; gap: 5px; margin-top: 4px; }
-.act { display: flex; align-items: center; gap: 11px; padding: 7px 11px; border: 0; border-radius: 7px; background: #FFFFFF12; text-align: left; font-weight: 600; }
-.act span { flex: 1; }
-.act:hover:not(:disabled) { background: #FFFFFF26; }
-.act:disabled { color: var(--soft); background: none; cursor: default; }
-.act.danger:hover { background: var(--alert); color: var(--ink); }
-
 /* Bottom: tools */
 .dock { position: absolute; bottom: 14px; left: 344px; right: 284px; display: grid; justify-items: center; gap: 9px; pointer-events: none; }
 .dock .plate { pointer-events: auto; }
@@ -100,7 +102,9 @@
 .tool { position: relative; display: grid; justify-items: center; gap: 1px; width: 74px; padding: 7px 0 5px; border: 0; border-radius: 8px; background: none; font-size: 13px; font-weight: 600; }
 .tool kbd { position: absolute; top: 4px; right: 5px; padding: 0 4px; font-size: 10px; line-height: 14px; opacity: .7; }
 .tool .icon { width: 28px; height: 28px; }
-.tool:hover { background: #FFFFFF1A; }
+.tool:hover:not(:disabled) { background: #FFFFFF1A; }
+.tool:disabled { opacity: .3; cursor: default; }
+.tool.danger:hover:not(:disabled) { background: var(--alert); color: var(--ink); }
 .tool[aria-pressed="true"] { background: var(--glass); color: var(--ink); }
 .tool.erase[aria-pressed="true"] { background: var(--alert); }
 .dock .hint { display: flex; gap: 16px; padding: 3px 14px; border-radius: 20px; background: #0F0C1DCC; font-size: 14px; }

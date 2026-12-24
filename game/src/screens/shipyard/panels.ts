@@ -4,6 +4,7 @@ import { el, replace } from "../../ui";
 import { loadImages } from "../../view/objects";
 import type { Editor, Tool } from "./editor";
 import { type Icon, icon } from "./icons";
+import { actionOf, type Mode, type Preview } from "./preview";
 
 const TIERS = [1, 2, 3, 4];
 const TOOLS: { id: Tool; name: string; key: string }[] = [
@@ -16,11 +17,9 @@ const TOOLS: { id: Tool; name: string; key: string }[] = [
 
 const press = (button: HTMLElement, on: boolean) => button.setAttribute("aria-pressed", String(on));
 
-/** A button with an icon, and its shortcut. */
-function action(image: Icon, label: string, key: string, run: () => void, className = "") {
-  const button = el("button", { className: `act ${className}`, onclick: run }, icon(image), el("span", {}, label), ...(key ? [el("kbd", {}, key)] : []));
-  if (key) button.title = `${label} (${key})`;
-  return button;
+/** A button with an icon, its name and its shortcut. */
+function toolButton(image: Icon, label: string, key: string, run: () => void, className = "") {
+  return el("button", { className: `tool ${className}`, title: `${label} (${key})`, onclick: run }, icon(image), el("span", {}, label), el("kbd", {}, key));
 }
 
 /** T1 to T4, each in its metal. */
@@ -135,10 +134,30 @@ export function partsPanel(editor: Editor, parts: GameObject[], colors: Record<s
   return { root, update, show };
 }
 
-/** Right side: what is selected or in hand, and what can be done with it. */
-export function inspector(editor: Editor, picture: (object: GameObject, scale: number) => HTMLElement) {
-  const root = el("aside", { className: "plate inspector" });
+/** Right side: what is selected or in hand. On top, what can be done with it; below, its details, which scroll when the screen is too low. */
+export function inspector(editor: Editor, preview: Preview, picture: (object: GameObject, scale: number) => HTMLElement) {
+  const head = el("div", { className: "head" }), body = el("div", { className: "body" }), root = el("aside", { className: "plate inspector" }, head, body);
   let drawn = "";
+  const remove = () => toolButton("erase", "Remove", "Del", () => editor.remove(), "danger");
+
+  function commands(object: GameObject, placed?: PlacedComponent) {
+    const turn = toolButton("turn", "Turn", "R", () => editor.turn(1));
+    turn.disabled = !editor.canTurn(object);
+    if (turn.disabled) turn.title = "Faces the stern";
+    const move = toolButton("move", "Move", "M", () => { if (placed) editor.lift(placed); });
+    const copy = toolButton("copy", "Copy", "C", () => { if (placed) editor.hold(placed.id, placed.rotation); });
+    move.disabled = copy.disabled = !placed;
+    // What this machine can be shown doing.
+    const action = actionOf(object), now = preview.mode(object, true);
+    const modes: [Mode, string][] = [["off", "Off"], ["running", "On"], ...(action ? [["action", action[0]!.toUpperCase() + action.slice(1)] as [Mode, string]] : [])];
+    const states = el("div", { className: "states" }, ...modes.map(([mode, name]) => {
+      const button = el("button", { onclick: () => preview.try(object, mode) }, name);
+      press(button, mode === now);
+      return button;
+    }));
+    states.setAttribute("aria-label", "State of this machine");
+    return [el("div", { className: "acts" }, turn, move, copy, remove()), states];
+  }
 
   function component(object: GameObject, placed?: PlacedComponent) {
     const effect = effectOf(object), count = (type: string) => object.tiles?.filter((t) => t.type === type).length ?? 0;
@@ -148,16 +167,10 @@ export function inspector(editor: Editor, picture: (object: GameObject, scale: n
       ...(object.levels ? [[isStorage(object) ? "Slots" : "Charges", String(object.levels)] as [string, string]] : []),
       ...(effect ? [["Reach", effect.range === "ship" ? "Whole ship" : `${effect.range} ${effect.range === 1 ? "tile" : "tiles"}`] as [string, string]] : []),
     ];
-    const turns = editor.canTurn(object);
-    const turn = action("turn", turns ? "Turn" : "Faces the stern", turns ? "R" : "", () => editor.turn(1));
-    turn.disabled = !turns;
     return [
       el("div", { className: "portrait" }, picture(object, Math.min(72, 210 / Math.max(...object.size!)))),
       el("h2", {}, object.name), el("div", { className: "line" }, el("span", { className: `tier t${object.tier}` }, `T${object.tier}`), el("small", {}, placed ? "On the ship" : "In hand")),
       el("dl", {}, ...facts.flatMap(([name, value]) => [el("dt", {}, name), el("dd", {}, value)])),
-      el("div", { className: "acts" }, turn,
-        ...(placed ? [action("move", "Move", "M", () => editor.lift(placed)), action("copy", "Copy", "C", () => editor.hold(placed.id, placed.rotation))] : []),
-        action("erase", placed ? "Remove" : "Throw away", "Del", () => editor.remove(), "danger")),
     ];
   }
 
@@ -166,19 +179,22 @@ export function inspector(editor: Editor, picture: (object: GameObject, scale: n
     async update() {
       const { held, selected } = editor;
       root.hidden = !held && !selected;
-      const key = JSON.stringify([held?.id, held && !held.from, selected]);
+      const placed = selected && "component" in selected ? selected.component : undefined, id = held?.id ?? placed?.id;
+      const key = JSON.stringify([held?.id, held && !held.from, selected, id && preview.mode(editor.object({ id }), true)]);
       if (drawn === key) return;
       drawn = key;
-      const placed = selected && "component" in selected ? selected.component : undefined, id = held?.id ?? placed?.id;
       if (id) {
         const object = editor.object({ id });
         await loadImages([object]);
-        if (drawn === key) replace(root, component(object, placed));
+        if (drawn !== key) return;
+        replace(head, commands(object, placed));
+        replace(body, component(object, placed));
       } else if (selected && "upgrade" in selected) {
         const { type, tier, open } = selected.upgrade;
-        replace(root, [
+        const door = type === "door" ? [toolButton("door", open ? "Close" : "Open", "O", () => editor.toggleDoor())] : [];
+        replace(head, [el("div", { className: "acts" }, ...door, remove())]);
+        replace(body, [
           el("h2", {}, type === "door" ? "Door" : "Wall"), el("div", { className: "line" }, el("span", { className: `tier t${tier}` }, `T${tier}`), el("small", {}, type === "door" ? open ? "Open" : "Closed" : "Always closed")),
-          el("div", { className: "acts" }, ...(type === "door" ? [action("door", open ? "Close" : "Open", "O", () => editor.toggleDoor())] : []), action("erase", "Remove", "Del", () => editor.remove(), "danger")),
         ]);
       }
     },
@@ -197,7 +213,7 @@ export function topBar(editor: Editor, { exit, commands, power, center, find }: 
     return button;
   };
   const undo = small("undo", "Undo", "Ctrl+Z", editor.undo), redo = small("redo", "Redo", "Ctrl+Y", editor.redo);
-  const run = small("power", "Power on", "P", power.toggle), menu = el("details", { className: "menu-box" }, el("summary", { title: "Ship file" }, icon("menu")));
+  const run = small("power", "Activate", "P", power.toggle), menu = el("details", { className: "menu-box" }, el("summary", { title: "Ship file" }, icon("menu")));
   menu.append(el("div", { className: "plate" }, ...commands.map((c) => el("button", { onclick: () => { menu.open = false; c.run(); } }, c.name))));
   const checklist = el("div", { className: "checklist" });
   checklist.setAttribute("aria-label", "Needed to fly");

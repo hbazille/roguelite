@@ -65,10 +65,11 @@ To come, with the first need: `src/audio/` for sounds, started by the same trigg
 |---|---|
 | `editor.ts` | Tools, component in hand, selection, undo. No display. `intent()` says what a click would do and why it is refused: the preview and the click both use it |
 | `board.ts` | The yard, the ship and the gestures, with PixiJS |
-| `panels.ts`, `shipyard.css` | Parts, tools, details, top bar |
+| `preview.ts` | What the machines are shown doing: the whole ship with Activate, or the selected one alone. No display |
+| `panels.ts`, `shipyard.css` | Parts, tools, selection (commands and details), top bar |
 | `shipyard.ts` | Puts them together, keyboard |
 
-Keys: `V` `F` `W` `D` `X` tools, `1` to `4` tier, `R` turn, `M` move, `C` copy, `O` open a door, `Del` remove, `P` power, `Home` center, `Ctrl+Z` / `Ctrl+Y`, `Esc`. Right drag always moves the view.
+Keys: `V` `F` `W` `D` `X` tools, `1` to `4` tier, `R` turn, `M` move, `C` copy, `O` open a door, `Del` remove, `P` activate the ship, `Home` center, `Ctrl+Z` / `Ctrl+Y`, `Esc`. Right drag always moves the view.
 
 ## Add a screen or a development module
 

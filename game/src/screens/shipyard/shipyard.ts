@@ -6,6 +6,7 @@ import type { Catalog } from "../../view/objects";
 import { openBoard } from "./board";
 import { Editor, type Tool } from "./editor";
 import { type Command, dock, inspector, partsPanel, topBar } from "./panels";
+import { Preview } from "./preview";
 import "./shipyard.css";
 
 interface Options {
@@ -32,13 +33,16 @@ export async function openShipyard(root: HTMLElement, { catalog, ship, parts, ex
     if (!editor.held?.from && editor.ship !== saved) save?.(saved = editor.ship);
   });
 
-  const power = { on: false, toggle: () => { power.on = !power.on; top.update(); } };
+  const preview = new Preview(() => {
+    top.update();
+    void right.update();
+  });
   const stage = el("div", { className: "stage" }), tip = el("div", { className: "tip", hidden: true });
   const screen = el("main", { className: "shipyard" }, stage);
   root.append(screen);
 
   const board = await openBoard(stage, editor, {
-    power: () => power.on,
+    preview,
     cover: () => ({ left: 344, right: 284, top: 90, bottom: 130 }),
     say(text, x, y) {
       tip.hidden = !text;
@@ -46,8 +50,8 @@ export async function openShipyard(root: HTMLElement, { catalog, ship, parts, ex
       tip.style.translate = `${x + 22}px ${y + 22}px`;
     },
   });
-  const left = partsPanel(editor, parts, catalog.families, board.picture, board.carry), right = inspector(editor, board.picture);
-  const bottom = dock(editor), top = topBar(editor, { exit, commands: commands?.(editor) ?? [], power, center: board.fit, find: left.show });
+  const left = partsPanel(editor, parts, catalog.families, board.picture, board.carry), right = inspector(editor, preview, board.picture);
+  const bottom = dock(editor), top = topBar(editor, { exit, commands: commands?.(editor) ?? [], power: preview, center: board.fit, find: left.show });
   screen.append(left.root, right.root, bottom.root, top.root, tip);
   for (const part of [left, right, bottom, top]) void part.update();
 
@@ -64,7 +68,7 @@ export async function openShipyard(root: HTMLElement, { catalog, ship, parts, ex
         m: () => component && editor.lift(component),
         c: () => component && editor.hold(component.id, component.rotation),
         o: () => editor.toggleDoor(),
-        p: power.toggle,
+        p: preview.toggle,
         home: board.fit,
         delete: () => editor.remove(),
         backspace: () => editor.remove(),
