@@ -9,7 +9,7 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   const shot = (name: string) => page.screenshot({ path: `e2e/output/battle-${name}.png` });
   // The time gives the seed of the run: always the same enemies and the same chance.
-  await page.clock.setFixedTime(1_000_000_022);
+  await page.clock.setFixedTime(1_000_000_003);
   await page.goto("/#/dev");
   await putShips(page, starterShip, testShip, { ...starterShip, components: [] });
   await page.getByRole("link", { name: "Battle" }).click();
@@ -85,10 +85,18 @@ test("a rocket asks a tile, then the side it comes from", async ({ page }) => {
   await expect(launcher.getByText("Auto")).toHaveAttribute("aria-pressed", "true");
 });
 
-test("a run with a random ship", async ({ page }) => {
+test("a run with a generated ship and enemy", async ({ page }) => {
   await page.clock.setFixedTime(1_000_000_022);
   await page.goto("/#/dev/battle");
-  await startRun(page, "Random ship");
+  const foe = page.locator(".takeoff section").nth(1);
+  await page.getByLabel("Ship", { exact: true }).selectOption({ label: "Generated ship" });
+  await page.getByLabel("Enemy", { exact: true }).selectOption({ label: "Generated ship" });
+  await foe.getByRole("button", { name: "Large" }).click();
+  await foe.getByRole("button", { name: "T3" }).click();
+  await foe.getByLabel("Style").selectOption("Carrier");
+  await expect(foe).toContainText("Carrier");
+  await page.screenshot({ path: "e2e/output/battle-setup.png" });
+  await page.getByRole("button", { name: "Start" }).click();
   await expect(page.getByRole("status")).toHaveText("Flying");
   await expect(page.locator(".foe")).toContainText("Enemy");
   // Time passes once the images are there.

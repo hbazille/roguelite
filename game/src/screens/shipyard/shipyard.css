@@ -56,15 +56,6 @@
 .maker > .plate:last-child button:hover { background: var(--hover); }
 .maker > .plate:last-child button[aria-pressed="true"] { background: var(--violet); }
 .generator h2 { margin-bottom: 8px; font-size: 16px; }
-.generator .fields { display: grid; gap: 6px; color: var(--soft); }
-.generator .fields label { display: grid; grid-template-columns: 54px 1fr; align-items: center; margin-top: 3px; }
-.generator :is(select, input) { width: 100%; min-width: 0; padding: 5px 8px; border: 1px solid var(--thread); border-radius: 2px; background: var(--well); color: var(--paper); font: inherit; }
-.generator .choice { flex-wrap: nowrap; gap: 3px; }
-.generator .choice button { flex: 1 1 auto; padding: 6px 4px; border: 0; background: var(--well); color: var(--soft); font-size: 13px; font-weight: 600; }
-.generator .choice button:hover { color: var(--paper); }
-.generator .choice [aria-pressed="true"], .generator .choice [aria-pressed="true"]:hover { background: var(--violet); color: var(--paper); }
-.generator .make { width: 100%; margin: 12px 0 6px; padding: 8px; border: 0; border-radius: 2px; background: var(--paper); color: var(--deep); font-weight: 700; }
-.generator .make:hover { background: #FFFFFF; }
 
 /* Bottom: tools */
 .dock { grid-area: 3 / 2; display: grid; justify-items: center; gap: 12px; padding-bottom: 16px; pointer-events: none; }

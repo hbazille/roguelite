@@ -3,7 +3,7 @@ import starterShip from "../src/data/starterShip.json" with { type: "json" };
 import testShip from "../src/data/testShip.json" with { type: "json" };
 import { putShips, startRun } from "./fleet";
 
-const PANELS = ".top, .side, .foe, .systems, .parts-panel, .panels, .dock .plate, .aside > *";
+const PANELS = ".takeoff > .plate, .top, .side, .foe, .systems, .parts-panel, .panels, .dock .plate, .aside > *";
 
 /** What goes out of the screen, out of its own panel, or over another panel. */
 const misplaced = (page: Page) => page.evaluate((selector) => {
@@ -33,7 +33,7 @@ for (const [width, height] of [[1280, 720], [1920, 1080]] as const) test(`every 
     expect(await misplaced(page), name).toEqual([]);
   };
   await page.setViewportSize({ width, height });
-  await page.clock.setFixedTime(1_000_000_022);
+  await page.clock.setFixedTime(1_000_000_003);
   await page.goto("/#/dev");
   await putShips(page, testShip, starterShip);
   await page.goto("/#/dev/ship");
@@ -46,6 +46,10 @@ for (const [width, height] of [[1280, 720], [1920, 1080]] as const) test(`every 
   const choice = (await page.locator(".takeoff .plate").boundingBox())!;
   expect(Math.abs(choice.x + choice.width / 2 - width / 2), "the choice of the ship is in the middle").toBeLessThan(2);
   expect(Math.abs(choice.y + choice.height / 2 - height / 2), "the choice of the ship is in the middle").toBeLessThan(2);
+  await page.getByLabel("Ship", { exact: true }).selectOption({ label: "Generated ship" });
+  await page.getByLabel("Enemy", { exact: true }).selectOption({ label: "Generated ship" });
+  await check("setup");
+  await page.getByLabel("Enemy", { exact: true }).selectOption({ label: "As in a run" });
   await startRun(page, "Ship 1");
   await page.locator(".weapon [aria-label^=Aim]").first().click();
   await check("large");

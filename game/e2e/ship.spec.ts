@@ -151,7 +151,7 @@ test("build a ship by hand", async ({ page }) => {
   await page.waitForTimeout(500);
   await shot(page, "generated");
   // The panel gives way to what is selected.
-  await page.mouse.click(746, 560);
+  await page.mouse.click(746, 490);
   await expect(page.locator(".inspector")).toBeVisible();
   await expect(page.getByRole("button", { name: "New ship" })).toBeHidden();
   await page.getByRole("button", { name: "Generate a ship" }).click();
@@ -195,7 +195,7 @@ test("ships are saved, then chosen for a battle, then deleted", async ({ page })
   await page.reload();
   await expect(hull(3)).toHaveAttribute("aria-pressed", "true");
   await page.goto("/#/dev/battle");
-  await expect(page.locator(".vessel small")).toContainText("not saved");
+  await expect(page.locator(".takeoff .facts")).toContainText("not saved");
   await page.goto("/#/dev/ship");
 
   // Under another name: the first ship did not change.
@@ -211,8 +211,8 @@ test("ships are saved, then chosen for a battle, then deleted", async ({ page })
   await shot(page, "saved");
 
   await page.goto("/#/dev/battle");
-  await expect(list.locator("option")).toHaveText(["Random ship", "Ship 1", "Gold box"]);
-  await expect(page.locator(".vessel small")).not.toContainText("not saved");
+  await expect(list.locator("option")).toHaveText(["Generated ship", "Ship 1", "Gold box"]);
+  await expect(page.locator(".takeoff .facts")).not.toContainText("not saved");
   await page.screenshot({ path: "e2e/output/battle-fleet.png" });
   await page.goto("/#/dev/ship");
   await list.selectOption({ label: "Gold box" });
@@ -220,7 +220,7 @@ test("ships are saved, then chosen for a battle, then deleted", async ({ page })
   await remove.click();
   await expect(list.locator("option")).toHaveText(["Ship 1"]);
   await page.goto("/#/dev/battle");
-  await expect(list.locator("option")).toHaveText(["Random ship", "Ship 1"]);
+  await expect(list.locator("option")).toHaveText(["Generated ship", "Ship 1"]);
   await startRun(page, "Ship 1");
   await expect(page.getByRole("status")).toHaveText("Flying");
 });

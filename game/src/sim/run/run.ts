@@ -1,4 +1,5 @@
 import type { Spoils } from "../battle";
+import type { Recipe } from "../generator";
 import type { Cargo } from "../live";
 import type { Objects } from "../objects";
 import type { Ship } from "../ship";
@@ -18,6 +19,8 @@ export interface Run {
   /** Enemies already met, and beaten. */
   readonly met: number;
   readonly wins: number;
+  /** Criteria of every enemy, when they were chosen instead of following the list. */
+  readonly foe?: Recipe;
   /** What the player can still take on the last enemy. */
   readonly spoils?: Spoils;
   /** What is for sale until the next jump. */

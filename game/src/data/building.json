@@ -1,4 +1,5 @@
 {
   "board": [26, 26],
+  "maxWeapons": 8,
   "needed": ["nerve_bridge", "power_reactor", "thruster_engine", "life_oxygen"]
 }

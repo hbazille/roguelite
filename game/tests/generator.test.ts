@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { generateShip, type Recipe, SHAPES, SIZES, STYLES } from "../src/sim/generator";
-import { objectOf, TIERS } from "../src/sim/objects";
-import { carriedBy, needed, outOfReach, problems, type Ship } from "../src/sim/ship";
+import { isStorage, objectOf, TIERS } from "../src/sim/objects";
+import { carriedBy, MAX_WEAPONS, needed, outOfReach, problems, type Ship } from "../src/sim/ship";
 import { objects } from "./objects";
 import { openWalls } from "./rooms";
 
@@ -22,9 +22,11 @@ test.concurrent.for(recipes)("$size $shape T$tier ($style) can fly", (recipe) =>
   expect(ship.hull).toBe(recipe.tier);
   expect(ship.tiles.length).toBeGreaterThanOrEqual(least);
   expect(ship.tiles.length).toBeLessThanOrEqual(most);
-  // Exactly the weapons of its style, and somewhere to keep the missiles.
-  expect([...new Set(components.filter((c) => c.startsWith("weapon")))].sort()).toEqual(Object.keys(STYLES[recipe.style!]!.weapons).sort());
-  if (components.includes("weapon_rocket")) expect(components).toContain("nerve_storage");
+  // Exactly the weapons of its style, not more than a ship may carry, and somewhere to keep what is found.
+  const guns = components.filter((c) => c.startsWith("weapon")), kinds = Object.keys(STYLES[recipe.style!]!.weapons);
+  expect([...new Set(guns)].sort()).toEqual(kinds.sort());
+  expect(guns.length).toBeLessThanOrEqual(MAX_WEAPONS);
+  expect(ship.components.some((c) => isStorage(objectOf(objects, c.id)))).toBe(true);
   // The same on both sides.
   const floor = new Set(ship.tiles.map((t) => t.position.join())), xs = ship.tiles.map((t) => t.position[0]), sum = Math.min(...xs) + Math.max(...xs);
   expect(ship.tiles.every(({ position: [x, y] }) => floor.has([sum - x, y].join()))).toBe(true);
@@ -38,4 +40,10 @@ test("a seed always gives the same ship, another seed another ship", () => {
   const make = (seed: number) => JSON.stringify(generateShip({ seed, size: "medium", tier: 2 }, objects));
   expect(make(7)).toBe(make(7));
   expect(new Set([1, 2, 3, 4, 5, 6].map(make)).size).toBe(6);
+});
+
+test("the size alone gives the number of machines, not the tier", () => {
+  const most = (size: string, tier: number) => Math.max(...[1, 2, 3, 4, 5].map((seed) => generateShip({ seed, size, tier }, objects).ship.components.length));
+  expect(most("small", 1)).toBeLessThanOrEqual(14);
+  expect(most("medium", 1)).toBeLessThanOrEqual(18);
 });

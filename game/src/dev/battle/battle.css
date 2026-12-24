@@ -1,11 +1,17 @@
-.plates.takeoff { grid-template: 100% / 100%; place-items: center; }
-.takeoff > .plate { display: grid; gap: 18px; width: min(600px, 94vw); padding: 26px 30px; }
-.vessel { display: grid; gap: 6px; }
-.vessel select { width: 100%; padding: 10px 12px; border: 1px solid var(--thread); border-radius: 2px; background: var(--well); color: var(--paper); font: 600 17px "Chakra Petch", sans-serif; cursor: pointer; }
-.vessel select:hover, .vessel select:focus-visible { border-color: var(--paper); outline: none; }
-.vessel option { background: var(--well); font-size: 15px; }
-.vessel option:disabled { color: var(--soft); }
-.takeoff .trial { margin: 0; padding: 10px; }
-.first { display: flex; align-items: center; justify-content: space-between; gap: 10px; white-space: nowrap; }
-.first .choice { gap: 4px; flex-wrap: nowrap; }
-.first .choice button { padding: 4px 9px; }
+.plates.takeoff { grid-template: 100% / 100%; place-items: center; overflow-y: auto; }
+.takeoff > .plate { display: grid; gap: 14px; width: min(760px, 94vw); padding: 22px 28px; }
+.takeoff h1 { font-size: 28px; }
+.takeoff .columns { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 26px; }
+.takeoff section { display: grid; gap: 8px; min-width: 0; }
+.takeoff h2 { color: var(--soft); font-size: 14px; }
+.takeoff section > select { width: 100%; padding: 8px 10px; border: 1px solid var(--thread); border-radius: 2px; background: var(--well); color: var(--paper); font: 600 16px "Chakra Petch", sans-serif; cursor: pointer; }
+.takeoff section > select:hover, .takeoff section > select:focus-visible { border-color: var(--paper); outline: none; }
+.takeoff option { background: var(--well); font-size: 15px; }
+.takeoff option:disabled { color: var(--soft); }
+.generated { display: grid; gap: 4px; }
+.takeoff .recipe .make { margin: 8px 0 2px; padding: 5px; background: none; border: 1px solid var(--thread); color: var(--paper); }
+.takeoff .recipe .make:hover { border-color: var(--paper); }
+.steps { display: grid; gap: 8px; }
+.steps .choice { flex-wrap: nowrap; gap: 4px; }
+.steps .choice button { padding: 4px 0; }
+.takeoff .trial { display: flex; justify-content: center; align-items: center; gap: 9px; margin: 0; padding: 9px; }

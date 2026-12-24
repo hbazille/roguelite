@@ -26,6 +26,7 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 5. To fly, a ship needs at least an engine, a reactor, an oxygen generator, and its Bridge. To jump, its engines must carry all its tiles: see [weapons.md](weapons.md), section 8. It never has two Bridges. A tile no longer connected to it, side by side, loses power **(proposal)**.
 6. Damage is local: **each tile and each component has its own points of structure**, more with its tier, and the ship has no global hull points. A tile at zero is destroyed and leaves empty space.
 7. A component at zero is broken: it stops until it is repaired. When one of its tiles is destroyed, it stops too. **It can always be repaired**: the tile is laid again first.
+8. **A ship carries at most 8 weapons**, drone bays included.
 
 **What makes the layout matter**
 - Rockets come straight in from the edge: what is placed there is exposed, and protects what is behind.
@@ -125,7 +126,7 @@ The player builds in the shipyard, with the storage of the ship only, and buys i
 - The dead do not come back, the others are healed **(proposal)**.
 - **The shop sells missiles, drones, components and crew, for money.** It is there at each stop. It has a limited stock, and what is not bought is gone after the jump **(proposal)**: 12 missiles at 3, 4 drones at 5, 2 people at 30, and 3 components of different kinds at 25 per tier, in the tier of the next enemy. Money comes from the enemies: found after a victory, or paid for their life ([weapons.md](weapons.md), sections 8 and 12).
 - What is bought needs room: storage slots, or a place in the crew.
-- A run starts with a ship saved in the shipyard, or with a random one: medium, tier 1, able to jump and with a storage.
+- A run starts with a ship saved in the shipyard, or with a generated one (section 6), medium and of tier 1 unless chosen otherwise.
 - The jump follows the rules to fly (section 2), then comes the next enemy, stronger and stronger.
 
 ## 6. Generated ships
@@ -134,14 +135,15 @@ The game makes enemy ships by itself, with the building rules above. A ship come
 
 | Criterion | What it decides |
 |---|---|
-| Size | Floor, engines, firepower, number of machines: small, medium, large, huge |
+| Size | Floor, engines, number of weapons and of other machines: small, medium, large, huge |
 | Tier | Hull, walls and machines. A few machines are of the tier below |
 | Style | Its weapons and its favorite machines: missiles, missiles and drones, drones and lasers... |
 | Shape | Its silhouette: arrow, cruiser, hammerhead, fork, trident, saucer, manta, crab, falcon |
 
 - **It must look like a ship**: the floor is the same on both sides, with a bow, a stern and clean slopes. Engines are balanced, weapons go by pairs when there is room, the bridge is at the front, the reactors on the axis. Nothing of the ship is in front of a gun or behind a nozzle.
 - **The crew is never stuck**: every free tile leads to all the others, through doors, and every machine has a free tile beside it, in its own room.
-- **Every ship has at least one laser**, which needs no ammunition. A ship with missile launchers or drone bays has storage. Every ship can fly.
+- **Every ship has at least one laser**, which needs no ammunition, and a storage. Every ship can jump.
+- **Ships stay lean**: the size alone sets the number of machines, whatever the tier. A small ship has 2 or 3 weapons, a medium one 3 or 4, a large one 4 to 6, a huge one 6 to 8. A style with more kinds of weapons than that has one of each.
 - The criteria and their numbers are in `game/src/data/generation.json`.
 
 ## 7. Art direction: "Bottled Starlight"

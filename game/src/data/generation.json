@@ -1,9 +1,9 @@
 {
   "sizes": {
-    "small": {"name": "Small", "tiles": [34, 48], "nozzles": [2, 4], "firepower": [3, 5], "guns": 3, "reactors": 1},
-    "medium": {"name": "Medium", "tiles": [62, 86], "nozzles": [4, 6], "firepower": [7, 10], "guns": 5, "reactors": 1},
-    "large": {"name": "Large", "tiles": [108, 140], "nozzles": [6, 9], "firepower": [14, 18], "guns": 8, "reactors": 2},
-    "huge": {"name": "Huge", "tiles": [165, 205], "nozzles": [8, 12], "firepower": [22, 30], "guns": 10, "reactors": 3}
+    "small": {"name": "Small", "tiles": [32, 46], "nozzles": [2, 3], "weapons": [2, 3], "systems": [1, 2], "reactors": 1},
+    "medium": {"name": "Medium", "tiles": [42, 60], "nozzles": [3, 4], "weapons": [3, 4], "systems": [2, 3], "reactors": 1},
+    "large": {"name": "Large", "tiles": [66, 84], "nozzles": [4, 5], "weapons": [4, 6], "systems": [3, 4], "reactors": 2},
+    "huge": {"name": "Huge", "tiles": [90, 112], "nozzles": [5, 7], "weapons": [6, 8], "systems": [4, 6], "reactors": 2}
   },
   "styles": {
     "siege": {"name": "Siege", "about": "Missiles and the storage to feed them, a laser in reserve", "guns": 1.2, "speed": 0.8, "weapons": {"weapon_rocket": 4, "weapon_laser": 1}, "systems": {"nerve_storage": 4, "nerve_sensors": 2, "shield_generator": 2, "life_extinguisher": 1}},
@@ -25,12 +25,11 @@
     "power_reactor": {"at": 0.65, "out": 0},
     "shield_generator": {"at": 0.45, "out": 0, "most": [1, 1, 2, 2]},
     "life_oxygen": {"at": 0.5, "out": 0.4},
-    "life_infirmary": {"at": 0.45, "out": 0.5, "most": [1, 1, 2, 2]},
-    "life_extinguisher": {"at": 0.6, "out": 0.5, "most": [1, 1, 2, 2]},
-    "nerve_sensors": {"at": 0.25, "out": 0.4, "most": [1, 1, 2, 2]},
-    "nerve_hacking": {"at": 0.35, "out": 0.5, "most": [1, 1, 2, 3]},
-    "nerve_storage": {"at": 0.8, "out": 0.6, "most": [2, 3, 5, 7]}
+    "life_infirmary": {"at": 0.45, "out": 0.5, "most": [1, 1, 1, 1]},
+    "life_extinguisher": {"at": 0.6, "out": 0.5, "most": [1, 1, 1, 2]},
+    "nerve_sensors": {"at": 0.25, "out": 0.4, "most": [1, 1, 1, 1]},
+    "nerve_hacking": {"at": 0.35, "out": 0.5, "most": [1, 1, 1, 1]},
+    "nerve_storage": {"at": 0.8, "out": 0.6, "most": [1, 1, 2, 2]}
   },
-  "filled": [0.5, 0.64],
   "lowerTier": 0.2
 }

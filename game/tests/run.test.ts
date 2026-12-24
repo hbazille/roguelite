@@ -1,9 +1,10 @@
 import { beforeEach, expect, test } from "vitest";
+import { generateShip } from "../src/sim/generator";
 import { slotsFor } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
 import {
-  afterBattle, build, buy, castOff, claim, FOES, holdAfter, leave, nextBattle, type Offer, randomShip, type Run, scrapComponent, slotsOn, startRun, throwAway,
-  whyGrounded, whyNotBuild, whyNotBuy, whyNotLeave,
+  afterBattle, build, buy, castOff, claim, FOES, holdAfter, leave, nextBattle, type Offer, type Run, scrapComponent, startRun, throwAway, whyGrounded,
+  whyNotBuild, whyNotBuy, whyNotLeave,
 } from "../src/sim/run";
 import { addComponent, addTile, removeComponent, setHull, setUpgrade, type Ship } from "../src/sim/ship";
 import { put, ship as plain } from "./livingShip";
@@ -20,14 +21,13 @@ test("a run starts with what the machines use, as far as the storage allows", ()
   expect(startRun({ ...ship, components: ship.components.filter((c) => !c.id.includes("rocket")) }, objects, 1).hold).toEqual({ money: 30, scrap: 10 });
 });
 
-test("a random first ship is of tier 1, can jump and can keep what it finds", () => {
-  for (let seed = 0; seed < 40; seed++) {
-    const made = randomShip(objects, seed);
-    expect(whyGrounded(made, objects)).toBeUndefined();
-    expect(slotsOn(made, objects)).toBeGreaterThan(0);
-    expect(made.components.every((c) => objectOf(objects, c.id).tier === 1)).toBe(true);
+test("chosen criteria make every enemy, the list is left aside", () => {
+  const foe = { seed: 3, size: "medium", tier: 3 }, chosen = startRun(ship, objects, 1, { foe });
+  for (const met of [0, 4]) {
+    const enemy = nextBattle({ ...chosen, met }).fighters[1].live.ship;
+    expect(enemy.hull).toBe(3);
+    expect(enemy).toEqual(generateShip({ ...foe, seed: foe.seed + met }, objects).ship);
   }
-  expect(randomShip(objects, 5)).toEqual(randomShip(objects, 5));
 });
 
 test("floor, walls and hull cost scrap; taking back what was just added costs nothing", () => {

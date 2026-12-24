@@ -6,6 +6,8 @@ import { specOf } from "./spec";
 
 /** The largest ship: everything stands on this board, guns and nozzles too. In tiles, from 0, 0. */
 export const BOARD = building.board as [width: number, height: number];
+/** A ship never carries more weapons than this. */
+export const MAX_WEAPONS = building.maxWeapons;
 export const isOnBoard = ([x, y]: Position) => x >= 0 && y >= 0 && x < BOARD[0] && y < BOARD[1];
 
 /** What is wrong, and where, so that an editor can show the tile and say why. */
@@ -65,6 +67,11 @@ const RULES: Record<string, (plan: Plan) => Broken[]> = {
   "Only one bridge on a ship": ({ uses }) => {
     const bridges = uses.filter(({ object }) => isUnique(object));
     return bridges.filter(({ component }) => component !== bridges[0]!.component).map(at);
+  },
+
+  [`No more than ${MAX_WEAPONS} weapons`]: ({ uses }) => {
+    const guns = new Map(uses.filter(({ object }) => object.family === "weapon").map((use) => [use.component, use]));
+    return [...guns.values()].slice(MAX_WEAPONS).map(at);
   },
 
   "Needs a tile on both sides": ({ ship, floor }) => ship.upgrades.flatMap((upgrade) => {
