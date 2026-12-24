@@ -125,6 +125,7 @@ The player builds in the shipyard, with the storage of the ship only, and buys i
 - The dead do not come back, the others are healed **(proposal)**.
 - **The shop sells missiles, drones, components and crew, for money.** It is there at each stop. It has a limited stock, and what is not bought is gone after the jump **(proposal)**: 12 missiles at 3, 4 drones at 5, 2 people at 30, and 3 components of different kinds at 25 per tier, in the tier of the next enemy. Money comes from the enemies: found after a victory, or paid for their life ([weapons.md](weapons.md), sections 8 and 12).
 - What is bought needs room: storage slots, or a place in the crew.
+- A run starts with a ship saved in the shipyard, or with a random one: medium, tier 1, able to jump and with a storage.
 - The jump follows the rules to fly (section 2), then comes the next enemy, stronger and stronger.
 
 ## 6. Generated ships

@@ -3,7 +3,7 @@
  * startRun(), then nextBattle(), afterBattle(), what the player does at the stop, and leave(), again and again.
  */
 export type { Offer, Run } from "./run";
-export { afterBattle, FOES, nextBattle, startRun } from "./trip";
+export { afterBattle, FOES, nextBattle, RANDOM_SHIP, randomShip, startRun } from "./trip";
 export { claim } from "./spoils";
 export { build, holdAfter, PRICES, whyNotBuild } from "./build";
 export { scrapComponent, slotsOn, throwAway } from "./hold";

@@ -13,6 +13,12 @@ export const savedShip = (page: Page): Promise<Ship> => page.evaluate((key) => {
   return ships[index].draft ?? ships[index].ship;
 }, KEY);
 
+/** Starts a run with this ship, from the screen of the choice. */
+export async function startRun(page: Page, ship: string) {
+  await page.getByLabel("Ship", { exact: true }).selectOption({ label: ship });
+  await page.getByRole("button", { name: "Start" }).click();
+}
+
 /**
  * Where the tiles of the box ship are on the screen: 5x6 tiles from 11,6, in the middle of what the panels leave free.
  * `width` and `height`: tiles shown around it; `most`: pixels of a tile, at the largest zoom.

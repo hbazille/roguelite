@@ -1,4 +1,5 @@
 {
+  "randomShip": {"size": "medium", "tier": 1},
   "start": {"money": 30, "scrap": 10},
   "startAmmo": {"rocket": 12, "drone": 4},
   "foe": {"rocket": 20, "drone": 8},

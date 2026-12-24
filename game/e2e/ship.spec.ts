@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import boxShip from "../tests/boxShip.json" with { type: "json" };
-import { boxTiles, putShips, savedShip as saved } from "./fleet";
+import { boxTiles, putShips, savedShip as saved, startRun } from "./fleet";
 
 /** The shipyard shows a tile and a half around the ship, and its machines go one tile beyond the bow and the stern. */
 const tilesOf = (page: Page) => boxTiles(page, 5 + 3, 6 + 2 + 3);
@@ -195,7 +195,7 @@ test("ships are saved, then chosen for a battle, then deleted", async ({ page })
   await page.reload();
   await expect(hull(3)).toHaveAttribute("aria-pressed", "true");
   await page.goto("/#/dev/battle");
-  await expect(page.locator(".vessel")).toContainText("not saved");
+  await expect(page.locator(".vessel small")).toContainText("not saved");
   await page.goto("/#/dev/ship");
 
   // Under another name: the first ship did not change.
@@ -211,8 +211,8 @@ test("ships are saved, then chosen for a battle, then deleted", async ({ page })
   await shot(page, "saved");
 
   await page.goto("/#/dev/battle");
-  await expect(page.locator(".vessel")).toHaveCount(2);
-  await expect(page.locator(".vessels")).not.toContainText("not saved");
+  await expect(list.locator("option")).toHaveText(["Random ship", "Ship 1", "Gold box"]);
+  await expect(page.locator(".vessel small")).not.toContainText("not saved");
   await page.screenshot({ path: "e2e/output/battle-fleet.png" });
   await page.goto("/#/dev/ship");
   await list.selectOption({ label: "Gold box" });
@@ -220,7 +220,7 @@ test("ships are saved, then chosen for a battle, then deleted", async ({ page })
   await remove.click();
   await expect(list.locator("option")).toHaveText(["Ship 1"]);
   await page.goto("/#/dev/battle");
-  await expect(page.locator(".vessel")).toHaveCount(1);
-  await page.locator(".vessel").click();
+  await expect(list.locator("option")).toHaveText(["Random ship", "Ship 1"]);
+  await startRun(page, "Ship 1");
   await expect(page.getByRole("status")).toHaveText("Flying");
 });

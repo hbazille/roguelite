@@ -1,10 +1,11 @@
 .plates.takeoff { grid-template: 100% / 100%; place-items: center; }
-.takeoff > .plate { display: grid; gap: 16px; width: min(600px, 94vw); padding: 26px 30px; }
-.vessels { display: grid; gap: 7px; max-height: 55vh; overflow-y: auto; }
-.plates .vessel { padding: 11px 16px; border: 1px solid var(--faint); border-radius: 2px; background: var(--ghost); text-align: left; font-size: 17px; }
-.plates .vessel:hover:not(:disabled) { background: var(--paper); color: var(--deep); }
-.vessel:hover:not(:disabled) small { color: inherit; }
-.vessel:disabled { opacity: .5; cursor: default; }
+.takeoff > .plate { display: grid; gap: 18px; width: min(600px, 94vw); padding: 26px 30px; }
+.vessel { display: grid; gap: 6px; }
+.vessel select { width: 100%; padding: 10px 12px; border: 1px solid var(--thread); border-radius: 2px; background: var(--well); color: var(--paper); font: 600 17px "Chakra Petch", sans-serif; cursor: pointer; }
+.vessel select:hover, .vessel select:focus-visible { border-color: var(--paper); outline: none; }
+.vessel option { background: var(--well); font-size: 15px; }
+.vessel option:disabled { color: var(--soft); }
+.takeoff .trial { margin: 0; padding: 10px; }
 .first { display: flex; align-items: center; justify-content: space-between; gap: 10px; white-space: nowrap; }
 .first .choice { gap: 4px; flex-wrap: nowrap; }
 .first .choice button { padding: 4px 9px; }

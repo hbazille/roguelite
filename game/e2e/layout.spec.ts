@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import starterShip from "../src/data/starterShip.json" with { type: "json" };
 import testShip from "../src/data/testShip.json" with { type: "json" };
-import { putShips } from "./fleet";
+import { putShips, startRun } from "./fleet";
 
 const PANELS = ".top, .side, .foe, .systems, .parts-panel, .panels, .dock .plate, .aside > *";
 
@@ -46,12 +46,12 @@ for (const [width, height] of [[1280, 720], [1920, 1080]] as const) test(`every 
   const choice = (await page.locator(".takeoff .plate").boundingBox())!;
   expect(Math.abs(choice.x + choice.width / 2 - width / 2), "the choice of the ship is in the middle").toBeLessThan(2);
   expect(Math.abs(choice.y + choice.height / 2 - height / 2), "the choice of the ship is in the middle").toBeLessThan(2);
-  await page.getByRole("button", { name: "Ship 1" }).click();
+  await startRun(page, "Ship 1");
   await page.locator(".weapon [aria-label^=Aim]").first().click();
   await check("large");
   await page.goto("/#/dev");
   await page.goto("/#/dev/battle");
-  await page.getByRole("button", { name: "Ship 2" }).click();
+  await startRun(page, "Ship 2");
   await page.getByRole("button", { name: "Jump away" }).click();
   await check("battle");
   await page.getByRole("button", { name: "Continue" }).click({ timeout: 20_000 });

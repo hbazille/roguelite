@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import starterShip from "../src/data/starterShip.json" with { type: "json" };
 import testShip from "../src/data/testShip.json" with { type: "json" };
-import { clickEnemy, putShips } from "./fleet";
+import { clickEnemy, putShips, startRun } from "./fleet";
 
 test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   const errors: string[] = [];
@@ -13,9 +13,9 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   await page.goto("/#/dev");
   await putShips(page, starterShip, testShip, { ...starterShip, components: [] });
   await page.getByRole("link", { name: "Battle" }).click();
-  await expect(page.getByRole("button", { name: "Ship 3" })).toBeDisabled();
+  await expect(page.getByRole("option", { name: "Ship 3 (no bridge)" })).toBeDisabled();
   await shot("choice");
-  await page.getByRole("button", { name: "Ship 1" }).click();
+  await startRun(page, "Ship 1");
   await expect(page.getByRole("status")).toHaveText("Flying");
   await expect(page.locator(".foe")).toContainText("Enemy");
   await page.waitForTimeout(300);
@@ -70,7 +70,7 @@ test("a rocket asks a tile, then the side it comes from", async ({ page }) => {
   await page.goto("/#/dev");
   await putShips(page, testShip);
   await page.getByRole("link", { name: "Battle" }).click();
-  await page.getByRole("button", { name: "Ship 1" }).click();
+  await startRun(page, "Ship 1");
   const launcher = page.locator(".weapon", { hasText: "Missile" }).first(), aim = page.locator(".aim");
   await launcher.locator("[aria-label^=Aim]").click();
   await expect(aim).toContainText("choose a tile");
@@ -83,4 +83,16 @@ test("a rocket asks a tile, then the side it comes from", async ({ page }) => {
   await page.mouse.click(x + 20, y + 250);
   await expect(aim).toBeHidden();
   await expect(launcher.getByText("Auto")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a run with a random ship", async ({ page }) => {
+  await page.clock.setFixedTime(1_000_000_022);
+  await page.goto("/#/dev/battle");
+  await startRun(page, "Random ship");
+  await expect(page.getByRole("status")).toHaveText("Flying");
+  await expect(page.locator(".foe")).toContainText("Enemy");
+  // Time passes once the images are there.
+  await expect(page.locator(".member").first()).not.toContainText("idle");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "e2e/output/battle-random.png" });
 });

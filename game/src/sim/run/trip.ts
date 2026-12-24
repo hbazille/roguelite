@@ -5,6 +5,7 @@ import { type Cargo, cargoOf, crewFor, fill, isAlive, launch, wreckOf } from "..
 import { type Objects, objectOf } from "../objects";
 import { type Ship, specOf } from "../ship";
 import { slotsOn } from "./hold";
+import { whyGrounded } from "./jump";
 import type { Run } from "./run";
 import { openShop } from "./shop";
 
@@ -13,6 +14,21 @@ export const FOES: readonly { size: string; tier: number }[] = rules.foes;
 
 /** The enemy of a stop, from 0. */
 const foeOf = (met: number) => FOES[Math.min(met, FOES.length - 1)]!;
+
+/** What a player who leaves the choice to chance starts with. */
+export const RANDOM_SHIP: { size: string; tier: number } = rules.randomShip;
+
+/** Ships to try before giving up. About one in five is refused. */
+const TRIES = 50;
+
+/** A ship made by chance to start a run: it can jump, and it has a storage, without which nothing can be taken. */
+export function randomShip(objects: Objects, seed: number): Ship {
+  for (let i = 0; i < TRIES; i++) {
+    const { ship } = generateShip({ seed: seed + i, ...RANDOM_SHIP }, objects);
+    if (!whyGrounded(ship, objects) && slotsOn(ship, objects)) return ship;
+  }
+  throw new Error(`No random ship from ${seed}`);
+}
 
 /** A new run, with money, scrap, and the ammunition that its machines use. `met`: to start further. */
 export function startRun(ship: Ship, objects: Objects, seed: number, met = 0): Run {
