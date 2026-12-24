@@ -10,9 +10,9 @@ test("a charge appears when its level is reached", () => {
   expect(isVisible(part("level"), place, { powered: false, active: false, level: 2 })).toBe(true);
 });
 
-test("a flame is only there while the engine thrusts", () => {
-  expect(isVisible(part("thrust"), place, { powered: false, active: false, level: 0 })).toBe(false);
-  expect(isVisible(part("thrust"), place, { powered: true, active: true, level: 0 })).toBe(true);
+test("a flame is only there while the engine is on", () => {
+  expect(isVisible(part("powered"), place, { powered: false, active: false, level: 0 })).toBe(false);
+  expect(isVisible(part("powered"), place, { powered: true, active: false, level: 0 })).toBe(true);
   expect(isVisible(part("always"), place, { powered: false, active: false, level: 0 })).toBe(true);
 });
 

@@ -1,4 +1,4 @@
 {
   "name": "Engine",
-  "trigger": "thrust"
+  "trigger": "powered"
 }

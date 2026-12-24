@@ -30,7 +30,7 @@ export interface Detail {
   point(part?: Part): void;
 }
 
-const TRIGGERS: Record<string, string> = { shoot: "Shooting", launch: "Launching", thrust: "Thrusting", scan: "Scanning", hack: "Hacking", extinguish: "Putting out" };
+const TRIGGERS: Record<string, string> = { shoot: "Shooting", launch: "Launching", scan: "Scanning", hack: "Hacking", extinguish: "Putting out" };
 
 /** Everything about the selected object, below its preview. */
 export function drawDetail(detail: Detail): Node[] {

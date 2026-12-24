@@ -205,7 +205,8 @@ An object is drawn empty and still. What fills, empties or moves is a **separate
 The kinds of parts, how they move and when are listed in `art/kit/motion.py`.
 
 - One image that turns, fades or stretches is enough most of the time. A shape that changes (`coil`, `trace`, `fire`) is a strip of drawings.
-- **A machine has up to two conditions**: *running*, as long as it has energy, and its *action* (shooting, launching, thrusting, scanning, hacking, putting out a fire), only while it runs. Each kind of part follows one of them: the ram of a missile launcher works all the time, its sleeve jumps back only at a shot.
+- **A machine has up to two conditions**: *running*, as long as it has energy, and its *action* (shooting, launching, scanning, hacking, putting out a fire), only while it runs. Each kind of part follows one of them: the ram of a missile launcher works all the time, its sleeve jumps back only at a shot.
+- **Engines are only on or off**: their flame is their only moving part.
 - **A moving part does something real there**: no fan, wheel or ring that turns only for show.
 - **Every machine has at least one moving part in each tier**, taken from its family. Storages are the exception.
 - **Levels** are charges or items that are counted, never a percentage: a charge is there or not. `dome` is not a charge: it lights up with the first one.

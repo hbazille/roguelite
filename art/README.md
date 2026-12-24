@@ -52,7 +52,7 @@ In `output/`, and once sent in `game/public/objects/`:
 
 ## Properties
 
-The tiles come from `SHAPES`, in the file of the drawing, where `O` is a tile in empty space, `.` a free tile, and any other letter a tile in the ship with the part drawn on it. `objects/<component>/properties.json` gives the `name`, and the `trigger`: what the machine does at one moment (`shoot`, `thrust`, `scan`...), or `powered` when it only runs. `kit/motion.py` says which parts move as long as it is running, and which ones only during this action.
+The tiles come from `SHAPES`, in the file of the drawing, where `O` is a tile in empty space, `.` a free tile, and any other letter a tile in the ship with the part drawn on it. `objects/<component>/properties.json` gives the `name`, and the `trigger`: what the machine does at one moment (`shoot`, `scan`...), or `powered` when it only runs. `kit/motion.py` says which parts move as long as it is running, and which ones only during this action.
 
 The rules of a component (effect, and later price, energy...) are not here but in `game/src/data/components.json`.
 

@@ -35,7 +35,7 @@ npm run dev
 | `public/objects/` | Images, `catalog.json` and `prompts.json`, sent by `art/publish.py`. Never edited by hand |
 | `tests/`, `e2e/` | Tests of the code, test in the browser |
 
-To come, with the first need: `src/audio/` for sounds, started by the same triggers as the animations (`shoot`, `thrust`...), and in `src/data/` the events, dialogues, enemies and sectors.
+To come, with the first need: `src/audio/` for sounds, started by the same triggers as the animations (`shoot`, `scan`...), and in `src/data/` the events, dialogues, enemies and sectors.
 
 ## Two subjects, two modules
 

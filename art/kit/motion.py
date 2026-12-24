@@ -1,7 +1,7 @@
 """How separate parts behave: when they are visible, and how and when they move. One line per kind of part, copied into catalog.json.
 
 Triggers: "always" never stops, even without energy. "powered" lasts as long as the machine is running. "action" becomes the `trigger` of the component,
-in its properties.json (shoot, thrust, scan...): what it does at one moment, only while it is running. So a missile launcher has a ram that works all
+in its properties.json (shoot, scan...): what it does at one moment, only while it is running. So a missile launcher has a ram that works all
 the time, and a sleeve that jumps back only at a shot. A machine that just runs has "powered" as its trigger.
 A part that is visible on "level" is there when the level (charges, stored items) reaches the `level` of its place.
 """

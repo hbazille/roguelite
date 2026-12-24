@@ -31,7 +31,7 @@ export interface GameObject {
   size?: [number, number];
   /** `ship` needs a floor tile, `space` needs empty space. */
   tiles?: { x: number; y: number; type: "ship" | "space" }[];
-  /** What it does at one moment: `shoot`, `launch`, `thrust`, `scan`, `hack`, `extinguish`. `powered` when it only runs. */
+  /** What it does at one moment: `shoot`, `launch`, `scan`, `hack`, `extinguish`. `powered` when it only runs. */
   trigger?: string;
   /** Charges or items of a full machine. */
   levels?: number;

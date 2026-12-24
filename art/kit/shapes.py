@@ -855,15 +855,18 @@ class Kit:
         """Big gear on its axle."""
         return separate("gear", x, y, 2 * r + 4, 2 * r + 4, self.gear(0, 0, r, 12, .3) + self.hub(0, 0, r * .42))
 
-    def pump(self, x, y):
-        """Pump for a liquid: two fat cylinders, whose pistons go up and down in turn, and a collector between them, with room for a sign."""
+    def pump(self, x, y, moving=True):
+        """Pump for a liquid: two fat cylinders, whose pistons go up and down in turn (still without `moving`), and a collector between them, with room for a sign."""
         s = self.bay(x - 35, y - 37, 70, 74, 12) + rect(x - 8, y - 32, 16, 64, 4, self.M2, IN)
         s += "".join(rect(x - 22, y + v - 5, 44, 10, 4, self.K2, IN) for v in (-16, 20)) + self.hub(x, y, 13)
         for side, phase in ((-1, 0), (1, .5)):
             a = x + side * 21
             rod = rect(-4, -6, 8, 26, 2, self.K3, IN) + rect(-10, -13, 20, 11, 4, self.K2, IN) + rect(-6, -10.5, 8, 2.6, 1.2, self.K3, 0)
-            s += separate("piston", a, y - 20, 24, 42, rod, phase=phase)
-            s += cover(a, y + 13, 28, 46, rect(-11, -21, 22, 42, 5, self.M1, OUT * .85) + rect(-8.5, -18, 13, 36, 3, self.M2, 0) + rect(-6.5, -14, 3.6, 28, 1.6, self.M3, 0) + rect(-12, -21, 24, 9, 3, self.K2, IN))
+            tube = rect(-11, -21, 22, 42, 5, self.M1, OUT * .85) + rect(-8.5, -18, 13, 36, 3, self.M2, 0) + rect(-6.5, -14, 3.6, 28, 1.6, self.M3, 0) + rect(-12, -21, 24, 9, 3, self.K2, IN)
+            if moving:
+                s += separate("piston", a, y - 20, 24, 42, rod, phase=phase) + cover(a, y + 13, 28, 46, tube)
+            else:
+                s += group(rod, a, y - 20) + group(tube, a, y + 13)
         return s
 
     def ram(self, x, y):

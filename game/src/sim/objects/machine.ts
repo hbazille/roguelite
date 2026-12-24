@@ -4,7 +4,7 @@ import type { Part, Place } from "./catalog";
 export interface MachineState {
   /** It has energy and runs: pumps, fans and radars move. */
   powered: boolean;
-  /** It does what it is made for at this moment: it shoots, thrusts, scans... Only while it runs. */
+  /** It does what it is made for at this moment: it shoots, launches, scans... Only while it runs. */
   active: boolean;
   /** Number of charges or stored items. */
   level: number;
