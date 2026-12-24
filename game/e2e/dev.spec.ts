@@ -15,7 +15,7 @@ test("from the title to an animated object", async ({ page }) => {
   await page.screenshot({ path: "e2e/output/dev.png" });
   await page.getByRole("link", { name: "Assets" }).click();
 
-  for (const name of ["Laser", "Battery", "Engine", "Oxygen Generator", "Missile Storage", "Hull, walls, doors, shots"]) {
+  for (const name of ["Laser", "Battery", "Engine", "Oxygen Generator", "Storage", "Hull, walls, doors, shots"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(400);
@@ -34,11 +34,16 @@ test("from the title to an animated object", async ({ page }) => {
   const before = await still();
   await page.waitForTimeout(300);
   expect((await still()).equals(before), "the laser moves when it shoots").toBe(false);
-  await page.getByRole("button", { name: "At rest" }).click();
+  await page.getByRole("button", { name: "Running" }).click();
+  await page.waitForTimeout(100);
+  const running = await still();
+  await page.waitForTimeout(300);
+  expect((await still()).equals(running), "the pump of the laser works while it is running").toBe(false);
+  await page.getByRole("button", { name: "Off", exact: true }).click();
   await page.waitForTimeout(100);
   const rest = await still();
   await page.waitForTimeout(300);
-  expect((await still()).equals(rest), "the laser is still at rest").toBe(true);
+  expect((await still()).equals(rest), "the laser is still when it is off").toBe(true);
 
   // A part is shown on the large view, by a yellow box.
   const yellow = (image: Buffer) => page.evaluate(async (source) => {

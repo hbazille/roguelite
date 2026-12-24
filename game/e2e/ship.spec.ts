@@ -21,7 +21,7 @@ test("build a ship by hand", async ({ page }) => {
   await page.evaluate((ship) => localStorage.setItem("last-hope.dev.ship", ship), JSON.stringify(boxShip));
   await page.reload();
   await expect(page.locator(".card").first()).toBeVisible();
-  await expect(page.locator(".family")).toHaveCount(7);
+  await expect(page.locator(".family")).toHaveCount(6);
   await expect(page.locator(".kind:visible")).toHaveCount(4);
   await expect(status).toHaveText("Ready to fly");
   await shot(page, "box");

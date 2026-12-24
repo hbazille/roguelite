@@ -1,10 +1,10 @@
 """A large cipher machine seen from above, like a giant coding typewriter in a heavy metal casing
-with cut corners and a thick violet edge. Toothed letter rotors at the top spell HOPE, with a row of violet lamps under them; rows of big
+with cut corners and a thick violet edge. Toothed rotors at the top, like those of a safe, each with a tall cream window where digits from 0 to 9 roll by, never a letter; with a row of violet lamps under them; rows of big
 round keys at the bottom. The round hacking sign: a white open padlock on violet.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
-Separate parts, when hacking: the lamps light up one after the other, the stars pulse.
-T1: Two rotors, HO, a few keys, a repair plate.
-T2: Four rotors, HOPE, a few keys.
+Separate parts: the stars pulse when it is running; only when hacking, the digits of the rotors roll, each rotor at its own speed, and the lamps light up one after the other.
+T1: Two rotors, a few keys, a repair plate.
+T2: Four rotors, a few keys.
 T3: Four golden rotors, more keys.
 T4: Three tiles of rotors, replaced by five captured stars joined by a thread of light."""
 from kit.shapes import *
@@ -17,7 +17,22 @@ SHAPES = {
 }
 
 
-LETTERS = {"H": "M-5 -8V8M5 -8V8M-5 0H5", "O": "M0 -8Q6 -8 6 0T0 8T-6 0T0 -8Z", "P": "M-5 8V-8H1Q6 -8 6 -3.500T1 1H-5", "E": "M5 -8H-5V8H5M-5 0H3"}
+DIGITS = ("M0 -8Q5.500 -8 5.500 0T0 8T-5.500 0T0 -8Z", "M-3.500 -4.500L1 -8V8M-3.500 8H5", "M-5 -4Q-5 -8 0 -8T5 -4Q5 -1 -5 8H5", "M-5 -8H5L0 -2Q5.500 -2 5.500 3T0 8Q-4 8 -5 5", "M3 8V-8L-5.500 4H6",
+          "M5 -8H-4L-4.500 -1Q5.500 -3 5.500 3T0 8Q-4 8 -5 5.500", "M4 -8Q-5 -4 -5 3A5 5 0 1 0 5 3A5 5 0 0 0 -5 3", "M-5 -8H5L-1 8",
+          "M0 -8A4 3.800 0 0 1 0 -.4A4 3.800 0 0 1 0 -8ZM0 -.4A5 4.200 0 0 1 0 8A5 4.200 0 0 1 0 -.4Z", "M-4 8Q5 4 5 -3A5 5 0 1 0 -5 -3A5 5 0 0 0 5 -3")
+ROTORS = ((7, 2.4), (3, 3.2), (9, 2), (4, 2.8))  # digit at rest, and seconds for one turn: no two rotors turn together
+
+
+def rolling(w, first):
+    """A window of a rotor, w x 42, in 40 drawings: the ten digits go up, one after the other, darker at both ends as on a cylinder."""
+    def frame(i):
+        at = first + i / 4
+        s = rect(-w / 2, -21, w, 42, 0, CREAM, 0)
+        for d in range(int(at) - 1, int(at) + 3):
+            y = (d - at) * 25
+            s += path(f"M{n(-w/2)} {n(y+12.5)}H{n(w/2)}", w=1.2, stroke="#C9B48C") + group(path(DIGITS[d % 10], w=2.8), 0, y)
+        return s + "".join(rect(-w / 2, y, w, h, 0, INK, 0, f'opacity="{o}"') for y, h, o in ((-21, 5, .5), (-16, 5, .2), (11, 5, .2), (16, 5, .5)))
+    return [frame(i) for i in range(40)]
 
 
 def draw(tier, shape):
@@ -37,8 +52,9 @@ def draw(tier, shape):
         for i in range(count):
             x = 14 + pitch * (i + .5)
             s += "".join(rect(x - w / 2 - 2, 12 + j * 9.4, w + 4, 5.4, 1.5, k.K2, 1.4) for j in range(6))
-            s += rect(x - w / 2, 11, w, 60, 5, k.K2, OUT * .8) + rect(x - w / 2 + 3, 15, 3.4, 52, 1.7, k.K3, 0) + rect(x - w * .36, 28, w * .72, 26, 3, CREAM, IN)
-            s += group(path(LETTERS["HOPE"[i]], w=2.6), x, 41)
+            s += rect(x - w / 2, 11, w, 60, 5, k.K2, OUT * .8) + rect(x - w / 2 + 3, 15, 3.4, 52, 1.7, k.K3, 0)
+            window, (first, period) = 2 * round(w * .35), ROTORS[i]
+            s += rect(x - window / 2 - 1, 19, window + 2, 44, 2, CREAM, IN * 1.5) + separate("digits", x, 41, window, 42, frames=rolling(window, first), period=period)
     s = k.chassis(shape) + group(s, left - 48, top - 48)
     for row in lines(shape, "K", 128, 0):
         x, y, h = (row[0][0] + row[-1][0]) / 2, row[0][1], 128 * len(row) - 56

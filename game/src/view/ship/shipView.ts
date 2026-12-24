@@ -57,7 +57,7 @@ export class ShipView extends Container {
   /** To call at each frame. `stateOf` says what each component is doing. */
   update(stateOf: (component: PlacedComponent, object: GameObject) => MachineState, seconds: number) {
     for (const { component, object, view } of this.components) view.update(stateOf(component, object), seconds);
-    for (const view of this.damage) view.update({ active: true, level: 0 }, seconds);
+    for (const view of this.damage) view.update({ powered: true, active: true, level: 0 }, seconds);
   }
 }
 

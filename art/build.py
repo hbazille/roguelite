@@ -30,7 +30,7 @@ from kit.shapes import FAMILY, PARTS, SIGNS, TEXTURES, places  # noqa: E402
 OUTPUT = HERE / "output"
 TILE, MARGIN = 128, 16
 FAMILIES = {"weapon": "Weapons", "power": "Power", "shield": "Shield", "thruster": "Thrusters", "life": "Life support", "nerve": "Command and technical",
-            "storage": "Storage", "shared": "Shared elements"}
+            "shared": "Shared elements"}
 BROWSERS = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
@@ -43,6 +43,8 @@ AREA = 4_000_000  # drawings on one sheet, in px: a browser cuts an image taller
 
 # Engines lie along the edge of the ship and can be 4 tiles wide; the others hold in 3x3.
 LONG = {"thruster_engine"}
+# The stick and the seat of a bridge say what it is: no sign.
+NO_SIGN = {"nerve_bridge"}
 
 
 class Drawing:
@@ -181,7 +183,7 @@ def draw_all(drawings):
             svg, marks = find_places(d.module.draw(tier, d.letters[tier]) if d.shape else d.module.draw(tier), name)
             sheets[tier][d.file(tier)] = width, height, svg, f"0 0 {width} {height}"
             drawn = svg + "".join(p["svg"] for p in PARTS)
-            if d.shape and not any(symbol in drawn for _, symbol in SIGNS.values()):
+            if d.shape and d.component not in NO_SIGN and not any(symbol in drawn for _, symbol in SIGNS.values()):
                 raise SystemExit(f"{name}: a machine needs its sign, see k.sign()")
             trigger = d.properties.get("trigger", "always") if d.shape else "always"
             groups, level = {}, 0
@@ -297,8 +299,8 @@ def make_images(drawings):
 
 
 def check_motion(drawings, parts):
-    """Every machine has something that moves, in each tier. Storages only fill."""
-    still = [d.file(tier) for d in drawings if d.shape and d.family != "storage" for tier in d.tiers if not any("animation" in p for p in parts[d.file(tier)])]
+    """Every machine has something that moves, in each tier. The storage only fills."""
+    still = [d.file(tier) for d in drawings if d.shape and not hasattr(d.module, "SLOTS") for tier in d.tiers if not any("animation" in p for p in parts[d.file(tier)])]
     if still:
         raise SystemExit("Nothing moves on: " + ", ".join(still))
 

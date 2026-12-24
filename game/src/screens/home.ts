@@ -1,6 +1,7 @@
 import type { Application } from "pixi.js";
 import testShip from "../data/testShip.json";
 import type { Screen } from "../router";
+import { isStorage } from "../sim/objects";
 import type { Ship } from "../sim/ship";
 import { el } from "../ui";
 import { loadCatalog } from "../view/objects";
@@ -32,7 +33,7 @@ async function showShip(app: Application) {
   let seconds = 0;
   app.ticker.add(({ deltaMS }) => {
     seconds += deltaMS / 1000;
-    ship.update((_, { family, levels = 0 }) => ({ active: true, level: family === "storage" ? Math.ceil(levels * .7) : levels }), seconds);
+    ship.update((_, object) => ({ powered: true, active: true, level: Math.ceil((object.levels ?? 0) * (isStorage(object) ? .7 : 1)) }), seconds);
     const { screen } = app, scale = screen.height * .96 / height;
     ship.scale.set(scale);
     ship.position.set(Math.max(screen.width * .2, screen.width * 1.1 - width * scale) - x * scale, screen.height * .02 - y * scale);

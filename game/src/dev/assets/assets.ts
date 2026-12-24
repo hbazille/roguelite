@@ -2,7 +2,7 @@ import type { Screen } from "../../router";
 import { type GameObject, type MachineState, objectOf } from "../../sim/objects";
 import { el, replace } from "../../ui";
 import { imageUrl, loadCatalog, loadImages } from "../../view/objects";
-import { drawDetail, type Prompt } from "./detail";
+import { drawDetail, type Mode, type Prompt } from "./detail";
 import { openPreview } from "./preview";
 import { openSheet } from "./sheet";
 
@@ -12,7 +12,7 @@ export const assets: Screen = async (root, path) => {
   const prompts: Prompt[] = await fetch(imageUrl("prompts.json")).then((answer) => answer.ok ? answer.json() : []);
 
   let selected = catalog.objects.get(path) ?? objects[0]!;
-  let active = true;
+  let mode: Mode = "action";
   let level = Infinity; // full, whatever the tier
   let shown = ""; // component on the sheet
 
@@ -20,7 +20,7 @@ export const assets: Screen = async (root, path) => {
   const large = el("div", { className: "preview" }), text = el("div", { className: "text" });
   root.append(el("div", { className: "assets" }, menu, stage, el("aside", { className: "detail" }, large, text)));
 
-  const stateOf = (o: GameObject): MachineState => ({ active, level: Math.min(level, o.levels ?? 0) });
+  const stateOf = (o: GameObject): MachineState => ({ powered: mode !== "off", active: mode === "action", level: Math.min(level, o.levels ?? 0) });
   const preview = await openPreview(large, stateOf), sheet = await openSheet(stage, stateOf, select);
 
   function select(object: GameObject) {
@@ -68,10 +68,10 @@ export const assets: Screen = async (root, path) => {
       tiers: objects.filter((o) => o.component === selected.component && o.geometry === selected.geometry),
       color: catalog.families[selected.family]!.color,
       prompt: prompts.find((p) => p.names.includes(`${selected.component}/${selected.geometry}`)),
-      active,
+      mode,
       level,
       select,
-      setActive: (value) => { active = value; drawText(); },
+      setMode: (value) => { mode = value; drawText(); },
       setLevel: (value) => { level = value >= (selected.levels ?? 0) ? Infinity : value; drawText(); },
       point: preview.point,
     }), text.parentElement!);

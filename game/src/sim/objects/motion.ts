@@ -24,7 +24,7 @@ function along(points: [number, number][], t: number) {
   return points.at(-1)![1];
 }
 
-/** Pose of a part, `seconds` after the start. The types are described in docs/tiles.md, section 7. */
+/** Pose of a part, `seconds` after the start. */
 export function pose(animation: Animation, seconds: number, phase = 0): Pose {
   const t = (seconds / animation.period + phase) % 1;
   const wave = Math.cos(t * 2 * Math.PI); // 1 at the start of the loop, -1 in the middle

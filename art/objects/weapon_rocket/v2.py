@@ -1,10 +1,10 @@
 """A long-range missile launcher seen from straight above. A massive red armored casing with a thick metal edge stands in the ship. One very
 long red launch tube with metal bands lies on two tiles and points up; only its end sticks out in space:
 seen from above, the cylinder is a plain rectangle, closed by a flat metal collar, with a warning strip behind it. No mouth and no hole. The tube comes out of an armored breech with the round missile sign, red on cream. Around the foot of the tube, a thick metal recoil sleeve. Next to the breech,
-hydraulic rams, a wide plate on a thick cylinder, push the next missile. No missile is visible: they wait in the storages.
+hydraulic rams, a wide plate on a thick cylinder, push the next missile. No missile is visible: they wait in the storage.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, collar, bands, plates and bolts in the metal of the tier.
-Separate parts, when it fires: the recoil sleeve, which jumps back, and the plates of the rams, which slide.
+Separate parts: the plates of the rams slide as long as it is running; the recoil sleeve jumps back only when it fires.
 T1: A long and narrow tube alone, two bands, a repair plate.
 T2: A wider tube, three bands, one ram.
 T3: A very wide tube, four bands, two rams.

@@ -1,7 +1,7 @@
 """A radar antenna seen from above. A heavy metal casing with cut corners and a thick violet edge. On it, a
 round dish made of ribs and rings, with a small violet receiver held over its center by three metal struts. Next to it, a round radar screen, and the big gear that turns the dish. The round sensors sign: white waves on violet.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
-Separate parts, which turn when scanning: the beam of the radar, the gears, the struts or orbits of the dish.
+Separate parts: the beam of the radar turns when it is running; the gears and the struts or orbits of the dish turn only when scanning.
 T1: A small dish and the radar screen, a repair plate.
 T2: The gear more.
 T3: A very large dish on four tiles, with an inner ring, lamps in the corners.

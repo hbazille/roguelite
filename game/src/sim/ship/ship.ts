@@ -1,6 +1,7 @@
 import type { GameObject } from "../objects";
 
-/** A ship, as written in the save file. See docs/tiles.md, section 7. */
+/** A ship, as written in the save file. Unknown fields are ignored and missing ones get a default value,
+ *  so that adding a property later breaks nothing. */
 export interface Ship {
   tiles: { position: Position; states?: string[] }[];
   components: PlacedComponent[];
@@ -9,7 +10,7 @@ export interface Ship {
   hull?: number;
 }
 
-/** A wall or a door, on a side of a tile. */
+/** A wall or a door, on a side of a tile. Between two tiles, it is stored once only. */
 export interface Upgrade extends Edge {
   type: "wall" | "door";
   tier: number;

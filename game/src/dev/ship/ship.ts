@@ -32,10 +32,10 @@ export const ship: Screen = async (root) => {
   });
 };
 
-/** A ship from its text. Nothing when it is not one, or when it uses an object that no longer exists. */
+/** A ship from its text, without the components that no longer exist. Nothing when it is not a ship. */
 function read(text: string | null, objects: Objects): Ship | undefined {
   try {
-    const { tiles, components, upgrades, hull = 1 } = JSON.parse(text ?? "") as Ship, found = { tiles, components, upgrades, hull };
+    const { tiles, components, upgrades, hull = 1 } = JSON.parse(text ?? "") as Ship, found = { tiles, components: components.filter((c) => objects.has(c.id)), upgrades, hull };
     if (![1, 2, 3, 4].includes(hull)) return undefined;
     upgrades.forEach((u) => objectOf(objects, `${u.type}_t${u.tier}`));
     problems(found, objects); // reads everything

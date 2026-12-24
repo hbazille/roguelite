@@ -2,7 +2,7 @@
 dark bay, tall oxygen bottles of glass with metal caps are full of pale blue bubbles. Between them, the round oxygen sign: O2 in white on blue. It always runs: nothing fills or empties. It gains one tile per tier.
 
 Painted pink, with edges, turbine, ribs and caps in the metal of the tier.
-Separate parts, always moving: the blades of the turbines, the bubbles, the light of the round glasses.
+Separate parts, moving as long as it is running: the blades of the turbines, the bubbles, the light of the round glasses.
 T1: A turbine and a bay with two short bottles, a repair plate.
 T2: Longer bottles.
 T3: A compressor more.

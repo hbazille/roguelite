@@ -40,7 +40,6 @@ FAMILY = {
     "shield": ("#157A9E", "#35C9EE", "#B0F4FF"),
     "thruster": ("#B0421A", "#FF7A2E", "#FFC870"),
     "nerve": ("#4F2AA3", "#8E5BEF", "#D2B8FF"),
-    "storage": ("#213E94", "#3B63D6", "#8FB0FF"),
     "life": ("#94285F", "#EE5FA0", "#FFC2DD"),
     "air": ("#3F7FA6", "#A6E1F5", "#FFFFFF"),  # oxygen, only as a content
 }
@@ -322,6 +321,8 @@ def gleam(x, top, bottom, half, foot, notch=0, tint="#FFD9D2"):
 
 
 # Signs: one color and one symbol each, the same in every tier. (color of the face, symbol drawn around 0, 0 for a face of radius 16)
+# One per component, named after what it does: energy for batteries, radioactivity for reactors, fire for extinguishers, health for infirmaries,
+# thrust for engines, command for bridges, crate for storages; the others have the name of their machine.
 _blade = path("M-6.700 -11.600A13.400 13.400 0 0 1 6.700 -11.600L2.300 -4A4.600 4.600 0 0 0 -2.300 -4Z", INK, 0, "none")
 SIGNS = {
     "energy": ("#2A2140", path("M4.500 -14L-9 2.500H-1.500L-4.500 14L9 -3.500H1.500Z", YELLOW, 1.4)),
@@ -335,10 +336,9 @@ SIGNS = {
     "missile": (CREAM, path("M0 -14C5 -9 5 -3 5 4L10 9V13H-10V9L-5 4C-5 -3 -5 -9 0 -14Z", "#D8232E", 1.4) + circle(0, -4, 2.400, CREAM, 1.2)),
     "drone": (CREAM, path("M-8 -8L8 8M8 -8L-8 8", w=3.400, stroke="#443D55") + "".join(circle(a, b, 4.300, "#D8232E", 1.4) for a in (-8, 8) for b in (-8, 8)) + rect(-4.500, -5, 9, 10, 3, "#443D55", 0)),
     "thrust": (CREAM, path("M-4.500 -13H4.500L8.500 -3H-8.500Z", "#443D55", 1.4) + path("M-7.500 -1H7.500C7.500 5 2.500 7 0 14.500C-2.500 7 -7.500 5 -7.500 -1Z", "#FF6A1F", 1.4) + path("M-3.500 0H3.500C3.500 3.500 1.200 4.500 0 8C-1.200 4.500 -3.500 3.500 -3.500 0Z", "#FFD23F", 0, "none")),
-    "command": ("#4F2AA3", "".join(group(path("M0 -4V-13", w=2.800, stroke="#FFFFFF"), 0, 0, a) for a in range(0, 360, 45)) + circle(0, 0, 8, "none", 2.800, "#FFFFFF") + circle(0, 0, 2.800, "#FFFFFF", 0)),
     "hacking": ("#4F2AA3", path("M-5 -1V-6A5 5 0 0 1 5 -7.500", w=3, stroke="#FFFFFF") + rect(-8, -1, 16, 12.500, 2.500, "#FFFFFF", 0) + circle(0, 4, 2.200, "#4F2AA3", 0) + path("M0 4V8.500", w=2, stroke="#4F2AA3")),
     "sensors": ("#4F2AA3", circle(-7, 7, 3.200, "#FFFFFF", 0) + "".join(path(f"M-7 {7-r}A{r} {r} 0 0 1 {r-7} 7", w=2.800, stroke="#FFFFFF") for r in (7.5, 13, 18.5))),
-    "crate": ("#213E94", rect(-9, -9, 18, 18, 2, "#FFE7B8", 1.4) + path("M-9 -3H9M-9 3H9M0 -9V-3M0 3V9", w=1.8)),
+    "crate": ("#4F2AA3", rect(-9, -9, 18, 18, 2, "#FFE7B8", 1.4) + path("M-9 -3H9M-9 3H9M0 -9V-3M0 3V9", w=1.8)),
 }
 
 
@@ -509,10 +509,10 @@ class Kit:
         face, symbol = SIGNS[name]
         return circle(x, y, r, self.K2, OUT * .85) + circle(x, y, r * .92, "none", 1.4, self.K3) + circle(x, y, r * .8, face, IN) + group(symbol, x, y, 0, r * .8 / 17)
 
-    def label(self, name, shape, single=(0, 0)):
-        """Sign of a storage: between two tiles, or small and above the items when there is only one tile, `single` px from its center."""
+    def label(self, name, shape):
+        """Sign of a storage: between two tiles, or small and above the items when there is only one tile."""
         at = joints(shape)
-        return self.sign(name, *at[0][:2], 19) if at else cover(48 + single[0], 48 + single[1], 34, 34, self.sign(name, 0, 0, 14))
+        return self.sign(name, *at[0][:2], 19) if at else cover(48, 48, 34, 34, self.sign(name, 0, 0, 14))
 
     # Large parts
 
@@ -574,8 +574,8 @@ class Kit:
         return group(rect(-h, -h, SLOT, SLOT, 5, edge, IN) + rect(-h + 3.5, -h + 3.5, SLOT - 7, SLOT - 7, 3, face, 0), x, y, turn)
 
     def frame(self, shape):
-        """Open storage frame that follows the shape: a painted blue edge around a bare metal floor."""
-        _, base, light = self.paint("storage")
+        """Open storage frame that follows the shape: a violet edge around a bare metal floor."""
+        _, base, light = self.paint("nerve")
         return (path(polygon(outline(shape, 3, 8)), base if self.tier < 4 else self.M2, OUT) + path(polygon(outline(shape, 5.5, 7)), w=1.6, stroke=light)
                 + path(polygon(outline(shape, 9, 5)), self.M1, IN))
 
@@ -608,17 +608,24 @@ class Kit:
             s += self.lamp(x + 9.5, 18, 4.8, lamp)
         return s
 
-    def wheel(self, x, y, r):
-        """Ship's wheel. Legendary: a captured star is the hub."""
-        s = ""
-        for i in range(8):
-            s += group(path(f"M0 0V{-r-10}", w=8) + path(f"M0 0V{-r-10}", w=4.8, stroke=WOODS[self.tier][2]) + circle(0, -r - 11, 3.4, self.K2, 1.4), 0, 0, i * 45)
-        s += circle(0, 0, r, "none", 10) + circle(0, 0, r, "none", 6.4, self.K2 if self.tier > 2 else WOODS[self.tier][1])
-        if self.tier == 4:
-            s += self.bottled_star(0, 0, r * .52, "nerve", 3)
-        else:
-            s += circle(0, 0, r * .4, self.K2, IN) + circle(0, 0, 3, self.K3, 0)
-        return separate("helm", x, y, 2 * r + 34, 2 * r + 34, s)
+    def joystick(self, x, y, scale=1):
+        """Flight stick on its control panel, seen from above, 76 wide and 70 high: a violet leather boot, a fat grip leaning forward with a red thumb button, and a column of
+        round buttons on each side. The stick never moves; the light of the buttons is a separate part. Legendary: a captured star in the grip."""
+        dark, base, light = self.paint("nerve")
+        s = rect(-38, -35, 76, 70, 11, self.K2, OUT * .85) + rect(-30, -32, 40, 2.6, 1.2, self.K3, 0) + rect(-34, -28.5, 68, 59, 8, self.M0, IN)
+        rows = {1: 2, 2: 3, 3: 3, 4: 4}[self.tier]
+        colors = (RED, YELLOW, CREAM, FAMILY["nerve"][2], "#6FCB7E")
+        for side in (-1, 1):
+            for i in range(rows):
+                a, b, color = side * 26.5, 1 + (i - (rows - 1) / 2) * (17 if rows < 4 else 13.5), colors[(i * 2 + (side > 0)) % 5]
+                s += circle(a, b, 5.6, color, IN)
+                lit = circle(0, 0, 5.6, color, IN) + (star(0, 0, 5.4) if self.tier == 4 else circle(0, 0, 3.2, "#FFFFFF", 0))
+                s += separate("lamp", a, b, 14, 14, lit, phase=round((i + (side > 0) * .5) / rows, 2))
+        s += circle(0, 9, 18.5, dark, OUT * .85) + circle(0, 8, 13.5, base, IN) + circle(0, 7, 9, dark, IN)
+        s += path("M0 8V-6", w=13) + path("M0 8V-6", w=9, stroke=self.K2)
+        s += path("M-9 2C-12 -6 -13 -16 -9 -23Q0 -30 9 -23C13 -16 12 -6 9 2Q0 7 -9 2Z", self.K1 if self.tier < 4 else self.K2, OUT * .85) + path("M-6.500 -3C-8 -9 -8 -14 -6.500 -19", w=2.6, stroke=self.K3)
+        s += self.bottled_star(0, -13, 6, "nerve", 2) if self.tier == 4 else circle(0.500, -16, 5.4, RED, IN) + circle(-1, -17.500, 1.5, "#FFFFFF", 0)
+        return group(s, x, y, 0, scale)
 
     def armchair(self, x, y, scale=1):
         """Violet leather armchair facing up, about 92 wide and 86 high. Winged in legendary."""
@@ -814,16 +821,25 @@ class Kit:
             s += rect(x - 26 if side < 0 else x + 2, y - 25, 24, 37, 3, self.M2, IN) + rect(x + side * 14 - 8, y - 20, 16, 4, 2, self.M3, 0) + rect(x + side * 7 - 2.5, y - 10, 5, 15, 2, self.K2, 1.4)
         return s + self.hazard(x - 26, y + 15, 52, 10)
 
-    def ramp(self, x, top, bottom):
-        """Launch ramp of the drones, sticking out toward the front: two metal rails and cream chevrons."""
+    def helipad(self, x, y, r=37):
+        """Landing pad of the drones, like the one of a helicopter: a big cream H in a cream circle, on a dark round deck with a metal edge. Stars around it in legendary."""
+        s = circle(x, y, r, self.K2, OUT) + circle(x, y, r * .93, "none", 1.8, self.K3) + circle(x, y, r * .84, "#4A2028", IN)
+        s += circle(x, y, r * .66, "none", 4.4, CREAM)
+        s += "".join(star(a, b, 8) if self.tier == 4 else self.bolt(a, b, 2.6) for a, b, _ in around(x, y, r * (.84 if self.tier == 4 else .9), 8, 22.5))
+        h = f"M{n(x-8)} {n(y-12)}V{n(y+12)}M{n(x+8)} {n(y-12)}V{n(y+12)}M{n(x-8)} {n(y)}H{n(x+8)}"
+        return s + path(h, w=6.4, stroke=CREAM, extra='style="stroke-linecap:square;stroke-linejoin:miter"')
+
+    def ramp(self, x, top, pad):
+        """Launch ramp of the drones, sticking out toward the front: two metal rails and cream chevrons, that start from a round landing pad centered at y = `pad`."""
+        bottom = pad + 34
         s = self.casing([(x - 26, top + 26), (x - 12, top + 9), (x + 12, top + 9), (x + 26, top + 26), (x + 26, bottom), (x - 26, bottom)])
         s += rect(x - 17, top + 24, 34, bottom - top - 30, 4, "#4A2028", IN)
-        count = int((bottom - top - 40) / 19)
+        count = int((pad - 38 - top - 24) / 19)
         for i in range(count):
             s += separate("chevron", x, top + 35.5 + i * 19, 24, 16, path("M-9 4.500L0 -4.500L9 4.500", w=4.6, stroke=CREAM if i % 2 == 0 else FAMILY["weapon"][2]), phase=round(i / count, 2))
         for d in (-26, 26):
             s += rect(x + d - 5, top + 16, 10, bottom - top - 20, 4, self.K2, IN) + rect(x + d - 2.5, top + 21, 2.6, bottom - top - 32, 1.2, self.K3, 0)
-        return s
+        return s + self.helipad(x, pad)
 
     # Machines that fill one tile, centered on x, y.
 
@@ -1109,22 +1125,3 @@ class Kit:
             # Each one sways in its own time.
             s += separate("plant", a, b, 2 * r + 4, 2 * r + 4, plant, i * 25, phase=round((i * .37 + (x + y) / 500) % 1, 2))
         return group(s, x, y)
-
-    # Storage places for large items, with the outline of the item, so that an empty rack is recognizable.
-
-    def missile_slot(self, x, y):
-        """Cradle for one missile, 36 x 84, centered on x, y."""
-        edge, face = self.M0, {1: "#7A4630", 2: "#59647C", 3: "#8A5A1C", 4: "#3A3252"}[self.tier]
-        s = rect(x - 18, y - 42, 36, 84, 7, edge, IN)
-        s += path(f"M{x} {y-34}C{x+9} {y-22} {x+9} {y} {x+7} {y+14}L{x+13} {y+24}V{y+32}L{x+5} {y+28}H{x-5}L{x-13} {y+32}V{y+24}L{x-7} {y+14}C{x-9} {y} {x-9} {y-22} {x} {y-34}Z", face, 0, "none")
-        return s + "".join(rect(x + d, y + 1, 6, 9, 2, self.K2, 1.4) for d in (-18, 12))
-
-    def drone_slot(self, x, y):
-        """Charging dock for one drone, 78 x 78, centered on x, y."""
-        edge, face = self.M0, {1: "#7A4630", 2: "#59647C", 3: "#8A5A1C", 4: "#3A3252"}[self.tier]
-        s = path(polygon([(x + a, y + b) for a, b in ((-25, -39), (25, -39), (39, -25), (39, 25), (25, 39), (-25, 39), (-39, 25), (-39, -25))]), edge, IN * 1.2)
-        s += path(f"M{x-19} {y-17}L{x+19} {y+17}M{x+19} {y-17}L{x-19} {y+17}", w=7, stroke=face) + "".join(circle(x + a, y + b, 10, face, 0) for a in (-19, 19) for b in (-17, 17))
-        s += path(f"M{x} {y-19}L{x+12} {y-12}V{y+10}L{x+6} {y+20}H{x-6}L{x-12} {y+10}V{y-12}Z", face, 0, "none")
-        for a in (0, 90, 180, 270):
-            s += group(rect(-7, -41, 14, 9, 2.5, self.K2, 1.5), x, y, a)
-        return s

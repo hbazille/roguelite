@@ -1,7 +1,7 @@
 """A hacking station seen from above, in one heavy metal casing with a thick violet edge. A console: a big
 violet lens, tape reels, a telephone switchboard with plugged cables, a typewriter keyboard and a strip of printed paper. The round hacking sign: a white open padlock on violet.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
-Separate parts, when hacking: the reels turn, the light of the lens pulses.
+Separate parts: the light of the lens pulses when it is running; the reels turn only when hacking.
 T1: The reels and the lens, a repair plate.
 T2: A switchboard with two cables more.
 T3: The keyboard more.

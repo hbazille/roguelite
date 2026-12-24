@@ -1,16 +1,17 @@
 """A drone hangar seen from above, with its hangars around the runway. One massive red armored casing with a thick metal edge stands in the
-ship. A launch runway with two metal rails and cream chevrons sticks out in space at the top, the only part outside. The bay has
-one hangar per drone to launch, each on its own tile: two closed armored red doors in a metal frame, with a warning strip. Between the runway and a hangar, the round drone sign: a drone on cream. No drone is visible: the game shows them once they fly.
+ship. In the middle, a big round landing pad, like the one of a helicopter: a large cream H in a cream circle, on a dark deck with a bolted metal edge.
+From it, a launch runway with two metal rails and cream chevrons goes up and sticks out in space, the only part outside. The bay has
+one hangar per drone to launch, each on its own tile: two closed armored red doors in a metal frame, with a warning strip. Between the pad and a hangar, the round drone sign: a drone on cream. No drone is visible: the game shows them once they fly.
 It gains one hangar, and one tile, per tier. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, rails, door frames and bolts in the metal of the tier.
-Separate part: the chevrons of the runway, which light up one after the other at a launch.
+Separate part: the chevrons of the runway, which light up one after the other only at a launch.
 T1: One hangar, a repair plate.
 T2: Two hangars.
 T3: Three hangars.
-T4: Four hangars, stars inlaid between them."""
+T4: Four hangars, stars inlaid between them and around the pad."""
 from kit.shapes import *
 
-# R: runway, H: hangar
+# R: landing pad and foot of the runway, H: hangar
 SHAPES = {
     "v1":  ("O/R/H", "O./R./HH", ".O./.R./HHH", ".O./HR./HHH"),
     "v2":  ("O./RH", "O../RHH",  "O../RHH/H..", "O../RHH/HH."),
@@ -33,9 +34,9 @@ SHAPES = {
 def draw(tier, shape):
     k = Kit(tier, "weapon")
     x, y = middle(shape, "R")
-    s = k.chassis(shape) + k.ramp(x, {1: 44, 2: 30, 3: 16, 4: 3}[tier], y + 38)
+    s = k.chassis(shape) + k.ramp(x, {1: 44, 2: 30, 3: 16, 4: 3}[tier], y)
     s += "".join(k.hangar(*p) for p in spots(shape, "H"))
     s += k.sign("drone", *between(shape, "R", "H"), 23)
     for a, b, turn in joints(body(shape, "OR")):
         s += star(a, b, 13) if tier == 4 else ""
-    return s + (k.patch(x + 30, y + 32, 30, 20, -14) if tier == 1 else "")
+    return s + (k.patch(x + 34, y + 34, 24, 15, -45) if tier == 1 else "")

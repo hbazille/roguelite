@@ -3,7 +3,7 @@ points up: a thick red jacket with metal bands, a metal barrel and a sharp ruby 
 a red armored turret, narrow at the front, with the round laser sign: a red beam on cream. The other tiles hold a cooling pump, two fat cylinders whose pistons go up and down in turn, and radiators: thick metal cooling fins in a dark bay.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, barrels, bands and bolts in the metal of the tier.
-Separate parts, when it fires: the pistons of the pump, which slide, and the ruby, which flashes on its whole length.
+Separate parts: the pistons of the pump slide as long as it is running; the ruby flashes on its whole length only when it fires.
 T1: A short and thin gun, one pump, a repair plate.
 T2: A thicker gun, a pump and a radiator.
 T3: A very thick gun, three machines around it.

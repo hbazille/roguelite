@@ -1,4 +1,4 @@
-import type { GameObject, Part } from "../../sim/objects";
+import { type GameObject, isStorage, type Part } from "../../sim/objects";
 import { effectOf } from "../../sim/ship";
 import { choice, el } from "../../ui";
 import { imageUrl } from "../../view/objects";
@@ -12,22 +12,25 @@ export interface Prompt {
   notes: Record<string, string>;
 }
 
+/** What the machines are doing: nothing, running, or running and doing what they are made for. */
+export type Mode = "off" | "running" | "action";
+
 export interface Detail {
   object: GameObject;
   /** The other tiers of the same version. */
   tiers: GameObject[];
   color: string;
   prompt?: Prompt;
-  active: boolean;
+  mode: Mode;
   level: number;
   select(object: GameObject): void;
-  setActive(active: boolean): void;
+  setMode(mode: Mode): void;
   setLevel(level: number): void;
   /** Show a part on the preview. */
   point(part?: Part): void;
 }
 
-const TRIGGERS: Record<string, string> = { powered: "Powered", shoot: "Shooting", launch: "Launching", thrust: "Thrusting", scan: "Scanning", hack: "Hacking", extinguish: "Putting out" };
+const TRIGGERS: Record<string, string> = { shoot: "Shooting", launch: "Launching", thrust: "Thrusting", scan: "Scanning", hack: "Hacking", extinguish: "Putting out" };
 
 /** Everything about the selected object, below its preview. */
 export function drawDetail(detail: Detail): Node[] {
@@ -36,7 +39,11 @@ export function drawDetail(detail: Detail): Node[] {
   if (tiers.length > 1) nodes.push(choice(tiers.map((t) => [t, `T${t.tier}`]), o, detail.select));
   nodes.push(el("h1", {}, o.name), el("code", {}, o.id));
   if (o.tiles) nodes.push(drawTiles(o));
-  if (o.trigger && o.trigger !== "always") nodes.push(el("h2", {}, "Trigger"), choice([[false, "At rest"], [true, TRIGGERS[o.trigger] ?? o.trigger]], detail.active, detail.setActive));
+  if (o.trigger) {
+    const action = o.trigger !== "powered" && o.trigger, modes: [Mode, string][] = [["off", "Off"], ["running", "Running"]];
+    if (action) modes.push(["action", TRIGGERS[action] ?? action]);
+    nodes.push(el("h2", {}, "State"), choice(modes, detail.mode === "action" && !action ? "running" : detail.mode, detail.setMode));
+  }
   if (o.levels) nodes.push(...drawLevel(detail, o.levels));
   if (o.parts) nodes.push(el("h2", {}, "Separate parts"), el("div", { className: "parts" }, ...o.parts.map((p) => drawPart(p, detail))));
   if (prompt) nodes.push(...drawPrompt(detail, prompt));
@@ -57,7 +64,7 @@ function drawTiles(o: GameObject) {
 
 /** One box per charge or item. Click a box to fill up to it, click the last full one to empty it. */
 function drawLevel({ object, level, color, setLevel }: Detail, max: number) {
-  const now = Math.min(level, max), what = object.family === "storage" ? "Stored items" : "Charges";
+  const now = Math.min(level, max), what = isStorage(object) ? "Stored items" : "Charges";
   const boxes = el("div", { className: "level" }, ...Array.from({ length: max }, (_, i) => {
     const box = el("button", { className: i < now ? "full" : "", title: `${i + 1} of ${max}`, onclick: () => setLevel(i + 1 === now ? i : i + 1) });
     box.setAttribute("aria-label", `${i + 1} of ${max}`);
@@ -82,8 +89,8 @@ function drawPart(part: Part, { point }: Detail) {
   const scale = Math.min(1, 48 / Math.max(w, h));
   Object.assign(image.style, { width: `${w * scale}px`, height: `${h * scale}px`, backgroundImage: `url("${imageUrl(part.image)}")`, backgroundSize: `${(move?.type === "frames" ? move.count : 1) * 100}% 100%` });
   thumb.append(image);
-  const seen = { always: "always there", level: "by level" }[part.visible] ?? `only on ${part.visible}`;
-  const moves = move ? `${move.type}, ${move.period} s${move.trigger === "always" ? "" : `, on ${move.trigger}`}` : "still";
+  const seen = { always: "always there", level: "by level", powered: "only while running" }[part.visible] ?? `only on ${part.visible}`;
+  const moves = move ? `${move.type}, ${move.period} s${move.trigger === "always" ? ", always" : move.trigger === "powered" ? ", while running" : `, on ${move.trigger}`}` : "still";
   const card = el("a", { href: imageUrl(part.image), target: "_blank", title: part.image }, thumb,
     el("span", {}, el("strong", {}, `${part.kind} × ${part.at.length}`), el("small", {}, moves), el("small", {}, `${seen} · ${w}×${h} px`)));
   card.onpointerenter = card.onfocus = () => point(part);

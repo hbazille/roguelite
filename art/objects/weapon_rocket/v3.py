@@ -1,7 +1,7 @@
 """A heavy missile mortar seen from straight above. A massive red armored casing with a thick metal edge stands in the ship. A wide
 red launch tube with metal bands points up; only its end sticks out in space:
 seen from above, the cylinder is a plain rectangle, closed by a flat metal collar, with a warning strip behind it. No mouth and no hole. The tube comes out of a red armored breech with the round missile sign, red on cream. Around the foot of the tube, a thick metal recoil sleeve. Next to it, a large recoil spring in the metal of the tier, held between two
-red armored blocks. No missile is visible: they wait in the storages.
+red armored blocks. No missile is visible: they wait in the storage.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, collar, bands, spring and bolts in the metal of the tier.
 Separate part: the recoil sleeve, which jumps back when it fires.

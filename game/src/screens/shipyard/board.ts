@@ -1,5 +1,5 @@
 import { Container, Graphics, Rectangle, Sprite, Text } from "pixi.js";
-import { type GameObject, objectOf } from "../../sim/objects";
+import { type GameObject, isStorage, objectOf } from "../../sim/objects";
 import { BOARD, type Cell, cellsOf, effectOf, hasTile, key, type PlacedComponent, type Position, tilesAround } from "../../sim/ship";
 import { Camera } from "../../view/camera";
 import { closeCanvas, openCanvas } from "../../view/canvas";
@@ -45,7 +45,7 @@ export async function openBoard(host: HTMLElement, editor: Editor, { power, cove
 
   app.ticker.add(({ deltaMS }) => {
     seconds += deltaMS / 1000;
-    const on = power(), stateOf = (o: GameObject) => ({ active: on, level: on && o.family !== "storage" ? o.levels ?? 0 : 0 });
+    const on = power(), stateOf = (o: GameObject) => ({ powered: on, active: false, level: on && !isStorage(o) ? o.levels ?? 0 : 0 });
     view?.update((_, object) => stateOf(object), seconds);
     if (ghost) ghost.view.update(stateOf(editor.object(ghost)), seconds);
     above.alpha = .85 + .15 * Math.cos(seconds * 4);
@@ -299,7 +299,7 @@ export async function openBoard(host: HTMLElement, editor: Editor, { power, cove
     /** A still picture of an object on its tiles. `scale`: pixels for a tile. Its images must be loaded. */
     picture(object: GameObject, scale: number): HTMLCanvasElement {
       const item = new OnTiles(object);
-      item.view.update({ active: false, level: object.family === "storage" ? 0 : object.levels ?? 0 }, 0);
+      item.view.update({ powered: true, active: false, level: isStorage(object) ? 0 : object.levels ?? 0 }, 0);
       const picture = app.renderer.extract.canvas({ target: item, frame: new Rectangle(0, 0, item.area.width, item.area.height), resolution: scale / TILE * devicePixelRatio }) as HTMLCanvasElement;
       item.destroy({ children: true });
       picture.style.width = `${item.area.width / TILE * scale}px`;

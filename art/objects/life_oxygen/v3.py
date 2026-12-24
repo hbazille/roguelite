@@ -3,7 +3,7 @@ A very large round glass over green plants in dark soil, on a bolted metal ring.
 blows the air into the ship. Beside the glass, the round oxygen sign: O2 in white on blue. It always runs: nothing fills or empties. It gains one tile per tier.
 
 Painted pink, with edges, glass frames, bolts and turbine in the metal of the tier.
-Separate parts, always moving: the plants, which sway, and the blades of the turbine.
+Separate parts: the plants, which always sway, and the blades of the turbine, which turn as long as it is running.
 T1: The round glass and one planter, a repair plate.
 T2: Two planters.
 T3: A turbine more; the plants are in bloom.

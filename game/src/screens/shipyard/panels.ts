@@ -1,4 +1,4 @@
-import type { GameObject } from "../../sim/objects";
+import { type GameObject, isStorage } from "../../sim/objects";
 import { effectOf, needed, problems, type PlacedComponent } from "../../sim/ship";
 import { el, replace } from "../../ui";
 import { loadImages } from "../../view/objects";
@@ -145,7 +145,7 @@ export function inspector(editor: Editor, picture: (object: GameObject, scale: n
     const facts: [string, string][] = [
       ...(count("ship") ? [["Floor", `${count("ship")} ${count("ship") === 1 ? "tile" : "tiles"}`] as [string, string]] : []),
       ...(count("space") ? [["In space", `${count("space")} ${count("space") === 1 ? "tile" : "tiles"}`] as [string, string]] : []),
-      ...(object.levels ? [[object.family === "storage" ? "Slots" : "Charges", String(object.levels)] as [string, string]] : []),
+      ...(object.levels ? [[isStorage(object) ? "Slots" : "Charges", String(object.levels)] as [string, string]] : []),
       ...(effect ? [["Reach", effect.range === "ship" ? "Whole ship" : `${effect.range} ${effect.range === 1 ? "tile" : "tiles"}`] as [string, string]] : []),
     ];
     const turns = editor.canTurn(object);

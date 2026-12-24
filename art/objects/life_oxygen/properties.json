@@ -1,4 +1,4 @@
 {
   "name": "Oxygen Generator",
-  "trigger": "always"
+  "trigger": "powered"
 }

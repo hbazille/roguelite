@@ -2,7 +2,7 @@
 glass column of pale blue bubbling oxygen, held by metal caps in a dark bay, with the round oxygen sign in its middle: O2 in white on blue. Around it, a ventilation turbine and big pink tanks with metal ribs. It always runs: nothing fills or empties. It gains one tile per tier.
 
 Painted pink, with edges, caps, ribs and turbine in the metal of the tier.
-Separate parts, always moving: the blades of the turbine, the bubbles, the light of the round glasses.
+Separate parts, moving as long as it is running: the blades of the turbine, the bubbles, the light of the round glasses.
 T1: The column alone, a repair plate.
 T2: A turbine more.
 T3: A tank more.

@@ -1,9 +1,9 @@
 """A giant missile launcher seen from straight above. A massive red armored casing with a thick metal edge stands in the ship. One huge
 red launch tube with metal bands lies on it and points up; only its end sticks out in space:
-seen from above, the cylinder is a plain rectangle, closed by a flat metal collar, with a warning strip behind it. No mouth and no hole. Around it, big lying recoil dampers: red drums with metal ribs. Around the foot of the tube, a thick metal recoil sleeve. Behind it, the round missile sign, red on cream, between bolts. A hydraulic ram, a wide plate on a thick cylinder, pushes the next missile. No missile is visible: they wait in the storages.
+seen from above, the cylinder is a plain rectangle, closed by a flat metal collar, with a warning strip behind it. No mouth and no hole. Around it, big lying recoil dampers: red drums with metal ribs. Around the foot of the tube, a thick metal recoil sleeve. Behind it, the round missile sign, red on cream, between bolts. A hydraulic ram, a wide plate on a thick cylinder, pushes the next missile. No missile is visible: they wait in the storage.
 It gains one tile per tier, and its gun gets longer and thicker, but it always fires the same number of shots. A solid machine: no light, no glass, nothing to fill.
 Painted red, with edges, collar, bands, ribs and bolts in the metal of the tier.
-Separate parts, when it fires: the recoil sleeve, which jumps back, and the plate of the ram, which slides.
+Separate parts: the plate of the ram slides as long as it is running; the recoil sleeve jumps back only when it fires.
 T1: A short tube, one damper, a repair plate.
 T2: A wider tube, two dampers.
 T3: A very wide tube, more dampers or a ram.

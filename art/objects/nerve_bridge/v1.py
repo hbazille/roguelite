@@ -1,14 +1,14 @@
-"""The pilot station of the ship, seen from above. A heavy metal desk with a violet edge, with one post per tile: a wooden ship's wheel, a round
-radar screen, a round star chart. Behind the wheel, on the same casing, a padded violet leather armchair facing up. The round command sign, a white ship's wheel on violet, is between them.
+"""The pilot station of the ship, seen from above. A heavy metal desk with a violet edge, with one post per tile: a flight stick on
+its control panel, with a fat grip, a red thumb button and a column of colored round buttons on each side; a round radar screen, a round star chart. Behind the stick, on the same casing, a padded violet leather armchair facing up. No sign: the stick and the seat say it all.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
-Separate parts, when scanning: the ship's wheel swings left and right, the beam of the radar turns.
-T1: The wheel and its seat, a repair plate.
+Separate parts, when it is running: the buttons around the stick light up one after the other, the beam of the radar turns. The stick never moves.
+T1: The stick with four buttons and its seat, a repair plate.
 T2: A radar more.
 T3: A star chart more.
-T4: A desk with gauges and red levers more; a captured star is the hub of the wheel, a winged throne."""
+T4: A desk with gauges and red levers more; a captured star in the grip of the stick, a winged throne."""
 from kit.shapes import *
 
-# W: wheel, S: seat, R: radar, C: star chart, K: gauges and levers
+# W: flight stick, S: seat, R: radar, C: star chart, K: gauges and levers
 SHAPES = {
     "v1":  ("W/S", "RW/.S", "RWC/.S.",  ".K./RWC/.S."),
     "v4":  ("W/S", "RW/.S", "CRW/..S",  "WRK/S.C"),
@@ -23,5 +23,4 @@ def draw(tier, shape):
     s = k.chassis(shape) + "".join(k.radar(x, y, 34) for x, y in spots(shape, "R")) + "".join(k.star_chart(x, y, 34) for x, y in spots(shape, "C"))
     s += "".join(k.dials(x, y) for x, y in spots(shape, "K"))
     x, y = middle(shape, "S")
-    s += k.armchair(x, y + 1, .94 if tier < 4 else .8) + k.wheel(*middle(shape, "W"), 25)
-    return s + k.sign("command", *between(shape, "W", "S"), 20)
+    return s + k.armchair(x, y + 1, .94 if tier < 4 else .8) + k.joystick(*middle(shape, "W"))

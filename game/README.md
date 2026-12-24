@@ -78,5 +78,5 @@ For a development module, make a folder in `src/dev/` and add an entry in `src/d
 
 | Module | What it does |
 |---|---|
-| Assets | Every version and tier of a component, animated. Click or use the arrow keys to select; wheel to scroll, Ctrl + wheel to zoom, drag to move. On the right: large view, trigger, charges or stored items, separate parts (point at one to see its places), prompt to copy. Each object has its own address |
+| Assets | Every version and tier of a component, animated. Click or use the arrow keys to select; wheel to scroll, Ctrl + wheel to zoom, drag to move. On the right: large view, state (off, running, in action), charges or stored items, separate parts (point at one to see its places), prompt to copy. Each object has its own address |
 | Ship editor | The shipyard, with every part for free. The ship is kept in the browser. Menu: starter ship, test ship, empty yard, export and import a file |

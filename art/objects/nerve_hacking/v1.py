@@ -1,7 +1,7 @@
 """A mechanical mainframe computer seen from above, in one heavy metal casing with a thick violet edge. One machine per tile: spinning tape reels,
 a big violet lens, a telephone switchboard with plugged cables, a typewriter keyboard with a strip of printed paper. The round hacking sign: a white open padlock on violet.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
-Separate parts, when hacking: the reels turn, the light of the lens pulses.
+Separate parts: the light of the lens pulses when it is running; the reels turn only when hacking.
 T1: Reels and a keyboard, a repair plate.
 T2: A lens more.
 T3: A switchboard with three cables more.

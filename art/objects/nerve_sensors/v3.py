@@ -1,7 +1,7 @@
 """A group of radar dishes seen from above, to watch every direction at once. One heavy metal casing with a thick violet edge. The operator's round radar screen, and one dish per
 other tile, with ribs, a ring and a small violet receiver on three metal struts. The round sensors sign: white waves on violet.
 The body is in the metal of the tier, the dominant color. Violet is only an accent: edge, screens, glass, lamps and leather. It gains one tile per tier.
-Separate parts, which turn when scanning: the beam of the radar, the struts or orbits of the dishes.
+Separate parts: the beam of the radar turns when it is running; the struts or orbits of the dishes turn only when scanning.
 T1: The screen and one dish, a repair plate.
 T2: Two dishes.
 T3: Three dishes with an inner ring.

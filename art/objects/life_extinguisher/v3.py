@@ -1,7 +1,7 @@
 """A foam pump seen from above, in one heavy pink casing with a thick metal edge. A pump pushes the foam: two fat pink cylinders whose pistons go up and down in turn; a water turret with metal arms and nozzles over blue drops of water
 stands next to it; then a fire hose rolled on a metal reel, and bays with red pressure bottles. Between the pump and the turret, the round fire sign: an orange flame on dark red. It always runs: it puts out the fires on its effect tiles. Nothing fills or empties. It gains one tile per tier.
 Painted pink, with edges, reel, arms and necks in the metal of the tier.
-Separate parts, when it puts out a fire: the arms of the sprinkler turn, the pistons of the pump slide, the nozzle of the hose goes round its reel.
+Separate parts: the pistons of the pump slide as long as it is running; only when it puts out a fire, the arms of the sprinkler turn and the nozzle of the hose goes round its reel.
 T1: The pump and the turret, a repair plate.
 T2: The hose reel more.
 T3: A bay of bottles more.

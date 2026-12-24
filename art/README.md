@@ -6,7 +6,7 @@ It needs Python with Pillow (`python -m pip install pillow`), and Edge or Chrome
 
 ## Change an object
 
-1. Start the game (`start.bat`), then open **Development**, **Assets**. Pick a component on the left, then click an object. The arrow keys change tier and version. On the right: its trigger, its charges or stored items, and its separate parts. Point at a part to see where it goes.
+1. Start the game (`start.bat`), then open **Development**, **Assets**. Pick a component on the left, then click an object. The arrow keys change tier and version. On the right: its state (off, running, in action), its charges or stored items, and its separate parts. Point at a part to see where it goes.
 2. Click **Copy prompt**, paste it into Claude Code, and write what you want to change.
 
 You can also type it directly:
@@ -52,7 +52,7 @@ In `output/`, and once sent in `game/public/objects/`:
 
 ## Properties
 
-The tiles come from `SHAPES`, in the file of the drawing, where `O` is a tile in empty space, `.` a free tile, and any other letter a tile in the ship with the part drawn on it. `objects/<component>/properties.json` gives the `name`, and the `trigger` that sets the parts in motion (`shoot`, `thrust`, `scan`..., or `always`).
+The tiles come from `SHAPES`, in the file of the drawing, where `O` is a tile in empty space, `.` a free tile, and any other letter a tile in the ship with the part drawn on it. `objects/<component>/properties.json` gives the `name`, and the `trigger`: what the machine does at one moment (`shoot`, `thrust`, `scan`...), or `powered` when it only runs. `kit/motion.py` says which parts move as long as it is running, and which ones only during this action.
 
 The rules of a component (effect, and later price, energy...) are not here but in `game/src/data/components.json`.
 

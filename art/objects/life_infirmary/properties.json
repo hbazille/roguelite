@@ -1,4 +1,4 @@
 {
   "name": "Infirmary",
-  "trigger": "always"
+  "trigger": "powered"
 }

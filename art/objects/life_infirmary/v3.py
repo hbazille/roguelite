@@ -3,7 +3,7 @@ glass tub full of translucent pink serum, with a white pillow, wide enough for o
 bay with bottles of glowing pink serum, a screen with the line of a heartbeat, and a desk with two gauges and red levers. It always runs: it heals the crew on its effect tiles. Nothing fills or empties. It gains one tile per tier.
 
 Painted pink, with edges, capsule frame, bands and caps in the metal of the tier.
-Separate parts, always moving: the line of the heartbeat, the bubbles of the pod.
+Separate parts, moving as long as it is running: the line of the heartbeat, the bubbles of the pod.
 T1: The pod alone, a repair plate.
 T2: A bay of serum more.
 T3: A screen more, a third band on the pod.

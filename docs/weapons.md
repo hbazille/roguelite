@@ -83,7 +83,7 @@ Reliable damage against the outline of the ship, limited by its ammunition.
 2. The rocket ignores the shield.
 3. It damages the integrity of that tile. The hull absorbs part of the damage, more with its tier **(proposal)**.
 4. When an outer tile is destroyed, the tiles behind it become outer tiles. Rockets therefore dig into a ship from the outside.
-5. Rockets are kept in a missile storage, or in ordinary storage slots **(proposal)**. Without rockets in stock, the launcher does not fire.
+5. Rockets are kept in the storage slots of the ship. Without rockets in stock, the launcher does not fire.
 
 ## 6. Drone
 
