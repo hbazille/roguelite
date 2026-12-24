@@ -29,7 +29,7 @@ export class Squadron extends Container {
       this.addChild(new Sprite({ texture: texture(objectOf(this.live.objects, idOf("drone", tier)).image), anchor: .5 }));
     }
     this.children.forEach((drone, i) => {
-      const angle = seconds * .35 + i / all * 2 * Math.PI;
+      const angle = seconds * .233 + i / all * 2 * Math.PI;
       drone.position.set(this.center.x + Math.cos(angle) * this.rx, this.center.y + Math.sin(angle) * this.ry);
       drone.rotation = angle + Math.PI;
       drone.alpha = i < ready ? 1 : .4;

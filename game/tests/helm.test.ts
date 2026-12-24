@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
 import { Helm } from "../src/screens/flight/helm";
 import { type Battle, startBattle } from "../src/sim/battle";
-import { launch } from "../src/sim/live";
+import { crewFor, launch } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
 import type { Point } from "../src/sim/ship";
 import { put, ship } from "./livingShip";
@@ -14,7 +14,7 @@ const aims = () => [...battle.fighters[0].aims.values()];
 
 beforeEach(() => {
   const armed = { ...ship, components: [...ship.components, put("weapon_ion_v1_t1", 4, 8)] };
-  battle = startBattle(launch(armed, objects), launch(ship, objects));
+  battle = startBattle(launch(armed, objects, {}, 1, crewFor(ship).slice(0, 1)), launch(ship, objects));
   helm = new Helm(battle.fighters[0].live, battle);
 });
 
@@ -53,4 +53,33 @@ test("giving up goes back one step at a time", () => {
   expect([helm.aiming.tile, Boolean(helm.aiming.weapon)]).toEqual([undefined, true]);
   helm.cancel();
   expect(helm.aiming.weapon).toBeUndefined();
+});
+
+test("without a weapon in hand, a click on the enemy says what to do", () => {
+  helm.target(middle(6, 6));
+  expect(helm.log[0]).toBe("To attack, click Aim on a weapon first");
+});
+
+test("someone is put down once they know where to go, or by a click in space", () => {
+  const ada = helm.live.crew[0]!, click = () => {
+    const [x, y] = ada.state.position;
+    helm.click(middle(x, y));
+  };
+  ada.state.position = [4, 4];
+  click();
+  expect(helm.member).toBe(ada);
+  helm.click(middle(6, 4));
+  expect([helm.member, ada.state.path.length > 0]).toEqual([undefined, true]);
+  click();
+  helm.click(middle(0, 0));
+  expect([helm.member, helm.log]).toEqual([undefined, []]);
+  // Refused: they wait for another place.
+  click();
+  helm.click(middle(4, 9));
+  expect([helm.member, helm.log[0]]).toEqual([ada, "Ada cannot get there"]);
+  helm.cancel();
+  expect(helm.member).toBeUndefined();
+  click();
+  click();
+  expect(helm.member).toBeUndefined();
 });

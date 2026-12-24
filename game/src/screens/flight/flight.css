@@ -37,34 +37,50 @@
 .systems .reserve { flex: none; display: grid; grid-template-rows: 50px auto; justify-items: center; gap: 4px; width: 44px; color: var(--gold); font-size: 13px; line-height: 14px; font-variant-numeric: tabular-nums; }
 .systems .reserve .cells { width: 20px; }
 .systems ul { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
-.systems .line { flex: 0 1 auto; gap: 8px; align-items: end; }
+.systems .line { flex: 0 1 auto; min-width: 212px; gap: 8px; align-items: end; }
 .system { display: grid; justify-items: center; gap: 5px; }
 .systems .line .system { position: relative; }
-.systems .line .system + .system::before { content: ""; position: absolute; right: 100%; bottom: 17px; width: 8px; height: 1px; background: var(--thread); }
+.systems .line .system + .system::before { content: ""; position: absolute; right: 100%; bottom: 34px; width: 8px; height: 1px; background: var(--thread); }
 .system > b { color: var(--gold); font-size: 12px; line-height: 13px; }
 .system.off > b { color: var(--soft); }
 .system.selected .disc { box-shadow: 0 0 0 2px var(--gold); }
 
-.weapons { flex: 1; gap: 6px; }
-.weapon { grid-template-columns: 10px 36px 64px 34px; align-items: center; justify-items: stretch; gap: 5px; height: 46px; padding: 0 4px 0 6px; border: 1px solid var(--thread); border-radius: 2px; }
-.weapon > .cells { align-self: end; margin-bottom: 5px; }
+/* The switch: the sign of the machine, and its state in a word */
+.systems .switch { display: grid; justify-items: center; gap: 3px; padding: 0; border: 0; background: none; cursor: pointer; }
+.switch small { min-width: 30px; border-radius: 7px; background: var(--good); color: var(--deep); font-size: 11px; font-weight: 700; line-height: 14px; text-align: center; }
+.switch[aria-pressed="false"] small { background: var(--card); color: var(--soft); }
+.switch:hover .disc { filter: brightness(1.25); }
+.switch:hover small { outline: 1px solid var(--paper); }
+
+/* A card for each machine that acts: what to click has a word */
+/* Both lists share the width: the one that has the most gives the most */
+.weapons { flex: 1 1 auto; gap: 6px; }
+.weapon { grid-template-columns: 10px 36px 1fr; align-items: center; justify-items: stretch; gap: 7px; padding: 5px 6px; border: 1px solid var(--thread); border-radius: 2px; }
+.weapon > .cells { align-self: end; }
 .weapon.ready { border-color: var(--paper); }
-.weapon.off { opacity: .6; }
-.flight .weapon .main { display: grid; align-content: space-between; height: 38px; padding: 0; border: 0; background: none; text-align: left; font-size: 13px; font-weight: 600; line-height: 14px; }
-.weapon .main span { align-self: center; }
-.weapon .main:hover:not(:disabled) { color: #FFFFFF; text-decoration: underline; }
-.weapon .main:disabled { cursor: default; }
-.weapon .main u { height: 5px; background: var(--card); }
-.weapon .main i { display: block; height: 100%; background: var(--soft); }
-.weapon.ready .main i { background: var(--paper); }
-.weapon:has(.main[aria-pressed="true"]) { border-color: var(--alert); background: #FF5A4F26; opacity: 1; }
-.weapon .row { display: grid; gap: 2px; }
-.flight .weapon .row button { display: grid; place-items: center; height: 18px; padding: 0; border: 0; border-radius: 2px; background: var(--well); color: var(--soft); font-size: 12px; font-weight: 600; line-height: 18px; }
-.flight .weapon .row button:hover:not(:disabled) { color: var(--paper); background: var(--card); }
-.flight .weapon .row .icon { width: 15px; height: 15px; }
-.flight .weapon .now:disabled { opacity: .4; cursor: default; }
-.flight .weapon.aimed .now { color: var(--alert); }
-.flight .weapon .auto[aria-pressed="true"] { background: var(--violet); color: var(--paper); }
+.weapon .gun { display: grid; gap: 4px; }
+.weapon.off .gun { opacity: .5; }
+.weapon .gun b { overflow: hidden; font-size: 13px; font-weight: 600; line-height: 15px; white-space: nowrap; }
+.weapon .gun u { height: 5px; background: var(--card); }
+.weapon .gun u i { display: block; height: 100%; background: var(--soft); }
+.weapon.ready .gun u i { background: var(--paper); }
+.weapon:has(.aim-at[aria-pressed="true"]) { border-color: var(--alert); background: #FF5A4F26; }
+.weapon .row { display: flex; gap: 3px; }
+.flight .weapon .row button { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 42px; height: 24px; padding: 0 7px; border: 1px solid var(--line); border-radius: 2px; background: var(--well); color: var(--paper); font-size: 12px; font-weight: 600; line-height: 1; }
+.flight .weapon .row button:hover:not(:disabled) { border-color: var(--paper); background: var(--card); }
+.flight .weapon .row button:disabled { opacity: .4; cursor: default; }
+.flight .weapon .row .icon { width: 14px; height: 14px; }
+/* Without a target, a gun does nothing: this is what to click first */
+.flight .weapon:not(.aimed, .off) .aim-at:not([aria-pressed="true"]) { border-color: var(--paper); background: var(--paper); color: var(--deep); }
+.flight .weapon.aimed .aim-at { border-color: var(--alert); color: var(--alert); }
+.flight .weapon .row .aim-at[aria-pressed="true"]:not(:disabled) { border-color: var(--alert); background: var(--alert); color: var(--deep); }
+.flight .weapon .auto[aria-pressed="true"] { border-color: var(--violet); background: var(--violet); }
+
+@media (max-width: 1500px) {
+  .weapon { gap: 5px; padding: 5px 4px; }
+  .flight .weapon .row button { min-width: 0; padding: 0 4px; }
+  .flight .weapon .aim-at .icon { display: none; }
+}
 
 /* Right, without an enemy: more tools */
 .flight .panels { grid-area: 2 / 3; align-self: start; display: grid; gap: 12px; width: 214px; margin: 16px 18px 0 0; }

@@ -32,7 +32,9 @@ export class Effects extends Container {
       case "shot": return this.leave(event.machine, event.shot.look, seconds);
       case "impact":
         this.blast(event.position, event.shot.ion ? "impact_ion" : BLAST, event.shot.ion || event.damage ? 2 : 1, seconds);
-        if (event.shot.damage) this.write(event.position, event.damage ? `-${event.damage}` : "Blocked", event.damage ? ALERT : GLASS, seconds);
+        // Nothing to say when a laser only burns bare floor.
+        if (event.dealt) this.write(event.position, `-${Math.ceil(event.dealt)}`, ALERT, seconds);
+        else if (event.shot.damage && !event.damage) this.write(event.position, "Blocked", GLASS, seconds);
         return undefined;
       case "shot down":
         this.blast(event.position, BLAST, 1, seconds);
@@ -76,7 +78,7 @@ export class Effects extends Container {
     const view = this.image(`shot_${look}`, object.tier ?? 1), before = this.running.filter((e) => e.view.label === placed.id && e.from >= seconds).length;
     view.angle = placed.rotation;
     view.label = placed.id;
-    this.add({ view, from: seconds + before * .12, lasts: .6, draw: (v, t) => {
+    this.add({ view, from: seconds + before * .2, lasts: .9, draw: (v, t) => {
       v.position.set(x + dx * t * FLIGHT, y + dy * t * FLIGHT);
       v.alpha = Math.min(1, (1 - t) * 3);
     } });

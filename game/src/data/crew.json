@@ -8,11 +8,11 @@
   "most": 8,
   "spare": 2,
   "health": 100,
-  "tilesPerSecond": 2.5,
-  "air": {"least": 0.5, "hurt": 4},
-  "fire": {"seconds": 3, "hurt": 5},
-  "heal": 5,
-  "mendPerSecond": 0.7,
-  "breachSeconds": 4,
-  "floorSeconds": 6
+  "tilesPerSecond": 1.7,
+  "air": {"least": 0.5, "hurt": 2.7},
+  "fire": {"seconds": 4.5, "hurt": 3.3},
+  "heal": 3.3,
+  "mendPerSecond": 0.47,
+  "breachSeconds": 6,
+  "floorSeconds": 9
 }

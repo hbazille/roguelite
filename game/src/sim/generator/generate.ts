@@ -103,6 +103,8 @@ function build(shape: string, size: Size, style: Style, tier: number, objects: O
   }
 
   for (let i = 0; i < size.reactors; i++) if (!add("power_reactor", { axis: .8, side: 0 }).length && !i) return undefined;
+  // Early, or the small ships would never have the room for it.
+  add("shield_generator", { axis: .4, side: 0 });
   if (!add("life_oxygen", { axis: 0, side: 0 }).length) return undefined;
   // Without it, nothing is kept: neither missiles, nor what is found.
   if (!add("nerve_storage", { axis: 0, side: 0 }).length) return undefined;

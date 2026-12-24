@@ -149,8 +149,8 @@ def check_fairness(drawings):
 
 
 def find_places(svg, name):
-    """Take the marks left by separate() out of a drawing. Returns the drawing, and for each mark: number of the part, x, y, turn, scale."""
-    found = []
+    """Take the marks out of a drawing. Returns the drawing, and for each mark of separate(): number of the part, x, y, turn, scale. Then the seat, if there is one."""
+    found, seats = [], []
 
     def walk(node, x, y, turn, scale):
         for what, values in re.findall(r"(\w+)\(([^)]*)\)", node.get("transform", "")):
@@ -164,6 +164,8 @@ def find_places(svg, name):
                 scale *= v[0]
         if node.tag == "part":
             found.append((int(node.get("n")), x, y, turn, scale))
+        if node.tag == "seat":
+            seats.append((x, y, turn))
         for child in node:
             walk(child, x, y, turn, scale)
 
@@ -171,19 +173,21 @@ def find_places(svg, name):
     missing = set(range(len(PARTS))) - {f[0] for f in found}
     if missing:
         raise SystemExit(f"{name}: add what separate() returns to the drawing, for " + ", ".join(sorted({PARTS[i]["kind"] for i in missing})))
-    return re.sub(r'<part n="\d+"/>', "", svg), sorted(found, key=lambda f: f[0])
+    if len(seats) > 1:
+        raise SystemExit(f"{name}: a machine has one seat")
+    return re.sub(r'<part n="\d+"/>|<seat/>', "", svg), sorted(found, key=lambda f: f[0]), next(iter(seats), None)
 
 
 def draw_all(drawings):
     """Every image to make, by tier: {file name: (width, height, drawing, view box)}. Also the parts of each object, see separate() in the kit,
-    as written in the JSON. The same part on several objects is one image, whose name starts with `part_`."""
-    sheets, parts, used = {t: {} for t in (1, 2, 3, 4)}, {}, {}
+    as written in the JSON, and their seat. The same part on several objects is one image, whose name starts with `part_`."""
+    sheets, parts, used, seats = {t: {} for t in (1, 2, 3, 4)}, {}, {}, {}
     files = {d.name: d for d in drawings}
     for d in drawings:
         for tier in d.tiers:
             PARTS.clear()
             name, (width, height) = d.file(tier), d.size[tier]
-            svg, marks = find_places(d.module.draw(tier, d.letters[tier]) if d.shape else d.module.draw(tier), name)
+            svg, marks, seats[name] = find_places(d.module.draw(tier, d.letters[tier]) if d.shape else d.module.draw(tier), name)
             sheets[tier][d.file(tier)] = width, height, svg, f"0 0 {width} {height}"
             drawn = svg + "".join(p["svg"] for p in PARTS)
             if d.shape and d.component not in NO_SIGN and not any(symbol in drawn for _, symbol in SIGNS.values()):
@@ -230,7 +234,7 @@ def draw_all(drawings):
     for part in (p for group in parts.values() for p in group):
         if isinstance(part["image"], tuple):
             part["image"] = names[part["image"]] + ".png"
-    return sheets, parts
+    return sheets, parts, seats
 
 
 def split(sheets):
@@ -282,11 +286,11 @@ def render(number, items, browser, folder):
 
 
 def make_images(drawings):
-    """Images by file name, and the parts of each object."""
+    """Images by file name, then the parts, the levels and the seat of each object."""
     browser = next((b for b in BROWSERS if Path(b).exists()), None)
     if not browser:
         raise SystemExit("Microsoft Edge or Chrome is needed.")
-    sheets, parts = draw_all(drawings)
+    sheets, parts, seats = draw_all(drawings)
     check_motion(drawings, parts)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp, ThreadPoolExecutor(8) as pool:
         images = {name: image for sheet in pool.map(lambda i: render(*i, browser, Path(temp)), enumerate(split(sheets))) for name, image in sheet.items()}
@@ -298,7 +302,7 @@ def make_images(drawings):
         for tier in (1, 2, 3, 4):
             if len({levels[d.file(tier)] for d in drawings if d.component == component}) > 1:
                 raise SystemExit(f"{component} T{tier}: every geometry must have the same number of charges")
-    return images, parts, levels
+    return images, parts, levels, seats
 
 
 def check_motion(drawings, parts):
@@ -320,7 +324,7 @@ def check_shape(d, tier, image):
                     print(f"Warning: {d.name} T{tier} covers the empty tile {x},{y} of its shape")
 
 
-def describe(d, tier, parts, levels):
+def describe(d, tier, parts, levels, seat):
     """One object in catalog.json. Any field of its properties.json is copied as it is. The rules (effects, prices...) are in the game, not here."""
     component, geometry = d.name.split("/")
     data = {"id": d.file(tier), "image": d.file(tier) + ".png", "family": d.family, "component": component, "geometry": geometry}
@@ -329,6 +333,10 @@ def describe(d, tier, parts, levels):
     data |= d.properties if d.shape else d.properties[geometry]
     if d.shape:
         data |= {"size": [len(d.shape[tier][0]), len(d.shape[tier])], "tiles": [{"x": x, "y": y, "type": "ship" if (x, y) in d.inside[tier] else "space"} for x, y in d.cells[tier]]}
+    if seat:
+        x, y, turn = seat
+        # In tiles, from the top left corner of the shape: the crew does not know pixels.
+        data["seat"] = {"x": round((x + MARGIN) / TILE, 3), "y": round((y + MARGIN) / TILE, 3), "rotation": round(turn) % 360}
     if parts:
         data["parts"] = parts
     if levels:
@@ -339,9 +347,9 @@ def describe(d, tier, parts, levels):
 def main():
     drawings = load()
     check_fairness(drawings)
-    images, parts, levels = make_images(drawings)
+    images, parts, levels, seats = make_images(drawings)
     OUTPUT.mkdir(exist_ok=True)
-    objects = [describe(d, tier, parts[d.file(tier)], levels[d.file(tier)]) for d in drawings for tier in d.tiers]
+    objects = [describe(d, tier, parts[d.file(tier)], levels[d.file(tier)], seats[d.file(tier)]) for d in drawings for tier in d.tiers]
     # Every link must lead to an image.
     lost = {(o["id"], link) for o in objects for link in [o["image"]] + [p["image"] for p in o.get("parts", [])] if link[:-4] not in images}
     if lost:

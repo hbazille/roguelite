@@ -1,5 +1,5 @@
-import { hasSwitch, isSwitchedOn, levelOf, levelsWon, type LiveShip, type Machine, statusOf } from "../../sim/live";
-import { el, press } from "../../ui";
+import { levelOf, levelsWon, type LiveShip, type Machine, statusOf } from "../../sim/live";
+import { el } from "../../ui";
 import { sign } from "./signs";
 
 /** More cells than this are too thin to be counted. An upright bar is shorter. */
@@ -47,13 +47,10 @@ export function pips(name: string) {
   };
 }
 
-interface DiscOptions { onclick?: () => void; isKnown?: () => boolean }
-
 /** A machine as a round sign: its color says what it does, the ring its structure, the number its level. `isKnown`: its state can be read. */
-export function disc(live: LiveShip, machine: Machine, { onclick, isKnown = () => true }: DiscOptions = {}) {
+export function disc(live: LiveShip, machine: Machine, isKnown = () => true) {
   const { object, spec, state } = machine, level = el("small", { className: `tier t${object.tier}` });
-  const root = onclick ? el("button", { onclick }) : el("span", { title: object.name });
-  root.append(sign(object.component), level);
+  const root = el("span", { title: object.name }, sign(object.component), level);
   return {
     root,
     update() {
@@ -63,7 +60,6 @@ export function disc(live: LiveShip, machine: Machine, { onclick, isKnown = () =
       root.style.setProperty("--left", `${known ? left * 100 : 0}%`);
       level.textContent = String(known && status === "running" ? levelOf(machine) : object.tier);
       level.classList.toggle("won", known && status === "running" && won > 0);
-      if (onclick && hasSwitch(machine)) press(root, isSwitchedOn(live, machine));
     },
   };
 }

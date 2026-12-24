@@ -6,7 +6,7 @@ import { ALERT, DEEP, INK } from "../colors";
 import { loadImages, ObjectView, TILE } from "../objects";
 import { MIDDLES, openShip, type ShipView } from "../ship";
 import { effectImages, Effects } from "./effects";
-import { People } from "./people";
+import { crewImages, People } from "./people";
 import { droneImages, Squadron } from "./squadron";
 
 /** Images laid over a tile. */
@@ -30,7 +30,7 @@ const openRemains = (live: LiveShip) =>
 export async function openLiveShip(live: LiveShip) {
   const [view] = await Promise.all([
     openRemains(live),
-    loadImages([...OVERLAYS, ...effectImages, ...droneImages].map((id) => objectOf(live.objects, id))),
+    loadImages([...OVERLAYS, ...effectImages, ...droneImages, ...crewImages].map((id) => objectOf(live.objects, id))),
   ]);
   return new LiveShipView(live, view);
 }
@@ -43,7 +43,8 @@ export class LiveShipView extends Container {
   private readonly places = new Graphics();
   private readonly wear = new Graphics();
   private readonly over = new Container();
-  private readonly people: People;
+  /** The crew. Its `chosen` is the one that the player holds. */
+  readonly people: People;
   private readonly drones: Squadron;
   private readonly moments: Effects;
   private readonly overlays = new Map<string, ObjectView>();
@@ -67,8 +68,8 @@ export class LiveShipView extends Container {
     if (events.some((e) => ["lost", "rebuilt", "door"].includes(e.type))) void this.rebuild();
   }
 
-  /** To call at each frame, with the time of the ship: it does not move during a pause. */
-  update(seconds: number) {
+  /** To call at each frame, with the time of the ship: it does not move during a pause. `now`: the time of the player. */
+  update(seconds: number, now: number) {
     const { live, ship, sight } = this, states = shownStates(live), of = new Map(live.machines.map((m) => [m.placed, m]));
     ship.walls.visible = this.over.visible = this.people.visible = sight >= Sight.Inside;
     ship.floor.tint = sight >= Sight.Inside ? PLAIN : FOG;
@@ -78,7 +79,7 @@ export class LiveShipView extends Container {
     this.drawPlaces();
     this.drawWear();
     this.drawOverlays(seconds);
-    this.people.update(seconds);
+    this.people.update(seconds, now);
     this.drones.update(seconds);
     this.moments.update(seconds);
   }

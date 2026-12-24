@@ -36,6 +36,17 @@ test("every style has a laser, which never lacks ammunition", () => {
   expect(styles.filter((style) => !STYLES[style]!.weapons.weapon_laser)).toEqual([]);
 });
 
+test("every ship can open a shield, or go around it: a missile launcher, or an ion cannon with a laser", () => {
+  const isArmed = ({ weapon_rocket, weapon_ion, weapon_laser }: Record<string, number>) => Boolean(weapon_rocket || weapon_ion && weapon_laser);
+  expect(styles.filter((style) => !isArmed(STYLES[style]!.weapons))).toEqual([]);
+});
+
+test("every ship has a shield, and most of them several storages", () => {
+  const ships = styles.flatMap((style) => sizes.map((size, i) => componentsOf(generateShip({ seed: i, size, tier: 1 + i % 4, style }, objects).ship)));
+  expect(ships.filter((s) => !s.includes("shield_generator"))).toEqual([]);
+  expect(ships.filter((s) => s.filter((c) => c === "nerve_storage").length > 1).length).toBeGreaterThan(ships.length / 2);
+});
+
 test("a seed always gives the same ship, another seed another ship", () => {
   const make = (seed: number) => JSON.stringify(generateShip({ seed, size: "medium", tier: 2 }, objects));
   expect(make(7)).toBe(make(7));

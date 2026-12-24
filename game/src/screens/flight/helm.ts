@@ -1,5 +1,5 @@
 import {
-  type Barrier, Clock, give, isAlive, isStanding, type LiveEvent, type LiveShip, type Machine, type Member, type Sight, step, takeEvents,
+  type Barrier, Clock, give, isAlive, isStanding, type LiveEvent, type LiveShip, type Machine, type Member, memberAt, type Sight, step, takeEvents,
 } from "../../sim/live";
 import { type Battle, type BattleOrder, giveIn, stepBattle } from "../../sim/battle";
 import { edgeKey, key, type Point, type Position, tileUnder } from "../../sim/ship";
@@ -50,9 +50,11 @@ export class Helm {
     return this.selected && this.machineOn(this.selected);
   }
 
-  order(order: BattleOrder) {
-    if (this.battle) this.say(giveIn(this.battle, 0, order));
-    else if (order.do !== "aim" && order.do !== "answer") this.say(give(this.live, order));
+  /** Returns if it was accepted. The player reads why it is refused. */
+  order(order: BattleOrder): boolean {
+    const refused = this.battle ? giveIn(this.battle, 0, order) : order.do !== "aim" && order.do !== "answer" ? give(this.live, order) : undefined;
+    this.say(refused);
+    return !refused;
   }
 
   /** What happened to the ship since the last call. */
@@ -74,26 +76,33 @@ export class Helm {
   /** A click on the other ship: the target of the weapon in hand, which then shoots by itself. `machine`: the one that is seen there. */
   target(point: Point, machine?: Machine) {
     const { weapon } = this.aiming, at = this.aiming.choose(point, machine);
-    if (!weapon || !at) return;
+    if (!weapon) return this.say("To attack, click Aim on a weapon first");
+    if (!at) return;
     if ("refused" in at) return this.say(at.refused);
     this.order({ do: "aim", machine: weapon.index, at });
     this.order({ do: "auto", machine: weapon.index, on: true });
     this.aiming.drop();
   }
 
-  /** The door that a click there would use. */
+  /** The door that a click there would use. Someone who waits for a place to go comes first. */
   doorAt(point: Point): Barrier | undefined {
-    return !this.tool || this.tool.doors ? doorIn(this.live, point) : undefined;
+    const isBusy = this.member || this.tool && !this.tool.doors;
+    return isBusy ? undefined : doorIn(this.live, point);
   }
 
   click(point: Point) {
     const position = tileUnder(point), barrier = this.doorAt(point), door = barrier && edgeKey(barrier.upgrade);
     if (this.tool) return this.say(this.tool.use(position, door));
-    const here = this.live.crew.find((m) => isAlive(m) && m.state.position.join() === position.join());
-    if (here && !door) this.choose(here);
-    else if (this.member && !door) this.order({ do: "walk", member: this.member.index, to: position });
+    const here = memberAt(this.live, point);
+    if (here) this.choose(here);
+    else if (this.member) this.send(this.member, position);
     else if (door) this.order({ do: "door", door });
     else this.selected = isStanding(this.live, position) || this.machineOn(position) ? position : undefined;
+  }
+
+  /** Once they know where to go, the player has nobody in hand anymore. A click in space leaves them too. */
+  private send(member: Member, to: Position) {
+    if (!this.live.tiles.has(key(...to)) || this.order({ do: "walk", member: member.index, to })) this.member = undefined;
   }
 
   /** Puts down what is in hand, then the selection. */
@@ -112,6 +121,7 @@ export class Helm {
 
   /** Tells the events that matter. */
   tell(events: LiveEvent[]) {
+    if (this.member && !isAlive(this.member)) this.member = undefined;
     for (const event of events) this.say(newsOf(event));
   }
 }

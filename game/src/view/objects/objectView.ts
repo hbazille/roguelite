@@ -37,6 +37,11 @@ export class ObjectView extends Container {
     }
   }
 
+  /** Gives a color to every part of a kind, drawn in white for that. */
+  paint(kind: string, color: string) {
+    for (const { part, sprite } of this.pieces) if (part.kind === kind) sprite.tint = color;
+  }
+
   /** To call at each frame. */
   update(state: MachineState, seconds: number) {
     for (const { part, place, sprite, drawings } of this.pieces) {

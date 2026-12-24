@@ -4,25 +4,27 @@ import { isStorage } from "../../../sim/objects";
 import { el } from "../../../ui";
 import { percent } from "../../controls/facts";
 import { cells, chip, disc, pips } from "../../controls/meters";
+import type { Aiming } from "../aiming";
 
 const SEEN: Record<Sight, string> = {
   [Sight.Outside]: "hull only", [Sight.Places]: "places", [Sight.Natures]: "machines", [Sight.Inside]: "inside", [Sight.States]: "everything",
 };
 
 /** The enemy in its own frame: its hull and shield, the ship in `scope`, and what the player knows of it. `aim`: over the ship, while a target is chosen. */
-export function foePanel(battle: Battle, aim: HTMLElement) {
+export function foePanel(battle: Battle, aiming: Aiming, aim: HTMLElement) {
   const [{ live: own }, { live }] = battle.fighters, all = [...live.tiles.values()], sees = (sight: Sight) => sightOf(own) >= sight;
   const hull = cells("hull"), shield = pips("Shield"), leaves = el("strong");
   const seen = chip("nerve_sensors", "Seen", "What your sensors show"), hacking = chip("nerve_hacking", "Hacking", "What your hacking stations can enter");
   const drones = chip("drone", "Drones", "Those that guard it"), air = chip("life_oxygen", "Oxygen");
-  const discs = live.machines.filter((m) => !isStorage(m.object)).map((m) => disc(live, m, { isKnown: () => sees(Sight.States) }));
+  const discs = live.machines.filter((m) => !isStorage(m.object)).map((m) => disc(live, m, () => sees(Sight.States)));
   const machines = el("div", { className: "discs" }, ...discs.map((d) => d.root)), scope = el("div", { className: "scope" });
+  const root = el("section", { className: "plate foe" },
+    el("header", {}, el("h2", {}, "Enemy"), hull.root, shield.root), el("div", { className: "sight" }, scope, leaves, aim),
+    machines, el("footer", {}, seen.root, drones.root, hacking.root, air.root));
   return {
-    scope,
-    root: el("section", { className: "plate foe" },
-      el("header", {}, el("h2", {}, "Enemy"), hull.root, shield.root), el("div", { className: "sight" }, scope, leaves, aim),
-      machines, el("footer", {}, seen.root, drones.root, hacking.root, air.root)),
+    scope, root,
     update() {
+      root.classList.toggle("aiming", !!aiming.weapon);
       const { level, full } = shieldOf(live), reach = hackReach(live, totalOf(own, "hacks")), jump = jumpIn(live);
       const standing = all.filter((t) => t.state.structure > 0).length;
       hull.set(standing, all.length);

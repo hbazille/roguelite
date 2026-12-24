@@ -29,20 +29,29 @@ function wayTo(live: LiveShip, from: Position, suits: (tile: Position) => boolea
   return undefined;
 }
 
+/** The tiles to go through to reach a tile, or a place beside the machine or the hole that is there. A text says why there is no way. */
+export function routeTo(live: LiveShip, member: Member, to: Position): Position[] | string {
+  const { state, name } = member, machine: Machine | undefined = live.machineOn.get(key(...to)), tile = live.tiles.get(key(...to));
+  if (!isAlive(member)) return `${name} is dead`;
+  if (!tile) return "Not on the ship";
+  const taken = new Set(live.crew.filter((m) => m !== member && isAlive(m)).map((m) => key(...(m.state.path.at(-1) ?? m.state.position))));
+  // Halfway to a tile, it finishes its step first.
+  const [step] = state.moved > 0 ? state.path : [], isBeside = machine || !isStanding(live, to);
+  const reach = (goals: Position[]) => {
+    const names = new Set(goals.map((t) => key(...t))), isGoal = (place: Position) => names.has(key(...place));
+    return wayTo(live, step ?? state.position, (place) => !taken.has(key(...place)) && (isBeside ? atHand(live, place).slice(1).some(isGoal) : isGoal(place)));
+  };
+  // A fire, a breach or a hole is on one tile of the machine: beside this one first.
+  const isUrgent = tile.state.fire > 0 || tile.state.breached || tile.state.structure <= 0;
+  const path = (isUrgent || !machine ? reach([to]) : undefined) ?? (machine && reach(machine.tiles.map((t) => t.position)));
+  if (!path) return `${name} cannot get there`;
+  return step ? [step, ...path] : path;
+}
+
 /** Sends someone to a tile, or beside the machine or the hole that is there. Returns why it is refused, or nothing. */
 export function walk(live: LiveShip, member: Member, to: Position): string | undefined {
-  const { state, name } = member, machine: Machine | undefined = live.machineOn.get(key(...to));
-  if (!isAlive(member)) return `${name} is dead`;
-  if (!live.tiles.has(key(...to))) return "Not on the ship";
-  const taken = new Set(live.crew.filter((m) => m !== member && isAlive(m)).map((m) => key(...(m.state.path.at(-1) ?? m.state.position))));
-  const goals = new Set((machine?.tiles.map((t) => t.position) ?? [to]).map((t) => key(...t))), isBeside = machine || !isStanding(live, to);
-  const isGoal = (tile: Position) => goals.has(key(...tile));
-  const suits = (tile: Position) => !taken.has(key(...tile)) && (isBeside ? atHand(live, tile).slice(1).some(isGoal) : isGoal(tile));
-  // Halfway to a tile, it finishes its step first.
-  const [step] = state.moved > 0 ? state.path : [], path = wayTo(live, step ?? state.position, suits);
-  if (!path) return `${name} cannot get there`;
-  state.path = step ? [step, ...path] : path;
-  state.station = machine?.index;
-  state.work = 0;
+  const route = routeTo(live, member, to);
+  if (typeof route === "string") return route;
+  Object.assign(member.state, { path: route, station: live.machineOn.get(key(...to))?.index, work: 0 });
   return undefined;
 }

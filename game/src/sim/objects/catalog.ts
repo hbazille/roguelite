@@ -36,6 +36,8 @@ export interface GameObject {
   /** Charges or items of a full machine. */
   levels?: number;
   parts?: Part[];
+  /** Where the one who works on it sits, in tiles with decimals from the top left corner, and the turn from there: without it, they look up. */
+  seat?: Pick<Place, "x" | "y" | "rotation">;
   /** To lay over a tile: `fire`, `breached`, `ionized`. */
   overlay?: string;
 }

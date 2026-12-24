@@ -11,7 +11,7 @@ import "./battle.css";
  * `aim`: what is written over the enemy while a target is chosen. `finish`: once the player has read the end.
  */
 export function battlePanels(helm: Helm, battle: Battle, aim: HTMLElement, finish: () => void) {
-  const foe = foePanel(battle, aim), away = escape(helm, battle), deal = offer(helm, battle), end = ending(battle, finish);
+  const foe = foePanel(battle, helm.aiming, aim), away = escape(helm, battle), deal = offer(helm, battle), end = ending(battle, finish);
   return {
     foe: foe.root, scope: foe.scope, escape: away.root, notices: [deal.root, end.root],
     update() { for (const panel of [foe, away, deal, end]) panel.update(); },

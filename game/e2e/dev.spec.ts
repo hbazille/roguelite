@@ -15,7 +15,7 @@ test("from the title to an animated object", async ({ page }) => {
   await page.screenshot({ path: "e2e/output/dev.png" });
   await page.getByRole("link", { name: "Assets" }).click();
 
-  for (const name of ["Laser", "Shield Generator", "Engine", "Oxygen Generator", "Storage", "Hull, walls, doors, shots"]) {
+  for (const name of ["Laser", "Shield Generator", "Engine", "Oxygen Generator", "Storage", "Hull, doors, shots, crew"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(400);

@@ -16,6 +16,10 @@
 .shipyard .lose:hover:not(:disabled) { background: var(--alert); color: var(--deep); }
 .shipyard .lose:disabled { opacity: .3; cursor: default; }
 .stock .spare .lose { position: absolute; top: 5px; right: 5px; }
+/* Taller cards: they have a button below */
+.stock .cards:has(.stow) { grid-auto-rows: auto; }
+.stock .spare:has(.stow) .card { height: 94px; }
+.stock .spare .stow { width: 100%; margin-top: 4px; padding: 3px; font-size: 13px; }
 .stock .tier:disabled { opacity: .2; cursor: default; }
 
 /* Bottom right, during a run: the shop */

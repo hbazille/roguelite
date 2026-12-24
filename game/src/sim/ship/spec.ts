@@ -43,7 +43,7 @@ export interface Shot {
   /** Levels turned off for a moment: those of the shield, or without a shield those of the machine on the tile. */
   ion?: number;
   ignoresShield?: boolean;
-  /** Damages the floor as much as the machine on it. Without it, the machine protects its floor. */
+  /** Damages the floor as much as the machine on it. Without it, the floor takes nothing. */
   breaksFloor?: boolean;
   /** Flies straight in from the edge of the ship, and stops at the first tile on its way. */
   fromEdge?: boolean;

@@ -7,7 +7,7 @@ import { isWorking, specNow, totalOf } from "./energy";
 import type { Barrier, LiveShip, Machine, Tile } from "./live";
 import { barrierAt } from "./tiles";
 
-/** Fires damage what they burn, and spread. An extinguisher or the lack of air puts them out on its effect tiles. */
+/** Fires damage the machines, never the floor, and spread. An extinguisher or the lack of air puts them out on its effect tiles. */
 export function burn(live: LiveShip, seconds: number) {
   const fires = [...live.tiles.values()].filter((t) => t.state.fire > 0);
   if (!fires.length) return;
@@ -16,7 +16,8 @@ export function burn(live: LiveShip, seconds: number) {
     const near = extinguishers.filter((m) => reaches(m, tile.position));
     for (const machine of near) machine.state.acting = combat.actionSeconds;
     tile.state.fire = Math.max(0, tile.state.fire - (near.length + (tile.state.air < combat.fire.leastAir ? 1 : 0)) * seconds / combat.fire.putOutSeconds);
-    hurt(live, tile, combat.fire.damage * seconds);
+    // With nothing left to burn, it dies down.
+    if (!hurt(live, tile, combat.fire.damage * seconds)) tile.state.fire = Math.max(0, tile.state.fire - seconds / combat.fire.bareSeconds);
     if (tile.state.fire > 0) spread(live, tile, seconds);
   }
 }

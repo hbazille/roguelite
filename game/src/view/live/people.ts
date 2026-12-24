@@ -1,40 +1,106 @@
 import { Container, Graphics } from "pixi.js";
-import { isAlive, type LiveShip, placeOf } from "../../sim/live";
-import { ALERT, DEEP, GOLD, INK, PAPER } from "../colors";
-import { TILE } from "../objects";
+import { isAlive, type LiveShip, type Member, placeOf, type Task } from "../../sim/live";
+import { objectOf, stateIn } from "../../sim/objects";
+import { ALERT, GOLD, INK } from "../colors";
+import { ObjectView, TILE } from "../objects";
 
-/** One color of suit each. Provisional: they have no image yet. */
+/** One color of suit each. */
 const SUITS = ["#35C9EE", "#F5B92E", "#EE5FA0", "#4CCB5A", "#FF7A2E", "#8E5BEF", "#E0393E", "#BEC8D9"];
+/** The image of each work. */
+const POSES: Record<Task, string> = {
+  idle: "crew_idle", dead: "crew_idle", walks: "crew_walk", "fights a fire": "crew_extinguish", "closes a breach": "crew_weld", "lays the floor": "crew_weld",
+  repairs: "crew_repair", works: "crew_work",
+};
+/** Those that a work alone does not give. */
+const SITS = "crew_sit", FEEDS_A_GUN = "crew_gun", CHEERS = "crew_cheer";
 
-/** The crew, seen from above, with their health when they are hurt. */
-export class People extends Container {
-  private readonly bodies: { body: Container; health: Graphics }[];
+/** Everything the crew can show. To load before. */
+export const crewImages = [...new Set([...Object.values(POSES), SITS, FEEDS_A_GUN, CHEERS])];
 
-  constructor(private readonly live: LiveShip) {
+/** How long someone is happy to be called, in seconds. */
+const JOY = 1.3;
+/** How fast they reach their new place and turn, in parts per second: they never jump from one to the other. */
+const EASE = 9;
+
+function poseOf(live: LiveShip, { state: { task, seated, station } }: Member) {
+  if (task !== "works") return POSES[task];
+  return seated ? SITS : live.machines[station!]?.object.family === "weapon" ? FEEDS_A_GUN : POSES.works;
+}
+
+/** Someone of the crew: one image for each pose, their health when they are hurt, and a mark when they are chosen. */
+class Person extends Container {
+  private readonly body = new Container();
+  private readonly health = new Graphics();
+  private readonly mark = new Graphics().poly([-17, -14, 17, -14, 0, 8]).fill(GOLD).stroke({ width: 7, color: INK, join: "round" });
+  private readonly poses = new Map<string, ObjectView>();
+  private place?: { x: number; y: number };
+
+  constructor(private readonly live: LiveShip, readonly member: Member, private readonly suit: string) {
     super();
-    this.bodies = live.crew.map((_, i) => {
-      const body = new Container(), health = new Graphics(), figure = new Graphics();
-      figure.ellipse(0, 4, 34, 25).fill(SUITS[i % SUITS.length]!).stroke({ width: 7, color: INK });
-      figure.circle(0, -2, 18).fill(PAPER).stroke({ width: 6, color: INK });
-      figure.roundRect(-11, -14, 22, 10, 5).fill(DEEP);
-      body.addChild(figure, health);
-      this.addChild(body);
-      return { body, health };
-    });
+    this.addChild(this.body, this.health, this.mark);
   }
 
-  update(seconds: number) {
-    this.live.crew.forEach((member, i) => {
-      const { body, health } = this.bodies[i]!, [x, y] = placeOf(member), { health: points, task } = member.state;
-      body.visible = isAlive(member);
-      // They bounce while they are busy.
-      const bounce = task === "idle" ? 0 : Math.sin(seconds * 9 + i) * 4;
-      body.position.set((x + .5) * TILE, (y + .5) * TILE + bounce);
-      health.clear();
-      if (points < 100) {
-        health.roundRect(-32, -48, 64, 11, 5).fill(INK);
-        health.roundRect(-29, -45, 58 * points / 100, 5, 2).fill(points < 35 ? ALERT : GOLD);
-      }
+  private pose(name: string): ObjectView {
+    const known = this.poses.get(name);
+    if (known) return known;
+    const object = objectOf(this.live.objects, name), view = new ObjectView(object), middle = object.parts![0]!.at[0]!;
+    // They turn around the middle of their shoulders, where their parts are.
+    view.pivot.set(middle.x, middle.y);
+    view.paint("suit", this.suit);
+    this.poses.set(name, view);
+    this.body.addChild(view);
+    return view;
+  }
+
+  /** `passed`: seconds of the ship since the last frame. `joy`: they were just called. `now` never stops, even in a pause. */
+  update(seconds: number, passed: number, { isChosen, joy, now }: { isChosen: boolean; joy: boolean; now: number }) {
+    this.visible = isAlive(this.member);
+    if (!this.visible) return;
+    const { x, y, turn } = placeOf(this.live, this.member), at = this.place ??= { x, y }, part = Math.min(1, passed * EASE);
+    at.x += (x - at.x) * part;
+    at.y += (y - at.y) * part;
+    this.position.set(at.x * TILE, at.y * TILE);
+    if (turn !== undefined) this.body.angle += (((turn - this.body.angle) % 360 + 540) % 360 - 180) * part;
+    const shown = this.pose(joy ? CHEERS : poseOf(this.live, this.member));
+    for (const view of this.poses.values()) view.visible = view === shown;
+    // A laughing face is always the right way up.
+    shown.angle = joy ? -this.body.angle : 0;
+    shown.update(stateIn("running", 0), joy ? now : seconds);
+    this.mark.visible = isChosen;
+    this.mark.y = -68 + Math.sin(now * 5) * 5;
+    this.drawHealth(this.member.state.health);
+  }
+
+  private drawHealth(points: number) {
+    this.health.clear();
+    if (points >= 100) return;
+    this.health.roundRect(-32, 38, 64, 11, 5).fill(INK);
+    this.health.roundRect(-29, 41, 58 * points / 100, 5, 2).fill(points < 35 ? ALERT : GOLD);
+  }
+}
+
+/** The crew, seen from above, at work. */
+export class People extends Container {
+  /** The one that the player holds. */
+  chosen?: Member;
+  private called?: { member: Member; at: number };
+  private readonly persons: Person[];
+  private last = 0;
+
+  constructor(live: LiveShip) {
+    super();
+    this.persons = live.crew.map((member, i) => new Person(live, member, SUITS[i % SUITS.length]!));
+    if (this.persons.length) this.addChild(...this.persons);
+  }
+
+  /** `seconds`: the time of the ship. `now`: the one of the player. */
+  update(seconds: number, now: number) {
+    const { chosen } = this, passed = seconds - this.last;
+    this.last = seconds;
+    if (chosen !== this.called?.member) this.called = chosen && { member: chosen, at: now };
+    this.persons.forEach((person) => {
+      const isChosen = person.member === chosen;
+      person.update(seconds, passed, { isChosen, joy: isChosen && now - this.called!.at < JOY, now });
     });
   }
 }

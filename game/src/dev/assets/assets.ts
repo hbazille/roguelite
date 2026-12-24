@@ -54,7 +54,7 @@ export const assets: Screen = async (root, path) => {
       nodes.push(el("h2", {}, dot, family.name));
       for (const component of new Set(objects.filter((o) => o.family === id).map((o) => o.component))) {
         const first = objects.find((o) => o.component === component)!;
-        const button = el("button", { onclick: () => select(first) }, isShared(first) ? "Hull, walls, doors, shots" : first.name);
+        const button = el("button", { onclick: () => select(first) }, isShared(first) ? "Hull, doors, shots, crew" : first.name);
         if (component === selected.component) button.setAttribute("aria-current", "true");
         nodes.push(button);
       }

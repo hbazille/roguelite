@@ -4,7 +4,7 @@ import { slotsFor } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
 import {
   afterBattle, build, buy, castOff, claim, FOES, holdAfter, leave, nextBattle, type Offer, type Run, scrapComponent, startRun, throwAway, whyGrounded,
-  whyNotBuild, whyNotBuy, whyNotLeave,
+  stow, whyNotBuild, whyNotBuy, whyNotLeave,
 } from "../src/sim/run";
 import { addComponent, addTile, removeComponent, setHull, setUpgrade, type Ship } from "../src/sim/ship";
 import { put, ship as plain } from "./livingShip";
@@ -137,8 +137,27 @@ test("the shop has components of the tier of the next enemy, one of each kind", 
     expect(new Set(machines.map((o) => objectOf(objects, o.id).component)).size).toBe(3);
     expect(machines.every((o) => objectOf(objects, o.id).tier === tier && o.price === 25 * tier)).toBe(true);
   }
-  const rich = { ...shops[0]!, hold: { money: 60, rocket: 3 } }, [one, two] = rich.shop!.filter((o) => o.kind === "component").map((o) => o.id);
+});
+
+test("a component needs no storage to be bought: it waits beside the ship, and is lost at the jump", () => {
+  const battle = nextBattle(run);
+  battle.end = { fled: 1, reason: "Jumped away" };
+  const rich: Run = { ...afterBattle(run, battle), hold: { money: 60, rocket: 4 } };
+  const [one, two] = rich.shop!.filter((o) => o.kind === "component").map((o) => o.id);
   const next = buy(rich, one!);
-  expect(next.hold).toEqual({ money: 35, rocket: 3, [one!]: 1 });
-  expect([whyNotBuy(next, one!), whyNotBuy(next, two!)]).toEqual(["Nothing left", "The storage is full"]);
+  expect([next.hold, next.dock]).toEqual([{ money: 35, rocket: 4 }, { [one!]: 1 }]);
+  expect([whyNotBuy(next, one!), whyNotBuy(next, two!)]).toEqual(["Nothing left", undefined]);
+  // The storage is full: it can only be placed, or lost.
+  expect(stow(next, one!)).toBe(next);
+  expect(leave(next, next.ship).dock).toBeUndefined();
+  const stored = stow(throwAway(next, "rocket", 1), one!);
+  expect([stored.hold[one!], stored.dock?.[one!] ?? 0]).toEqual([1, 0]);
+});
+
+test("a component that was bought is placed before one of the storage", () => {
+  const id = "life_oxygen_v1_t1", more = addComponent(ship, put(id, 9, 8));
+  const bought: Run = { ...run, hold: { [id]: 1 }, dock: { [id]: 1 } };
+  expect(whyNotBuild(bought, more)).toBeUndefined();
+  const placed = build(bought, more);
+  expect([placed.hold[id], placed.dock?.[id] ?? 0]).toEqual([1, 0]);
 });

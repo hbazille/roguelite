@@ -12,7 +12,8 @@ Rules without a mark are decided. **(proposal)** marks what was added to complet
 | Against the shield | Each shot turns off 1 level for a moment | Loses 1 power per active level | Ignores it | - |
 | Can target | Any tile | Any tile, then a side when it hits several | Any tile, and the side it comes from | Incoming rockets |
 | Can be avoided | No **(proposal)** | No **(proposal)** | Dodged by the engines, shot down by drones | - |
-| Damages tiles | No | Yes, once the component on it is broken | Yes, always | No |
+| Damages components | No | Yes | Yes | No |
+| **Destroys the floor** | No | **Never** | **Yes, the only one** | No |
 | Hurts crew | No | Yes | No **(proposal)** | No |
 | Turns components off | Yes, 1 level per shot | No | No | No |
 | Can cause | - | Fire | Breach | - |
@@ -25,14 +26,14 @@ Combat runs in **real time**, since weapons are timed in seconds. Pausing to giv
 
 Each weapon and each hacking station keeps its own target, and can act by itself as soon as it is ready **(proposal)**. **Lasers and ions never lack ammunition: every generated ship, like the starter ship, has at least one laser**, so that it is never left without anything to shoot. The player is advised to keep one, not forced to.
 
-A shot takes a little more than a second to reach the other ship **(proposal)**.
+A shot takes almost two seconds to reach the other ship **(proposal)**.
 
 ## 2. Shield
 
 The shield covers the whole ship and has **1 to 4 levels**, equal to the tier of the generator **(proposal)**.
 
 - An active level weakens lasers. Lasers do not wear it down.
-- Only ion shots turn levels off. They come back by themselves after 2.5 seconds **(proposal)**.
+- Only ion shots turn levels off. They come back by themselves after 3.75 seconds **(proposal)**.
 - Rockets pass through.
 - A destroyed, disabled or unpowered generator gives no shield.
 - Several generators add their levels, 4 at most **(proposal)**.
@@ -45,9 +46,9 @@ Fast fire that opens a short window for the other weapons.
 | | T1 | T2 | T3 | T4 |
 |---|---|---|---|---|
 | Shots at once **(proposal)** | 1 | 2 | 3 | 4 |
-| Time between actions **(proposal)** | 5 s | 5 s | 5 s | 5 s |
+| Time between actions **(proposal)** | 7.5 s | 7.5 s | 7.5 s | 7.5 s |
 
-1. The player targets any tile. Each shot turns off **1 level of the shield**, for 2.5 seconds.
+1. The player targets any tile. Each shot turns off **1 level of the shield**, for 3.75 seconds.
 2. **Without a shield, it ionizes the target tile**: the component there loses 1 level, for the same time. A T3 component works as a T2, a T1 stops. It keeps its share of energy **(proposal)**.
 3. It never damages tiles or crew.
 
@@ -61,12 +62,13 @@ The main source of damage, best fired while the shield is down.
 |---|---|---|---|---|
 | Power | 1 | 2 | 3 | 4 |
 | Tiles hit | 1 | 2 | 3 | 4 |
-| Time between shots | 5 s | 5 s | 5 s | 5 s |
+| Time between shots | 7.5 s | 7.5 s | 7.5 s | 7.5 s |
 
 1. The player targets any tile. When a shot hits several tiles, they are in a straight line starting from the target, toward the side the player chooses **(proposal)**.
 2. **Damage = power - active shield levels**, with a minimum of 0. A T1 laser does nothing against 1 level.
-3. This damage applies to each tile hit: to its structure and to the crew standing on it, 15% of its health per point **(proposal)**.
-4. On each tile it damages, it has a chance to **start a fire**: 20% **(proposal)**.
+3. This damage applies on each tile hit: to the component there, and to the crew, 15% of its health per point **(proposal)**.
+4. **A laser never destroys the floor.** It breaks components and starts fires; on bare floor, it only hurts the crew and may start a fire.
+5. On each tile it reaches through the shield, it has a chance to **start a fire**: 20% **(proposal)**.
 
 ## 5. Rocket
 
@@ -76,12 +78,12 @@ Reliable damage against the outline of the ship, limited by its ammunition.
 |---|---|---|---|---|
 | Rockets per salvo | 1 | 2 | 3 | 4 |
 | Damage of each | 3 | 3 | 3 | 3 |
-| Time between salvos | 8 s | 8 s | 8 s | 8 s |
+| Time between salvos | 12 s | 12 s | 12 s | 12 s |
 
 1. The player targets **any tile, then the side the rocket comes from**: a first click marks the tile, the pointer then turns around it, and arrows show the four ways and the tile that would really be hit. A second click confirms. The rocket flies **in a straight line from the edge of the ship**.
 2. **It explodes on the first tile on its way.** To reach the inside, rockets first dig through what is in front.
 3. It ignores the shield.
-4. **It destroys the floor**: its damage goes to the component and also, in full, to the tile under it.
+4. **It destroys the floor, and nothing else does**: its damage goes to the component and also, in full, to the tile under it.
 5. It has a chance to **open a breach** where it explodes: 30% **(proposal)**.
 6. The ship can dodge it (section 8). If it does not, a drone can shoot it down before it lands.
 7. Rockets are kept in the storage slots of the ship, one per rocket fired. Without rockets in stock, the launcher does not fire.
@@ -93,9 +95,9 @@ Drones defend the ship that carries them. Once launched, they need no orders.
 | | T1 | T2 | T3 | T4 |
 |---|---|---|---|---|
 | Drones | 1 | 2 | 3 | 4 |
-| Time before the next target, per drone **(proposal)** | 4 s | 4 s | 4 s | 4 s |
+| Time before the next target, per drone **(proposal)** | 6 s | 6 s | 6 s | 6 s |
 
-1. **Launching uses drones from the storage, one per level of the bay.** The bay needs 4 s to get ready **(proposal)**. When its level rises, it can launch one more.
+1. **Launching uses drones from the storage, one per level of the bay.** The bay needs 6 s to get ready **(proposal)**. When its level rises, it can launch one more.
 2. Each drone that is ready destroys one incoming rocket, then needs a moment before the next one.
 3. If the drone bay is unpowered, ionized or hacked, its drones wait. **If it is switched off or broken, they are lost**, and they are not recovered after the battle **(proposal)**.
 
@@ -103,9 +105,9 @@ Drones defend the ship that carries them. Once launched, they need no orders.
 
 ## 7. Damage, fire and breach
 
-1. A component protects the floor under it: it takes the damage first, and what is left goes to the tile **(proposal)**. Rockets are the exception: they damage both.
+1. **Only rockets destroy the floor.** Lasers and fire break the components, never the tile under them.
 2. **A component can always be repaired**, even broken, even when its floor was destroyed: the crew lays the tile again, then repairs the machine. A storage still loses its content.
-3. **Fire** takes structure from the component on its tile, then from the tile, until it is put out. A fire extinguisher puts it out on its effect tiles: a radius that grows with the tier, then the whole ship. Someone of the crew can also put it out by hand. It goes out by itself without air **(proposal)**.
+3. **Fire** takes structure from the component on its tile, until it is put out. Once there is nothing left to burn, it dies down in 30 s **(proposal)**. A fire extinguisher puts it out on its effect tiles: a radius that grows with the tier, then the whole ship. Someone of the crew can also put it out by hand. It goes out by itself without air **(proposal)**.
 4. **Fire spreads** to the tiles beside it. **Walls slow it down, but in the end it goes through.** They hold longer with their tier; a closed door holds half as long as a wall, an open one does not hold at all **(proposal)**.
 5. **Each tile has its own oxygen**, which flows between tiles with no wall nor closed door between them **(proposal)**. The oxygen generators make it rise in the whole ship at a certain speed, more with their tier. Under 50%, the crew on the tile gets hurt.
 6. **Breach**: the air of the tile leaks out until it is repaired. The more breaches, the faster the oxygen goes down.
@@ -115,14 +117,14 @@ Drones defend the ship that carries them. Once launched, they need no orders.
 ## 8. Jump and evasion
 
 1. **Each engine carries a number of tiles**, more with its tier: 30, 60, 90, 120 **(proposal)**. The ship can jump when its engines carry all its tiles.
-2. **What the engines can carry on top of that helps to dodge rockets**: 20% for each time they could carry the ship again, 50% at most **(proposal)**. Lost tiles still count: a ship does not dodge better because it was damaged.
+2. **What the engines can carry on top of that helps to dodge rockets**: 10% for each time they could carry the ship again, 30% at most **(proposal)**. Lost tiles still count: a ship does not dodge better because it was damaged.
 3. Without a working bridge, there is no jump and no evasion.
-4. **A ship can flee a battle by jumping.** It gets ready for 10 s while the battle goes on, and stops if it can no longer jump **(proposal)**. Nobody wins, and there is nothing to take.
+4. **A ship can flee a battle by jumping.** It gets ready for 15 s while the battle goes on, and stops if it can no longer jump **(proposal)**. Nobody wins, and there is nothing to take.
 5. **An enemy that is losing may offer money and scrap for its life**, once, and the battle waits for the answer. If the player accepts, it leaves and pays. If not, it tries to jump away: when it succeeds, there is nothing to take. Breaking its engines or its bridge keeps it there.
-6. It is losing when no weapon that damages is left in one piece, or when a third of its crew is left, after 30 s of battle. Then it gives up one time out of two, and fights to the end otherwise. An enemy that can no longer shoot at all always gives up **(proposal)**.
+6. It is losing when no weapon that damages is left in one piece, or when a third of its crew is left, after 45 s of battle. Then it gives up one time out of two, and fights to the end otherwise. An enemy that can no longer shoot at all always gives up **(proposal)**.
 7. The ransom is about 25 money and 10 scrap per tier **(proposal)**: more money than a victory, but less scrap, and no component.
 
-*Example: a ship of 30 tiles with two T1 engines carries 60 tiles. It jumps, and dodges 1 rocket out of 5. An engine lost, and it no longer dodges.*
+*Example: a ship of 30 tiles with two T1 engines carries 60 tiles. It jumps, and dodges 1 rocket out of 10. An engine lost, and it no longer dodges.*
 
 ## 9. Hacking
 
@@ -135,8 +137,8 @@ A hacking station takes control of the other ship, step by step. What counts is 
 | 2 | Also take 1 level from a component |
 | 3, 4... | 2 levels, 3 levels..., on one component or several |
 
-- **One action per turn.** Combat is in real time: a turn is the reload of the station, 10 s **(proposal)**. A door or a level takes one action, so they are taken one after the other.
-- A component at level 0 stops. A level comes back after 15 s, and the component keeps its share of energy **(proposal)**.
+- **One action per turn.** Combat is in real time: a turn is the reload of the station, 15 s **(proposal)**. A door or a level takes one action, so they are taken one after the other.
+- A component at level 0 stops. A level comes back after 22.5 s, and the component keeps its share of energy **(proposal)**.
 - Hacking the enemy station lowers its defense.
 
 ## 10. Sensors
@@ -164,9 +166,9 @@ Without sensors, the player can aim at any tile, but does not know what is there
 | Hacking, then fire | Open doors let the fire and the emptiness in |
 | Hacking or ion on the bridge | The ship no longer dodges: time for rockets |
 | Rockets, then lasers on the crew | Without floor nor air, nobody repairs |
-| Rocket + laser | Rockets open the hull, lasers finish the inside |
+| Rocket + laser | Rockets take the floor away, lasers break the machines inside |
 
-**To watch when balancing:** two offset ion cannons can cancel a shield permanently. If this is too strong, the shield can become immune for a short time after coming back. A T1 laser is useless against any shield without an ion cannon.
+**To watch when balancing:** two offset ion cannons can cancel a shield permanently. If this is too strong, the shield can become immune for a short time after coming back. A T1 laser is useless against any shield without an ion cannon: this is why no generated ship has lasers alone ([tiles.md](tiles.md), section 6).
 
 ## 12. After the battle
 

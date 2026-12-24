@@ -18,14 +18,25 @@ function priceOf(from: Ship, to: Ship): number {
     + PRICES.hull.slice(from.hull, to.hull).reduce((sum, price) => sum + price, 0);
 }
 
-/** The storage once the ship is built this way: scrap is spent, components go in and out. Below zero, something is missing. */
-export function holdAfter({ ship, hold }: Run, to: Ship): Cargo {
-  const next: Record<string, number> = { ...hold }, add = (id: string, count: number) => { next[id] = (next[id] ?? 0) + count; };
-  add("scrap", -priceOf(ship, to));
-  for (const { id } of ship.components) add(id, 1);
-  for (const { id } of to.components) add(id, -1);
-  return next;
+/**
+ * The storage and the dock once the ship is built this way: scrap is spent, components go in and out. Those of the dock are used first,
+ * and nothing goes back there. Below zero, something is missing.
+ */
+export function stockAfter({ ship, hold, dock = {} }: Run, to: Ship): { hold: Cargo; dock: Cargo } {
+  const next: Record<string, number> = { ...hold }, left: Record<string, number> = { ...dock }, moved: Record<string, number> = {};
+  next.scrap = (next.scrap ?? 0) - priceOf(ship, to);
+  for (const { id } of ship.components) moved[id] = (moved[id] ?? 0) + 1;
+  for (const { id } of to.components) moved[id] = (moved[id] ?? 0) - 1;
+  for (const [id, count] of Object.entries(moved)) {
+    const docked = Math.min(left[id] ?? 0, Math.max(0, -count));
+    if (docked) left[id] = left[id]! - docked;
+    next[id] = (next[id] ?? 0) + count + docked;
+  }
+  return { hold: next, dock: left };
 }
+
+/** The storage alone. */
+export const holdAfter = (run: Run, to: Ship): Cargo => stockAfter(run, to).hold;
 
 /** Why the player cannot build this ship, or nothing. The building rules are checked apart, by problems(). */
 export function whyNotBuild(run: Run, to: Ship): string | undefined {
@@ -36,4 +47,4 @@ export function whyNotBuild(run: Run, to: Ship): string | undefined {
 }
 
 /** The run with this ship built, and paid. */
-export const build = (run: Run, ship: Ship): Run => ({ ...run, ship, hold: holdAfter(run, ship) });
+export const build = (run: Run, ship: Ship): Run => ({ ...run, ship, ...stockAfter(run, ship) });

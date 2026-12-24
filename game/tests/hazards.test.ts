@@ -25,12 +25,24 @@ test("a fire burns its tile until something puts it out", () => {
   const flame = { look: "laser", damage: 1, ignoresShield: true, fire: 1 };
   hit(live, flame, [4, 9]);
   wait(5);
-  expect(tileAt(4, 9)).toMatchObject({ fire: 1, structure: expect.closeTo(6) });
+  // Bare floor resists, and the fire slowly dies down.
+  expect(tileAt(4, 9)).toMatchObject({ fire: expect.closeTo(1 - 5 / 30, 1), structure: 8 });
+  wait(27);
+  expect(tileAt(4, 9)).toMatchObject({ fire: 0, structure: 8 });
   live = launch({ ...ship, components: [...ship.components, put("life_extinguisher_v1_t2", 5, 8)] }, objects);
   hit(live, flame, [4, 9]);
-  wait(3);
+  wait(4.6);
   expect(tileAt(4, 9).fire).toBe(0);
-  expect(tileAt(4, 9).structure).toBeGreaterThan(5);
+});
+
+test("a fire breaks the machine that it surrounds, never the floor", () => {
+  const { state } = live.machineOn.get("5,5")!, full = tileAt(5, 5).structure;
+  tileAt(5, 5).fire = 1;
+  wait(10);
+  expect(state.structure).toBeCloseTo(4 - 1.3, 1);
+  expect(tileAt(5, 5)).toMatchObject({ fire: 1, structure: full });
+  wait(30);
+  expect([state.structure, tileAt(5, 5).structure]).toEqual([0, full]);
 });
 
 /** Tiles on fire, left and right of the wall. */
@@ -38,19 +50,21 @@ const burning = () => [...live.tiles.values()].reduce((count, { position: [x], s
   if (state.fire > 0) count[x < 7 ? 0 : 1]!++;
   return count;
 }, [0, 0]);
-/** Hard tiles, so that only the way of the fire is measured. */
-const keepWhole = () => { for (const tile of live.tiles.values()) tile.state.structure = 1000; };
+/** What burns never dies down, so that only the way of the fire is measured. */
+const keepBurning = () => { for (const { state } of live.tiles.values()) if (state.fire > 0) state.fire = 1; };
 
 test("a fire spreads; a wall slows it down, then lets it through", () => {
   const throughAfter = (plan: Ship, change = () => {}) => {
     let total = 0;
     for (let seed = 0; seed < 20; seed++) {
       live = launch(plan, objects, {}, seed);
-      keepWhole();
       change();
       tileAt(6, 6).fire = 1;
       let seconds = 0;
-      for (; !burning()[1]; seconds++) wait(1);
+      for (; !burning()[1]; seconds++) {
+        keepBurning();
+        wait(1);
+      }
       expect(burning()[0]).toBeGreaterThan(0);
       total += seconds;
     }
@@ -61,7 +75,7 @@ test("a fire spreads; a wall slows it down, then lets it through", () => {
   expect(door).toBeGreaterThan(free + 3);
   expect(wall).toBeGreaterThan(door + 3);
   expect(throughAfter(split("door"), openDoors)).toBeCloseTo(free);
-});
+}, 15_000);
 
 test("a room open to space loses its air faster than by a breach, unless a door is closed", () => {
   const after = (plan: Ship, change: () => void) => {
@@ -95,11 +109,11 @@ test("nothing burns without air, nor in a room open to space", () => {
   tileAt(4, 9).fire = 1;
   destroy(4, 8);
   destroy(5, 9);
-  wait(4);
+  wait(6);
   expect(tileAt(4, 9).fire).toBe(0);
   live = launch({ ...ship, components: [] }, objects);
   tileAt(4, 9).fire = 1;
   for (const tile of live.tiles.values()) tile.state.air = 0;
-  wait(2.1);
+  wait(3.2);
   expect(tileAt(4, 9).fire).toBe(0);
 });

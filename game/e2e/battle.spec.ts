@@ -32,16 +32,16 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   await expect(page.locator(".aim")).toBeHidden();
   await expect(gun.getByText("Auto")).toHaveAttribute("aria-pressed", "true");
   await page.getByTitle("Twice as fast").click();
-  await page.waitForTimeout(4200);
+  await page.waitForTimeout(5200);
   await shot("fight");
 
   // The ship jumps away, and stops in the shipyard, where only the storage is free.
   await page.getByRole("button", { name: "Jump away" }).click();
   await expect(page.locator(".escape")).toContainText("Jump in");
-  await expect(page.getByRole("alert")).toContainText("Escaped", { timeout: 9000 });
+  await expect(page.getByRole("alert")).toContainText("Escaped", { timeout: 12_000 });
   await shot("escaped");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.locator(".stock")).toContainText("of 4 slots");
+  await expect(page.locator(".stock")).toContainText("of 12 slots");
   await page.waitForTimeout(300);
   await shot("yard");
   await expect(page.getByTitle("Hull of tier 2")).toBeDisabled();
@@ -49,7 +49,7 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   await page.getByRole("button", { name: "Buy Missiles" }).click();
   await expect(page.locator(".shop")).toContainText("27 money");
   await expect(page.locator(".shop")).toContainText("11 left");
-  // A component goes to the storage, ready to be placed.
+  // A component waits beside the ship, ready to be placed.
   await page.locator(".shop").getByRole("button", { name: / T1$/ }).first().click();
   await expect(page.locator(".shop")).toContainText("2 money");
   await expect(page.locator(".stock .spare")).toHaveCount(1);

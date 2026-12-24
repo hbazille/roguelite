@@ -1,5 +1,6 @@
 /* Right: the enemy, in its own frame */
 .plates .foe { grid-area: 2 / 3; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; width: clamp(300px, 29vw, 560px); margin: 16px 18px 16px 0; padding: 0; background: var(--foe); }
+.plates .foe.aiming { outline: 3px solid var(--alert); }
 .foe header { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 7px 14px; }
 .foe h2 { font-size: 16px; }
 .foe .sight { position: relative; min-height: 0; }

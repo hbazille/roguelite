@@ -14,7 +14,7 @@ Last Hope (working title): a 2D steampunk cartoon space roguelite where you buil
 | `docs/weapons.md` | Combat rules |
 | `game/README.md` | Code of the game: commands, folders, how to add a module |
 | `art/README.md` | How images are made and changed |
-| `art/objects/` | One folder per component, one file per machine: its prompt, the shapes of all its versions, then its drawing. `shared/` holds the plain hull, walls, doors, shots... |
+| `art/objects/` | One folder per component, one file per machine: its prompt, the shapes of all its versions, then its drawing. `shared/` holds the plain hull, walls, doors, shots, crew, pointers... |
 | `art/kit/` | Shared parts, colors, metals of each tier |
 | `art/objects/<component>/properties.json` | Name and `trigger` of a component, copied into the catalog. Never rules |
 | `art/output/` | Images just made by `build.py`, not in git |
@@ -62,6 +62,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 | Tiers, id of an object in a tier | `TIERS`, `idOf(name, tier)` |
 | What kind of object it is | `isShared`, `isStorage`, `isBridge`, `isShield`, `isExtinguisher`, `isInfirmary`, `actionOf` in `sim/objects`: a component name is compared in one place only |
 | What a machine is doing | `Mode` and `stateIn(mode, level)` |
+| Where someone of the crew is, what they would do on a tile | `placeOf()`, `memberAt()`, `jobAt()` in `sim/live`; the seat of a machine: `seatOf()` in `sim/ship` |
 | Change, check, read a ship | `sim/ship/build.ts`, an entry of `RULES` in `rules.ts`, `readShip()` |
 | Rules of a component at its tier: structure, energy, shot... | `specOf(object)`, from `components.json`. A weapon is a sum of properties, never code of its own |
 | Make a ship live: energy, actions, damage | `sim/live`: `launch()`, then only `step()`, `give(order)`, `hit()`, `repair()`. The player, an enemy and a test give the same orders |

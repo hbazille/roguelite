@@ -1,4 +1,4 @@
-import { isSpare, ITEMS } from "../../../sim/live";
+import { type Cargo, isSpare, ITEMS } from "../../../sim/live";
 import { objectOf } from "../../../sim/objects";
 import { el, press, replace } from "../../../ui";
 import type { Picture } from "../../controls/controls";
@@ -31,8 +31,33 @@ export function countersPart(depot: Depot) {
   };
 }
 
+type Shown = { picture: Picture; carry: Carry };
+
 /** The spare components of the storage, to build with. */
-export function sparesPart(depot: Depot, shown: { picture: Picture; carry: Carry }) {
+export const sparesPart = (depot: Depot, shown: Shown) => cardsPart(depot, shown, {
+  title: "Components", stock: () => depot.hold, button: (id, name) => loseButton(name, "Throw away", "×", () => depot.throw(id, 1)),
+});
+
+/** What was bought and waits to be placed, without taking any room. */
+export const dockPart = (depot: Depot, shown: Shown) => cardsPart(depot, shown, {
+  title: "Bought", note: "Place them now: what is left here is lost at the jump", stock: () => depot.dock,
+  button(id, name) {
+    const button = el("button", { className: "plain stow", title: "Keep it in a free slot of the storage", onclick: () => depot.stow(id) }, "Store");
+    button.setAttribute("aria-label", `Store ${name}`);
+    return button;
+  },
+});
+
+interface Cards {
+  title: string;
+  note?: string;
+  stock: () => Cargo;
+  /** What else can be done with a component. */
+  button: (id: string, name: string) => HTMLElement;
+}
+
+/** Components to take in hand, on cards. Nothing without any. */
+function cardsPart(depot: Depot, shown: Shown, { title, note, stock, button }: Cards) {
   const { editor } = depot, root = el("section"), paint = painter(root);
 
   function mark() {
@@ -42,14 +67,15 @@ export function sparesPart(depot: Depot, shown: { picture: Picture; carry: Carry
   return {
     root,
     update() {
-      const own = Object.entries(depot.hold).filter(([id, count]) => isSpare(id) && count > 0), parts = own.map(([id]) => editor.object({ id }));
+      const own = Object.entries(stock()).filter(([id, count]) => isSpare(id) && count > 0), parts = own.map(([id]) => editor.object({ id }));
       void paint(JSON.stringify(own), parts, () => {
         const cards = own.map(([id, count]) => {
           const object = objectOf(editor.objects, id), label = `${named(object)}${count > 1 ? ` ×${count}` : ""}`;
           return el("div", { className: "spare" },
-            partCard(editor, object, label, scaleFor(parts), shown), loseButton(named(object), "Throw away", "×", () => depot.throw(id, 1)));
+            partCard(editor, object, label, scaleFor(parts), shown), button(id, named(object)));
         });
-        replace(root, cards.length ? [el("h3", {}, "Components"), el("div", { className: "cards" }, ...cards)] : []);
+        const about = note ? [el("p", {}, note)] : [];
+        replace(root, cards.length ? [el("h3", {}, title), ...about, el("div", { className: "cards" }, ...cards)] : []);
         mark();
       });
       mark();

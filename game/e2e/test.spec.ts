@@ -34,7 +34,7 @@ test("a ship that lives", async ({ page }) => {
   await expect(energy).toHaveText(before!);
 
   // The bridge takes a shot, then is repaired.
-  await mouse.click(...at(13, 8));
+  await mouse.click(...at(13, 7));
   await expect(page.locator(".inspector h2")).toHaveText("Bridge");
   const structure = page.locator(".inspector .gauge b").first(), full = await structure.textContent();
   await page.getByRole("button", { name: "Laser", exact: true }).last().click();
@@ -89,7 +89,7 @@ test("a ship that lives", async ({ page }) => {
   await expect(status).toHaveText("Flying");
   await page.locator(".weapon:not(.off) .auto").first().click();
   await shot(page, "large");
-  await page.waitForTimeout(5200);
+  await page.waitForTimeout(7800);
   await shot(page, "shoots");
   await page.getByRole("link", { name: "Development" }).click();
   await expect(page.getByRole("link", { name: "Ship editor" })).toBeVisible();

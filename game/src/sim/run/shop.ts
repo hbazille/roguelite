@@ -37,14 +37,19 @@ export function whyNotBuy(run: Run, id: string): string | undefined {
   if (!offer) return "Nothing left";
   if ((run.hold.money ?? 0) < offer.price) return "Not enough money";
   if (offer.kind === "crew") return run.crew.length >= roomFor(run.ship) ? "No room for more crew: enlarge the ship" : undefined;
-  return withOneMore(run, id) ? undefined : "The storage is full";
+  // A component waits on the dock: only what the storage keeps needs room there.
+  return offer.kind === "component" || withOneMore(run, id) ? undefined : "The storage is full";
 }
 
 /** Buys one of an offer. Returns the same run when it cannot. */
 export function buy(run: Run, id: string): Run {
   const offer = offerOf(run, id);
   if (!offer || whyNotBuy(run, id)) return run;
-  const isCrew = offer.kind === "crew", hold = isCrew ? run.hold : withOneMore(run, id)!;
-  const shop = run.shop?.map((o) => o === offer ? { ...o, left: o.left - 1 } : o);
-  return { ...run, shop, hold: { ...hold, money: (hold.money ?? 0) - offer.price }, crew: isCrew ? [...run.crew, id] : run.crew };
+  const { kind, price } = offer, hold = kind === "item" ? withOneMore(run, id)! : run.hold;
+  return {
+    ...run, hold: { ...hold, money: (hold.money ?? 0) - price },
+    shop: run.shop?.map((o) => o === offer ? { ...o, left: o.left - 1 } : o),
+    dock: kind === "component" ? { ...run.dock, [id]: (run.dock?.[id] ?? 0) + 1 } : run.dock,
+    crew: kind === "crew" ? [...run.crew, id] : run.crew,
+  };
 }

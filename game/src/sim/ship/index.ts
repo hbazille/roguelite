@@ -10,6 +10,7 @@ export * from "./hull";
 export * from "./posts";
 export * from "./rules";
 export * from "./save";
+export * from "./seat";
 export * from "./shield";
 export * from "./ship";
 export * from "./spec";

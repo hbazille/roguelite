@@ -19,12 +19,12 @@ test("a weapon needs a target; its shot takes a moment to reach the other ship",
   const { index } = find(0, "weapon_rocket");
   expect(giveIn(battle, 0, { do: "auto", machine: index, on: true })).toBe("Choose a target first");
   giveIn(battle, 0, { do: "aim", machine: index, at: { position: [4, 4], toward: "south" } });
-  wait(8.1);
+  wait(12.1);
   expect(giveIn(battle, 0, { do: "act", machine: index })).toBeUndefined();
-  wait(.5);
+  wait(.8);
   expect(battle.flights).toHaveLength(1);
   expect(happened(1)).not.toContain("impact");
-  wait(1);
+  wait(1.4);
   expect(battle.flights).toHaveLength(0);
   expect(happened(1)).toContain("impact");
   expect(happened(0)).not.toContain("impact");
@@ -46,8 +46,8 @@ test("a hacking station acts on the other ship", () => {
   expect(giveIn(battle, 0, { do: "switch", machine: index, on: true })).toBeUndefined();
   giveIn(battle, 0, { do: "aim", machine: index, at: { machine: target.index } });
   giveIn(battle, 0, { do: "auto", machine: index, on: true });
-  wait(10.2);
-  expect(target.state.hacked[0]).toBeGreaterThan(14);
+  wait(15.2);
+  expect(target.state.hacked[0]).toBeGreaterThan(21);
 });
 
 test("the battle ends when a reactor is destroyed", () => {
@@ -62,7 +62,7 @@ test("a ship jumps away after some seconds, if its engines hold until then", () 
   expect(jump()).toBe("No jump: no engine");
   start(fast);
   expect(jump()).toBeUndefined();
-  wait(9.8);
+  wait(14.8);
   expect(battle.end).toBeUndefined();
   wait(.4);
   expect(battle.end).toMatchObject({ fled: 0 });
@@ -78,18 +78,18 @@ test("a ship jumps away after some seconds, if its engines hold until then", () 
 test("a captain without anything to shoot offers to pay for its life, then jumps away", () => {
   const gunless = { ...ship, components: [...ship.components.filter((c) => !c.id.startsWith("weapon")), put("thruster_engine_v1_t2", 4, 8)] };
   start(ship, gunless, [false, true]);
-  wait(32);
+  wait(47);
   const { ransom } = battle.offer!, { seconds } = battle.fighters[0].live.state;
   expect([ransom.money, ransom.scrap].every((n) => n > 0)).toBe(true);
   wait(5);
   expect(battle.fighters[0].live.state.seconds).toBe(seconds);
   expect(giveIn(battle, 1, { do: "answer", accept: true })).toBe("Nobody offers anything");
   expect(giveIn(battle, 0, { do: "answer", accept: false })).toBeUndefined();
-  wait(12);
+  wait(18);
   expect(battle.offer).toBeUndefined();
   expect(battle.end).toMatchObject({ fled: 1 });
   start(ship, gunless, [false, true]);
-  wait(32);
+  wait(47);
   giveIn(battle, 0, { do: "answer", accept: true });
   expect(battle.end).toMatchObject({ spared: 1, ransom });
   // Only the one that is paid gets the ransom, and nobody was beaten.
@@ -101,7 +101,7 @@ test("a captain that loses all its guns gives up or fights to the end, by chance
   const choices = Array.from({ length: 12 }, (_, seed) => {
     battle = startBattle(launch(ship, objects), launch(armed, objects, { rocket: 2 }, seed), [false, true]);
     for (const m of battle.fighters[1].live.machines) if (m.spec.shot) m.state.structure = 0;
-    battle.fighters[1].live.state.seconds = 30;
+    battle.fighters[1].live.state.seconds = 45;
     wait(2);
     return battle.offer ? "offers" : "fights";
   });

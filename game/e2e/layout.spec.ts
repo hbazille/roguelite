@@ -32,6 +32,8 @@ for (const [width, height] of [[1280, 720], [1920, 1080]] as const) test(`every 
     await page.screenshot({ path: `e2e/output/layout-${name}-${width}.png` });
     expect(await misplaced(page), name).toEqual([]);
   };
+  // The jump alone takes fifteen seconds.
+  test.setTimeout(60_000);
   await page.setViewportSize({ width, height });
   await page.clock.setFixedTime(1_000_000_003);
   await page.goto("/#/dev");

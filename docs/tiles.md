@@ -15,13 +15,13 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 - The player buys tiles to enlarge the ship, then buys components to fill it.
 - **There is no matching puzzle.** Any component fits next to any other.
 - Only two things limit the ship: **space** and **money**.
-- **Nothing can be reserved in a shop.** Offers change at each jump, and what was not bought is lost.
+- **No offer waits for the next stop.** The shop changes at each jump: what was not bought is lost, and so is what was bought but not used (section 5).
 
 ## 2. Building rules
 
 1. A new tile shares at least one side with the ship. The ship, tips and nozzles included, stays inside a square yard of 26 x 26 tiles **(proposal)**.
 2. A component needs every tile of its shape to be free. Two families stick out in empty space, where there is no floor. **Weapons** stand in the ship and only their tip, one tile, is in space. **Engines** also stand in the ship and only their nozzles, at the back, are in space: one nozzle per tile, and one more nozzle at each tier. Nothing can be built in the tiles in space, nor right behind a nozzle or in front of a gun **(proposal)**. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
-3. A component that is bought is placed on the ship, or kept in a free storage slot (section 4). With neither, the player must enlarge the ship, throw something away or give up the offer.
+3. A component is bought without any room for it: it waits beside the ship until it is placed, or kept in a free storage slot (section 5).
 4. Crew only walk on tiles without a component, and pass through doors, never through walls. A component is used from a free tile beside it. A ship that is badly laid out can leave crew stuck, or a machine out of reach: the shipyard allows it, and shows a small sign (a crossed-out crew member) on each machine out of reach.
 5. To fly, a ship needs at least an engine, a reactor, an oxygen generator, and its Bridge. To jump, its engines must carry all its tiles: see [weapons.md](weapons.md), section 8. It never has two Bridges. A tile no longer connected to it, side by side, loses power **(proposal)**.
 6. Damage is local: **each tile and each component has its own points of structure**, more with its tier, and the ship has no global hull points. A tile at zero is destroyed and leaves empty space.
@@ -109,6 +109,7 @@ The shapes, tile counts and machines of every version are written in `art/object
 
 **Crew.** People walk on the ship and are sent by the player to a machine or to a tile.
 - **Someone who works on a component gives it 1 more level**, even above T4. One is enough: a second one adds nothing **(proposal)**.
+- They stand against the component they work on. **On a bridge, they sit in its seat**, and are hit there.
 - They lose health little by little when **the oxygen of their tile is under 50%**, and when a laser hits their tile. An infirmary heals them.
 - **They can put out a fire**, and lose health as long as they do it.
 - They close breaches, lay lost tiles again and repair components beside them, the most urgent first, without an order **(proposal)**.
@@ -125,7 +126,7 @@ The player builds in the shipyard, with the storage of the ship only, and buys i
 - **Components cut off from the ship, or without floor under them, are recovered**: they are still where they stood, and the player moves them, stores them, or buys the missing tiles. What does not hold to the bridge at the jump is left behind.
 - The dead do not come back, the others are healed **(proposal)**.
 - **The shop sells missiles, drones, components and crew, for money.** It is there at each stop. It has a limited stock, and what is not bought is gone after the jump **(proposal)**: 12 missiles at 3, 4 drones at 5, 2 people at 30, and 3 components of different kinds at 25 per tier, in the tier of the next enemy. Money comes from the enemies: found after a victory, or paid for their life ([weapons.md](weapons.md), sections 8 and 12).
-- What is bought needs room: storage slots, or a place in the crew.
+- **A component that is bought needs no storage.** It waits on the dock, beside the ship: the player places it, or stores it in a free slot. **What is still on the dock at the jump is lost.** Missiles and drones need a free slot, people a place in the crew.
 - A run starts with a ship saved in the shipyard, or with a generated one (section 6), medium and of tier 1 unless chosen otherwise.
 - The jump follows the rules to fly (section 2), then comes the next enemy, stronger and stronger.
 
@@ -137,13 +138,14 @@ The game makes enemy ships by itself, with the building rules above. A ship come
 |---|---|
 | Size | Floor, engines, number of weapons and of other machines: small, medium, large, huge |
 | Tier | Hull, walls and machines. A few machines are of the tier below |
-| Style | Its weapons and its favorite machines: missiles, missiles and drones, drones and lasers... |
+| Style | Its weapons and its favorite machines: missiles, missiles and drones, lasers and ions... |
 | Shape | Its silhouette: arrow, cruiser, hammerhead, fork, trident, saucer, manta, crab, falcon |
 
 - **It must look like a ship**: the floor is the same on both sides, with a bow, a stern and clean slopes. Engines are balanced, weapons go by pairs when there is room, the bridge is at the front, the reactors on the axis. Nothing of the ship is in front of a gun or behind a nozzle.
 - **The crew is never stuck**: every free tile leads to all the others, through doors, and every machine has a free tile beside it, in its own room.
-- **Every ship has at least one laser**, which needs no ammunition, and a storage. Every ship can jump.
-- **Ships stay lean**: the size alone sets the number of machines, whatever the tier. A small ship has 2 or 3 weapons, a medium one 3 or 4, a large one 4 to 6, a huge one 6 to 8. A style with more kinds of weapons than that has one of each.
+- **Every ship can hurt a ship with a shield: it has a missile launcher, or at least one ion cannon with a laser.** The starter ship too.
+- **Every ship has at least one laser**, which needs no ammunition, a shield and a storage, and most of them have several storages. Every ship can jump.
+- **Ships stay lean**: the size alone sets the number of machines, whatever the tier. A small ship has 2 or 3 weapons, a medium one also, a large one 3 to 5, a huge one 4 to 7: fewer weapons, more storages and shields. A style with more kinds of weapons than that has one of each.
 - The criteria and their numbers are in `game/src/data/generation.json`.
 
 ## 7. Art direction: "Bottled Starlight"
@@ -268,6 +270,15 @@ The kinds of parts, how they move and when are listed in `art/kit/motion.py`.
 - **Every machine has at least one moving part in each tier**, taken from its family. Storages are the exception.
 - **Levels** are charges or items that are counted, never a percentage: a charge is there or not. `dome` is not a charge: it lights up with the first one.
 - **Weapons and engines have no charges.** A weapon must not even suggest one: no cell, no lit glass, no gauge, no row of lights, no slot, no visible ammunition or drone. It is a solid machine, whose legendary version has stars inlaid in the metal and a solid crystal.
+
+### Crew and pointers
+
+- **The crew is seen from above, as the machines**: a padded suit, a leather cap with big brass goggles, thick gloves, two small brass bottles on the back. One image for each thing they do: wait, walk, repair, put out a fire, close a hole, run a machine, feed a gun, sit on the bridge. Tools and hands are always toward what they work on.
+- **Each person has a color of suit**, painted by the game. The rest never changes.
+- **No frame around someone who is chosen**: they throw their arms up with joy, and a small golden arrow floats above them.
+- A see-through dark shadow under them keeps them apart from the machines. It is the only shadow of the game.
+- **While someone is chosen, the pointer says what they will do** on the tile pointed at: a small brass arrow with a sign (boots, flame, torch, wrench, gear, flight stick), or a white cross on red when they cannot go there. A weapon in hand has a red crosshair.
+- Shots and drones are large and slow enough to be followed with the eyes.
 
 ### Fire, breach, ionization
 

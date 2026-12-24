@@ -108,6 +108,10 @@ export interface Member {
     /** Seconds spent on what takes a moment: a breach, a lost floor. */
     work: number;
     task: Task;
+    /** The tile that the task is about: its own one, or one beside it. */
+    at?: Position;
+    /** In the seat of its machine, no longer on its tile. */
+    seated: boolean;
   };
 }
 
@@ -116,7 +120,8 @@ export type Task = "idle" | "walks" | "fights a fire" | "closes a breach" | "lay
 export type LiveEvent =
   | { type: "shot"; machine: Machine; shot: Shot }
   | { type: "hack"; machine: Machine }
-  | { type: "impact"; position: Position; shot: Shot; damage: number }
+  /** `damage`: what passed the shield. `dealt`: what the machine or the floor lost, nothing for a laser on bare floor. */
+  | { type: "impact"; position: Position; shot: Shot; damage: number; dealt: number }
   /** A drone stopped a shot before it landed there. */
   | { type: "shot down"; position: Position; shot: Shot }
   /** The ship avoided a shot that was going there. */

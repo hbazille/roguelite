@@ -1,19 +1,19 @@
 {
   "sizes": {
-    "small": {"name": "Small", "tiles": [32, 46], "nozzles": [2, 3], "weapons": [2, 3], "systems": [1, 2], "reactors": 1},
-    "medium": {"name": "Medium", "tiles": [42, 60], "nozzles": [3, 4], "weapons": [3, 4], "systems": [2, 3], "reactors": 1},
-    "large": {"name": "Large", "tiles": [66, 84], "nozzles": [4, 5], "weapons": [4, 6], "systems": [3, 4], "reactors": 2},
-    "huge": {"name": "Huge", "tiles": [90, 112], "nozzles": [5, 7], "weapons": [6, 8], "systems": [4, 6], "reactors": 2}
+    "small": {"name": "Small", "tiles": [32, 46], "nozzles": [2, 3], "weapons": [2, 2], "systems": [1, 2], "reactors": 1},
+    "medium": {"name": "Medium", "tiles": [42, 60], "nozzles": [3, 4], "weapons": [2, 3], "systems": [2, 3], "reactors": 1},
+    "large": {"name": "Large", "tiles": [66, 84], "nozzles": [4, 5], "weapons": [3, 4], "systems": [4, 5], "reactors": 2},
+    "huge": {"name": "Huge", "tiles": [90, 112], "nozzles": [5, 7], "weapons": [4, 6], "systems": [5, 7], "reactors": 2}
   },
   "styles": {
-    "siege": {"name": "Siege", "about": "Missiles and the storage to feed them, a laser in reserve", "guns": 1.2, "speed": 0.8, "weapons": {"weapon_rocket": 4, "weapon_laser": 1}, "systems": {"nerve_storage": 4, "nerve_sensors": 2, "shield_generator": 2, "life_extinguisher": 1}},
-    "carrier": {"name": "Carrier", "about": "Missiles and drones, a laser in reserve", "guns": 1, "speed": 0.8, "weapons": {"weapon_rocket": 2, "weapon_drone_bay": 2, "weapon_laser": 1}, "systems": {"nerve_storage": 4, "nerve_sensors": 2, "shield_generator": 2, "life_infirmary": 1}},
-    "swarm": {"name": "Swarm", "about": "Drones and lasers", "guns": 1.1, "speed": 1.1, "weapons": {"weapon_drone_bay": 3, "weapon_laser": 2}, "systems": {"nerve_sensors": 3, "nerve_hacking": 2, "nerve_storage": 1, "shield_generator": 1}},
-    "gunship": {"name": "Gunship", "about": "Lasers only", "guns": 1.3, "speed": 1, "weapons": {"weapon_laser": 1}, "systems": {"shield_generator": 3, "life_extinguisher": 2, "life_infirmary": 2, "nerve_storage": 1}},
-    "breaker": {"name": "Breaker", "about": "Ions to open the shield, lasers to finish", "guns": 1.1, "speed": 1, "weapons": {"weapon_ion": 1, "weapon_laser": 1}, "systems": {"shield_generator": 3, "nerve_sensors": 1, "nerve_hacking": 1, "life_extinguisher": 1}},
-    "raider": {"name": "Raider", "about": "Fast, with ions, missiles, hacking and a laser in reserve", "guns": 0.8, "speed": 1.6, "weapons": {"weapon_ion": 2, "weapon_rocket": 2, "weapon_laser": 1}, "systems": {"nerve_hacking": 4, "nerve_sensors": 1, "nerve_storage": 1, "life_infirmary": 1}},
-    "fortress": {"name": "Fortress", "about": "Slow and hard to kill, few weapons", "guns": 0.7, "speed": 0.6, "weapons": {"weapon_laser": 1, "weapon_rocket": 1}, "systems": {"shield_generator": 6, "life_extinguisher": 4, "life_infirmary": 4, "nerve_storage": 1}},
-    "mixed": {"name": "Mixed", "about": "A little of everything", "guns": 1, "speed": 1, "weapons": {"weapon_laser": 1, "weapon_ion": 1, "weapon_rocket": 1, "weapon_drone_bay": 1}, "systems": {"shield_generator": 2, "nerve_sensors": 1, "nerve_hacking": 1, "life_infirmary": 1, "life_extinguisher": 1, "nerve_storage": 1}}
+    "siege": {"name": "Siege", "about": "Missiles and the storage to feed them, a laser in reserve", "guns": 1.2, "speed": 0.8, "weapons": {"weapon_rocket": 4, "weapon_laser": 1}, "systems": {"nerve_storage": 5, "nerve_sensors": 2, "shield_generator": 3, "life_extinguisher": 1}},
+    "carrier": {"name": "Carrier", "about": "Missiles and drones, a laser in reserve", "guns": 1, "speed": 0.8, "weapons": {"weapon_rocket": 2, "weapon_drone_bay": 2, "weapon_laser": 1}, "systems": {"nerve_storage": 5, "nerve_sensors": 2, "shield_generator": 3, "life_infirmary": 1}},
+    "swarm": {"name": "Swarm", "about": "Drones, with ions and lasers", "guns": 1, "speed": 1.1, "weapons": {"weapon_drone_bay": 2, "weapon_ion": 1, "weapon_laser": 1}, "systems": {"nerve_sensors": 3, "nerve_hacking": 2, "nerve_storage": 3, "shield_generator": 3}},
+    "gunship": {"name": "Gunship", "about": "Lasers, and an ion cannon to open the way", "guns": 1.2, "speed": 1, "weapons": {"weapon_laser": 3, "weapon_ion": 1}, "systems": {"shield_generator": 4, "life_extinguisher": 2, "life_infirmary": 2, "nerve_storage": 2}},
+    "breaker": {"name": "Breaker", "about": "Ions to open the shield, lasers to finish", "guns": 1, "speed": 1, "weapons": {"weapon_ion": 1, "weapon_laser": 1}, "systems": {"shield_generator": 4, "nerve_storage": 2, "nerve_sensors": 1, "nerve_hacking": 1, "life_extinguisher": 1}},
+    "raider": {"name": "Raider", "about": "Fast, with missiles, hacking and a laser in reserve", "guns": 0.8, "speed": 1.6, "weapons": {"weapon_rocket": 2, "weapon_laser": 1}, "systems": {"nerve_hacking": 4, "nerve_storage": 3, "shield_generator": 2, "nerve_sensors": 1, "life_infirmary": 1}},
+    "fortress": {"name": "Fortress", "about": "Slow and hard to kill, few weapons", "guns": 0.7, "speed": 0.6, "weapons": {"weapon_laser": 1, "weapon_rocket": 1}, "systems": {"shield_generator": 6, "life_extinguisher": 3, "life_infirmary": 3, "nerve_storage": 3}},
+    "mixed": {"name": "Mixed", "about": "A little of everything but drones", "guns": 1, "speed": 1, "weapons": {"weapon_laser": 1, "weapon_ion": 1, "weapon_rocket": 1}, "systems": {"shield_generator": 3, "nerve_sensors": 1, "nerve_hacking": 1, "life_infirmary": 1, "life_extinguisher": 1, "nerve_storage": 3}}
   },
   "machines": {
     "weapon_laser": {"at": 0.2, "out": 0.6},
@@ -23,13 +23,13 @@
     "thruster_engine": {"at": 1, "out": 0.5},
     "nerve_bridge": {"at": 0.12, "out": 0},
     "power_reactor": {"at": 0.65, "out": 0},
-    "shield_generator": {"at": 0.45, "out": 0, "most": [1, 1, 2, 2]},
+    "shield_generator": {"at": 0.45, "out": 0, "most": [2, 2, 3, 3]},
     "life_oxygen": {"at": 0.5, "out": 0.4},
     "life_infirmary": {"at": 0.45, "out": 0.5, "most": [1, 1, 1, 1]},
     "life_extinguisher": {"at": 0.6, "out": 0.5, "most": [1, 1, 1, 2]},
     "nerve_sensors": {"at": 0.25, "out": 0.4, "most": [1, 1, 1, 1]},
     "nerve_hacking": {"at": 0.35, "out": 0.5, "most": [1, 1, 1, 1]},
-    "nerve_storage": {"at": 0.8, "out": 0.6, "most": [1, 1, 2, 2]}
+    "nerve_storage": {"at": 0.8, "out": 0.6, "most": [2, 2, 3, 4]}
   },
   "lowerTier": 0.2
 }

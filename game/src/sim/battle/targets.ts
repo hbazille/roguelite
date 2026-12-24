@@ -8,12 +8,13 @@ import type { Aim } from "./battle";
 /** A weapon that can still damage a ship, once repaired and with energy. */
 export const canHurt = (live: LiveShip, { spec }: Machine) => !!spec.shot?.damage && (!spec.ammo || stockOf(live, spec.ammo) > 0);
 
-/** Its target is still something to shoot at. A hacker chooses again after each action. */
-export function isWorth(foe: LiveShip, at: Aim | HackTarget | undefined, { state }: Machine) {
+/** Its target is still something to shoot at. A hacker chooses again after each action, and so does a gun that hit bare floor for nothing. */
+export function isWorth(foe: LiveShip, at: Aim | HackTarget | undefined, { spec, state }: Machine) {
   if (!at) return false;
   if (!("position" in at)) return state.charge > 1;
   const machine = foe.machineOn.get(at.position.join());
-  return isStanding(foe, at.position) && (!machine || machine.state.structure > 0);
+  if (!isStanding(foe, at.position)) return false;
+  return machine ? machine.state.structure > 0 : !!spec.shot?.breaksFloor || state.charge > 1;
 }
 
 /** A tile for a weapon: any of them, or a machine once the sensors show it. */

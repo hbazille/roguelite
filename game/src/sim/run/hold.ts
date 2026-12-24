@@ -13,6 +13,12 @@ export function withOneMore({ hold, ship, objects }: Run, id: string): Cargo | u
   return (next[id] ?? 0) > (hold[id] ?? 0) ? next : undefined;
 }
 
+/** Puts a component of the dock in the storage, to keep it after the jump. Returns the same run when it has no room. */
+export function stow(run: Run, id: string): Run {
+  const count = run.dock?.[id] ?? 0, hold = count > 0 ? withOneMore(run, id) : undefined;
+  return hold ? { ...run, hold, dock: { ...run.dock, [id]: count - 1 } } : run;
+}
+
 /** Throws items away, to make room. */
 export const throwAway = (run: Run, id: string, count: number): Run =>
   ({ ...run, hold: { ...run.hold, [id]: Math.max(0, (run.hold[id] ?? 0) - count) } });

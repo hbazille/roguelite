@@ -6,7 +6,7 @@ T3: Four golden propellers, two barrels.
 T4: No propellers: four small floating stars carry the red body, which has pale starlight fins."""
 from kit.shapes import *
 
-PIXELS = (64, 64)
+PIXELS, SCALE = (102, 102), 1.6
 
 
 def draw(tier):
@@ -27,4 +27,4 @@ def draw(tier):
     s += path("M32 13L44 20V42L38 52H26L20 42V20Z", red, OUT) + path("M26 47H38", w=2, stroke=dark if tier > 1 else INK)
     if tier == 4:
         s += path("M20 24L25 32L20 41ZM44 24L39 32L44 41Z", k.K2, IN)
-    return s + k.bottled_star(32, 31, 7.5, "weapon", 2.4) + (k.patch(38, 45, 13, 10, 20) if tier == 1 else "")
+    return group(s + k.bottled_star(32, 31, 7.5, "weapon", 2.4) + (k.patch(38, 45, 13, 10, 20) if tier == 1 else ""), scale=SCALE)

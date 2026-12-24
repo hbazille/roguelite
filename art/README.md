@@ -33,8 +33,8 @@ Two steps, so that you can look at the images before the game changes. Double-cl
 
 | Path | Content |
 |---|---|
-| `objects/` | One folder per component, one file per machine, named after its first version (`weapon_laser/v2.py`), and `shared/` for the plain hull, walls, doors, shots... In each file: its **prompt** at the top (general, then one line per tier), the shapes of all its versions (`SHAPES`: one line per version, one shape per tier, rows separated by `/`), then the drawing of its four tiers |
-| `kit/` | `shapes.py`: shared parts (tanks, pipes, coils...), colors, and the metals of each tier. `motion.py`: how each kind of separate part moves, and the triggers |
+| `objects/` | One folder per component, one file per machine, named after its first version (`weapon_laser/v2.py`), and `shared/` for the plain hull, walls, doors, shots, crew, pointers... In each file: its **prompt** at the top (general, then one line per tier), the shapes of all its versions (`SHAPES`: one line per version, one shape per tier, rows separated by `/`), then the drawing of its four tiers |
+| `kit/` | `shapes.py`: shared parts (tanks, pipes, coils...), colors, and the metals of each tier. `motion.py`: how each kind of separate part moves, and the triggers. `crew.py`: the person that every `crew_` image shows. `cursor.py`: the arrow of every `cursor_` image |
 | `build.py` | Checks the shapes, then makes the images and the catalog |
 | `publish.py` | Sends them to the game. Refuses a build with missing images |
 | `output/` | Result of the last build. Do not edit it |
@@ -47,7 +47,7 @@ In `output/`, and once sent in `game/public/objects/`:
 | Same name, then `_charge`, `_flame`... `.png` | A part that fills, empties or moves, drawn by the game on top of the object |
 | `part_<kind>_t<tier>.png` | The same, shared by several objects |
 | `fire`, `breached`, `ionized` | To lay over a tile, with or without a machine |
-| `catalog.json` | One line per object: the tiles it takes, its separate parts with their places, when they are visible and how they move, and its levels |
+| `catalog.json` | One line per object: the tiles it takes, its separate parts with their places, when they are visible and how they move, its levels, and its seat |
 | `prompts.json` | The prompt of each drawing, shown by the Assets module |
 
 ## Properties

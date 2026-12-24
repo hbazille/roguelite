@@ -36,8 +36,10 @@ export function hit(live: LiveShip, shot: Shot, position: Position, toward: Side
   if (shot.ion) ionize(live, shot.ion, places[0]!);
   for (const place of places) {
     const tile = live.tiles.get(key(...place))!;
-    live.events.push({ type: "impact", position: place, shot, damage });
-    hurt(live, tile, damage, shot.breaksFloor);
+    // Told before what it breaks.
+    const impact = { type: "impact" as const, position: place, shot, damage, dealt: 0 };
+    live.events.push(impact);
+    impact.dealt = hurt(live, tile, damage, shot.breaksFloor);
     if (damage) {
       startHazards(live, tile, shot);
       hurtCrew(live, place, damage * (shot.hurtsCrew ?? 0));
@@ -69,8 +71,8 @@ function startHazards(live: LiveShip, tile: Tile, shot: Shot) {
   }
 }
 
-/** A machine protects the floor under it: it takes the damage first, and what is left goes to the tile. With `floorToo`, both take it all. */
-export function hurt(live: LiveShip, tile: Tile, damage: number, floorToo = false) {
+/** Damages the machine on a tile. With `floorToo`, the floor takes it all as well: nothing else can destroy it. Returns the points really lost. */
+export function hurt(live: LiveShip, tile: Tile, damage: number, floorToo = false): number {
   const machine = live.machineOn.get(key(...tile.position));
   const breakMachine = () => {
     if (!machine || !machine.state.structure) return;
@@ -85,15 +87,15 @@ export function hurt(live: LiveShip, tile: Tile, damage: number, floorToo = fals
     if (absorbed === machine.state.structure) breakMachine();
     else machine.state.structure -= absorbed;
   }
-  const left = floorToo ? damage : damage - absorbed;
-  if (left <= 0) return;
-  tile.state.structure = Math.max(0, tile.state.structure - left);
-  if (tile.state.structure > 0) return;
+  if (!floorToo) return absorbed;
+  tile.state.structure = Math.max(0, tile.state.structure - damage);
+  if (tile.state.structure > 0) return damage;
   tile.state.fire = 0;
   tile.state.breached = false;
   live.events.push({ type: "lost", tile });
   breakMachine();
   updateLinks(live);
+  return damage;
 }
 
 /**

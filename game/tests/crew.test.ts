@@ -1,8 +1,8 @@
 import { beforeEach, expect, test } from "vitest";
 import {
-  crewFor, defeatOf, give, hit, launch, levelOf, type LiveShip, type Member, slotsOf, statusOf, stockOf, store, take, totalOf,
+  crewFor, defeatOf, give, hit, jobAt, launch, levelOf, type LiveShip, type Member, memberAt, placeOf, slotsOf, statusOf, stockOf, store, take, totalOf,
 } from "../src/sim/live";
-import type { Position } from "../src/sim/ship";
+import { type Position, seatOf } from "../src/sim/ship";
 import { put, ship, split, wordsFor } from "./livingShip";
 import { objects } from "./objects";
 
@@ -22,7 +22,7 @@ test("the crew walks around the machines and through doors, never through walls"
   expect(go([11, 5])).toBeUndefined();
   wait(.2);
   expect(ada.state.task).toBe("walks");
-  wait(6);
+  wait(9);
   expect(ada.state.position).toEqual([11, 5]);
   board(split("wall"));
   ada.state.position = [4, 4];
@@ -60,7 +60,7 @@ test("without enough oxygen on its tile, someone loses health", () => {
   expect(ada.state.health).toBe(100);
   for (const tile of live.tiles.values()) tile.state.air = .1;
   order("switch", "life_oxygen", false);
-  wait(3);
+  wait(4.5);
   expect(ada.state.health).toBeCloseTo(88, 0);
 });
 
@@ -69,18 +69,18 @@ test("someone puts out a fire, and gets hurt", () => {
   tileAt(4, 8).fire = 1;
   wait(1);
   expect(ada.state.task).toBe("fights a fire");
-  wait(2.5);
+  wait(3.8);
   expect(tileAt(4, 8).fire).toBe(0);
-  expect(ada.state.health).toBeCloseTo(85, 0);
+  expect(ada.state.health).toBeCloseTo(87, 0);
 });
 
 test("the crew closes breaches, lays the floor again and repairs machines", () => {
   ada.state.position = [4, 9];
   tileAt(4, 8).breached = true;
-  wait(4.1);
+  wait(6.1);
   expect(tileAt(4, 8).breached).toBe(false);
   destroy(5, 9);
-  wait(6.1);
+  wait(9.1);
   expect(tileAt(5, 9).structure).toBeGreaterThan(0);
   board();
   const oxygen = the("life_oxygen");
@@ -99,6 +99,48 @@ test("a laser hurts the crew; a ship without crew left has lost", () => {
   hit(live, { ...laser, damage: 10 }, ada.state.position);
   expect([ada.state.task, defeatOf(live)]).toEqual(["dead", "Crew dead"]);
   expect(crewFor(ship)).toHaveLength(3);
+});
+
+test("on the bridge, someone sits in the seat, and one only", () => {
+  board(ship, 2);
+  const bridge = the("nerve_bridge"), bob = live.crew[1]!, seat = seatOf(bridge.object, bridge.placed)!;
+  // The bridge is at 7,4, its seat on its second tile.
+  expect(seat).toMatchObject({ x: 7.5, y: expect.closeTo(5.5, 1), turn: 0, tile: [7, 5] });
+  expect(seatOf(bridge.object, { ...bridge.placed, rotation: 90 })).toMatchObject({ x: expect.closeTo(7.5, 1), y: 4.5, turn: 90, tile: [7, 4] });
+  ada.state.position = [6, 5];
+  bob.state.position = [8, 5];
+  for (const member of [0, 1]) give(live, { do: "walk", member, to: [7, 5] });
+  wait(2);
+  expect([ada.state.seated, bob.state.seated]).toEqual([true, false]);
+  expect(placeOf(live, ada)).toMatchObject({ x: seat.x, y: seat.y });
+  expect(memberAt(live, seat)).toBe(ada);
+  // A shot on the seat hurts the one who sits there.
+  hit(live, { look: "laser", damage: 1, ignoresShield: true, hurtsCrew: 15 }, [7, 5]);
+  expect([ada.state.health, bob.state.health]).toEqual([85, 100]);
+  go([4, 4]);
+  wait(.1);
+  expect(ada.state.seated).toBe(false);
+});
+
+test("someone leans on the machine they work on", () => {
+  ada.state.position = [4, 5];
+  go(tileOf(the("power_reactor")));
+  wait(2);
+  expect(ada.state.task).toBe("works");
+  expect(placeOf(live, ada).y).toBeGreaterThan(5.7);
+});
+
+test("what someone would do on a tile is known before they go", () => {
+  ada.state.position = [4, 4];
+  const oxygen = the("life_oxygen"), at = tileOf(oxygen);
+  const jobs = ([[6, 4], at, [4, 9], [0, 0]] as Position[]).map((to) => jobAt(live, ada, to));
+  expect(jobs).toEqual(["walks", "works", undefined, undefined]);
+  oxygen.state.structure = 1;
+  expect(jobAt(live, ada, at)).toBe("repairs");
+  tileAt(...at).breached = true;
+  expect(jobAt(live, ada, at)).toBe("closes a breach");
+  tileAt(...at).fire = 1;
+  expect(jobAt(live, ada, at)).toBe("fights a fire");
 });
 
 test("missiles and drones take one slot each, scrap one slot for ten, money none", () => {

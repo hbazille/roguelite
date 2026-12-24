@@ -628,7 +628,7 @@ class Kit:
         return group(s, x, y, 0, scale)
 
     def armchair(self, x, y, scale=1):
-        """Violet leather armchair facing up, about 92 wide and 86 high. Winged in legendary."""
+        """Violet leather armchair facing up, about 92 wide and 86 high. Winged in legendary. The mark says where someone of the crew sits: see find_places() in the build."""
         dark, base, light = self.paint("nerve")
         s = ""
         if self.tier == 4:
@@ -640,7 +640,7 @@ class Kit:
             s += rect(v, -44, 16, 56, 7, WOODS[self.tier][1], IN) + rect(v + 4, -39, 3, 44, 1.5, WOODS[self.tier][2], 0)
         if self.tier == 1:
             s += self.patch(14, 24, 24, 16, 14)
-        return group(s, x, y, 0, scale)
+        return group(s + "<seat/>", x, y, 0, scale)
 
     def radar(self, x, y, r):
         dark, base, light = FAMILY["nerve"]
