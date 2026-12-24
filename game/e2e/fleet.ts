@@ -7,10 +7,10 @@ const KEY = "last-hope.dev.fleet";
 export const putShips = (page: Page, ...ships: unknown[]) => page.evaluate(([key, text]) => localStorage.setItem(key!, text!),
   [KEY, JSON.stringify({ index: 0, ships: ships.map((ship, i) => ({ name: `Ship ${i + 1}`, ship })) })]);
 
-/** The ship on which the player works. */
+/** The ship on which the player works, with its last changes. */
 export const savedShip = (page: Page): Promise<Ship> => page.evaluate((key) => {
   const { index, ships } = JSON.parse(localStorage.getItem(key) ?? "");
-  return ships[index].ship;
+  return ships[index].draft ?? ships[index].ship;
 }, KEY);
 
 /**

@@ -177,3 +177,50 @@ test("a machine that the crew cannot reach has a sign", async ({ page }) => {
   await expect(page.locator(".tip")).toBeHidden();
   await expect(page.getByRole("status")).toHaveText("Ready to fly");
 });
+
+test("ships are saved, then chosen for a battle, then deleted", async ({ page }) => {
+  let answer = "";
+  page.on("dialog", (d) => d.accept(d.type() === "prompt" ? answer : undefined));
+  await page.goto("/#/dev/ship");
+  await putShips(page, boxShip);
+  await page.reload();
+  const save = page.getByRole("button", { name: "Save", exact: true }), list = page.getByLabel("Ship", { exact: true });
+  const remove = page.getByRole("button", { name: "Delete" }), hull = (tier: number) => page.getByTitle(`Hull of tier ${tier}`);
+  await expect(save).toBeDisabled();
+  await expect(remove).toBeDisabled();
+
+  // A change is a draft until it is saved: it stays after a reload, and a battle does not use it.
+  await hull(3).click();
+  await expect(save).toBeEnabled();
+  await page.reload();
+  await expect(hull(3)).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/#/dev/battle");
+  await expect(page.locator(".vessel")).toContainText("not saved");
+  await page.goto("/#/dev/ship");
+
+  // Under another name: the first ship did not change.
+  answer = "Gold box";
+  await page.getByRole("button", { name: "Save as new" }).click();
+  await expect(list.locator(":checked")).toHaveText("Gold box");
+  await expect(save).toBeDisabled();
+  await list.selectOption({ label: "Ship 1" });
+  await expect(hull(1)).toHaveAttribute("aria-pressed", "true");
+  await hull(2).click();
+  await save.click();
+  await expect(save).toBeDisabled();
+  await shot(page, "saved");
+
+  await page.goto("/#/dev/battle");
+  await expect(page.locator(".vessel")).toHaveCount(2);
+  await expect(page.locator(".vessels")).not.toContainText("not saved");
+  await page.screenshot({ path: "e2e/output/battle-fleet.png" });
+  await page.goto("/#/dev/ship");
+  await list.selectOption({ label: "Gold box" });
+  await expect(hull(3)).toHaveAttribute("aria-pressed", "true");
+  await remove.click();
+  await expect(list.locator("option")).toHaveText(["Ship 1"]);
+  await page.goto("/#/dev/battle");
+  await expect(page.locator(".vessel")).toHaveCount(1);
+  await page.locator(".vessel").click();
+  await expect(page.getByRole("status")).toHaveText("Flying");
+});

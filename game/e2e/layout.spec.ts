@@ -43,6 +43,9 @@ for (const [width, height] of [[1280, 720], [1920, 1080]] as const) test(`every 
   await expect(page.getByRole("status")).toHaveText("Flying");
   await check("test");
   await page.goto("/#/dev/battle");
+  const choice = (await page.locator(".takeoff .plate").boundingBox())!;
+  expect(Math.abs(choice.x + choice.width / 2 - width / 2), "the choice of the ship is in the middle").toBeLessThan(2);
+  expect(Math.abs(choice.y + choice.height / 2 - height / 2), "the choice of the ship is in the middle").toBeLessThan(2);
   await page.getByRole("button", { name: "Ship 1" }).click();
   await page.locator(".weapon [aria-label^=Aim]").first().click();
   await check("large");

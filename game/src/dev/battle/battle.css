@@ -1,4 +1,4 @@
-.takeoff { display: grid; place-items: center; }
+.plates.takeoff { grid-template: 100% / 100%; place-items: center; }
 .takeoff > .plate { display: grid; gap: 16px; width: min(600px, 94vw); padding: 26px 30px; }
 .vessels { display: grid; gap: 7px; max-height: 55vh; overflow-y: auto; }
 .plates .vessel { padding: 11px 16px; border: 1px solid var(--faint); border-radius: 2px; background: var(--ghost); text-align: left; font-size: 17px; }

@@ -7,7 +7,15 @@ const KEY = "last-hope.dev.fleet";
 /** Where the only ship was, before there were several. */
 const OLD_KEY = "last-hope.dev.ship";
 
-interface Saved { name: string; ship: Ship }
+interface Saved {
+  name: string;
+  /** As it was saved: a battle starts with it. */
+  ship: Ship;
+  /** Changes of the shipyard that are not saved. Kept too, so that no work is lost. */
+  draft?: Ship;
+}
+
+const isSame = (a: Ship, b: Ship) => JSON.stringify(a) === JSON.stringify(b);
 
 function read(): { index: number; ships: Saved[] } {
   try {
@@ -31,7 +39,8 @@ export class Fleet {
   private readonly unread: Saved[];
 
   constructor(objects: Objects) {
-    const { index, ships } = read(), isRead = ({ ship }: Saved) => !!readShip(JSON.stringify(ship), objects);
+    const { index, ships } = read(), canRead = (ship: Ship) => !!readShip(JSON.stringify(ship), objects);
+    const isRead = ({ ship, draft }: Saved) => canRead(ship) && (!draft || canRead(draft));
     this.ships = ships.filter(isRead);
     this.unread = ships.filter((s) => !isRead(s));
     if (!this.ships.length) this.ships = [{ name: "Starter ship", ship: starterShip as Ship }];
@@ -40,8 +49,22 @@ export class Fleet {
 
   get chosen() { return this.ships[this.index]!; }
 
-  save(ship: Ship) { this.replace({ ...this.chosen, ship }); }
+  /** The chosen ship with its last changes, saved or not. */
+  get current() { return this.chosen.draft ?? this.chosen.ship; }
+
+  /** Keeps a change of the chosen ship as a draft. */
+  edit(ship: Ship) { this.replace({ ...this.chosen, draft: isSame(ship, this.chosen.ship) ? undefined : ship }); }
+  save() { this.replace({ ...this.chosen, ship: this.current, draft: undefined }); }
+  /** Forgets the changes that are not saved. */
+  revert() { this.replace({ ...this.chosen, draft: undefined }); }
   rename(name: string) { this.replace({ ...this.chosen, name }); }
+
+  /** The changes become a new ship, and the chosen one stays as it was saved. */
+  saveAs(name: string) {
+    const { current } = this;
+    this.revert();
+    this.add(name, current);
+  }
 
   choose(index: number) {
     this.index = index;

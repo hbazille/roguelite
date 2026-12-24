@@ -12,7 +12,7 @@ export const shipTest: Screen = async (root) => {
   return replay(root, (restart) => openFlight(root, {
     catalog, restart,
     // Each time another chance: a fire does not always start at the same shot.
-    live: launch(fleet.chosen.ship, catalog.objects, CARGO, Date.now() % 1e9, crewFor(fleet.chosen.ship)),
+    live: launch(fleet.current, catalog.objects, CARGO, Date.now() % 1e9, crewFor(fleet.current)),
     title: shipPicker(fleet, restart),
     exit: { label: "Development", href: "#/dev" },
     tools: attackPanel, canFill: true,

@@ -25,18 +25,19 @@ export const battle: Screen = async (root) => {
   });
 };
 
-/** The ships of the fleet, and why some of them cannot leave. */
+/** The ships of the fleet as they were saved, and why some of them cannot leave. */
 function startPanel({ objects }: Catalog, fleet: Fleet, start: () => void) {
-  const ships = fleet.ships.map(({ name, ship }, i) => {
+  const ships = fleet.ships.map(({ name, ship, draft }, i) => {
     const refused = whyGrounded(ship, objects), slots = slotsOn(ship, objects);
     const storage = slots ? `${slots} storage slots` : "no storage: it cannot take anything";
     const advice = canRunDry(ship, objects) ? ". Add a laser: it never lacks missiles" : "";
     const facts = refused ?? `${ship.tiles.length} tiles, ${ship.components.length} machines, ${storage}${advice}`;
+    const unsaved = draft ? ". Its last changes are not saved" : "";
     const take = () => {
       fleet.choose(i);
       start();
     };
-    return el("button", { className: "vessel", disabled: !!refused, onclick: take }, el("b", {}, name), el("small", {}, facts));
+    return el("button", { className: "vessel", disabled: !!refused, onclick: take }, el("b", {}, name), el("small", {}, facts, unsaved));
   });
   const jumps = el("div", { className: "first" });
   const pick = (i: number) => {
