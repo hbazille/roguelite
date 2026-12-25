@@ -24,8 +24,8 @@ const LOG = 5;
 /** What the player does on a ship that lives: orders, selection, time. No display. */
 export class Helm {
   selected?: Position;
-  /** The place of the machine whose sign is under the cursor. */
-  pointed?: Position;
+  /** The machines whose sign is under the cursor. */
+  pointed: readonly Machine[] = [];
   tool?: Tool;
   /** Someone of the crew, waiting for a place to go. */
   member?: Member;
@@ -76,7 +76,7 @@ export class Helm {
   /** A click on the other ship: the target of the weapon in hand, which then shoots by itself. `machine`: the one that is seen there. */
   target(point: Point, machine?: Machine) {
     const { weapon } = this.aiming, at = this.aiming.choose(point, machine);
-    if (!weapon) return this.say("To attack, click Aim on a weapon first");
+    if (!weapon) return this.say("To attack, click the red target of a weapon first");
     if (!at) return;
     if ("refused" in at) return this.say(at.refused);
     this.order({ do: "aim", machine: weapon.index, at });

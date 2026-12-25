@@ -5,7 +5,7 @@ T3: A larger rocket with a golden ring and a long flame.
 T4: An obsidian rocket with a star on its body and a white and blue flame."""
 from kit.shapes import *
 
-PIXELS, SCALE = (52, 128), 1.6
+PIXELS, SCALE = (98, 240), 3
 
 
 def draw(tier):

@@ -11,7 +11,7 @@ const SIGNS: Record<Task, string> = {
 const pointer = (name: string, x = 4, y = 4) => `url("${imageUrl(`cursor_${name}.png`)}") ${x} ${y}, crosshair`;
 
 /** While a target is chosen on the enemy. */
-export const AIM = pointer("aim", 32, 32);
+export const AIM = pointer("aim", 16, 16);
 
 /** What the chosen person would do on a tile. */
 export function pointerFor(live: LiveShip, member: Member, at: Position): string {

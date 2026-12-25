@@ -27,6 +27,10 @@ test.concurrent.for(recipes)("$size $shape T$tier ($style) can fly", (recipe) =>
   expect([...new Set(guns)].sort()).toEqual(kinds.sort());
   expect(guns.length).toBeLessThanOrEqual(MAX_WEAPONS);
   expect(ship.components.some((c) => isStorage(objectOf(objects, c.id)))).toBe(true);
+  // One of each machine, a shield included. Only guns, storages, and the engines that carry the ship can be several.
+  const alone = components.filter((c) => !c.startsWith("weapon") && !["nerve_storage", "thruster_engine"].includes(c));
+  expect(alone).toEqual([...new Set(alone)]);
+  expect(alone).toContain("shield_generator");
   // The same on both sides.
   const floor = new Set(ship.tiles.map((t) => t.position.join())), xs = ship.tiles.map((t) => t.position[0]), sum = Math.min(...xs) + Math.max(...xs);
   expect(ship.tiles.every(({ position: [x, y] }) => floor.has([sum - x, y].join()))).toBe(true);
@@ -41,9 +45,8 @@ test("every ship can open a shield, or go around it: a missile launcher, or an i
   expect(styles.filter((style) => !isArmed(STYLES[style]!.weapons))).toEqual([]);
 });
 
-test("every ship has a shield, and most of them several storages", () => {
+test("most ships have several storages", () => {
   const ships = styles.flatMap((style) => sizes.map((size, i) => componentsOf(generateShip({ seed: i, size, tier: 1 + i % 4, style }, objects).ship)));
-  expect(ships.filter((s) => !s.includes("shield_generator"))).toEqual([]);
   expect(ships.filter((s) => s.filter((c) => c === "nerve_storage").length > 1).length).toBeGreaterThan(ships.length / 2);
 });
 

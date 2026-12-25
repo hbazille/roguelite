@@ -1,8 +1,8 @@
 import type { Helm, Tool } from "../../screens/flight/helm";
 import { tierPicker, toolButton } from "../../screens/controls/controls";
-import { hack, hit, landingOf, repair } from "../../sim/live";
+import { hack, hit, landingOf, repair, sweepOf } from "../../sim/live";
 import { isShared } from "../../sim/objects";
-import { key, type Side, SIDES, specOf } from "../../sim/ship";
+import { key, type Position, type Side, SIDES, specOf } from "../../sim/ship";
 import { choice, el, press } from "../../ui";
 
 /** What the arrows mean, for each side the shots fly to. */
@@ -24,12 +24,13 @@ export function attackPanel(helm: Helm) {
 
   const attack = (component: string): Tool => {
     const spec = () => specOf({ ...weapons.find((w) => w.component === component)!, tier });
+    const sideTo = (position: Position) => spec().shot!.fromEdge ? toward : sweepOf(live, spec().shot!, position);
     return {
-      aim: (position) => landingOf(live, spec().shot!, position, toward),
+      aim: (position) => landingOf(live, spec().shot!, position, sideTo(position)),
       use(position) {
         const { shot, shots = 1 } = spec();
         let refused: string | undefined;
-        for (let i = 0; i < shots; i++) refused = hit(live, shot!, position, toward);
+        for (let i = 0; i < shots; i++) refused = hit(live, shot!, position, sideTo(position));
         return refused;
       },
     };
@@ -50,7 +51,7 @@ export function attackPanel(helm: Helm) {
     helm.tool = tool;
     helm.member = undefined;
   };
-  const guns = weapons.map(({ component, name }) => ({ name, tool: attack(component) }));
+  const guns = weapons.map((weapon) => ({ name: weapon.name, asksSide: specOf(weapon).shot!.fromEdge, tool: attack(weapon.component) }));
   const buttons: { tool?: Tool; button: HTMLElement }[] = [
     { button: toolButton("select", "Select", "Esc", pick()) },
     ...guns.map(({ name, tool }) => ({ tool, button: toolButton("target", name, "", pick(tool), "attack") })),
@@ -65,7 +66,7 @@ export function attackPanel(helm: Helm) {
     root: el("div", { className: "plate panels" }, el("h2", {}, "Attacker"), tiers.root,
       el("div", { className: "tools" }, ...buttons.map((b) => b.button)), sides),
     update() {
-      sides.hidden = !guns.some((g) => g.tool === helm.tool);
+      sides.hidden = !guns.some((g) => g.asksSide && g.tool === helm.tool);
       tiers.update();
       for (const { tool, button } of buttons) press(button, tool === helm.tool);
     },

@@ -5,7 +5,7 @@ import type { Random } from "../random";
 import { AXIS } from "./shapes";
 
 /** Where a machine likes to be: `at` from the bow (0) to the stern (1), `out` from the axis (0) to the sides (1).
- *  `most`: how many in T4, for each size of ship. */
+ *  `most`: how many of them, for each size of ship. One when missing. */
 export interface Taste { at: number; out: number; most?: number[] }
 export const MACHINES: Record<string, Taste> = generation.machines;
 

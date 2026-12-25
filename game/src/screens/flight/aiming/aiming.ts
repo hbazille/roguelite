@@ -1,10 +1,7 @@
 import type { Aim } from "../../../sim/battle";
-import { type HackTarget, isStanding, type LiveShip, type Machine } from "../../../sim/live";
-import { edgeKey, type Point, type Position, type Shot, type Side, tileUnder } from "../../../sim/ship";
+import { type HackTarget, isStanding, type LiveShip, type Machine, sweepOf } from "../../../sim/live";
+import { edgeKey, type Point, type Position, type Side, tileUnder } from "../../../sim/ship";
 import { doorIn } from "../pointing";
-
-/** If a shot does not hit the same tiles from every side: the player then chooses a tile, then a side. */
-export const asksSide = (shot: Shot) => Boolean(shot.fromEdge) || (shot.tiles ?? 1) > 1;
 
 /** The weapon or the hacking station whose target the player is choosing. No display. */
 export class Aiming {
@@ -32,16 +29,16 @@ export class Aiming {
   }
 
   /**
-   * Takes the side of the chosen tile where the player points: rockets come from there, a laser goes there.
+   * Takes the side of the chosen tile where the player points: rockets come from there.
    * On the tile itself, the last side stays.
    */
   lean(point: Point): Side {
-    const { tile, weapon } = this;
-    if (!tile || !weapon) return this.toward;
-    const x = point.x - tile[0] - .5, y = point.y - tile[1] - .5, away = weapon.spec.shot?.fromEdge ? -1 : 1;
+    const { tile } = this;
+    if (!tile) return this.toward;
+    const x = point.x - tile[0] - .5, y = point.y - tile[1] - .5;
     if (Math.max(Math.abs(x), Math.abs(y)) <= .5) return this.toward;
-    if (Math.abs(x) > Math.abs(y)) this.toward = x * away > 0 ? "east" : "west";
-    else this.toward = y * away > 0 ? "south" : "north";
+    if (Math.abs(x) > Math.abs(y)) this.toward = x < 0 ? "east" : "west";
+    else this.toward = y < 0 ? "south" : "north";
     return this.toward;
   }
 
@@ -54,7 +51,8 @@ export class Aiming {
     // The chosen tile may have been destroyed in the meantime.
     const known = this.tile && isStanding(foe, this.tile);
     if (!known && !isStanding(foe, position)) return { refused: "Choose a tile of the ship" };
+    if (shot && !shot.fromEdge) return { position, toward: sweepOf(foe, shot, position) };
     if (!known) this.tile = position;
-    return known || !shot || !asksSide(shot) ? { position: this.tile!, toward: this.lean(point) } : undefined;
+    return known ? { position: this.tile!, toward: this.lean(point) } : undefined;
   }
 }

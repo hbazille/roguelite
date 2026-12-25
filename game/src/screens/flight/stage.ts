@@ -1,5 +1,5 @@
 import { memberAt, Sight, sightOf } from "../../sim/live";
-import { type Point, tileUnder } from "../../sim/ship";
+import { cellsOf, type Point, tileUnder } from "../../sim/ship";
 import { eachFrame } from "../../view/canvas";
 import { ALERT, FOE, GLASS, GOLD } from "../../view/colors";
 import { drawSky } from "../../view/sky";
@@ -35,19 +35,18 @@ export async function openStage({ space, room, scope }: Places, helm: Helm, refr
     const { marks } = deck, { canvas } = deck.app, { selected, pointed } = helm, at = deck.cursor();
     marks.clear();
     if (selected) marks.outline(deck.spotsAt(selected), GOLD, 9);
-    if (pointed) marks.outline(deck.spotsAt(pointed), GLASS, 9);
+    for (const { object, placed } of pointed) marks.outline(cellsOf(object, placed), GLASS, 9);
     canvas.style.cursor = helm.tool ? "crosshair" : "grab";
     if (at) pointOwn(at);
   }
 
   function pointOwn(at: Point) {
-    const { marks } = deck, tile = tileUnder(at), door = helm.doorAt(at), spots = deck.spotsAt(tile), aimed = helm.tool?.aim(tile);
+    const { marks } = deck, tile = tileUnder(at), door = helm.doorAt(at), aimed = helm.tool?.aim(tile);
     if (door) marks.edge(door.upgrade, helm.tool ? ALERT : GLASS, 6);
     else if (aimed) marks.target(aimed);
-    else marks.outline(spots, GLASS, 5);
     if (helm.tool) return;
     if (helm.member && !memberAt(live, at)) deck.app.canvas.style.cursor = pointerFor(live, helm.member, tile);
-    else if (door || spots.length) deck.app.canvas.style.cursor = "pointer";
+    else if (door || deck.spotsAt(tile).length) deck.app.canvas.style.cursor = "pointer";
   }
 
   function drawFoe(on: Deck) {

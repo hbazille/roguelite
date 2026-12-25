@@ -11,13 +11,19 @@ import { isStanding, updateLinks } from "./tiles";
 
 /** The tiles a shot hits when it aims at `position`, flying `toward` a side. Empty when there is nothing left to aim at. */
 export function landingOf(live: LiveShip, shot: Shot, position: Position, toward: Side): Position[] {
-  if (!isStanding(live, position)) return [];
   const [dx, dy] = DIRECTIONS[SIDES.indexOf(toward)]!, along = ([x, y]: Position, steps: number): Position => [x + steps * dx, y + steps * dy];
   const line = (length: number) => Array.from({ length }, (_, i) => i);
-  // From the target back to the edge: the last tile found is the first one on its way.
-  const behind = shot.fromEdge ? line(Math.max(...BOARD)).findLast((steps) => isStanding(live, along(position, -steps))) ?? 0 : 0;
-  const first = along(position, -behind);
+  // From the edge, all along the line: once a tile is gone, even the chosen one, the next shot flies through its hole to the one behind.
+  const most = Math.max(...BOARD), way = shot.fromEdge ? line(2 * most).map((steps) => along(position, steps - most)) : [position];
+  const first = way.find((t) => isStanding(live, t));
+  if (!first) return [];
   return line(shot.tiles ?? 1).map((steps) => along(first, steps)).filter((t) => isStanding(live, t));
+}
+
+/** The side where a shot that hits several tiles in a line finds the most machines. Nobody has to choose it. */
+export function sweepOf(live: LiveShip, shot: Shot, position: Position): Side {
+  const worth = (side: Side) => landingOf(live, shot, position, side).reduce((sum, t) => sum + (live.machineOn.has(key(...t)) ? 2 : 1), 0);
+  return SIDES.reduce((best, side) => worth(side) > worth(best) ? side : best);
 }
 
 /** A shot aimed at a tile reaches the ship. The rules are in docs/weapons.md. Returns why it cannot, or nothing. `toward`: the side it flies to. */

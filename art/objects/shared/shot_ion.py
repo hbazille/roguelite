@@ -5,7 +5,7 @@ T3: A full-size ball with ten spikes and a bright core.
 T4: A whole star wrapped in a thin pale starlight ring."""
 from kit.shapes import *
 
-PIXELS, SCALE = (78, 78), 1.6
+PIXELS, SCALE = (106, 106), 2.2
 
 
 def draw(tier):

@@ -1,6 +1,6 @@
 import generation from "../../data/generation.json";
-import { isShield, isStorage, type Objects, objectOf } from "../objects";
-import { carriedBy, MAX_WEAPONS, needed, outOfReach, problems, type Ship, SHIELD_MAX } from "../ship";
+import { isStorage, type Objects, objectOf } from "../objects";
+import { carriedBy, MAX_WEAPONS, needed, outOfReach, problems, type Ship } from "../ship";
 import { MACHINES, Machines, type Ways } from "./machines";
 import { Random } from "../random";
 import { roomsOf } from "./rooms";
@@ -17,7 +17,6 @@ interface Size {
   weapons: Range;
   /** Machines besides those it cannot do without. */
   systems: Range;
-  reactors: number;
 }
 
 /** What a ship is made for. */
@@ -75,8 +74,7 @@ function build(shape: string, size: Size, style: Style, tier: number, objects: O
   const addIn = (component: string, tier: number, ways: Ways) => machines.add(component, tier, ways).map((c) => objectOf(objects, c.id));
   // A few machines are of the tier below: ships are patched up.
   const add = (component: string, ways: Ways) => addIn(component, tier > 1 && random.chance(generation.lowerTier) ? tier - 1 : tier, ways);
-  const placed = (component: string) => machines.placed.map((c) => objectOf(objects, c.id)).filter((o) => o.component === component);
-  const count = (component: string) => placed(component).length;
+  const count = (component: string) => machines.placed.filter((c) => objectOf(objects, c.id).component === component).length;
   const between = ([least, most]: Range, times = 1) => Math.max(1, Math.round(random.between(least, most) * times));
 
   // The stern, the bow, then the edges: what has the fewest places goes first.
@@ -102,9 +100,8 @@ function build(shape: string, size: Size, style: Style, tier: number, objects: O
     armed += added.length;
   }
 
-  for (let i = 0; i < size.reactors; i++) if (!add("power_reactor", { axis: .8, side: 0 }).length && !i) return undefined;
-  // Early, or the small ships would never have the room for it.
-  add("shield_generator", { axis: .4, side: 0 });
+  // One of each: the reactor is never of a lower tier, since it feeds everything. Early, or the small ships would never have the room for them.
+  if (!addIn("power_reactor", tier, { axis: .8, side: 0 }).length || !add("shield_generator", { axis: .4, side: 0 }).length) return undefined;
   if (!add("life_oxygen", { axis: 0, side: 0 }).length) return undefined;
   // Without it, nothing is kept: neither missiles, nor what is found.
   if (!add("nerve_storage", { axis: 0, side: 0 }).length) return undefined;
@@ -112,11 +109,9 @@ function build(shape: string, size: Size, style: Style, tier: number, objects: O
   // A few more machines. What is left is corridors.
   const systems = { ...style.systems };
   for (let left = between(size.systems); left > 0 && Object.keys(systems).length;) {
-    const next = random.weighted(systems), most = MACHINES[next]!.most![order]!;
-    const shield = placed(next).filter(isShield).reduce((sum, o) => sum + o.levels!, 0);
-    const enough = count(next) >= most || shield >= SHIELD_MAX;
+    const next = random.weighted(systems), most = MACHINES[next]!.most?.[order] ?? 1;
     const ways: Ways = { axis: .4, side: 0, ...(left >= 2 && count(next) + 2 <= most && { pair: .3 }) };
-    const added = enough ? [] : add(next, ways);
+    const added = count(next) >= most ? [] : add(next, ways);
     if (added.length) left -= added.length;
     else delete systems[next];
   }

@@ -3,14 +3,14 @@ import type { LiveShip } from "./live";
 
 /** What sensors show of another ship, step by step. Each one also shows those before it. */
 export enum Sight {
-  /** The hull and the floor. */
+  /** The hull, the floor, and where the machines are: gray tiles, all the same. */
   Outside,
-  /** Where the machines are. */
-  Places,
-  /** Which machines they are. */
-  Natures,
-  /** Walls, doors, fires, breaches, and what the machines are doing. */
+  /** Which machines they are, in color. */
+  Machines,
+  /** Walls, doors, crew, air, fires and breaches. */
   Inside,
+  /** What the machines are doing. */
+  Actions,
   /** The damage, and what stops each machine. */
   States,
 }

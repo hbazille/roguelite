@@ -1,5 +1,5 @@
 import combat from "../../data/combat.json";
-import { defeatOf, hack, hit, isStanding, jumpIn, step, STEP, takeEvents, totalOf } from "../live";
+import { BEAM, defeatOf, hack, hit, jumpIn, landingOf, SALVO, step, STEP, takeEvents, totalOf } from "../live";
 import type { Battle } from "./battle";
 import { command } from "./captain";
 import { spoilsOf } from "./spoils";
@@ -24,19 +24,22 @@ export function stepBattle(battle: Battle) {
 
 /** Reads what a ship did, and sends it to the other one. */
 function collect(battle: Battle, by: number) {
-  const { live, aims, events } = battle.fighters[by]!, foe = battle.fighters[1 - by]!.live;
+  const { live, aims, events } = battle.fighters[by]!, foe = battle.fighters[1 - by]!.live, salvos = new Map<number, number>();
   for (const event of takeEvents(live)) {
     events.push(event);
     if (event.type !== "shot" && event.type !== "hack") continue;
-    const at = aims.get(event.machine.index);
+    const { index, object } = event.machine, at = aims.get(index), before = salvos.get(index) ?? 0;
     if (!at) continue;
     if ("position" in at) {
-      if (event.type === "shot") battle.flights.push({ by, shot: event.shot, tier: event.machine.object.tier ?? 1, aim: at, left: combat.flightSeconds });
+      if (event.type !== "shot") continue;
+      const left = (event.shot.beam ? BEAM : combat.flightSeconds) + before * SALVO;
+      battle.flights.push({ by, shot: event.shot, tier: object.tier ?? 1, aim: at, left });
+      salvos.set(index, before + 1);
     } else if (event.type === "hack") hack(foe, totalOf(live, "hacks"), at);
   }
 }
 
-/** Shots move on, and hit when they arrive. A weapon whose target is gone waits for another one. */
+/** Shots move on, and hit when they arrive. A weapon with nothing left to hit on its line waits for another target. */
 function land(battle: Battle) {
   for (const flight of battle.flights) {
     flight.left -= STEP;
@@ -45,9 +48,11 @@ function land(battle: Battle) {
   battle.flights = battle.flights.filter((f) => f.left > 0);
   battle.fighters.forEach(({ live, aims }, by) => {
     const foe = battle.fighters[1 - by]!.live;
-    for (const [index, at] of aims) if ("position" in at && !isStanding(foe, at.position)) {
+    for (const [index, at] of aims) {
+      const machine = live.machines[index]!, { shot } = machine.spec;
+      if (!("position" in at) || !shot || landingOf(foe, shot, at.position, at.toward).length) continue;
       aims.delete(index);
-      live.machines[index]!.state.auto = false;
+      machine.state.auto = false;
     }
   });
 }

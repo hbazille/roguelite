@@ -34,8 +34,10 @@ export interface Spec {
 
 /** What a shot does where it lands: weapons only differ by these properties. */
 export interface Shot {
-  /** Its images. */
+  /** Its images, when it is not a beam. */
   look: string;
+  /** One line of light from the gun to what it hits, instead of something that flies. */
+  beam?: boolean;
   /** Loses one point per active level of the shield. */
   damage?: number;
   /** Tiles hit in a line. One without it. */

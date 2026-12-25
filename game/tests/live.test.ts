@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from "vitest";
 import starterShip from "../src/data/starterShip.json";
 import {
   Clock, defeatOf, driveOf, dronesOf, energyOf, give, hack, hit, lacksOf, landingOf, launch, type LiveShip, remainsOf, repair, shieldOf, shownStates, Sight,
-  sightOf, statusOf, stockOf, takeEvents, totalOf,
+  sightOf, statusOf, stepUp, stockOf, sweepOf, takeEvents, totalOf,
 } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
 import { type Position, type Ship, specOf } from "../src/sim/ship";
@@ -99,12 +99,39 @@ test("without a shield, each ion shot turns off one level of the machine, for a 
   expect([status("life_oxygen"), totalOf(live, "oxygen")]).toEqual(["running", 2]);
 });
 
+test("a laser that hits several tiles goes to the side where it finds the most machines", () => {
+  // The bridge is right beside, at 7,4.
+  expect(sweepOf(live, shotOf("weapon_laser_v1_t2"), [6, 4])).toBe("east");
+});
+
+test("engines of any tier share one gauge: each step takes the least energy, then it starts again from none", () => {
+  const engines = [["thruster_engine_v1_t1", 4, 8], ["thruster_engine_v1_t2", 6, 8]] as const;
+  live = launch({ ...ship, components: [...ship.components.slice(0, 4), ...engines.map(([id, x, y]) => put(id, x, y))] }, objects);
+  const kind = live.machines.filter((m) => m.spec.carries), taken = () => kind.reduce((all, m) => all + (m.state.powered ? m.spec.needs! : 0), 0);
+  const click = () => {
+    const wanted = stepUp(live, kind);
+    for (const { index } of kind) give(live, { do: "switch", machine: index, on: false });
+    for (const { index } of wanted) give(live, { do: "switch", machine: index, on: true });
+    return taken();
+  };
+  while (taken()) click();
+  expect([click(), click(), click(), click()]).toEqual([1, 2, 3, 0]);
+  // One energy left: the second step does not fit.
+  live.machines.find((m) => m.spec.gives)!.state.structure = 0;
+  expect(click()).toBe(0);
+});
+
 test("a rocket flies straight in from the edge, and stops at the first tile on its way", () => {
   const rocket = shotOf("weapon_rocket_v1_t1");
   expect(landingOf(live, rocket, [6, 6], "south")).toEqual([[6, 4]]);
   expect(landingOf(live, rocket, [6, 6], "west")).toEqual([[11, 6]]);
   destroy(6, 4);
   expect(landingOf(live, rocket, [6, 6], "south")).toEqual([[6, 5]]);
+  // The next ones go through the hole, even once the chosen tile is gone.
+  destroy(6, 5);
+  destroy(6, 6);
+  expect(landingOf(live, rocket, [6, 6], "south")).toEqual([[6, 7]]);
+  repair(live, [6, 6]);
   expect(landingOf(live, shotOf("weapon_laser_v1_t2"), [6, 6], "south")).toEqual([[6, 6], [6, 7]]);
 });
 
@@ -192,7 +219,7 @@ test("hacking goes as far as the difference: the doors, then one level of a mach
 test("the best sensors that work say what is seen of another ship", () => {
   expect(sightOf(live)).toBe(Sight.Outside);
   live = launch({ ...ship, components: [...ship.components, put("nerve_sensors_v1_t2", 4, 8)] }, objects);
-  expect(sightOf(live)).toBe(Sight.Natures);
+  expect(sightOf(live)).toBe(Sight.Inside);
   order("switch", "nerve_sensors", false);
   expect(sightOf(live)).toBe(Sight.Outside);
 });

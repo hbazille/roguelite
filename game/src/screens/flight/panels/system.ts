@@ -1,63 +1,46 @@
-import { needsAim } from "../../../sim/battle";
-import { isSwitchedOn, type Machine, statusOf, whyIdle } from "../../../sim/live";
-import { actionOf } from "../../../sim/objects";
+import { isSwitchedOn, type Machine, specNow, statusOf, stepUp } from "../../../sim/live";
 import { el, press } from "../../../ui";
-import { icon } from "../../controls/icons";
 import { cells, disc } from "../../controls/meters";
 import type { Helm } from "../helm";
 
-/** One machine at the bottom: the energy it takes, and its switch, with its sign and what it says. Made once, then updated: a click is never lost. */
-export function system(helm: Helm, machine: Machine) {
-  const { live } = helm, { object, spec, index } = machine, needs = cells("energy", true), sign = disc(live, machine), word = el("small");
-  const toggle = el("button", { className: "switch", onclick: () => helm.order({ do: "switch", machine: index, on: !isSwitchedOn(live, machine) }) },
-    sign.root, word);
+/** Pixels of the bar for one energy, and of the highest bar. */
+const CELL = 7, HIGHEST = 49;
+
+/**
+ * One sign at the bottom, for a machine or for all those of one kind: the energy they take, and their switch. A click raises the energy by one step,
+ * or cuts it when it cannot go higher. Made once, then updated: a click is never lost.
+ */
+export function system(helm: Helm, machines: Machine[]) {
+  const { live } = helm, [first] = machines as [Machine], { object, spec } = first;
+  const sum = (of: (machine: Machine) => number) => machines.reduce((all, m) => all + of(m), 0);
+  const needs = sum((m) => m.spec.needs ?? 0), bar = cells("energy", true), gives = el("b"), word = el("small"), sign = disc(live, machines);
+  const turn = (machine: Machine, on: boolean) => helm.order({ do: "switch", machine: machine.index, on });
+  const click = () => {
+    const wanted = stepUp(live, machines), running = machines.filter((m) => isSwitchedOn(live, m));
+    for (const machine of running) if (!wanted.includes(machine)) turn(machine, false);
+    for (const machine of wanted) turn(machine, true);
+    // Nothing can run: the player reads why.
+    if (!wanted.length && !running.length) turn(first, true);
+  };
+  const toggle = el("button", { className: "switch", onclick: click }, sign.root, word);
   toggle.setAttribute("aria-label", `Energy of ${object.name}`);
-  needs.root.style.height = `${(spec.needs ?? 0) * 7}px`;
-  const root = el("li", { className: "system" }, spec.gives ? el("b", {}, `+${spec.gives}`) : needs.root, toggle);
-  root.onpointerenter = () => { helm.pointed = machine.tiles[0]?.position ?? machine.placed.position; };
-  root.onpointerleave = () => { helm.pointed = undefined; };
+  bar.root.style.height = `${Math.min(HIGHEST, needs * CELL)}px`;
+  const root = el("li", { className: "system" }, spec.gives ? gives : bar.root, toggle);
+  root.onpointerenter = () => { helm.pointed = machines; };
+  root.onpointerleave = () => { helm.pointed = []; };
   return {
     root,
     update() {
-      const isOn = isSwitchedOn(live, machine);
+      const isOn = machines.some((m) => isSwitchedOn(live, m)), taken = sum((m) => m.state.powered ? m.spec.needs ?? 0 : 0);
       root.classList.toggle("off", !isOn);
-      root.classList.toggle("selected", helm.machine === machine);
-      needs.set(machine.state.powered ? 1 : 0, 1);
-      needs.root.style.setProperty("--cells", String(spec.needs ?? 1));
+      root.classList.toggle("selected", machines.some((m) => m === helm.machine));
+      bar.set(taken, needs);
+      gives.textContent = `+${sum((m) => specNow(m).gives ?? 0)}`;
       word.textContent = isOn ? "On" : "Off";
-      toggle.title = `${object.name}: ${statusOf(live, machine)}. Click to switch it ${isOn ? "off" : "on"}`;
+      toggle.title = machines.length > 1 ? `${object.name}: ${taken} of ${needs} energy. Click for more, then to start again from none`
+        : `${object.name}: ${statusOf(live, first)}. Click to switch it ${isOn ? "off" : "on"}`;
       press(toggle, isOn);
       sign.update();
-    },
-  };
-}
-
-/** A machine that acts, on a card: its switch on the left, then its name with its charge, and one button for each thing that the player can do. */
-export function weapon(helm: Helm, machine: Machine) {
-  const { live, battle } = helm, { object, spec, index, state } = machine, own = system(helm, machine), action = actionOf(object) ?? "act";
-  const verb = action[0]!.toUpperCase() + action.slice(1), charge = el("i");
-  const aim = el("button", { className: "aim-at", onclick: () => helm.aim(machine) }, icon("target"), "Aim");
-  aim.setAttribute("aria-label", `Aim ${object.name}`);
-  const now = el("button", { className: "now", onclick: () => helm.order({ do: "act", machine: index }) }, verb);
-  now.setAttribute("aria-label", `${verb} ${object.name}`);
-  const auto = el("button", { className: "auto", title: "Acts by itself as soon as it is ready",
-    onclick: () => helm.order({ do: "auto", machine: index, on: !state.auto }) }, "Auto");
-  own.root.classList.add("weapon");
-  own.root.append(el("div", { className: "gun" }, el("b", {}, object.name), el("u", {}, charge),
-    el("div", { className: "row" }, ...(battle && needsAim(machine) ? [aim] : []), now, auto)));
-  return {
-    root: own.root,
-    update() {
-      own.update();
-      const refused = whyIdle(live, machine), hasTarget = !!battle?.fighters[0].aims.has(index), isAiming = helm.aiming.weapon === machine;
-      charge.style.width = `${state.charge / spec.reload! * 100}%`;
-      own.root.classList.toggle("ready", !refused);
-      own.root.classList.toggle("aimed", hasTarget);
-      now.disabled = !!refused;
-      now.title = refused ?? `${verb} now`;
-      aim.title = isAiming ? "Click a tile of the enemy. Click here to give up" : hasTarget ? "Choose another target" : "Choose a target";
-      press(aim, isAiming);
-      press(auto, state.auto);
     },
   };
 }

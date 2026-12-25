@@ -23,7 +23,6 @@
   "floor": {"name": "Tile"},
   "drone": {"name": "Drone"},
   "shot_ion": {"name": "Ion shot"},
-  "shot_laser": {"name": "Laser shot"},
   "shot_rocket": {"name": "Missile shot"},
   "impact_ion": {"name": "Ion impact"},
   "impact_explosion": {"name": "Explosion"},

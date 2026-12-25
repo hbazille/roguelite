@@ -14,7 +14,7 @@ export function command(battle: Battle, by: number) {
   for (const machine of live.machines) {
     if (machine.spec.guard && !machine.state.auto) giveIn(battle, by, { do: "auto", machine: machine.index, on: true });
     if (!needsAim(machine) || isWorth(foe, aims.get(machine.index), machine)) continue;
-    const at = machine.spec.hacks ? hackTarget(live, foe) : aimAt(live, foe);
+    const at = machine.spec.hacks ? hackTarget(live, foe) : aimAt(live, foe, machine);
     if (!at) continue;
     giveIn(battle, by, { do: "aim", machine: machine.index, at });
     giveIn(battle, by, { do: "auto", machine: machine.index, on: true });

@@ -1,6 +1,6 @@
 import combat from "../../data/combat.json";
-import { hackReach, type HackTarget, isStanding, levelOf, type LiveShip, type Machine, pickOne, Sight, sightOf, stockOf, totalOf } from "../live";
-import { SIDES } from "../ship";
+import { hackReach, type HackTarget, isStanding, levelOf, type LiveShip, type Machine, pickOne, Sight, sightOf, stockOf, sweepOf, totalOf } from "../live";
+import { type Position, SIDES } from "../ship";
 import type { Aim } from "./battle";
 
 // What a captain aims at, with what its sensors show.
@@ -17,18 +17,19 @@ export function isWorth(foe: LiveShip, at: Aim | HackTarget | undefined, { spec,
   return machine ? machine.state.structure > 0 : !!spec.shot?.breaksFloor || state.charge > 1;
 }
 
-/** A tile for a weapon: any of them, or a machine once the sensors show it. */
-export function aimAt(live: LiveShip, foe: LiveShip): Aim | undefined {
-  const sight = sightOf(live), alive = foe.machines.filter((m) => m.state.structure > 0 && m.tiles.some((t) => isStanding(foe, t.position)));
-  const toward = pickOne(live, SIDES);
-  if (sight < Sight.Places || !alive.length) {
+/** A tile for a weapon, under a machine as long as one is left. */
+export function aimAt(live: LiveShip, foe: LiveShip, { spec }: Machine): Aim | undefined {
+  const alive = foe.machines.filter((m) => m.state.structure > 0 && m.tiles.some((t) => isStanding(foe, t.position)));
+  const { shot } = spec, isSwept = shot && !shot.fromEdge;
+  const toAim = (position: Position): Aim => ({ position, toward: isSwept ? sweepOf(foe, shot, position) : pickOne(live, SIDES) });
+  if (!alive.length) {
     const tiles = [...foe.tiles.values()].filter((t) => t.state.structure > 0);
-    return tiles.length ? { position: pickOne(live, tiles).position, toward } : undefined;
+    return tiles.length ? toAim(pickOne(live, tiles).position) : undefined;
   }
   // Knowing what they are, it prefers some of them.
   const weights: Record<string, number> = combat.preferredTargets;
-  const wanted = sight < Sight.Natures ? alive : alive.flatMap((m) => Array<Machine>(weights[m.object.component] ?? 1).fill(m));
-  return { position: pickOne(live, pickOne(live, wanted).tiles.filter((t) => isStanding(foe, t.position))).position, toward };
+  const wanted = sightOf(live) < Sight.Machines ? alive : alive.flatMap((m) => Array<Machine>(weights[m.object.component] ?? 1).fill(m));
+  return toAim(pickOne(live, pickOne(live, wanted).tiles.filter((t) => isStanding(foe, t.position))).position);
 }
 
 /** What a hacking station can take, a machine first. */

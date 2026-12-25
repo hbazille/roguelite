@@ -4,6 +4,11 @@ import { isWorking, specNow, statusOf } from "./energy";
 import { stockOf, take } from "./hold";
 import type { LiveShip, Machine } from "./live";
 
+/** Seconds between two shots of one salvo: they never fly on top of each other. */
+export const SALVO = combat.salvoSeconds;
+/** Seconds that a beam lasts: it does its damage at the end. */
+export const BEAM = combat.beamSeconds;
+
 /** The player can order its action. */
 export const hasAction = ({ spec }: Machine) => spec.reload !== undefined;
 export const isReady = ({ spec, state }: Machine) => spec.reload !== undefined && state.charge >= spec.reload;

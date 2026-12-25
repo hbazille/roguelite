@@ -84,9 +84,12 @@ test("a ship that lives", async ({ page }) => {
   await keyboard.press("r");
   await expect(page.locator(".log")).toBeEmpty();
 
-  // A large ship: not everything runs at once, weapons act by themselves.
+  // A large ship: not everything runs at once, weapons act by themselves. Its engines share one sign.
   await page.getByLabel("Ship", { exact: true }).selectOption("1");
   await expect(status).toHaveText("Flying");
+  const engines = page.getByRole("button", { name: "Energy of Engine" }), shown = await engines.getAttribute("title");
+  await engines.click();
+  await expect(engines).not.toHaveAttribute("title", shown!);
   await page.locator(".weapon:not(.off) .auto").first().click();
   await shot(page, "large");
   await page.waitForTimeout(7800);

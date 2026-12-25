@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
 import {
-  crewFor, defeatOf, give, hit, jobAt, launch, levelOf, type LiveShip, type Member, memberAt, placeOf, slotsOf, statusOf, stockOf, store, take, totalOf,
+  crewFor, defeatOf, give, hit, jobAt, jumpIn, launch, levelOf, type LiveShip, memberAt, placeOf, shieldOf, slotsOf, statusOf, stockOf, store, take,
+  type Member, takeEvents, totalOf,
 } from "../src/sim/live";
 import { type Position, seatOf } from "../src/sim/ship";
 import { put, ship, split, wordsFor } from "./livingShip";
@@ -39,10 +40,38 @@ test("someone who works on a machine gives it one more level", () => {
   go(tileOf(the("power_reactor")));
   wait(5);
   expect(ada.state.task).toBe("works");
-  expect([levelOf(the("power_reactor")), totalOf(live, "gives")]).toEqual([2, before + 4]);
+  expect([levelOf(the("power_reactor")), totalOf(live, "gives")]).toEqual([2, before + 5]);
   go([8, 4]);
   wait(1);
   expect(totalOf(live, "gives")).toBe(before);
+});
+
+test("someone only works on the machine that they were sent to, not beside another one", () => {
+  ada.state.position = [4, 4];
+  go([6, 4]);
+  wait(3);
+  expect([ada.state.task, the("nerve_bridge").state.manned]).toEqual(["idle", false]);
+});
+
+test("someone makes any machine better: the shot of a laser, the shield, the jump", () => {
+  const firstShot = () => {
+    order("auto", "weapon_laser", true);
+    wait(8);
+    return takeEvents(live).find((e) => e.type === "shot")?.shot;
+  };
+  board(ship, 0);
+  expect([firstShot(), shieldOf(live).full]).toMatchObject([{ damage: 1, tiles: 1 }, 2]);
+  board();
+  go(tileOf(the("weapon_laser")));
+  expect(firstShot()).toMatchObject({ damage: 2, tiles: 2 });
+  go(tileOf(the("shield_generator")));
+  wait(8);
+  expect(shieldOf(live).full).toBe(3);
+  board({ ...ship, components: [...ship.components, put("thruster_engine_v1_t2", 4, 8)] });
+  go(tileOf(the("nerve_bridge")));
+  wait(8);
+  give(live, { do: "jump", on: true });
+  expect(jumpIn(live)).toBe(10);
 });
 
 test("a legendary machine also gets better with someone", () => {

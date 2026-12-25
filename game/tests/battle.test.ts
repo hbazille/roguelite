@@ -1,4 +1,5 @@
 import { beforeEach, expect, test } from "vitest";
+import combat from "../src/data/combat.json";
 import { type Battle, gainsOf, giveIn, isBeaten, spoilsOf, startBattle, stepBattle } from "../src/sim/battle";
 import { generateShip } from "../src/sim/generator";
 import { launch, STEP } from "../src/sim/live";
@@ -21,10 +22,10 @@ test("a weapon needs a target; its shot takes a moment to reach the other ship",
   giveIn(battle, 0, { do: "aim", machine: index, at: { position: [4, 4], toward: "south" } });
   wait(12.1);
   expect(giveIn(battle, 0, { do: "act", machine: index })).toBeUndefined();
-  wait(.8);
+  wait(combat.flightSeconds - .3);
   expect(battle.flights).toHaveLength(1);
   expect(happened(1)).not.toContain("impact");
-  wait(1.4);
+  wait(.6);
   expect(battle.flights).toHaveLength(0);
   expect(happened(1)).toContain("impact");
   expect(happened(0)).not.toContain("impact");

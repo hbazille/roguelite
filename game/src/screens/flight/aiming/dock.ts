@@ -21,7 +21,6 @@ function nextStep({ weapon, tile, toward, foe }: Aiming): string {
   const shot = weapon?.spec.shot;
   if (!shot) return "choose a door or a machine";
   if (!tile || !foe) return "choose a tile";
-  if (!shot.fromEdge) return "point at the side where it goes, then click";
   const [first] = landingOf(foe, shot, tile, toward), isStopped = first && first.join() !== tile.join();
   return `point at the side it comes from, then click${isStopped ? ". Another tile stops it first" : ""}`;
 }

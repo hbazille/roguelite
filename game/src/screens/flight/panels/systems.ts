@@ -1,15 +1,16 @@
 import { energyOf, hasAction, hasSwitch } from "../../../sim/live";
 import type { CatalogFile } from "../../../sim/objects";
 import { el } from "../../../ui";
-import { cells } from "../../controls/meters";
+import { cells, kindsOf } from "../../controls/meters";
 import type { Helm } from "../helm";
-import { system, weapon } from "./system";
+import { system } from "./system";
+import { weapon } from "./weapon";
 
-/** Bottom of the screen: the energy left, then the machines by family, then those that act on their cards. */
+/** Bottom of the screen: the energy left, then one sign for each kind of machine, by family, then those that act on their cards. */
 export function systemsPanel(helm: Helm, families: CatalogFile["families"]) {
   const { live } = helm, order = Object.keys(families), reserve = cells("energy", true), left = el("b");
   const machines = live.machines.filter(hasSwitch).sort((a, b) => order.indexOf(a.object.family) - order.indexOf(b.object.family));
-  const systems = machines.filter((m) => !hasAction(m)).map((m) => system(helm, m));
+  const systems = kindsOf(machines.filter((m) => !hasAction(m))).map((kind) => system(helm, kind));
   const weapons = machines.filter(hasAction).map((m) => weapon(helm, m));
   const energy = el("div", { className: "reserve" }, reserve.root, left);
   return {

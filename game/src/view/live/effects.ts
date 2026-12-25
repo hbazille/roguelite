@@ -1,9 +1,11 @@
-import { Container, Sprite, Text } from "pixi.js";
+import { Container, Graphics, Sprite, Text } from "pixi.js";
 import { idOf, objectOf, type Objects } from "../../sim/objects";
-import { cellsOf, type Position, turnedBy } from "../../sim/ship";
-import type { LiveEvent, Machine } from "../../sim/live";
+import { cellsOf, type Position, type Shot, turnedBy } from "../../sim/ship";
+import { BEAM, type LiveEvent, type Machine, SALVO } from "../../sim/live";
 import { ALERT, GLASS, INK, PAPER } from "../colors";
 import { texture, TILE } from "../objects";
+import { drawBeam, ENDLESS } from "./beam";
+import { SPEED } from "./incoming";
 
 interface Effect {
   view: Container;
@@ -14,10 +16,12 @@ interface Effect {
   draw: (view: Container, t: number) => void;
 }
 
-const BLAST = "impact_explosion", FLIGHT = TILE * 9;
+const BLAST = "impact_explosion";
+/** Seconds during which a shot that leaves is seen. */
+const LEAVES = 1.5, FLIGHT = SPEED * LEAVES * TILE;
 
 /** Everything the effects can show. To load before. */
-export const effectImages = [BLAST, "impact_ion", "shot_laser", "shot_ion", "shot_rocket"].flatMap((name) => [1, 2, 3, 4].map((tier) => idOf(name, tier)));
+export const effectImages = [BLAST, "impact_ion", "shot_ion", "shot_rocket"].flatMap((name) => [1, 2, 3, 4].map((tier) => idOf(name, tier)));
 
 /** What lasts a moment over the ship: shots that leave, impacts, numbers. */
 export class Effects extends Container {
@@ -29,7 +33,7 @@ export class Effects extends Container {
 
   show(event: LiveEvent, seconds: number) {
     switch (event.type) {
-      case "shot": return this.leave(event.machine, event.shot.look, seconds);
+      case "shot": return this.leave(event.machine, event.shot, seconds);
       case "impact":
         this.blast(event.position, event.shot.ion ? "impact_ion" : BLAST, event.shot.ion || event.damage ? 2 : 1, seconds);
         // Nothing to say when a laser only burns bare floor.
@@ -71,14 +75,18 @@ export class Effects extends Container {
   }
 
   /** From the tip of the gun, straight out. Several shots of one gun follow each other. */
-  private leave(machine: Machine, look: string, seconds: number) {
+  private leave(machine: Machine, { look, beam }: Shot, seconds: number) {
     const { placed, object } = machine, tip = cellsOf(object, placed).find((c) => c.type === "space");
     if (!tip) return;
     const [dx, dy] = turnedBy([0, -1], placed.rotation), x = (tip.x + .5) * TILE, y = (tip.y + .5) * TILE;
+    if (beam) {
+      const from = { x: tip.x + .5, y: tip.y + .5 }, to = { x: from.x + dx * ENDLESS, y: from.y + dy * ENDLESS }, line = new Graphics();
+      return this.add({ view: line, from: seconds, lasts: BEAM, draw: (_, t) => drawBeam(line.clear(), from, to, object.tier ?? 1, t) });
+    }
     const view = this.image(`shot_${look}`, object.tier ?? 1), before = this.running.filter((e) => e.view.label === placed.id && e.from >= seconds).length;
     view.angle = placed.rotation;
     view.label = placed.id;
-    this.add({ view, from: seconds + before * .2, lasts: .9, draw: (v, t) => {
+    this.add({ view, from: seconds + before * SALVO, lasts: LEAVES, draw: (v, t) => {
       v.position.set(x + dx * t * FLIGHT, y + dy * t * FLIGHT);
       v.alpha = Math.min(1, (1 - t) * 3);
     } });

@@ -1,6 +1,6 @@
 import combat from "../../data/combat.json";
 import { isBridge } from "../objects";
-import { isWorking, totalOf } from "./energy";
+import { isWorking, levelsWon, totalOf } from "./energy";
 import type { LiveShip } from "./live";
 
 export interface Drive {
@@ -13,10 +13,12 @@ export interface Drive {
   evasion: number;
 }
 
+const steering = (live: LiveShip) => live.machines.filter((m) => isBridge(m.object) && isWorking(live, m));
+
 /** What the engines do for the ship. Without someone to steer at the bridge, nothing. */
 export function driveOf(live: LiveShip): Drive {
   const carried = totalOf(live, "carries"), tiles = [...live.tiles.values()].filter((t) => t.state.structure > 0 && t.state.linked).length;
-  const isSteered = live.machines.some((m) => isBridge(m.object) && isWorking(live, m));
+  const isSteered = steering(live).length > 0;
   const grounded = !isSteered ? "No bridge" : !carried ? "No engine" : carried < tiles ? "Too heavy" : undefined;
   // What the engines could carry on top of the ship, counted in ships of this size. As it was built: losing tiles never helps.
   const spare = Math.max(0, carried / live.tiles.size - 1), { perSpareShip, max } = combat.evasion;
@@ -31,6 +33,9 @@ export function prepareJump(live: LiveShip, on: boolean): string | undefined {
   return undefined;
 }
 
+/** Seconds of jump that pass in one: a pilot in the seat makes it faster. */
+const paceOf = (live: LiveShip) => steering(live).some((m) => levelsWon(m) > 0) ? combat.pilotPace : 1;
+
 /** The jump gets ready as long as the ship can do it. */
 export function chargeJump(live: LiveShip, seconds: number) {
   const { state } = live;
@@ -38,8 +43,9 @@ export function chargeJump(live: LiveShip, seconds: number) {
   if (driveOf(live).grounded) {
     state.jump = undefined;
     live.events.push({ type: "grounded" });
-  } else state.jump += seconds;
+  } else state.jump += seconds * paceOf(live);
 }
 
 /** Seconds before the ship is gone. Nothing when it stays. */
-export const jumpIn = ({ state }: LiveShip) => state.jump === undefined ? undefined : Math.max(0, combat.jumpSeconds - state.jump);
+export const jumpIn = (live: LiveShip) =>
+  live.state.jump === undefined ? undefined : Math.max(0, combat.jumpSeconds - live.state.jump) / paceOf(live);

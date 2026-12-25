@@ -47,19 +47,33 @@ export function pips(name: string) {
   };
 }
 
-/** A machine as a round sign: its color says what it does, the ring its structure, the number its level. `isKnown`: its state can be read. */
-export function disc(live: LiveShip, machine: Machine, isKnown = () => true) {
-  const { object, spec, state } = machine, level = el("small", { className: `tier t${object.tier}` });
+/** The machines of the same component together, in the order of the first of each. */
+export function kindsOf(machines: Machine[]): Machine[][] {
+  const kinds = new Map<string, Machine[]>();
+  for (const machine of machines) kinds.set(machine.object.component, [...kinds.get(machine.object.component) ?? [], machine]);
+  return [...kinds.values()];
+}
+
+/**
+ * Machines of one kind as a round sign: its color says what they do, the ring their structure, the number the level when it is alone.
+ * `isKnown`: their state can be read.
+ */
+export function disc(live: LiveShip, machines: Machine[], isKnown = () => true) {
+  const lead = () => machines.filter((m) => statusOf(live, m) === "running").sort((a, b) => levelOf(b) - levelOf(a))[0] ?? machines[0]!;
+  const { object } = lead(), level = el("small"), sum = (of: (machine: Machine) => number) => machines.reduce((all, m) => all + of(m), 0);
   const root = el("span", { title: object.name }, sign(object.component), level);
   return {
     root,
     update() {
-      const known = isKnown(), status = statusOf(live, machine), left = state.structure / spec.structure, won = levelsWon(machine);
+      const machine = lead(), { tier } = machine.object, known = isKnown(), status = statusOf(live, machine), isRunning = known && status === "running";
+      const left = sum((m) => m.state.structure) / sum((m) => m.spec.structure);
       root.className = `disc ${known ? status.replace(" ", "-") : "unknown"}`;
       root.classList.toggle("low", left < .35);
       root.style.setProperty("--left", `${known ? left * 100 : 0}%`);
-      level.textContent = String(known && status === "running" ? levelOf(machine) : object.tier);
-      level.classList.toggle("won", known && status === "running" && won > 0);
+      level.hidden = machines.length > 1;
+      level.textContent = String(isRunning ? levelOf(machine) : tier);
+      level.className = `tier t${tier}`;
+      level.classList.toggle("won", isRunning && levelsWon(machine) > 0);
     },
   };
 }

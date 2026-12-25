@@ -10,7 +10,7 @@ Rules without a mark are decided. **(proposal)** marks what was added to complet
 |---|---|---|---|---|
 | Role | Opens the shield | Main damage | Bypasses the shield | Protects the ship from rockets |
 | Against the shield | Each shot turns off 1 level for a moment | Loses 1 power per active level | Ignores it | - |
-| Can target | Any tile | Any tile, then a side when it hits several | Any tile, and the side it comes from | Incoming rockets |
+| Can target | Any tile | Any tile | Any tile, and the side it comes from | Incoming rockets |
 | Can be avoided | No **(proposal)** | No **(proposal)** | Dodged by the engines, shot down by drones | - |
 | Damages components | No | Yes | Yes | No |
 | **Destroys the floor** | No | **Never** | **Yes, the only one** | No |
@@ -24,9 +24,9 @@ Combat runs in **real time**, since weapons are timed in seconds. Pausing to giv
 
 **A ship loses when its whole crew is dead, or when its reactor is destroyed.** With several reactors, all of them must be **(proposal)**. What the winner takes: section 12. A battle also ends when a ship jumps away: section 8. **A reactor cut off from the bridge is not destroyed**: the battle goes on.
 
-Each weapon and each hacking station keeps its own target, and can act by itself as soon as it is ready **(proposal)**. **Lasers and ions never lack ammunition: every generated ship, like the starter ship, has at least one laser**, so that it is never left without anything to shoot. The player is advised to keep one, not forced to.
+Each weapon and each hacking station keeps its own target. The player shoots once at the right moment, or lets it shoot by itself each time it is ready **(proposal)**. **Lasers and ions never lack ammunition: every generated ship, like the starter ship, has at least one laser**, so that it is never left without anything to shoot. The player is advised to keep one, not forced to.
 
-A shot takes almost two seconds to reach the other ship **(proposal)**.
+**A laser is a beam**: one line from the gun to the edge of the view, then from the edge of the view of the other ship to the impact. It lasts 1.2 s, and does its damage at the end. Ion shots and rockets fly: they take 3 s, and those of one salvo follow each other **(proposal)**.
 
 ## 2. Shield
 
@@ -64,7 +64,7 @@ The main source of damage, best fired while the shield is down.
 | Tiles hit | 1 | 2 | 3 | 4 |
 | Time between shots | 7.5 s | 7.5 s | 7.5 s | 7.5 s |
 
-1. The player targets any tile. When a shot hits several tiles, they are in a straight line starting from the target, toward the side the player chooses **(proposal)**.
+1. The player targets any tile. When a shot hits several tiles, they are in a straight line starting from the target, toward the side where there are the most components: nobody has to choose it **(proposal)**.
 2. **Damage = power - active shield levels**, with a minimum of 0. A T1 laser does nothing against 1 level.
 3. This damage applies on each tile hit: to the component there, and to the crew, 15% of its health per point **(proposal)**.
 4. **A laser never destroys the floor.** It breaks components and starts fires; on bare floor, it only hurts the crew and may start a fire.
@@ -81,7 +81,7 @@ Reliable damage against the outline of the ship, limited by its ammunition.
 | Time between salvos | 12 s | 12 s | 12 s | 12 s |
 
 1. The player targets **any tile, then the side the rocket comes from**: a first click marks the tile, the pointer then turns around it, and arrows show the four ways and the tile that would really be hit. A second click confirms. The rocket flies **in a straight line from the edge of the ship**.
-2. **It explodes on the first tile on its way.** To reach the inside, rockets first dig through what is in front.
+2. **It explodes on the first tile on its way.** To reach the inside, rockets first dig through what is in front. **Each rocket goes through the hole of the last one and hits the next tile**, in one salvo as from one salvo to the next, and even beyond the chosen tile.
 3. It ignores the shield.
 4. **It destroys the floor, and nothing else does**: its damage goes to the component and also, in full, to the tile under it.
 5. It has a chance to **open a breach** where it explodes: 30% **(proposal)**.
@@ -119,7 +119,7 @@ Drones defend the ship that carries them. Once launched, they need no orders.
 1. **Each engine carries a number of tiles**, more with its tier: 30, 60, 90, 120 **(proposal)**. The ship can jump when its engines carry all its tiles.
 2. **What the engines can carry on top of that helps to dodge rockets**: 10% for each time they could carry the ship again, 30% at most **(proposal)**. Lost tiles still count: a ship does not dodge better because it was damaged.
 3. Without a working bridge, there is no jump and no evasion.
-4. **A ship can flee a battle by jumping.** It gets ready for 15 s while the battle goes on, and stops if it can no longer jump **(proposal)**. Nobody wins, and there is nothing to take.
+4. **A ship can flee a battle by jumping.** It gets ready for 15 s, or 10 s with someone on the bridge, while the battle goes on, and stops if it can no longer jump **(proposal)**. Nobody wins, and there is nothing to take.
 5. **An enemy that is losing may offer money and scrap for its life**, once, and the battle waits for the answer. If the player accepts, it leaves and pays. If not, it tries to jump away: when it succeeds, there is nothing to take. Breaking its engines or its bridge keeps it there.
 6. It is losing when no weapon that damages is left in one piece, or when a third of its crew is left, after 45 s of battle. Then it gives up one time out of two, and fights to the end otherwise. An enemy that can no longer shoot at all always gives up **(proposal)**.
 7. The ransom is about 25 money and 10 scrap per tier **(proposal)**: more money than a victory, but less scrap, and no component.
@@ -147,13 +147,13 @@ They show the enemy ship step by step. The best sensors of the ship count alone 
 
 | | What is seen |
 |---|---|
-| Without | The hull and the floor, in gray |
-| T1 | Where the components are |
-| T2 | Which components they are |
-| T3 | Inside the ship: walls, doors, crew, fires, breaches, what the components are doing |
+| Without | The hull, the floor, and gray tiles where the components are |
+| T1 | Which components they are: in color, with their list |
+| T2 | Inside the ship: walls, doors, crew, air, fires, breaches |
+| T3 | What the components are doing |
 | T4 **(proposal)** | The damage, and what stops each component |
 
-Without sensors, the player can aim at any tile, but does not know what is there. **The floor of the enemy stays gray until the sensors see inside.** The enemy has the same limits **(proposal)**.
+Without sensors, the player sees where to aim, but does not know what is there. **The floor of the enemy stays gray until the sensors see inside.** The enemy has the same limits **(proposal)**.
 
 ## 11. How they work together
 

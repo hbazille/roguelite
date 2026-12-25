@@ -16,10 +16,10 @@ type Overlay = typeof OVERLAYS[number];
 /** How a machine is colored when it does not run. */
 const TINTS: Partial<Record<Status, string>> = { broken: "#57464E", "cut off": "#8F88A3", off: "#C9C4D6", "no energy": "#C9C4D6", hacked: "#B07CFF" };
 const PLAIN = "#FFFFFF";
-/** The tiles of a machine that sensors find, but do not recognize. */
-const UNKNOWN = "#4A4270";
 /** The floor, when the sensors do not see inside. */
 const FOG = "#6B6584";
+/** The tiles of a machine, when the sensors do not tell which one it is. */
+const UNKNOWN = "#4A4270";
 /** How it looks before the sensors see what it is doing. */
 const STILL = stateIn("off", 0);
 
@@ -75,7 +75,7 @@ export class LiveShipView extends Container {
     ship.floor.tint = sight >= Sight.Inside ? PLAIN : FOG;
     this.wear.visible = sight >= Sight.States;
     ship.tintBy((component) => this.colorOf(of.get(component)!));
-    ship.update((component) => sight >= Sight.Inside ? states[of.get(component)!.index]! : STILL, seconds, shieldOf(live).level);
+    ship.update((component) => sight >= Sight.Actions ? states[of.get(component)!.index]! : STILL, seconds, shieldOf(live).level);
     this.drawPlaces();
     this.drawWear();
     this.drawOverlays(seconds);
@@ -85,7 +85,7 @@ export class LiveShipView extends Container {
   }
 
   private colorOf(machine: Machine) {
-    if (this.sight < Sight.Natures) return undefined;
+    if (this.sight < Sight.Machines) return undefined;
     return this.sight < Sight.States ? PLAIN : TINTS[statusOf(this.live, machine)] ?? PLAIN;
   }
 
@@ -99,10 +99,10 @@ export class LiveShipView extends Container {
     this.hull.addChild(next);
   }
 
-  /** Sensors that only find the machines show their tiles, all the same. */
+  /** Without sensors, the machines are only tiles, all the same. */
   private drawPlaces() {
     this.places.clear();
-    if (this.sight !== Sight.Places) return;
+    if (this.sight >= Sight.Machines) return;
     for (const machine of this.live.machines) if (statusOf(this.live, machine) !== "no floor") {
       for (const { x, y } of cellsOf(machine.object, machine.placed)) this.places.roundRect(x * TILE + 8, y * TILE + 8, TILE - 16, TILE - 16, 20);
     }

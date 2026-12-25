@@ -57,7 +57,7 @@ test("giving up goes back one step at a time", () => {
 
 test("without a weapon in hand, a click on the enemy says what to do", () => {
   helm.target(middle(6, 6));
-  expect(helm.log[0]).toBe("To attack, click Aim on a weapon first");
+  expect(helm.log[0]).toBe("To attack, click the red target of a weapon first");
 });
 
 test("someone is put down once they know where to go, or by a click in space", () => {
