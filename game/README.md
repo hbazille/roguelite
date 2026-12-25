@@ -17,7 +17,7 @@ npm run dev
 | Command | What it does |
 |---|---|
 | `npm run dev` | Runs the game, updated at each change of the code |
-| `npm run play` | What `start.bat` does: `play.mjs` runs the game in full screen, on its own address, and stops when its window closes |
+| `npm run play` | What `start.bat` does: `play.mjs` builds the game and runs it in full screen, on its own address, and stops when its window closes. A change of the code is seen at the next start |
 | `npm run check` | Types and tests, one second |
 | `npm run e2e` | Builds the game and goes through it in Edge, even while `npm run dev` is open, and leaves screenshots in `e2e/output/` |
 | `npm run build` | Makes the final version in `dist/` |
@@ -31,9 +31,9 @@ If every test fails with "Vitest failed to find...", the terminal is in `d:\` in
 | `src/sim/` | Rules and calculations, with no display, one folder per subject. Only imports from `data/` |
 | `src/data/` | Rules and content, in JSON: `components.json` (rules of each component: a list is one value per tier), `combat.json` (structure of the tiles, shield, fire, air, evasion, hacking, spoils, ransom, choices of the enemy), `crew.json` (number of people, what heals and hurts them, speed of their work), `cargo.json` (what a ship keeps, and how many in a slot), `run.json` (enemies of a run in order, difficulties of the arcade mode, prices, shop, odds of a better machine on an enemy, size and tier of a generated first ship), `building.json` (largest ship, machines needed to fly), `generation.json` (sizes and styles of the generated ships), `starterShip.json`, `starterShipEasy.json`, `starterShipHard.json` and `testShip.json` (ships in the format of the save file; the first is also the one of the shipyard, the last is behind the title), `tutorial.json` (ships of the tutorial, and the places it shows) |
 | `src/view/` | Drawing with PixiJS, with the same folders as `sim/`; canvas, camera and colors |
-| `src/screens/` | Screens of the game, in HTML/CSS. `home.ts` is the title, `play.ts` its choice of a mode, `options.ts` its options: both are windows made by `titleDialog()`. `quit.ts` closes the game |
+| `src/screens/` | Screens of the game, in HTML/CSS. `home.ts` is the title, `play.ts` its choice of a mode, `options.ts` its options: both are windows made by `titleDialog()`. `quit.ts` closes the game. `wiki/` is the rules for the player: one page for each component and each subject of the ship |
 | `src/dev/` | Development modules, one folder each, and their menu. Shared by them: the choice of a saved ship (`shipPicker.ts`), the form of a generated ship (`recipe.ts`) |
-| `src/router.ts` | Opens the screen of the address: `#/`, `#/arcade/<difficulty>`, `#/tutorial`, `#/tutorial/<chapter>`, `#/dev`, `#/dev/<module>` |
+| `src/router.ts` | Opens the screen of the address: `#/`, `#/arcade/<difficulty>`, `#/tutorial`, `#/tutorial/<chapter>`, `#/rules`, `#/rules/<page>`, `#/dev`, `#/dev/<module>` |
 | `src/text/` | Everything the player reads. The English sentence is written where it is used, in `t()`, and is the key of its French one in `fr.json`. The language is the one of the browser, or the one chosen in the options; changing it opens the page again |
 | `src/ui.ts`, `src/style.css` | HTML helpers and style |
 | `public/objects/` | Images, `catalog.json` and `prompts.json`, sent by `art/publish.py`. Never edited by hand |
@@ -74,6 +74,7 @@ To come, with the first need: `src/audio/` for sounds, started by the same trigg
 | An item to keep | One entry in `data/cargo.json` |
 | A mode of the game | One line in `screens/play.ts`, its address in `router.ts` |
 | A chapter of the tutorial | Its ships in `data/tutorial.json`, one file in `screens/tutorial/chapters/`, one line in `CHAPTERS`, and what the player does in `tests/tutorial.test.ts`. Its ships are checked in `tests/lessonShips.test.ts` |
+| A page of the rules | One entry in a file of `screens/wiki/pages/`, its numbers read from the data or from `sim/`. A component without its page is refused by `tests/wiki.test.ts` |
 
 ## A ship that lives
 

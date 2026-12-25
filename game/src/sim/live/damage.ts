@@ -90,8 +90,8 @@ function startHazards(live: LiveShip, tile: Tile, shot: Shot) {
   }
 }
 
-/** Points that a rocket of this tier takes from a tile: half of it when the hull has the same tier, twice as much for each tier above, half for each below. */
-const floorTaken = ({ ship }: LiveShip, { max }: Tile, tier: number) => max * Math.min(1, combat.floorShare * 2 ** (tier - ship.hull));
+/** Part of a tile that a rocket takes, from 0 to 1: half of it when the hull has the same tier, twice as much for each tier above, half for each below. */
+export const floorShareOf = (rocket: number, hull: number) => Math.min(1, combat.floorShare * 2 ** (rocket - hull));
 
 /** Damages the machine on a tile. With `breaksFloor`, the tier of a rocket, the floor is hit too: nothing else can destroy it. Returns the most points lost. */
 export function hurt(live: LiveShip, tile: Tile, damage: number, breaksFloor?: number): number {
@@ -114,7 +114,7 @@ export function hurt(live: LiveShip, tile: Tile, damage: number, breaksFloor?: n
     }
   }
   if (!breaksFloor) return absorbed;
-  const torn = Math.min(tile.state.structure, floorTaken(live, tile, breaksFloor)), dealt = Math.max(absorbed, torn);
+  const torn = Math.min(tile.state.structure, tile.max * floorShareOf(breaksFloor, live.ship.hull)), dealt = Math.max(absorbed, torn);
   tile.state.structure -= torn;
   if (tile.state.structure > 0) return dealt;
   tile.state.fire = 0;

@@ -83,6 +83,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 | Any text that the player reads | `t("English sentence with {count}", { count })`, and its line in `text/fr.json`, refused without it **[test]**. A name that comes from the data: `translate(name)`. Never glue pieces of a sentence together. French is longer: a word on a small button may stay in English, like On and Off. `dev/assets/`, the tool of the drawings, stays in English |
 | The ships of the player | `Fleet` in `screens/fleet.ts` |
 | Teach something to the player | A chapter in `screens/tutorial/chapters/`. When a rule or a button changes, its lesson follows |
+| Explain a rule to the player | A page of `screens/wiki/pages/`, with its numbers from the data or from `sim/`, never written by hand. When a rule changes, its page follows |
 | HTML | `el()`, `choice()`, `press()`, `replace()` in `ui.ts` |
 | The tile under a point | `tileUnder()` |
 | Draw a panel only when it changes, with images | `painter()` in `screens/controls/` |

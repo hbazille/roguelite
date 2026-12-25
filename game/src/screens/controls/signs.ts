@@ -6,7 +6,7 @@ const ROCKET = '<path d="M12 2.500c3 2.500 4 5.500 4 9v5H8v-5c0-3.500 1-6.500 4-
 const DRONE = '<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M9.500 9.500L6.500 6.500M14.500 9.500l3-3M9.500 14.500l-3 3M14.500 14.500l3 3"/>' +
   '<circle cx="5" cy="5" r="1.500"/><circle cx="19" cy="5" r="1.500"/><circle cx="5" cy="19" r="1.500"/><circle cx="19" cy="19" r="1.500"/>';
 
-/** What stands for a component, an item or a quality of the ship when there is no room for a picture. By id, on 24x24. */
+/** What stands for a component, an item, the crew or a quality of the ship when there is no room for a picture. By id, on 24x24. */
 const SIGNS: Record<string, string> = {
   weapon_laser: '<path d="M3 8h8v8H3z" fill="currentColor" fill-opacity=".25"/><path d="M11 12h4M18 12h3.500M17 7.500l2-2M17 16.500l2 2"/>',
   weapon_ion: '<circle cx="12" cy="12" r="2.500" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4.200" transform="rotate(-35 12 12)"/>' +
@@ -29,6 +29,8 @@ const SIGNS: Record<string, string> = {
   scrap: '<path d="M7.500 4h9l4.500 8-4.500 8h-9L3 12z" fill="currentColor" fill-opacity=".25"/><circle cx="12" cy="12" r="3"/>',
   money: '<circle cx="12" cy="12" r="9"/>' +
     '<path d="M12 6.500Q12.500 11.500 17.500 12 12.500 12.500 12 17.500 11.500 12.500 6.500 12 11.500 11.500 12 6.500z" fill="currentColor"/>',
+  crew: '<circle cx="12" cy="7.500" r="4" fill="currentColor" fill-opacity=".25"/><path d="M4 20.500c0-4.500 3.500-7 8-7s8 2.500 8 7"/>',
+  damage: '<path d="M4 4h16v16H4z" fill="currentColor" fill-opacity=".25"/><path d="M13 4l-3 5.500 4.500 3-3.500 7.500"/>',
   dodge: '<path d="M3 17.500c7 0 4-11 11-11h6M16.500 3L20 6.500 16.500 10"/>',
 };
 

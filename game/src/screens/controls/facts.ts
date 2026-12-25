@@ -18,12 +18,12 @@ export const percent = (part: number) => `${Math.round(part * 100)}%`;
 
 /** What the player reads about a component: a name and a value for each line. */
 export function factsOf(object: GameObject): Fact[] {
-  const spec = specOf(object), { shot, effect, guard, shots = 1 } = spec;
+  const spec = specOf(object), { shot, effect, guard, shots } = spec;
   const facts: Fact[] = [[t("Structure"), String(spec.structure)]];
   if (spec.needs) facts.push([t("Energy"), `−${spec.needs}`]);
   if (spec.gives) facts.push([t("Energy"), `+${spec.gives}`]);
   if (object.levels) facts.push([isStorage(object) ? t("Slots") : t("Charges"), String(object.levels)]);
-  if (shot && shots > 1) facts.push([t("Shots"), String(shots)]);
+  if (shots) facts.push([t("Shots"), String(shots)]);
   if (shot?.damage) facts.push([t("Damage"), String(shot.damage)]);
   if (shot?.breaksFloor) facts.push([t("Floor of tier {tier}", { tier: shot.breaksFloor }), `−${percent(combat.floorShare)}`]);
   if (shot?.tiles) facts.push([t("Hits"), tiles(shot.tiles)]);

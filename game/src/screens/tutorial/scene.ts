@@ -53,7 +53,9 @@ export async function openScene(root: HTMLElement, { catalog, chapter, again, sk
     });
   }
 
-  const close = await open();
+  // Shown at once with its briefing: without it, the lesson would flash before the window covers it.
+  root.style.visibility = "hidden";
+  const close = await open().finally(() => { root.style.visibility = ""; });
   // The player may have left in the meantime.
   if (lesson?.root.isConnected) openBriefing(chapter, lesson.root, lesson.start);
   return () => {

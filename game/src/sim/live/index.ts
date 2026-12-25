@@ -5,11 +5,11 @@
 export { BEAM, hasAction, SALVO, whyIdle } from "./action";
 export { chance, pickOne } from "./chance";
 export { Clock } from "./clock";
-export { hit, ignite, landingOf, repair, sweepOf } from "./damage";
+export { floorShareOf, hit, ignite, landingOf, repair, sweepOf } from "./damage";
 export { crewFor, isHealed, NAMES, roomFor } from "./crew";
 export { defeatOf, isBlownUp } from "./defeat";
 export { type Drive, driveOf, jumpIn } from "./drive";
-export { dronesOf } from "./drones";
+export { droneShareOf, dronesOf } from "./drones";
 export { energyOf, hasSwitch, isDamaged, isSwitchedOn, isWorking, levelOf, levelsWon, specNow, type Status, statusOf, totalOf } from "./energy";
 export { hack, hackReach, type HackTarget } from "./hacking";
 export { stepUp } from "./gauge";

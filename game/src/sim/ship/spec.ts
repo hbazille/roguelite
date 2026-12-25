@@ -47,7 +47,7 @@ export interface Shot {
   /** Levels turned off for a moment: those of the shield, or without a shield those of the machine on the tile. */
   ion?: number;
   ignoresShield?: boolean;
-  /** Its tier against the floor, whose tier is the one of the hull: see floorTaken() in sim/live. Without it, the floor takes nothing. */
+  /** Its tier against the floor, whose tier is the one of the hull: see floorShareOf() in sim/live. Without it, the floor takes nothing. */
   breaksFloor?: number;
   /** Flies straight in from the edge of the ship, and stops at the first tile on its way. */
   fromEdge?: boolean;
