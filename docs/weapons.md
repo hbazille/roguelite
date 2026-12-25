@@ -22,7 +22,7 @@ Rules without a mark are decided. **(proposal)** marks what was added to complet
 
 Combat runs in **real time**, since weapons are timed in seconds. Pausing to give orders, as in FTL, is a **(proposal)**.
 
-**A ship loses when its whole crew is dead, or when its reactor is destroyed.** With several reactors, all of them must be **(proposal)**. What the winner takes: section 12. A battle also ends when a ship jumps away: section 8. **A reactor cut off from the bridge is not destroyed**: the battle goes on.
+**A ship loses when its whole crew is dead, or when its reactor is destroyed.** With several reactors, all of them must be **(proposal)**. What the winner takes: section 12. The frame of the enemy always says it. A battle also ends when a ship jumps away: section 8. **A reactor cut off from the bridge is not destroyed**: the battle goes on.
 
 Each weapon and each hacking station keeps its own target. The player shoots once at the right moment, or lets it shoot by itself each time it is ready **(proposal)**. **Lasers and ions never lack ammunition: every generated ship, like the starter ships, has at least one laser**, so that it is never left without anything to shoot. The player is advised to keep one, not forced to.
 
@@ -80,7 +80,7 @@ Reliable damage against the outline of the ship, limited by its ammunition.
 |---|---|---|---|---|
 | Rockets per salvo | 1 | 2 | 3 | 4 |
 | Damage of each | 3 | 3 | 3 | 3 |
-| Time between salvos | 12 s | 12 s | 12 s | 12 s |
+| Time between salvos | 18 s | 18 s | 18 s | 18 s |
 
 1. The player targets **any tile, then the side the rocket comes from**: a first click marks the tile. The enemy ship then gets dark, and four large arrows around it ask for the side. The one pointed at turns red and shows the tile that would really be hit; a click on it, or anywhere on that side, confirms. Nothing is chosen in advance. The rocket flies **in a straight line from the edge of the ship**.
 2. **It explodes on the first tile on its way.** To reach the inside, rockets first dig through what is in front. **Each rocket goes through the hole of the last one and hits the next tile**, in one salvo as from one salvo to the next, and even beyond the chosen tile.
@@ -109,7 +109,7 @@ Drones defend the ship that carries them. Once launched, they need no orders.
 
 1. **Only rockets destroy the floor.** Lasers and fire break the components, never the tile under them.
 2. **A component can always be repaired**, even broken, even when its floor was destroyed: the crew lays the tile again, then repairs the machine. A storage still loses its content.
-3. **Fire** takes structure from the component on its tile, until it is put out. Once there is nothing left to burn, it dies down in 30 s **(proposal)**. A fire extinguisher puts it out on its effect tiles: a radius that grows with the tier, then the whole ship. Someone of the crew can also put it out by hand. It goes out by itself without air **(proposal)**.
+3. **Fire** takes structure from the component on its tile, until it is put out. Once there is nothing left to burn, it dies down in 30 s **(proposal)**. A fire extinguisher puts it out on its effect tiles: a radius that grows with the tier, then the whole ship. Someone of the crew can also put it out by hand, more slowly. It goes out by itself without air **(proposal)**.
 4. **Fire spreads** to the tiles beside it. **Walls slow it down, but in the end it goes through.** They hold longer with their tier; a closed door holds half as long as a wall, an open one does not hold at all **(proposal)**.
 5. **Each tile has its own oxygen**, which flows between tiles with no wall nor closed door between them **(proposal)**. The oxygen generators make it rise in the whole ship at a certain speed, more with their tier. Under 50%, the crew on the tile gets hurt.
 6. **Breach**: the air of the tile leaks out until it is repaired. The more breaches, the faster the oxygen goes down.
@@ -178,12 +178,14 @@ Any tile can be aimed at, even without sensors: the player just does not know wh
 
 The winner chooses **one** reward, on cards in the middle of the screen, before going to the shipyard:
 
-- **One of three components of the enemy ship**, drawn by chance **(proposal)** among those that are not destroyed: neither broken, nor on a lost tile. It goes to the storage; **without a free slot, it waits in the reserve**, as what is bought ([tiles.md](tiles.md), section 5).
+- **One component of the enemy ship, among all those that are not destroyed**: neither broken, nor on a lost tile. What the player spares in battle can be taken. It goes to the storage; **without a free slot, it waits in the reserve**, as what is bought ([tiles.md](tiles.md), section 5).
 - **Scrap**, in proportion to the tier of the enemy ship, with a small random part (a bell curve). The tier of a ship is the mean of those of its components: 20 scrap per tier, with a deviation of 15% **(proposal)**. What does not fit in the storages is lost.
 
 The winner also finds **money**, about 10 per tier **(proposal)**. After a ransom or an escape, there is nothing else to choose.
 
 The player then builds with what the storage holds, buys what is missing in the shop, and jumps to the next enemy: see [tiles.md](tiles.md), section 5.
+
+The cards help to choose for the puzzle: **each one shows the tiles that the component takes**, and what changes from the best one of the same kind aboard. A button hides them for a moment, to look at the ship behind.
 
 ## 13. Open questions
 

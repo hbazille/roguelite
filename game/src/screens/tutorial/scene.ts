@@ -5,6 +5,7 @@ import type { Catalog } from "../../view/objects";
 import { openFlight } from "../flight/flight";
 import type { Cleanup } from "../screen";
 import { openShipyard } from "../shipyard/shipyard";
+import { openBriefing } from "./briefing";
 import type { Chapter } from "./chapters";
 import { coach } from "./coach";
 import type { Signpost, Step } from "./lesson";
@@ -22,8 +23,8 @@ interface Options {
 export async function openScene(root: HTMLElement, { catalog, chapter, again, skip, over }: Options): Promise<Cleanup> {
   const { objects } = catalog, { id, name: title } = chapter, exit = { label: t("Chapters"), href: "#/tutorial" };
   let lesson: ReturnType<typeof coach> | undefined;
-  const teach = (steps: Step[], point: (at: Signpost) => void) => {
-    lesson = coach({ steps, point, again, skip, over });
+  const teach = (steps: Step[], point: (at: Signpost) => void, isStopped?: () => boolean) => {
+    lesson = coach({ steps, isStopped, point, again, skip, over });
     return lesson.root;
   };
 
@@ -40,12 +41,17 @@ export async function openScene(root: HTMLElement, { catalog, chapter, again, sk
     return openFlight(root, {
       catalog, live, title, exit,
       fight: battle && { battle, finish: () => isBeaten(battle, 0) ? again() : over(), scrapThatFits: () => Infinity },
-      guide: (helm) => teach(chapter.steps(helm), (at) => { helm.hints = at; }),
+      guide(helm) {
+        // Nothing happens before the player has read what to do.
+        helm.clock.speed = 0;
+        return teach(chapter.steps(helm), (at) => { helm.hints = at; }, () => !helm.clock.speed);
+      },
     });
   }
 
   const close = await open();
-  lesson?.start();
+  // The player may have left in the meantime.
+  if (lesson?.root.isConnected) openBriefing(chapter, lesson.root, lesson.start);
   return () => {
     lesson?.stop();
     close();

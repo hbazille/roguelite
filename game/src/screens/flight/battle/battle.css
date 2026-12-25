@@ -1,8 +1,10 @@
 /* Right: the enemy, in its own frame */
-.plates .foe { grid-area: 2 / 3; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; width: clamp(300px, 29vw, 560px); margin: 16px 18px 16px 0; padding: 0; background: var(--foe); }
+.plates .foe { grid-area: 2 / 3; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; width: clamp(300px, 29vw, 560px); margin: 16px 18px 16px 0; padding: 0; background: var(--foe); }
 .plates .foe.aiming { outline: 3px solid var(--alert); }
 .foe header { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 7px 14px; }
 .foe h2 { font-size: 16px; }
+.foe .goal { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0 10px 10px; padding: 3px 6px; border: 1px solid var(--alert); font-size: 13px; font-weight: 600; line-height: 17px; }
+.plates .foe .goal .icon { width: 15px; height: 15px; color: var(--alert); }
 .foe .sight { position: relative; min-height: 0; }
 .foe .scope { position: absolute; inset: 0; overflow: hidden; }
 .scope canvas { position: absolute; display: block; touch-action: none; }
@@ -41,9 +43,15 @@
 .ending .answers { display: flex; gap: 10px; margin: 6px 0; }
 .flight .ending :is(.trial, .plain) { margin: 0; padding: 8px 20px; }
 .flight .ending > .trial { margin-top: 6px; }
+.flight .ending .peek[hidden] { display: none; }
+
+/* Out of the way: only the button to come back is left, and the ship is clear */
+.flight > dialog.ending.away { margin: auto auto 20px; padding: 10px; }
+.ending.away > :not(.peek) { display: none; }
+.plates > .ending.away::backdrop { background: none; }
 
 /* The rewards are dealt one after the other, and the one pointed at stands out */
-.rewards { display: flex; justify-content: center; gap: 16px; margin-top: 8px; }
+.rewards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; max-width: calc(100vw - 140px); max-height: calc(100vh - 230px); padding: 10px 6px 4px; overflow-y: auto; }
 .rewards:empty { display: none; }
 .rewards .about { width: 206px; border: var(--stroke) solid var(--thread); color: inherit; text-align: left; cursor: pointer; animation: deal .35s backwards; }
 .plates .rewards .about { transition: translate .15s, border-color .15s, background .15s; }

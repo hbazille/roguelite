@@ -5,7 +5,7 @@ import { objectOf, stateIn, TIERS } from "../src/sim/objects";
 import { DIFFICULTIES } from "../src/sim/run";
 import {
   addComponent, addTile, BOARD, cellsOf, effectOf, groupsOf, hullAround, hullOf, isAirlock, needed, newProblems, outOfReach, type PlacedComponent,
-  type Position, postsOf, problems, readShip, removeTile, type Rotation, setHull, setUpgrade, shieldLevel, type Ship, tilesAround, type Upgrade,
+  type Position, postsOf, problems, readShip, removeTile, type Rotation, setHull, setUpgrade, shieldLevel, type Ship, tilesAround, type Upgrade, withoutAccess,
 } from "../src/sim/ship";
 import { objects } from "./objects";
 import { openWalls } from "./rooms";
@@ -151,6 +151,9 @@ test("the crew walks around machines and through doors, never through walls", ()
   expect(outOfReach(cut("door", 2), objects)).toEqual({ tiles: [], components: [] });
   expect(outOfReach(cut("wall", 2), objects)).toEqual({ tiles: [[2, 0]], components: [machine] });
   expect(outOfReach(cut("wall", 3), objects)).toEqual({ tiles: [], components: [machine] });
+  // Someone locked in with the machine could use it: only the last one is really without access.
+  expect(withoutAccess(cut("wall", 2), objects)).toEqual([]);
+  expect(withoutAccess(cut("wall", 3), objects)).toEqual([machine]);
 });
 
 const none = new Map<string, string>();

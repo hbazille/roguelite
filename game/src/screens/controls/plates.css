@@ -76,7 +76,11 @@
 
 /* A large card: all that is said about a component */
 .about { display: grid; grid-template-rows: auto auto 1fr auto; gap: 9px; padding: 12px; background: var(--well); }
-.about .shown { display: grid; place-items: center; height: 124px; }
+.about .shown { display: flex; align-items: center; justify-content: space-evenly; gap: 6px; height: 124px; }
+.about .shape { flex: none; grid-auto-rows: 12px; grid-auto-columns: 12px; gap: 2px; }
+.about .shape .space { border-style: dashed; }
+.about .yours { display: flex; align-items: center; gap: 8px; min-height: 40px; padding-top: 8px; border-top: 1px solid var(--thread); color: var(--soft); font-size: 13px; }
+.about .yours .shape { margin-left: auto; }
 .about header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .plates .about .tier { min-width: 0; padding: 0 6px; font-size: 12px; line-height: 17px; }
 .about dl { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 1px 10px; margin: 0; font-size: 13px; line-height: 17px; }

@@ -131,13 +131,26 @@ test("a victory gives a reward to choose, before the shipyard", async ({ page })
   await page.getByTitle("Twice as fast").click();
   const victory = page.getByRole("alertdialog", { name: "Victory" });
   await expect(victory).toBeVisible({ timeout: 40_000 });
-  await expect(victory.getByRole("button")).toHaveCount(4);
+  // Scrap, and every whole component of the enemy.
+  expect(await page.locator(".rewards button").count()).toBeGreaterThan(4);
   // Neither a key of the battle nor Escape chooses for the player.
   await page.keyboard.press("Space");
   await page.keyboard.press("Escape");
   await page.waitForTimeout(800);
+  // Everything to compare is on a small screen too.
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.locator(".rewards button").nth(1).hover();
+  await page.waitForTimeout(300);
+  await expect(page.getByRole("alertdialog")).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: "e2e/output/battle-reward.png" });
   await expect(victory).toBeVisible();
+  // The window makes way for the ship, and comes back.
+  await victory.getByRole("button", { name: "See my ship" }).click();
+  await expect(page.locator(".rewards")).toBeHidden();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "e2e/output/battle-reward-ship.png" });
+  await victory.getByRole("button", { name: "Back to the rewards" }).click();
+  await expect(page.locator(".rewards")).toBeVisible();
   const card = victory.getByRole("button", { name: / T\d$/ }).first(), name = (await card.getAttribute("aria-label"))!.replace("Take ", "");
   await card.click();
   await expect(page.locator(".stock")).toContainText(name);

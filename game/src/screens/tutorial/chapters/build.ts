@@ -20,6 +20,7 @@ function placing(editor: Editor, component: string, place: string): Pick<Step, "
 export const build: Chapter = {
   id: "build", name: t("Build"), on: "yard", parts: ["thruster_engine_v1_t1", "weapon_laser_v2_t1"],
   about: ["nerve_bridge", "thruster_engine", "weapon_laser"],
+  goal: t("Lay tiles, and place machines on them: this is how your ship grows."),
   remember: t("To fly, a ship needs a bridge, a reactor, an engine and an oxygen generator."),
   steps: (editor) => {
     const floor = placesOf("build", "engine"), door = doorOf("build"), withTool = (tool: string) => editor.tool === tool ? undefined : `.tool.${tool}`;

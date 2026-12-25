@@ -7,8 +7,10 @@ import type { Helm } from "../helm";
 
 /** Left side: what protects the ship. */
 function defenses({ live }: Helm) {
-  const shield = pips(t("Shield")), dodge = chip("dodge", t("Dodge"), t("Chance to dodge a rocket")), air = chip("life_oxygen", t("Oxygen"));
+  const dodge = chip("dodge", t("Dodge"), t("Chance to dodge a rocket: strong engines, light ship"));
+  const shield = pips(t("Shield")), air = chip("life_oxygen", t("Oxygen"));
   const drones = chip("drone", t("Drones"), t("Ready, and all those that guard the ship")), jump = chip("thruster_engine", t("Jump"));
+  dodge.root.classList.add("dodge");
   return {
     root: el("section", { className: "defenses" }, shield.root, dodge.root, air.root, drones.root, jump.root),
     update() {

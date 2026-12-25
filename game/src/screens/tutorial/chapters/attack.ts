@@ -3,8 +3,9 @@ import type { Chapter } from "./chapter";
 import { aimAt, aimedBy, foeOf, machineOf, sendTo, tilesUnder } from "./flying";
 
 export const attack: Chapter = {
-  id: "attack", name: t("Attack"), on: "flight", about: ["weapon_laser", "weapon_ion"],
-  remember: t("A ship is lost without its reactor, or without its crew."),
+  id: "attack", name: t("Win a battle"), on: "flight", about: ["power_reactor", "weapon_laser", "weapon_ion"],
+  goal: t("To win: destroy the enemy reactor, or kill its whole crew."),
+  remember: t("Aim at the reactor or at the crew, and protect yours: this decides every battle."),
   steps: (helm) => {
     const reactor = machineOf(foeOf(helm), "power_reactor"), laser = machineOf(helm.live, "weapon_laser");
     const aiming = (component: string) => ({
@@ -12,7 +13,12 @@ export const attack: Chapter = {
     });
     return [
       {
-        text: t("Click the red target of the laser, then the enemy reactor."), why: t("It then shoots by itself, as soon as it is ready."),
+        text: t("You win if its reactor is destroyed, or if its whole crew is dead."),
+        why: t("You lose in the same way: these are the two reactors. The rest can be repaired."),
+        show: () => ({ look: ".goal", foe: { tiles: tilesUnder(reactor) }, own: { tiles: tilesUnder(machineOf(helm.live, "power_reactor")) } }),
+      },
+      {
+        text: t("Aim at the reactor: click the red target of the laser, then the reactor."), why: t("It then shoots by itself, as soon as it is ready."),
         ...aiming("weapon_laser"),
       },
       {
@@ -20,9 +26,9 @@ export const attack: Chapter = {
         ...aiming("weapon_ion"),
       },
       {
-        text: t("Send someone to the laser, then destroy the reactor."), why: t("One more level is one more damage. ×2 makes time faster."),
+        text: t("Send someone to the laser, then destroy the reactor: victory!"), why: t("One more level is one more damage. ×2 makes time faster."),
         // The end of the battle closes the chapter, once the reward is chosen.
-        isDone: () => false, show: () => laser.state.manned ? {} : sendTo(helm, tilesUnder(laser)),
+        isDone: () => false, show: () => laser.state.manned ? { look: ".goal" } : sendTo(helm, tilesUnder(laser)),
       },
     ];
   },

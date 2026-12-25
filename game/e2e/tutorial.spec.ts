@@ -5,6 +5,8 @@ const VIEWS = {
   own: { frame: ".room", middle: [12.5, 11.77], size: [7.67, 11] },
   foe: { frame: ".scope", middle: [12.5, 12.16], size: [7.27, 9.8] },
   yard: { frame: ".room", middle: [12.5, 12], size: [8, 11] },
+  // With a launcher out of the left side.
+  stop: { frame: ".room", middle: [12, 12], size: [9, 11] },
 } as const;
 
 /** Where the middle of a tile is on the screen. */
@@ -22,9 +24,15 @@ async function open(page: Page, id: string) {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto(`/#/tutorial/${id}`);
   const text = page.locator(".guide p"), done = page.locator(".guide .steps .on");
+  const look = (name: string) => page.screenshot({ path: `e2e/output/tutorial-${id}-${name}.png` });
+  // First, what the chapter is about, and where the instructions are.
+  const briefing = page.getByRole("dialog", { name: "Instructions" });
+  await expect(briefing).toBeVisible();
+  await page.waitForTimeout(300);
+  await look("0");
+  await briefing.getByRole("button", { name: "Start" }).click();
   await expect(text).not.toBeEmpty();
   await page.waitForTimeout(600);
-  const look = (name: string) => page.screenshot({ path: `e2e/output/tutorial-${id}-${name}.png` });
   await look("1");
   return {
     look,
@@ -47,10 +55,11 @@ async function open(page: Page, id: string) {
 test("from the title to the first chapter, then the next one", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Tutorial" }).click();
-  await expect(page.locator(".chapter")).toHaveCount(8);
-  await expect(page.locator(".chapter.next")).toContainText("Build");
+  await expect(page.locator(".chapter")).toHaveCount(10);
+  await expect(page.locator(".chapter.next")).toContainText("Time");
   await page.screenshot({ path: "e2e/output/tutorial-list.png" });
   await page.locator(".chapter.next").click();
+  await expect(page.locator(".top h1")).toHaveText("Time");
 
   const { next, over } = await open(page, "build");
   await page.locator(".tool.floor").click();
@@ -80,10 +89,40 @@ test("from the title to the first chapter, then the next one", async ({ page }) 
 
   await page.getByRole("link", { name: "Next: Energy" }).click();
   await expect(page.locator(".top h1")).toHaveText("Energy");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await page.getByRole("link", { name: "Chapters" }).click();
-  await expect(page.locator(".chapter").first()).toContainText("✓");
-  await expect(page.locator(".chapter.next")).toContainText("Energy");
+  await expect(page.locator(".chapter").nth(1)).toContainText("✓");
+  await expect(page.locator(".chapter.next")).toContainText("Time");
   await page.screenshot({ path: "e2e/output/tutorial-list-done.png" });
+});
+
+test("time", async ({ page }) => {
+  const { look, next, over } = await open(page, "time");
+  await expect(page.locator(".pause")).toHaveAttribute("data-lit");
+  await page.keyboard.press("Space");
+  await next(1);
+  await next(2);
+  await page.keyboard.press("Space");
+  await next(3);
+  await page.getByRole("button", { name: "Shoot" }).click();
+  await next(4);
+  await page.getByTitle("Twice as fast").click();
+  await over();
+  await look("over");
+});
+
+test("one more level: a laser gets through a shield", async ({ page }) => {
+  test.setTimeout(90_000);
+  const { next, over } = await open(page, "levels");
+  await page.locator("[data-component=weapon_laser] .aim-at").click();
+  await click(page, "foe", 12, 13);
+  await next(1);
+  await page.getByTitle("Twice as fast").click();
+  await next(2);
+  await page.locator(".member").first().click();
+  await click(page, "own", 14, 11);
+  await next(3);
+  await over();
 });
 
 test("energy: a chapter can be played again, or skipped", async ({ page }) => {
@@ -92,6 +131,7 @@ test("energy: a chapter can be played again, or skipped", async ({ page }) => {
   await turn("shield_generator");
   await next(1);
   await page.getByRole("button", { name: "Start again" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.locator(".guide .on")).toHaveCount(0);
   await turn("shield_generator");
   await next(1);
@@ -101,6 +141,7 @@ test("energy: a chapter can be played again, or skipped", async ({ page }) => {
   await turn("weapon_ion");
   await over();
   await page.getByRole("button", { name: "Play again" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.locator(".guide p")).toHaveText("Switch the shield on.");
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.locator(".top h1")).toHaveText("Crew");
@@ -112,6 +153,7 @@ test("crew", async ({ page }) => {
   await page.locator(".member").first().click();
   await next(1);
   await click(page, "own", 14, 11);
+  await page.keyboard.press("Space");
   await next(2);
   await click(page, "own", 13, 9);
   await next(3);
@@ -123,21 +165,20 @@ test("crew", async ({ page }) => {
 test("fire and air", async ({ page }) => {
   test.setTimeout(90_000);
   const { look, next, over } = await open(page, "hazards");
-  await page.keyboard.press("Space");
-  await next(1);
   await page.locator(".member").nth(1).click();
   await click(page, "own", 14, 11);
   await page.keyboard.press("Space");
-  await next(2);
+  await next(1);
   await page.locator("[data-component=life_extinguisher] .switch").click();
-  await next(3);
+  await next(2);
   await page.keyboard.press("Escape");
   // The inner door of the room, then the one in the hull.
   await click(page, "own", 12.52, 10);
   await page.waitForTimeout(200);
-  await look("4-airlock");
+  await look("3-airlock");
   await click(page, "own", 13.48, 9);
-  await next(4);
+  await page.keyboard.press("Space");
+  await next(3);
   await page.locator(".member").nth(1).click();
   await click(page, "own", 13, 9);
   await page.getByTitle("Twice as fast").click();
@@ -147,14 +188,16 @@ test("fire and air", async ({ page }) => {
 test("attack: up to the reward", async ({ page }) => {
   test.setTimeout(90_000);
   const { look, next, over } = await open(page, "attack");
+  await page.getByRole("button", { name: "Understood" }).click();
+  await next(1);
   await page.locator("[data-component=weapon_laser] .aim-at").click();
   await page.waitForTimeout(200);
-  await look("1-aiming");
-  await click(page, "foe", 12, 13);
-  await next(1);
-  await page.locator("[data-component=weapon_ion] .aim-at").click();
+  await look("2-aiming");
   await click(page, "foe", 12, 13);
   await next(2);
+  await page.locator("[data-component=weapon_ion] .aim-at").click();
+  await click(page, "foe", 12, 13);
+  await next(3);
   await page.locator(".member").first().click();
   await click(page, "own", 14, 11);
   await page.getByTitle("Twice as fast").click();
@@ -162,22 +205,31 @@ test("attack: up to the reward", async ({ page }) => {
   await expect(victory).toBeVisible({ timeout: 40_000 });
   await page.waitForTimeout(500);
   await look("victory");
-  await victory.getByRole("button").first().click();
+  await victory.locator(".rewards button").nth(1).hover();
+  await page.waitForTimeout(300);
+  await look("victory-compare");
+  await victory.locator(".rewards button").first().click();
   await over();
 });
 
 test("missiles and drones", async ({ page }) => {
   test.setTimeout(90_000);
   const { look, next, over } = await open(page, "missiles");
+  await page.getByRole("button", { name: "Understood" }).click();
+  await next(1);
   await page.locator("[data-component=weapon_rocket] .aim-at").click();
   await click(page, "foe", 10, 12);
   await page.waitForTimeout(200);
-  await look("1-side");
+  await look("2-side");
   await page.getByRole("button", { name: "From the left" }).click();
-  await next(1);
-  await page.locator("[data-component=weapon_drone_bay] .now").click();
   await next(2);
+  await page.getByTitle("Twice as fast").click();
   await next(3, 40_000);
+  await page.locator("[data-component=weapon_drone_bay] .now").click();
+  await next(4);
+  await page.locator("[data-component=thruster_engine] .switch").click();
+  await page.locator("[data-component=thruster_engine] .switch").click();
+  await next(5);
   await page.getByRole("button", { name: "Jump away" }).click();
   await over();
 });
@@ -189,6 +241,7 @@ test("see and hack", async ({ page }) => {
   await next(1);
   await page.locator(".member").first().click();
   await click(page, "own", 13, 9);
+  await page.keyboard.press("Space");
   await next(2);
   await page.locator("[data-component=nerve_hacking] .aim-at").click();
   await click(page, "foe", 13, 11);
@@ -202,16 +255,18 @@ test("the journey", async ({ page }) => {
   await page.waitForTimeout(300);
   await look("1-shop");
   await page.getByRole("button", { name: "Buy Infirmary T1" }).click();
-  await page.keyboard.press("Escape");
   await next(1);
+  await page.getByRole("button", { name: /^Buy (rocket|missile)/i }).click();
+  await page.keyboard.press("Escape");
+  await next(2);
   await page.getByRole("button", { name: "Reserve 1" }).click();
   await page.getByRole("button", { name: "Place Infirmary T1" }).click();
-  await click(page, "yard", 13, 9.5);
-  await next(2);
-  await page.locator(".tool.floor").click();
-  await click(page, "yard", 10, 10);
-  await click(page, "yard", 10, 9);
+  await click(page, "stop", 13, 9.5);
   await next(3);
+  await page.locator(".tool.floor").click();
+  await click(page, "stop", 10, 10);
+  await click(page, "stop", 10, 9);
+  await next(4);
   await page.getByRole("button", { name: "Jump now" }).click();
   await over();
   await expect(page.getByRole("link", { name: "Back to the title" })).toBeVisible();

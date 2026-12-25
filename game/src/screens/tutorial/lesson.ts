@@ -1,7 +1,7 @@
 import type { Hint } from "../../view/ship";
 
-/** What shows the player where to act: buttons, by a CSS selector, and places on each ship. */
-export interface Signpost { click?: string; own?: Hint; foe?: Hint }
+/** What shows the player where to act: buttons, by a CSS selector, and places on each ship. `look`: what to read, without any click. */
+export interface Signpost { click?: string; look?: string; own?: Hint; foe?: Hint }
 
 /** One thing to do. */
 export interface Step {
@@ -11,8 +11,8 @@ export interface Step {
   why?: string;
   /** What happens to the ship when the step starts. */
   begin?: () => void;
-  /** The player has done it. Read all the time. */
-  isDone: () => boolean;
+  /** The player has done it. Read all the time. Without it, there is only something to understand: the player says when to go on. */
+  isDone?: () => boolean;
   /** It follows what the player does. */
   show?: () => Signpost;
 }
@@ -34,17 +34,24 @@ export class Lesson {
   /** The step to do now. Nothing once the lesson is over. */
   get step(): Step | undefined { return this.steps[this.index]; }
 
+  /** The player has understood a step where there is nothing to do. */
+  understood() {
+    if (this.step && !this.step.isDone) this.next();
+  }
+
   /** To call again and again, with the seconds since the last call. */
   pass(seconds: number) {
     const { step } = this;
     if (!step) return;
     if (!this.isDone) {
-      this.isDone = step.isDone();
+      this.isDone = step.isDone?.() ?? false;
       this.rest = REST;
-    } else if ((this.rest -= seconds) <= 0) {
-      this.index++;
-      this.isDone = false;
-      this.step?.begin?.();
-    }
+    } else if ((this.rest -= seconds) <= 0) this.next();
+  }
+
+  private next() {
+    this.index++;
+    this.isDone = false;
+    this.step?.begin?.();
   }
 }

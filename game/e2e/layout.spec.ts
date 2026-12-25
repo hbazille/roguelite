@@ -25,7 +25,7 @@ const misplaced = (page: Page) => page.evaluate((selector) => {
       // The words themselves: on a badge, they must not touch its edges.
       const words = document.createRange(), isBadge = getComputedStyle(e).backgroundColor !== "rgba(0, 0, 0, 0)";
       words.selectNodeContents(e);
-      if (!e.children.length && width && isBadge && words.getBoundingClientRect().width > width - 3) wrong.push(`${text}: too tight`);
+      if (e.textContent && !e.children.length && width && isBadge && words.getBoundingClientRect().width > width - 3) wrong.push(`${text}: too tight`);
       if (!e.children.length && e.clientWidth && e.scrollWidth > e.clientWidth + 1) wrong.push(`${text}: cut`);
     }
   });
@@ -88,10 +88,16 @@ for (const [width, height, language] of CASES) test(`every panel has its place a
 
 for (const [width, height, language] of CASES) test(`every lesson has its place at ${width}x${height} in ${language}`, async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, locale: language, viewport: { width, height } });
+  const say = (text: keyof typeof fr) => language === "fr" ? fr[text] : text;
+  test.setTimeout(60_000);
   await page.goto("/#/tutorial");
   await expect(page.locator(".chapter").last()).toBeInViewport({ ratio: 1 });
   for (const id of Object.keys(tutorial.lessons)) {
     await page.goto(`/#/tutorial/${id}`);
+    const briefing = page.getByRole("dialog", { name: say("Instructions") });
+    await expect(briefing).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: `e2e/output/layout-briefing-${id}-${width}-${language}.png` });
+    await briefing.getByRole("button").click();
     await expect(page.locator(".guide p")).not.toBeEmpty();
     await page.waitForTimeout(400);
     await page.screenshot({ path: `e2e/output/layout-lesson-${id}-${width}-${language}.png` });

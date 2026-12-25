@@ -5,6 +5,7 @@ import { t } from "../../../text";
 import { el } from "../../../ui";
 import { percent } from "../../controls/facts";
 import { cells, chip, disc, kindsOf, pips } from "../../controls/meters";
+import { icon } from "../../controls/icons";
 import type { Aiming } from "../aiming";
 
 const SEEN: Record<Sight, string> = {
@@ -20,8 +21,10 @@ export function foePanel(battle: Battle, aiming: Aiming, aim: HTMLElement) {
   const drones = chip("drone", t("Drones"), t("Those that guard it")), air = chip("life_oxygen", t("Oxygen"));
   const discs = kindsOf(live.machines.filter((m) => !isStorage(m.object))).map((kind) => disc(live, kind, () => sees(Sight.All)));
   const machines = el("div", { className: "discs" }, ...discs.map((d) => d.root)), scope = el("div", { className: "scope" });
+  const goal = el("p", { className: "goal", title: t("You lose in the same way: protect your reactor and your crew") },
+    icon("target"), t("To win: destroy its reactor, or kill its crew"));
   const root = el("section", { className: "plate foe" },
-    el("header", {}, el("h2", {}, t("Enemy")), hull.root, shield.root), el("div", { className: "sight" }, scope, leaves),
+    el("header", {}, el("h2", {}, t("Enemy")), hull.root, shield.root), goal, el("div", { className: "sight" }, scope, leaves),
     machines, el("footer", {}, seen.root, drones.root, hacking.root, air.root), aim);
   return {
     scope, root,

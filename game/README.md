@@ -72,7 +72,7 @@ To come, with the first need: `src/audio/` for sounds, started by the same trigg
 | A work of the crew | One entry of `JOBS` in `sim/live/work.ts`, with its image in `view/live/people.ts` and its pointer in `screens/flight/pointer.ts` |
 | An item to keep | One entry in `data/cargo.json` |
 | A mode of the game | One line in `screens/play.ts`, its address in `router.ts` |
-| A chapter of the tutorial | Its ships in `data/tutorial.json`, one file in `screens/tutorial/chapters/`, one line in `CHAPTERS`, and what the player does in `tests/tutorial.test.ts` |
+| A chapter of the tutorial | Its ships in `data/tutorial.json`, one file in `screens/tutorial/chapters/`, one line in `CHAPTERS`, and what the player does in `tests/tutorial.test.ts`. Its ships are checked in `tests/lessonShips.test.ts` |
 
 ## A ship that lives
 
@@ -110,24 +110,26 @@ takeEvents(live);                                 // what happened: shots, impac
 | `target.ts` | What the player points at, and the ship without it |
 | `keys.ts` | The keyboard |
 | `board.ts` | The yard, the ship, what is in hand, and the gestures, with PixiJS |
-| `scenery.ts` | What `board.ts` draws around the ship: the board, the sign on machines out of reach of the crew |
+| `scenery.ts` | What `board.ts` draws around the ship: the board, the sign on machines that nobody can use |
 | `preview.ts` | What the machines are shown doing: the whole ship with Activate, or the selected one alone. No display |
 | `panels/`, `shipyard.css` | One file per panel: `partsPanel` (every part), `partCard`, `dock` (tools), `inspector` (selection: commands and details), `topBar`, `checklist` (machines needed to fly), `generatorDock` |
 | `trip/` | All that a run adds, behind its `index.ts`: `Depot` (an editor that pays with the storage, with no display), `storagePanel` (made of `stock`), `reservePanel` and `shopPanel` (a `window` in the middle, opened by its button in the top bar) |
-| `../controls/` | Shared with the other screens: buttons, tier choice, `icons` (commands), `signs` (one for each component and item: a new one is a line there), `meters` (bars of cells, signs with a value, machines of one kind as a disc), facts of a component, `objectCard` (what a large card says about it), `painter` (draws a panel once its images are loaded), `plates.css` (the grid of the panels around a view: they never cover each other). The frame with its stars is in `src/style.css` |
+| `../controls/` | Shared with the other screens: buttons, tier choice, `icons` (commands), `signs` (one for each component and item: a new one is a line there), `meters` (bars of cells, signs with a value, machines of one kind as a disc), facts of a component, `objectCard` (what a large card says about it, alone or compared with the one aboard), `shape` (the tiles it takes), `painter` (draws a panel once its images are loaded), `plates.css` (the grid of the panels around a view: they never cover each other). The frame with its stars is in `src/style.css` |
 | `shipyard.ts` | Puts them together |
 
 Keys: `V` `F` `W` `D` `X` tools, `1` to `4` tier, `R` turn, `M` move, `C` copy, `O` open a door, `Del` remove, `P` activate the ship, `Home` center, `Ctrl+Z` / `Ctrl+Y`, `Esc`. Right drag always moves the view.
 
 ## The tutorial
 
-`screens/tutorial/` teaches the game in the real screens: `openFlight()` and `openShipyard()` receive a `guide`, the panel that says what to do. A chapter is a list of steps (`Step` in `lesson.ts`): one short sentence, the rule behind it, `isDone()` that looks at the ship to check the player, and `show()` that says what beats, on the ship or among the buttons.
+`screens/tutorial/` teaches the game in the real screens: `openFlight()` and `openShipyard()` receive a `guide`, the panel that says what to do. A chapter is a list of steps (`Step` in `lesson.ts`): one short sentence, the rule behind it, `isDone()` that looks at the ship to check the player, and `show()` that says what beats, on the ship or among the buttons. A step without `isDone()` is only read: the player clicks "Understood". A chapter in flight starts with time stopped.
 
 | File | Role |
 |---|---|
 | `chapters/` | One file per chapter: its steps only. `flying.ts` has what the chapters in flight share |
 | `plans.ts` | The ships of a chapter, from `data/tutorial.json` |
 | `lesson.ts` | Goes from one step to the next. No display |
+| `briefing.ts` | The window before the first step: what the chapter is about, and where the instructions are |
+| `lights.ts` | Makes the buttons to click beat, with an arrow, and frames what to read |
 | `coach.ts`, `scene.ts` | The panel over the ship; the chapter in its screen |
 | `pages.ts`, `progress.ts` | The list of the chapters and the end of one; the chapters done, kept in the browser |
 

@@ -15,7 +15,8 @@ export function burn(live: LiveShip, seconds: number) {
   for (const tile of fires) {
     const near = extinguishers.filter((m) => reaches(m, tile.position));
     for (const machine of near) machine.state.acting = combat.actionSeconds;
-    tile.state.fire = Math.max(0, tile.state.fire - (near.length + (tile.state.air < combat.fire.leastAir ? 1 : 0)) * seconds / combat.fire.putOutSeconds);
+    const { airlessSeconds, extinguishSeconds, leastAir } = combat.fire, isAirless = tile.state.air < leastAir;
+    tile.state.fire = Math.max(0, tile.state.fire - (near.length / extinguishSeconds + (isAirless ? 1 / airlessSeconds : 0)) * seconds);
     // With nothing left to burn, it dies down.
     if (!hurt(live, tile, combat.fire.damage * seconds)) tile.state.fire = Math.max(0, tile.state.fire - seconds / combat.fire.bareSeconds);
     if (tile.state.fire > 0) spread(live, tile, seconds);

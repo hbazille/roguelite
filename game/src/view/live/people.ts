@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js";
 import { isAlive, type LiveShip, type Member, placeOf, type Task } from "../../sim/live";
 import { objectOf, stateIn } from "../../sim/objects";
-import { ALERT, GOLD, INK } from "../colors";
+import { ALERT, GOLD, GOOD, INK } from "../colors";
 import { ObjectView, TILE } from "../objects";
 
 /** One color of suit each. */
@@ -27,7 +27,7 @@ function poseOf(live: LiveShip, { state: { task, seated, station } }: Member) {
   return seated ? SITS : live.machines[station!]?.object.family === "weapon" ? FEEDS_A_GUN : POSES.works;
 }
 
-/** Someone of the crew: one image for each pose, their health when they are hurt, and a mark when they are chosen. */
+/** Someone of the crew: one image for each pose, their health above the head, and a mark when they are chosen. */
 class Person extends Container {
   private readonly body = new Container();
   private readonly health = new Graphics();
@@ -67,15 +67,14 @@ class Person extends Container {
     shown.angle = joy ? -this.body.angle : 0;
     shown.update(stateIn("running", 0), joy ? now : seconds);
     this.mark.visible = isChosen;
-    this.mark.y = -68 + Math.sin(now * 5) * 5;
+    this.mark.y = -84 + Math.sin(now * 5) * 5;
     this.drawHealth(this.member.state.health);
   }
 
   private drawHealth(points: number) {
     this.health.clear();
-    if (points >= 100) return;
-    this.health.roundRect(-32, 38, 64, 11, 5).fill(INK);
-    this.health.roundRect(-29, 41, 58 * points / 100, 5, 2).fill(points < 35 ? ALERT : GOLD);
+    this.health.roundRect(-32, -62, 64, 14, 7).fill(INK);
+    this.health.roundRect(-29, -59, 58 * points / 100, 8, 4).fill(points < 35 ? ALERT : GOOD);
   }
 }
 

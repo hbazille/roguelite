@@ -13,12 +13,10 @@ function worthOf(live: LiveShip, { scrapPerTier, moneyPerTier, spread }: typeof 
   return { scrap: draw(scrapPerTier), money: draw(moneyPerTier) };
 }
 
-/** What the winner can take on a ship that has lost: its scrap, or one of a few whole components, drawn by chance. */
+/** What the winner can take on a ship that has lost: its scrap, or one of its components, among all those that are whole. */
 export function spoilsOf(live: LiveShip): Spoils {
   const whole = live.machines.filter((m) => m.state.structure > 0 && m.tiles.every((t) => isStanding(live, t.position)));
-  const left = [...new Set(whole.map((m) => m.object.id))].sort(), random = new Random(live.state.seed), components: string[] = [];
-  while (left.length && components.length < combat.spoils.choices) components.push(...left.splice(random.whole(0, left.length - 1), 1));
-  return { components, ...worthOf(live, combat.spoils) };
+  return { components: [...new Set(whole.map((m) => m.object.id))].sort(), ...worthOf(live, combat.spoils) };
 }
 
 /** What a ship offers for its life. */

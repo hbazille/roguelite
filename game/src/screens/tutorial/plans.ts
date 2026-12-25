@@ -22,6 +22,8 @@ interface Plan {
   crew?: number;
   /** Where all its weapons shoot, by themselves. */
   aim?: Aim;
+  /** They only start when a step asks for it, by startShooting(). */
+  waits?: boolean;
   /** Structure that its reactor has already lost, so that the lesson stays short. */
   worn?: number;
 }
@@ -75,16 +77,19 @@ function start(ship: Ship, { off = [], hold = {} }: Plan, objects: Objects, crew
 export function launchLesson(id: LessonId, objects: Objects): { live: LiveShip; battle?: Battle } {
   const { own, foe } = LESSONS[id], ship = shipOf(id), other = foeOf(id), live = start(ship, own, objects, crewFor(ship).slice(0, own.crew));
   if (!foe || !other) return { live };
-  const enemy = start(other, foe, objects, []), battle = startBattle(live, enemy, [false, false]), { aim, worn } = foe;
+  const enemy = start(other, foe, objects, []), battle = startBattle(live, enemy, [false, false]), { aim, waits, worn } = foe;
   const reactor = enemy.machines.find((m) => m.spec.gives);
   if (worn && reactor) hit(enemy, { look: "laser", damage: worn, ignoresShield: true }, reactor.tiles[0]!.position);
   // The lesson starts after it: nobody has to see it.
   takeEvents(enemy);
-  if (aim) for (const machine of enemy.machines.filter(needsAim)) {
-    giveIn(battle, 1, { do: "aim", machine: machine.index, at: aim });
-    giveIn(battle, 1, { do: "auto", machine: machine.index, on: true });
-  }
+  if (aim) for (const machine of enemy.machines.filter(needsAim)) giveIn(battle, 1, { do: "aim", machine: machine.index, at: aim });
+  if (!waits) startShooting(battle);
   return { live, battle };
+}
+
+/** The enemy shoots with every weapon that has a target, each time it is ready. */
+export function startShooting(battle: Battle) {
+  for (const machine of battle.fighters[1].aims.keys()) giveIn(battle, 1, { do: "auto", machine, on: true });
 }
 
 /** A stop of a run, with its own shop. */

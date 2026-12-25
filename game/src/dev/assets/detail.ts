@@ -1,5 +1,6 @@
 import { actionOf, type GameObject, isStorage, type Mode, modeOf, type Part } from "../../sim/objects";
 import { effectOf } from "../../sim/ship";
+import { shapeOf } from "../../screens/controls/shape";
 import { choice, el, press } from "../../ui";
 import { imageUrl } from "../../view/objects";
 
@@ -50,14 +51,9 @@ export function drawDetail(detail: Detail): Node[] {
 
 function drawTiles(o: GameObject) {
   const tiles = o.tiles!, effect = effectOf(o), count = (type: string) => tiles.filter((t) => t.type === type).length;
-  const shape = el("div", { className: "shape" }, ...tiles.map((t) => {
-    const tile = el("i", { className: t.type });
-    tile.style.gridArea = `${t.y + 1} / ${t.x + 1}`;
-    return tile;
-  }));
   const reach = effect?.range === "ship" ? "in the whole ship" : `up to ${effect?.range} away`;
   const lines = [count("ship") && `${count("ship")} in the ship`, count("space") && `${count("space")} in space`, effect && `${effect.does} ${reach}`];
-  return el("div", { className: "tiles" }, shape, el("div", {}, ...lines.filter((l) => !!l).map((l) => el("div", {}, String(l)))));
+  return el("div", { className: "tiles" }, shapeOf(o), el("div", {}, ...lines.filter((l) => !!l).map((l) => el("div", {}, String(l)))));
 }
 
 /** One box per charge or item. Click a box to fill up to it, click the last full one to empty it. */

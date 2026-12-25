@@ -11,7 +11,9 @@ export function hold(helm: Helm, canFill: boolean) {
     const count = el("b"), lot = perSlot ?? 10;
     const add = () => helm.say(store(live, id, lot) ? t("The storage is full") : undefined);
     const options = { className: "chip", disabled: !canFill, title: canFill ? t("{name}: add {count}", { name, count: lot }) : name, onclick: add };
-    return { id, count, root: el("button", options, sign(id), count) };
+    const root = el("button", options, sign(id), count);
+    root.dataset.item = id;
+    return { id, count, root };
   });
   const storage = el("span", { className: "chip" }, sign("nerve_storage"), slots);
   return {

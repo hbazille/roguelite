@@ -1,11 +1,13 @@
 import { Graphics } from "pixi.js";
 import { type Edge, key, type Point, type Position } from "../../sim/ship";
-import { ALERT, DEEP, GLASS } from "../colors";
+import { ALERT, DEEP, GLASS, LURE } from "../colors";
 import { TILE } from "../objects";
 import { MIDDLES } from "./shipView";
 
 /** An arrow head that points ahead, and the space between two of them, in tiles. */
 const HEAD = [[.26, 0], [-.2, .3], [-.07, 0], [-.2, -.3]] as const, GAP = .52;
+/** A large arrow that points down, from its tip, in tiles. */
+const ARROW = [[0, 0], [.36, .36], [.15, .36], [.15, .8], [-.15, .8], [-.15, .36], [-.36, .36]] as const;
 
 /** Larger than any view, in pixels. */
 const ENDLESS = 200 * TILE;
@@ -53,14 +55,26 @@ export class Marks {
     this.outline(spots, ALERT, 6);
   }
 
-  /** Shows where to act, with a color that beats with `seconds`. */
+  /** Shows where to act: a color that beats with `seconds`, and a large arrow above. */
   hint({ tiles = [], edge }: Hint, seconds: number) {
-    const spots = tiles.map(([x, y]) => ({ x, y })), beat = .5 + .5 * Math.sin(seconds * 5);
+    const spots = tiles.map(([x, y]) => ({ x, y })), beat = .5 + .5 * Math.sin(seconds * 6);
     if (spots.length) {
-      this.fill(spots, GLASS, .2 + .3 * beat);
-      this.outline(spots, GLASS, 9 + 5 * beat);
+      this.fill(spots, LURE, .25 + .35 * beat);
+      this.outline(spots, LURE, 14 + 8 * beat);
+      const columns = spots.map((s) => s.x);
+      this.arrow({ x: (Math.min(...columns) + Math.max(...columns) + 1) / 2, y: Math.min(...spots.map((s) => s.y)) }, beat);
     }
-    if (edge) this.edge(edge, GLASS, 9 + 5 * beat);
+    if (!edge) return;
+    const { x, y } = MIDDLES[edge.side];
+    this.edge(edge, DEEP, 26 + 8 * beat);
+    this.edge(edge, LURE, 14 + 8 * beat);
+    this.arrow({ x: edge.position[0] + x, y: edge.position[1] + y - (y === .5 ? .5 : .15) }, beat);
+  }
+
+  /** An arrow that points down to a place, and jumps with `beat`, from 0 to 1. */
+  private arrow({ x, y }: Point, beat: number) {
+    const tip = y - .12 - .22 * beat;
+    this.above.poly(ARROW.flatMap(([aside, up]) => [(x + aside) * TILE, (tip - up) * TILE])).fill(LURE).stroke({ width: 10, color: DEEP, join: "round" });
   }
 
   /** Darkens everything, before what matters is drawn. */

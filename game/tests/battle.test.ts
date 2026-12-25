@@ -21,7 +21,7 @@ test("a weapon needs a target; its shot takes a moment to reach the other ship",
   const { index } = find(0, "weapon_rocket");
   expect(giveIn(battle, 0, { do: "auto", machine: index, on: true })).toBe("Choose a target first");
   giveIn(battle, 0, { do: "aim", machine: index, at: { position: [4, 4], toward: "south" } });
-  wait(12.1);
+  wait(18.1);
   expect(giveIn(battle, 0, { do: "act", machine: index })).toBeUndefined();
   wait(combat.flightSeconds - .3);
   expect(battle.flights).toHaveLength(1);
@@ -54,7 +54,7 @@ test("a weapon whose target is gone waits for another one", () => {
 test("a hacking station acts on the other ship", () => {
   start({ ...ship, components: [...ship.components, put("nerve_hacking_v1_t3", 4, 8)] });
   const { index } = find(0, "nerve_hacking"), target = find(1, "life_oxygen");
-  for (const name of ["weapon_laser", "weapon_rocket"]) giveIn(battle, 0, { do: "switch", machine: find(0, name).index, on: false });
+  for (const name of ["weapon_laser", "weapon_rocket", "shield_generator"]) giveIn(battle, 0, { do: "switch", machine: find(0, name).index, on: false });
   expect(giveIn(battle, 0, { do: "switch", machine: index, on: true })).toBeUndefined();
   giveIn(battle, 0, { do: "aim", machine: index, at: { machine: target.index } });
   giveIn(battle, 0, { do: "auto", machine: index, on: true });
@@ -68,18 +68,12 @@ test("the battle ends when a reactor is destroyed", () => {
   expect(battle.end).toMatchObject({ winner: 0, reason: "Reactor destroyed", spoils: { components: expect.not.arrayContaining(["power_reactor_v1_t1"]) } });
 });
 
-test("the winner chooses between a few components of the enemy, never a broken one, always the same for one seed", () => {
-  const { live } = battle.fighters[1], broken = find(1, "life_oxygen"), found = new Set<string>();
+test("the winner chooses between all the components of the enemy that are whole", () => {
+  const { live } = battle.fighters[1], broken = find(1, "life_oxygen"), torn = find(1, "power_reactor");
   broken.state.structure = 0;
-  for (let seed = 0; seed < 50; seed++) {
-    live.state.seed = seed;
-    const { components } = spoilsOf(live);
-    expect(new Set(components).size).toBe(3);
-    expect(spoilsOf(live).components).toEqual(components);
-    for (const id of components) found.add(id);
-  }
-  expect(found).not.toContain(broken.object.id);
-  expect(found.size).toBeGreaterThan(3);
+  torn.tiles[0]!.state.structure = 0;
+  const whole = live.machines.filter((m) => m !== broken && m !== torn).map((m) => m.object.id);
+  expect(spoilsOf(live).components).toEqual([...new Set(whole)].sort());
 });
 
 test("a ship jumps away after some seconds, if its engines hold until then", () => {

@@ -1,4 +1,5 @@
 import { beforeEach, expect, test } from "vitest";
+import combat from "../src/data/combat.json";
 import { airOf, give, hit, launch, type LiveShip, repair, wreckOf } from "../src/sim/live";
 import { edgeKey, type Position, type Ship } from "../src/sim/ship";
 import { put, ship, split, wordsFor } from "./livingShip";
@@ -30,8 +31,10 @@ test("a fire burns its tile until something puts it out", () => {
   wait(27);
   expect(tileAt(4, 9)).toMatchObject({ fire: 0, structure: 8 });
   live = launch({ ...ship, components: [...ship.components, put("life_extinguisher_v1_t2", 5, 8)] }, objects);
+  order("switch", "shield_generator", false);
+  order("switch", "life_extinguisher", true);
   hit(live, flame, [4, 9]);
-  wait(4.6);
+  wait(1.6);
   expect(tileAt(4, 9).fire).toBe(0);
 });
 
@@ -54,27 +57,27 @@ const burning = () => [...live.tiles.values()].reduce((count, { position: [x], s
 const keepBurning = () => { for (const { state } of live.tiles.values()) if (state.fire > 0) state.fire = 1; };
 
 test("a fire spreads; a wall slows it down, then lets it through", () => {
-  const throughAfter = (plan: Ship, change = () => {}) => {
-    let total = 0;
-    for (let seed = 0; seed < 20; seed++) {
-      live = launch(plan, objects, {}, seed);
-      change();
-      tileAt(6, 6).fire = 1;
-      let seconds = 0;
-      for (; !burning()[1]; seconds++) {
-        keepBurning();
-        wait(1);
-      }
-      expect(burning()[0]).toBeGreaterThan(0);
-      total += seconds;
+  /** Seconds before the fire is on the other side, the soonest of many tries. */
+  const soonest = (plan: Ship, change = () => {}) => Math.min(...Array.from({ length: 30 }, (_, seed) => {
+    live = launch(plan, objects, {}, seed);
+    change();
+    tileAt(6, 6).fire = 1;
+    let seconds = 0;
+    for (; !burning()[1]; seconds++) {
+      keepBurning();
+      wait(1);
     }
-    return total / 20;
-  };
+    expect(burning()[0]).toBeGreaterThan(0);
+    return seconds;
+  }));
   const openDoors = () => { for (const door of live.barriers.keys()) give(live, { do: "door", door }); };
-  const free = throughAfter({ ...split("wall"), upgrades: [] }), wall = throughAfter(split("wall")), door = throughAfter(split("door"));
-  expect(door).toBeGreaterThan(free + 3);
-  expect(wall).toBeGreaterThan(door + 3);
-  expect(throughAfter(split("door"), openDoors)).toBeCloseTo(free);
+  const { wallSeconds, doorSeconds } = combat.fire;
+  const free = soonest({ ...split("wall"), upgrades: [] }), wall = soonest(split("wall")), door = soonest(split("door"));
+  expect(free).toBeLessThan(doorSeconds[0]!);
+  expect(door).toBeGreaterThanOrEqual(doorSeconds[0]!);
+  expect(door).toBeLessThan(wallSeconds[0]!);
+  expect(wall).toBeGreaterThanOrEqual(wallSeconds[0]!);
+  expect(soonest(split("door"), openDoors)).toBe(free);
 }, 15_000);
 
 test("a room open to space loses its air faster than by a breach, unless a door is closed", () => {

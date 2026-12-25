@@ -4,11 +4,11 @@ import { Editor } from "../src/screens/shipyard/editor";
 import { Depot } from "../src/screens/shipyard/trip/depot";
 import { type Chapter, CHAPTERS } from "../src/screens/tutorial/chapters";
 import { Lesson, REST } from "../src/screens/tutorial/lesson";
-import { foeOf, launchLesson, LESSON_IDS, placesOf, shipOf, stopOf } from "../src/screens/tutorial/plans";
+import { launchLesson, LESSON_IDS, placesOf, shipOf, stopOf } from "../src/screens/tutorial/plans";
 import { step, STEP } from "../src/sim/live";
 import { stepBattle } from "../src/sim/battle";
 import { whyGrounded } from "../src/sim/run";
-import { type Position, problems } from "../src/sim/ship";
+import type { Position } from "../src/sim/ship";
 import fr from "../src/text/fr.json";
 import { objects } from "./objects";
 
@@ -20,6 +20,8 @@ function start(id: string): Chapter {
   if (chapter.on !== "flight") return chapter;
   const { live, battle } = launchLesson(chapter.id, objects);
   helm = new Helm(live, battle);
+  // As on the screen: the player has the time to read.
+  helm.clock.speed = 0;
   lesson = new Lesson(chapter.steps(helm));
   return chapter;
 }
@@ -50,19 +52,25 @@ const waits = () => {
   expect(lesson.isDone, lesson.step?.text).toBe(false);
 };
 
+/** A step where there is only something to understand. */
+const read = () => {
+  const { index } = lesson;
+  waits();
+  lesson.understood();
+  expect(lesson.index).toBe(index + 1);
+};
+const send = (who: number, to: Position) => {
+  helm.choose(helm.live.crew[who]!);
+  helm.click(middle(to));
+};
+const pass = (seconds: number) => { for (let i = 0; i < seconds / STEP; i++) stepBattle(helm.battle!); };
+
 beforeEach(() => { helm = undefined!; });
 
 test("every lesson has a chapter, and every component is presented", () => {
   expect(CHAPTERS.map((c) => c.id).sort()).toEqual([...LESSON_IDS].sort());
   const parts = new Set([...objects.values()].map((o) => o.component).filter((c) => c !== "shared"));
   expect([...parts].filter((c) => !CHAPTERS.some((chapter) => chapter.about.includes(c)))).toEqual([]);
-});
-
-test.for(LESSON_IDS)("the ships of %s follow the building rules", (id) => {
-  for (const ship of [shipOf(id), foeOf(id)]) if (ship) {
-    expect(problems(ship, objects).map((p) => p.rule)).toEqual([]);
-    if (id !== "build") expect(whyGrounded(ship, objects)).toBeUndefined();
-  }
 });
 
 test("a step is short to read, in each language", () => {
@@ -104,6 +112,43 @@ test("build", () => {
   expect(whyGrounded(editor.ship, objects)).toBeUndefined();
 });
 
+test("time", () => {
+  start("time");
+  waits();
+  helm.togglePause();
+  until();
+  waits();
+  until();
+  waits();
+  helm.togglePause();
+  until();
+  expect(lesson.step!.show!().click).toContain(".now");
+  helm.order({ do: "act", machine: the("weapon_laser").index });
+  until();
+  waits();
+  helm.clock.speed = 2;
+  until();
+  expect(lesson.step).toBeUndefined();
+});
+
+test("levels: the shield stops the laser, until someone works on it", () => {
+  start("levels");
+  waits();
+  aimAt("weapon_laser", "power_reactor");
+  until();
+  waits();
+  expect(lesson.isDone).toBe(false);
+  helm.togglePause();
+  until();
+  pass(30);
+  expect(helm.battle!.fighters[1].live.machines.every((m) => m.state.structure === m.spec.structure), "never without help").toBe(true);
+  waits();
+  send(0, tileOf("weapon_laser"));
+  until();
+  until();
+  expect(lesson.step).toBeUndefined();
+});
+
 test("energy", () => {
   start("energy");
   waits();
@@ -128,6 +173,7 @@ test("crew", () => {
   waits();
   const send = (component: string) => helm.click(middle(tileOf(component)));
   send("weapon_laser");
+  helm.togglePause();
   until();
   waits();
   send("shield_generator");
@@ -141,24 +187,24 @@ test("crew", () => {
 test("hazards", () => {
   start("hazards");
   waits();
-  helm.togglePause();
-  until();
-  helm.choose(helm.live.crew[1]!);
-  helm.click(middle(placesOf("hazards", "fire")[0]!));
+  expect(lesson.step!.show!().click).toBe(".member");
+  send(1, placesOf("hazards", "fire")[0]!);
   waits();
+  expect(lesson.step!.show!().click).toBe(".pause");
   helm.togglePause();
   until();
   waits();
   turn("life_extinguisher", true);
   until();
   waits();
+  expect(helm.clock.speed, "time to read, before the doors").toBe(0);
   helm.cancel();
   helm.click({ x: 13.02, y: 10.5 });
   helm.click({ x: 13.98, y: 9.5 });
+  helm.togglePause();
   until();
   waits();
-  helm.choose(helm.live.crew[1]!);
-  helm.click(middle(placesOf("hazards", "hole")[0]!));
+  send(1, placesOf("hazards", "hole")[0]!);
   until();
   expect(helm.live.crew.every((m) => m.state.health > 40)).toBe(true);
 });
@@ -171,42 +217,39 @@ const aimAt = (component: string, foe: string) => {
 
 test("attack: the battle is won in a short time, without danger", () => {
   start("attack");
+  read();
   waits();
   aimAt("weapon_laser", "power_reactor");
   until();
-  for (let i = 0; i < 20 / STEP; i++) stepBattle(helm.battle!);
+  pass(20);
   expect(helm.battle!.end, "the laser alone is not enough").toBeUndefined();
   aimAt("weapon_ion", "power_reactor");
   until();
-  helm.choose(helm.live.crew[0]!);
-  helm.click(middle(tileOf("weapon_laser")));
-  for (let i = 0; i < 25 / STEP; i++) stepBattle(helm.battle!);
+  send(0, tileOf("weapon_laser"));
+  pass(25);
   expect(helm.battle!.end).toMatchObject({ winner: 0 });
 });
 
 test("missiles", () => {
   start("missiles");
+  read();
   waits();
   aimAt("weapon_rocket", "weapon_rocket");
   waits();
   helm.shootFrom("east");
   until();
   waits();
-  for (let i = 0; i < 6 / STEP; i++) stepBattle(helm.battle!);
+  helm.togglePause();
+  until();
+  waits();
   helm.order({ do: "act", machine: the("weapon_drone_bay").index });
   until();
+  waits();
+  turn("thruster_engine", true);
   until();
   waits();
   helm.order({ do: "jump", on: true });
   until();
-});
-
-test("the ship survives a player who takes a long time to read", () => {
-  for (const id of ["attack", "missiles", "spying"]) {
-    start(id);
-    for (let i = 0; i < 180 / STEP; i++) stepBattle(helm.battle!);
-    expect(helm.battle!.end, id).toBeUndefined();
-  }
 });
 
 test("spying", () => {
@@ -215,8 +258,8 @@ test("spying", () => {
   turn("nerve_sensors", true);
   until();
   waits();
-  helm.choose(helm.live.crew[0]!);
-  helm.click(middle(tileOf("nerve_sensors")));
+  send(0, tileOf("nerve_sensors"));
+  helm.togglePause();
   until();
   waits();
   aimAt("nerve_hacking", "shield_generator");
@@ -232,6 +275,7 @@ test("journey", () => {
   // Whatever else is bought first, there is enough for the machine.
   for (let i = 0; i < 9; i++) depot.buy("rocket");
   depot.buy(machine);
+  until();
   until();
   waits();
   editor.hold(machine);

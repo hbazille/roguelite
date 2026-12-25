@@ -1,11 +1,12 @@
+import { wreckOf } from "../../../sim/live";
 import type { Battle, End, Spoils } from "../../../sim/battle";
-import { objectOf } from "../../../sim/objects";
+import { type GameObject, objectOf } from "../../../sim/objects";
 import type { Reward } from "../../../sim/run";
 import { t } from "../../../text";
 import { el, replace } from "../../../ui";
 import type { Link, Picture } from "../../controls/controls";
 import { named } from "../../controls/facts";
-import { aboutObject } from "../../controls/objectCard";
+import { comparedWith } from "../../controls/objectCard";
 import { painter } from "../../controls/painter";
 import { sign } from "../../controls/signs";
 
@@ -33,11 +34,18 @@ function resultOf(end: End): [title: string, reason: string, next: string] {
 export function ending({ battle, finish, scrapThatFits, score }: Fight, picture: Picture, exit: Link) {
   // It takes the focus: a key pressed for the battle must not choose a reward.
   const title = el("h2", { tabIndex: -1, autofocus: true }), reason = el("p"), choices = el("div", { className: "rewards" });
-  const root = el("dialog", { className: "plate ending" }, title, reason, choices), paint = painter(root);
+  // The window opens over the ship: it makes way for it, and comes back.
+  const peek = el("button", { className: "plain peek", hidden: true, onclick: () => see(!root.classList.contains("away")) });
+  const root = el("dialog", { className: "plate ending" }, title, reason, peek, choices), paint = painter(root);
   root.setAttribute("role", "alertdialog");
   // Something must be answered: Escape does not close it.
   root.onkeydown = (e) => { if (e.key === "Escape") e.preventDefault(); };
   root.oncancel = (e) => e.preventDefault();
+
+  function see(isShip: boolean) {
+    root.classList.toggle("away", isShip);
+    peek.textContent = isShip ? t("Back to the rewards") : t("See my ship");
+  }
 
   function scrapCard(scrap: number) {
     const fits = scrapThatFits(), text = fits < scrap ? t("The storage only has room for {count}", { count: fits }) : t("To build tiles and a better hull");
@@ -48,12 +56,18 @@ export function ending({ battle, finish, scrapThatFits, score }: Fight, picture:
   }
 
   function showRewards({ components, scrap }: Spoils) {
-    const objects = components.map((id) => objectOf(battle.fighters[0].live.objects, id));
-    void paint("rewards", objects, () => replace(choices, [scrapCard(scrap), ...objects.map((object) => {
-      const card = el("button", { className: "about", onclick: () => finish({ component: object.id }) }, ...aboutObject(object, picture));
+    const { live } = battle.fighters[0], rewards = components.map((id) => objectOf(live.objects, id));
+    const owned = wreckOf(live).ship.components.map(({ id }) => objectOf(live.objects, id));
+    /** The best one of the same kind aboard. */
+    const ownOf = ({ component }: GameObject) => owned.filter((own) => own.component === component).sort((a, b) => b.tier! - a.tier!)[0];
+    const cardOf = (object: GameObject) => {
+      const card = el("button", { className: "about", onclick: () => finish({ component: object.id }) }, ...comparedWith(ownOf(object), object, picture));
       card.setAttribute("aria-label", t("Take {name}", { name: named(object) }));
       return card;
-    })]));
+    };
+    void paint("rewards", rewards, () => replace(choices, [scrapCard(scrap), ...rewards.map(cardOf)]));
+    see(false);
+    peek.hidden = false;
   }
 
   return {

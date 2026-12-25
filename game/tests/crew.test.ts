@@ -40,7 +40,7 @@ test("someone who works on a machine gives it one more level", () => {
   go(tileOf(the("power_reactor")));
   wait(5);
   expect(ada.state.task).toBe("works");
-  expect([levelOf(the("power_reactor")), totalOf(live, "gives")]).toEqual([2, before + 5]);
+  expect([levelOf(the("power_reactor")), totalOf(live, "gives")]).toEqual([2, before + 7]);
   go([8, 4]);
   wait(1);
   expect(totalOf(live, "gives")).toBe(before);

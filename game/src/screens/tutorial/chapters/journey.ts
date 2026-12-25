@@ -5,6 +5,7 @@ import { placesOf } from "../plans";
 
 export const journey: Chapter = {
   id: "journey", name: t("The journey"), on: "stop", about: ["nerve_storage", "money", "scrap"],
+  goal: t("Between two battles: buy, build, fill your storage, then jump."),
   remember: t("What stays in the shop or in the reserve is lost at the jump."),
   steps: (depot) => {
     const { editor } = depot, machine = depot.run.shop!.find((o) => o.kind === "component")!.id, start = editor.ship.tiles.length;
@@ -13,6 +14,10 @@ export const journey: Chapter = {
       {
         text: t("Open the shop, and buy the infirmary."), why: t("Money comes from the enemies that you beat."),
         isDone: () => !depot.run.shop!.some((o) => o.id === machine && o.left), show: () => ({ click: ".open-shop, .shop .machines .buy" }),
+      },
+      {
+        text: t("Your launcher has no missile left: buy some in the shop."), why: t("Missiles and drones are used up in battle. Check them at each stop."),
+        isDone: () => (depot.run.hold.rocket ?? 0) > 0, show: () => ({ click: ".open-shop, .shop .wares .buy" }),
       },
       {
         text: t("Open the reserve, then place the infirmary on the marked tiles."), why: t("What you buy waits there, beside the ship."),

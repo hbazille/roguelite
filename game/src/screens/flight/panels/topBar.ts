@@ -28,6 +28,7 @@ export function topBar(helm: Helm, { title, exit, center, restart, canFill, more
   const pause = roundButton("pause", t("Pause"), "Space", helm.togglePause);
   const fast = el("button", { className: "round", title: t("Twice as fast"), onclick: () => { clock.speed = clock.speed === 2 ? 1 : 2; } }, "×2");
   pause.classList.add("pause");
+  fast.classList.add("fast");
   return {
     root: el("header", { className: "top" }, brand(title, exit), hull.root, stock.root,
       el("div", { className: "middle" }, status, ...(more ? [more] : [])),

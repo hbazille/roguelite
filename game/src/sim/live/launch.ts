@@ -37,10 +37,15 @@ export function launch(ship: Ship, objects: Objects, cargo: Cargo = {}, seed = 1
   const live: LiveShip = {
     ship, objects, tiles, machines, machineOn, barriers, crew: [], state: { seconds: 0, seed, money: 0, queue: [], shieldOff: [] }, events: [],
   };
-  // One machine of each kind first, then the others.
-  const rank = new Map(machines.map((m) => [m, machines.filter((o) => o.object.component === m.object.component).indexOf(m)]));
-  const order = (m: Machine) => combat.startOrder.indexOf(m.object.component);
-  for (const machine of [...machines].sort((a, b) => rank.get(a)! - rank.get(b)! || order(a) - order(b))) switchMachine(live, machine, true);
+  for (const machine of startOrder(machines)) switchMachine(live, machine, true);
   for (const [item, count] of Object.entries(cargo)) store(live, item, count);
   return { ...live, crew: boardCrew(live, crew) };
+}
+
+/** Reactors first, for all that they give, then one machine of each kind, then the others. */
+function startOrder(machines: readonly Machine[]): Machine[] {
+  const alike = (machine: Machine) => machines.filter((m) => m.object.component === machine.object.component);
+  const rankOf = (machine: Machine) => machine.spec.gives ? 0 : alike(machine).indexOf(machine), ranks = new Map(machines.map((m) => [m, rankOf(m)]));
+  const order = (m: Machine) => combat.startOrder.indexOf(m.object.component);
+  return [...machines].sort((a, b) => ranks.get(a)! - ranks.get(b)! || order(a) - order(b));
 }

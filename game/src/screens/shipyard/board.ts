@@ -1,6 +1,8 @@
 import { Container } from "pixi.js";
 import { type GameObject, isShared } from "../../sim/objects";
-import { around, BOARD, cellsOf, effectOf, hasTile, key, outOfReach, type PlacedComponent, type Point, type Position, tilesAround } from "../../sim/ship";
+import {
+  around, BOARD, cellsOf, effectOf, hasTile, key, outOfReach, type PlacedComponent, type Point, type Position, tilesAround, withoutAccess,
+} from "../../sim/ship";
 import { Camera } from "../../view/camera";
 import { closeCanvas, eachFrame, openCanvas } from "../../view/canvas";
 import { ALERT, GLASS, GOLD } from "../../view/colors";
@@ -38,11 +40,12 @@ export async function openBoard(host: HTMLElement, editor: Editor, { preview, co
   const app = await openCanvas(host), { canvas } = app;
   await loadImages([...editor.objects.values()].filter(isShared));
 
-  const sky = drawSky(), world = new Container(), ships = new Container(), signs = new Container(), hand = new Container(), marks = new Marks();
-  world.addChild(drawBoard(), ships, signs, marks.below, hand, marks.above);
+  const sky = drawSky(), world = new Container(), ships = new Container(), signs = new Container(), hand = new Container();
+  const marks = new Marks(), lesson = new Marks();
+  world.addChild(drawBoard(), ships, signs, marks.below, hand, marks.above, lesson.below, lesson.above);
   app.stage.addChild(sky, world);
 
-  /** Machines that the crew cannot use. */
+  /** Machines that the crew cannot reach on foot. */
   let stuck: PlacedComponent[] = [];
   let view: ShipView | undefined, drawn: unknown, ghost: { id: string; view: ObjectView } | undefined;
   let cursor: Point | undefined, closed = false;
@@ -65,6 +68,8 @@ export async function openBoard(host: HTMLElement, editor: Editor, { preview, co
     const { chosen } = editor;
     view?.update((component, object) => preview.state(object, component === chosen), seconds);
     if (ghost) ghost.view.update(preview.state(editor.object(ghost), true), seconds);
+    lesson.clear();
+    if (editor.hint) lesson.hint(editor.hint, seconds);
     marks.above.alpha = .85 + .15 * Math.cos(seconds * 4);
     sky.position.set(world.x * .04 - 60, world.y * .04 - 60);
   });
@@ -82,7 +87,7 @@ export async function openBoard(host: HTMLElement, editor: Editor, { preview, co
     ships.addChild(view);
     stuck = outOfReach(ship, editor.objects).components;
     signs.removeChildren().forEach((c) => c.destroy());
-    for (const component of stuck) {
+    for (const component of withoutAccess(ship, editor.objects)) {
       // In the corner of its top right tile.
       const [first] = cellsFor(component).filter((c) => c.type === "ship").sort((a, b) => a.y - b.y || b.x - a.x);
       const sign = drawNoAccess();
@@ -114,7 +119,6 @@ export async function openBoard(host: HTMLElement, editor: Editor, { preview, co
     drawHand(held && loaded.has(held.id) ? held : undefined);
     hand.alpha = wrong ? .55 : .9;
 
-    if (editor.hint) marks.hint(editor.hint, 0);
     if (editor.tool === "floor") drawFrontier();
     const { selected, chosen } = editor;
     if (chosen) {

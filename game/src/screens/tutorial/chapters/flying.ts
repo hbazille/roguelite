@@ -18,8 +18,18 @@ export const tilesUnder = (machine: Machine): Position[] => machine.tiles.map((t
 /** The button that gives energy to a machine. */
 export const switchOf = (component: string): Signpost => ({ click: `[data-component="${component}"] .switch` });
 
-/** Someone to choose, then where to send them. */
-export const sendTo = (helm: Helm, tiles: Position[]): Signpost => helm.member ? { own: { tiles } } : { click: ".member" };
+/** The button that stops time, or starts it again. */
+export const PAUSE: Signpost = { click: ".pause" };
+/** The card of a machine that acts, with the bar of its cycle. */
+export const cardOf = (component: string) => `[data-component="${component}"] .gun`;
+
+/** Someone to choose, then where to send them, then time to start when it is stopped: they only walk and work while it passes. */
+export function sendTo({ live, clock, member }: Helm, tiles: Position[]): Signpost {
+  const stations = tiles.map((tile) => live.machineOn.get(tile.join())?.index).filter((index) => index !== undefined);
+  const isSent = live.crew.some(({ state }) => state.path.length || state.station !== undefined && stations.includes(state.station));
+  if (!clock.speed && isSent) return PAUSE;
+  return member ? { own: { tiles } } : { click: ".member" };
+}
 
 /** The red target of a weapon, then the tiles to shoot at. A rocket then asks for a side: its arrows say it themselves. */
 export function aimAt(helm: Helm, component: string, tiles: Position[]): Signpost {

@@ -8,7 +8,7 @@
   "most": 8,
   "spare": 2,
   "health": 100,
-  "tilesPerSecond": 1.7,
+  "tilesPerSecond": 2.8,
   "air": {"least": 0.5, "hurt": 2.7},
   "fire": {"seconds": 4.5, "hurt": 3.3},
   "heal": 3.3,

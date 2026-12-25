@@ -8,6 +8,7 @@ const WOUND = 40, HEALED = 8;
 
 export const crew: Chapter = {
   id: "crew", name: t("Crew"), on: "flight", about: ["life_infirmary"],
+  goal: t("Send your crew where it is needed: to work, to repair, to heal."),
   remember: t("Without an order, the crew repairs what is beside them."),
   steps: (helm) => {
     const { live } = helm, laser = machineOf(live, "weapon_laser"), shield = machineOf(live, "shield_generator"), care = machineOf(live, "life_infirmary");
@@ -19,7 +20,7 @@ export const crew: Chapter = {
       },
       {
         text: t("Send them to the laser: click it."), why: t("With someone at work, a machine wins one level: its number turns green."),
-        isDone: () => laser.state.manned, show: () => sendTo(helm, tilesUnder(laser)),
+        isDone: () => laser.state.manned, show: () => ({ ...sendTo(helm, tilesUnder(laser)), look: '[data-component="weapon_laser"] .disc' }),
       },
       {
         text: t("The shield is broken: send someone to repair it."), why: t("A broken machine can always be repaired."),
