@@ -405,6 +405,8 @@
   "From the left": "Par la gauche",
 
   "Enemy": "Ennemi",
+  "Share of the enemy on the screen": "Part de l'ennemi à l'écran",
+  "Drag to see one of the ships larger. Double-click to put it back": "Glisse pour agrandir un des vaisseaux. Double-clic pour remettre comme avant",
   "Seen": "Vu",
   "What your sensors show": "Ce que montrent tes capteurs",
   "hull only": "la coque",

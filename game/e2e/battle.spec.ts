@@ -9,7 +9,7 @@ const lasersAlone = { ...testShip, components: testShip.components.filter((c) =>
 
 /** Every gun shoots at the crew of the enemy, until the victory. */
 async function win(page: Page) {
-  const guns = page.locator(".weapon:not(.off) [aria-label^=Aim]"), aim = page.locator(".foe.aiming");
+  const guns = page.locator(".weapon:not(.off) [aria-label^=Aim]"), aim = page.locator('.aim-at[aria-pressed="true"]');
   const { x, y, width, height } = (await page.locator(".scope").boundingBox())!;
   for (const gun of await guns.all()) {
     await gun.click();
@@ -49,10 +49,10 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   await gun.getByText("Auto").click();
   await expect(page.locator(".log")).toContainText("Choose a target first");
   await gun.locator("[aria-label^=Aim]").click();
-  await expect(page.locator(".foe.aiming")).toBeVisible();
+  await expect(page.locator('.aim-at[aria-pressed="true"]')).toBeVisible();
 
-  await clickEnemy(page, () => page.locator(".foe.aiming").isHidden());
-  await expect(page.locator(".foe.aiming")).toBeHidden();
+  await clickEnemy(page, () => page.locator('.aim-at[aria-pressed="true"]').isHidden());
+  await expect(page.locator('.aim-at[aria-pressed="true"]')).toBeHidden();
   await expect(gun.getByText("Auto")).toHaveAttribute("aria-pressed", "true");
   await page.getByTitle("Twice as fast").click();
   await page.waitForTimeout(5200);
@@ -110,7 +110,7 @@ test("a rocket asks a tile, then the side it comes from", async ({ page }) => {
   await putShips(page, testShip);
   await page.getByRole("link", { name: "Battle" }).click();
   await startRun(page, "Ship 1");
-  const launcher = page.locator(".weapon", { hasText: "Missile" }).first(), aim = page.locator(".foe.aiming"), arrows = page.locator(".from");
+  const launcher = page.locator(".weapon", { hasText: "Missile" }).first(), aim = page.locator('.aim-at[aria-pressed="true"]'), arrows = page.locator(".from");
   await launcher.locator("[aria-label^=Aim]").click();
   await expect(aim).toBeVisible();
   await clickEnemy(page, () => arrows.first().isVisible());

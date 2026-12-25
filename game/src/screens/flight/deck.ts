@@ -36,7 +36,7 @@ export async function openDeck(host: HTMLElement, live: LiveShip, { frame, backg
     const point = camera.toWorld(x, y);
     return { x: point.x / TILE, y: point.y / TILE };
   };
-  const camera = new Camera(world, canvas, { zoom: [.12, 1.6], click: ({ x, y }) => click({ x: x / TILE, y: y / TILE }) });
+  const camera = new Camera(world, canvas, { zoom: [.08, 1.6], click: ({ x, y }) => click({ x: x / TILE, y: y / TILE }) });
   canvas.addEventListener("pointermove", (e) => { cursor = toTiles(e.offsetX, e.offsetY); }, { signal });
   canvas.addEventListener("pointerleave", () => { cursor = undefined; }, { signal });
 

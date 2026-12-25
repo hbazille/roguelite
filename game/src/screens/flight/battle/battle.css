@@ -1,6 +1,5 @@
-/* Right: the enemy. The ship of the player has more, since its crew and its machines are told beside it */
-.plates .foe { grid-area: 2 / 3; display: grid; grid-template-rows: minmax(0, 1fr) auto; width: 40vw; padding: 0; border-width: 0 0 0 var(--stroke); background: var(--foe); }
-.plates .foe.aiming { outline: 3px solid var(--alert); outline-offset: -3px; }
+/* Right: the enemy. Its width comes from the divider */
+.plates .foe { grid-area: 2 / 3; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 0; border-width: 0 0 0 var(--stroke); background: var(--foe); }
 .foe h2 { font-size: 16px; }
 .foe .sight { position: relative; min-height: 0; }
 .foe .scope { position: absolute; inset: 0; overflow: hidden; }
@@ -13,6 +12,13 @@
 .plates .foe .disc { width: 28px; height: 28px; background: radial-gradient(circle, var(--inside) 0 10.5px, var(--deep) 11px 11.5px, #0000 12px), conic-gradient(var(--ring) var(--left), var(--line) 0); }
 .plates .foe .disc .icon { width: 15px; height: 15px; }
 .foe footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 44px; padding: 7px 14px; }
+
+/* On the line between the two ships, wider than what is seen: easy to catch. Three dots on it, and the whole line lights up under the pointer */
+.divider { grid-area: 2 / 3; justify-self: start; display: grid; place-items: center; width: 14px; margin-left: calc(var(--stroke) / 2 - 7px); cursor: col-resize; touch-action: none; }
+.divider::before { content: ""; width: 4px; height: 20px; background: radial-gradient(circle, var(--soft) 0 1.6px, #0000 2px) 0 0 / 4px 6.67px; }
+.divider:is(:hover, :active, :focus-visible) { background: linear-gradient(var(--paper) 0 0) center / var(--stroke) 100% no-repeat; }
+.divider:is(:hover, :active, :focus-visible)::before { background: none; }
+.divider:focus-visible { outline: none; }
 
 /* Around the enemy: the side a rocket comes from. They beat until one is pointed at */
 .from-sides .from { position: absolute; display: grid; place-items: center; width: 42px; height: 42px; margin: -21px 0 0 -21px; padding: 0; border: 2px solid var(--deep); border-radius: 50%; background: var(--paper); color: var(--deep); animation: beat 1s infinite; }

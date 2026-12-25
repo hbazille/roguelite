@@ -70,6 +70,29 @@ for (const [width, height, language] of CASES) test(`every panel has its place a
   await start("Ship 1");
   await page.locator(".weapon .aim-at").first().click();
   await check("large");
+  // As far as the line between the ships goes, on both sides.
+  const line = page.getByRole("separator"), foe = page.locator(".foe"), share = async () => (await foe.boundingBox())!.width / width;
+  const drag = async (to: number) => {
+    const box = (await line.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to, height / 2, { steps: 5 });
+    await page.mouse.up();
+  };
+  await drag(10);
+  expect(await share()).toBeCloseTo(.6, 2);
+  await check("enemy-wide");
+  await line.hover();
+  await page.screenshot({ path: `e2e/output/layout-line-${width}-${language}.png` });
+  await drag(width - 10);
+  expect(await share()).toBeCloseTo(.25, 2);
+  await check("enemy-narrow");
+  // The next battle keeps it.
+  await page.reload();
+  await start("Ship 1");
+  expect(await share()).toBeCloseTo(.25, 2);
+  await line.dblclick();
+  expect(await share()).toBeCloseTo(.4, 2);
   await page.goto("/#/dev");
   await page.goto("/#/dev/battle");
   await start("Ship 2");

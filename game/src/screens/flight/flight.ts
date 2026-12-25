@@ -45,7 +45,7 @@ export async function openFlight(root: HTMLElement, options: Options): Promise<C
   const about = inspector(helm), log = logPanel(helm), crew = crewPanel(helm), systems = systemsPanel(helm, catalog.families);
   const top = topBar(helm, { title, exit, center: () => stage.fit(), restart, canFill, more: enemy?.escape });
   const room = el("div", { className: "room" }, about.root, log.root), lesson = guide ? [guide(helm)] : [];
-  const aside = [enemy?.foe, more?.root].filter((panel) => panel !== undefined);
+  const aside = [...(enemy?.aside ?? []), ...(more ? [more.root] : [])];
   // The panels come first: the ships stand in what they leave free.
   root.append(el("main", { className: "plates flight" }, space, top.root, crew.root, ...lesson, room, ...aside, systems.root, ...(enemy?.notices ?? [])));
 
