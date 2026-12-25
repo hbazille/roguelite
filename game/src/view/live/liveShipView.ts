@@ -1,4 +1,4 @@
-import { ColorMatrixFilter, Container, Graphics } from "pixi.js";
+import { Container, Graphics } from "pixi.js";
 import { holdOf, type LiveEvent, type LiveShip, type Machine, remainsOf, shieldOf, shownStates, Sight, statusOf } from "../../sim/live";
 import { objectOf, stateIn } from "../../sim/objects";
 import { cellsOf, key, type Position } from "../../sim/ship";
@@ -20,10 +20,6 @@ const PLAIN = "#FFFFFF";
 const FOG = "#6B6584";
 /** The tiles of a machine that sensors find, but do not recognize. */
 const UNKNOWN = "#4A4270";
-/** The machines, when the sensors see them badly. */
-const GRAY = new ColorMatrixFilter({ resolution: "inherit", antialias: "inherit" });
-GRAY.desaturate();
-GRAY.brightness(1.15, true);
 /** How it looks before the sensors see what it is doing. */
 const STILL = stateIn("off", 0);
 
@@ -81,7 +77,6 @@ export class LiveShipView extends Container {
     ship.walls.visible = sight >= Sight.Inside;
     this.over.visible = this.people.visible = this.wear.visible = sight >= Sight.All;
     ship.machines.visible = sight >= Sight.Machines;
-    ship.machines.filters = sight === Sight.Machines ? [GRAY] : [];
     ship.floor.tint = sight >= Sight.Inside ? PLAIN : FOG;
     ship.tintBy((component) => this.colorOf(of.get(component)!));
     ship.update((component) => sight >= Sight.All ? states[of.get(component)!.index]! : STILL, seconds, shieldOf(live).level);

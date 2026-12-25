@@ -153,8 +153,8 @@ They show the enemy ship step by step, so every ship has some from the start. Th
 |---|---|
 | Without | The hull and the floor, in gray |
 | T1 | Gray tiles where the components are |
-| T2 | Which components they are, in gray, with their list |
-| T3 | The components and the floor in color, the walls and the doors |
+| T2 | Which components they are, **in their own colors**, with their list |
+| T3 | The floor in color, the walls and the doors |
 | T4 | Everything: the crew, the air, fires, breaches, the damage, and what each component is doing |
 
 Any tile can be aimed at, even without sensors: the player just does not know what is there. The enemy has the same limits **(proposal)**.
