@@ -27,7 +27,7 @@ interface Options {
   ship: Ship;
   /** What the player can take for free. */
   parts?: GameObject[];
-  /** During a run: the player builds with its storage, then jumps. */
+  /** During a run: the player builds with its scrap and its reserve, then jumps. */
   trip?: { run: Run; depart: (run: Run) => void };
   /** The name of the screen, or something to choose the ship. */
   title?: string | HTMLElement;
@@ -61,7 +61,7 @@ export async function openShipyard(root: HTMLElement, options: Options): Promise
   const preview = new Preview(() => {
     top.update();
     void right.update();
-  });
+  }, depot?.takenIn);
   const stage = el("div", { className: "stage" }), room = el("div", { className: "room" }), tip = el("div", { className: "tip", hidden: true });
   const screen = el("main", { className: "plates shipyard" }, stage, room);
   root.append(screen);
@@ -76,12 +76,10 @@ export async function openShipyard(root: HTMLElement, options: Options): Promise
     },
   });
   const { picture, carry, fit } = board;
-  const leave = () => { if (trip && depot) trip.depart(depot.leave()); }, extra = depot && tripPanels(depot, { picture, carry }, leave);
+  const extra = depot && tripPanels(depot, picture);
   const free = extra ? undefined : partsPanel(editor, { parts, colors: catalog.families, picture, carry });
-  const right = inspector(editor, preview, picture, depot?.scrap);
-  // What is still in the reserve would be lost: the player says so first.
-  const run = () => extra?.reserve.hasAny() ? extra.reserve.show(true) : leave();
-  const depart = depot && { label: t("Jump now"), whyNot: depot.whyNotLeave, run };
+  const right = inspector(editor, preview, picture);
+  const depart = trip && depot && { label: t("Jump now"), whyNot: depot.whyNotLeave, run: () => trip.depart(depot.leave()) };
   const bottom = dock(editor, depot), top = topBar(editor, {
     title, exit, trial, depart, windows: extra && [extra.reserve.button, extra.shop.button], commands: commands?.(editor) ?? [], power: preview, center: fit,
   }), needs = checklist(editor, free?.show);

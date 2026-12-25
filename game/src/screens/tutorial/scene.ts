@@ -43,7 +43,7 @@ export async function openScene(root: HTMLElement, { catalog, chapter, again, sk
     return openFlight(root, {
       catalog, live, title, exit,
       fight: battle && {
-        battle, finish: () => isBeaten(battle, 0) ? again() : over(), scrapThatFits: () => Infinity, waits: () => !!lesson?.isReading(),
+        battle, finish: () => isBeaten(battle, 0) ? again() : over(), waits: () => !!lesson?.isReading(),
       },
       guide(helm) {
         // Nothing happens before the player has read what to do.

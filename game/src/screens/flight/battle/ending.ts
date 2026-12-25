@@ -15,8 +15,6 @@ export interface Fight {
   battle: Battle;
   /** Once the player has read the end. After a victory, with the reward. */
   finish: (reward?: Reward) => void;
-  /** How much of the scrap of the enemy has room in the storage. */
-  scrapThatFits: () => number;
   /** How far the player went, for a defeat. */
   score?: string;
   /** Something must be read before the end shows itself: a lesson. */
@@ -37,7 +35,7 @@ function resultOf(end: End): [title: string, reason: string, next: string] {
 const SMALL = .5;
 
 /** Over everything, once the battle is over: how it ended, then the reward to choose after a victory, or the way out after a defeat. */
-export function ending({ battle, finish, scrapThatFits, score, waits = () => false }: Fight, picture: Picture, exit: Link) {
+export function ending({ battle, finish, score, waits = () => false }: Fight, picture: Picture, exit: Link) {
   // It takes the focus: a key pressed for the battle must not choose a reward.
   const title = el("h2", { tabIndex: -1, autofocus: true }), reason = el("p"), choices = el("div", { className: "rewards" });
   // The window opens over the ship: it makes way for it, and comes back.
@@ -54,9 +52,9 @@ export function ending({ battle, finish, scrapThatFits, score, waits = () => fal
   }
 
   function scrapCard(scrap: number) {
-    const fits = scrapThatFits(), text = fits < scrap ? t("The storage only has room for {count}", { count: fits }) : t("To build tiles and a better hull");
     const card = el("button", { className: "about", onclick: () => finish("scrap") },
-      el("div", { className: "shown" }, sign("scrap")), el("header", {}, el("b", {}, t("{count} scrap", { count: scrap }))), el("p", {}, text));
+      el("div", { className: "shown" }, sign("scrap")), el("header", {}, el("b", {}, t("{count} scrap", { count: scrap }))),
+      el("p", {}, t("To build tiles and a better hull")));
     card.setAttribute("aria-label", t("Take {name}", { name: t("{count} scrap", { count: scrap }) }));
     return card;
   }

@@ -36,6 +36,16 @@ export const edgeOf = ({ x, y, rx, up, down }: Envelope, count = 160): Point[] =
   return { x: x + rx * along(cos), y: y + height * along(sin) };
 });
 
+/** Where a line that goes through a point first meets an edge, when it is followed in this direction. Nothing when it passes beside. */
+export function entryOf(edge: Point[], { x, y }: Point, [dx, dy]: readonly [x: number, y: number]): Point | undefined {
+  const beside = (p: Point) => (p.x - x) * dy - (p.y - y) * dx, along = (p: Point) => (p.x - x) * dx + (p.y - y) * dy;
+  const crossed = edge.flatMap((from, i) => {
+    const to = edge[(i + 1) % edge.length]!, [a, b] = [beside(from), beside(to)], part = a / (a - b);
+    return a * b > 0 || a === b ? [] : [{ x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part }];
+  });
+  return crossed.sort((a, b) => along(a) - along(b))[0];
+}
+
 /** Everything that an envelope must hold: the corners of the tiles that the ship takes, and the tips of its hull. In tiles. */
 export function outlineOf(cells: Point[], hull: HullPiece[]): Point[] {
   const corners = cells.flatMap(({ x, y }) => [0, 1].flatMap((a) => [0, 1].map((b) => ({ x: x + a, y: y + b }))));

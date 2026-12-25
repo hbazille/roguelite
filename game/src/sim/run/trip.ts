@@ -32,7 +32,7 @@ export function startRun(ship: Ship, objects: Objects, seed: number, { met = 0, 
   const used = new Set<string>(ship.components.flatMap((c) => specOf(objectOf(objects, c.id)).ammo ?? [])), slots = slotsOn(ship, objects);
   const items = [...Object.entries(goods), ...Object.entries(rules.startAmmo).filter(([id]) => used.has(id))];
   const hold = items.reduce<Cargo>((now, [id, count]) => fill(now, id, count, slots), {});
-  return { objects, seed, ship, hold, crew: crewFor(ship), dead: [], met, wins: 0, foe };
+  return { objects, seed, ship, hold, reserve: {}, crew: crewFor(ship), dead: [], met, wins: 0, foe };
 }
 
 /** The ship of the player in front of the next enemy. */

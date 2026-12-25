@@ -23,7 +23,7 @@ export const attack: Chapter = {
       },
       {
         text: t("Its shield stops the laser: aim the ion cannon at any tile of the enemy."),
-        why: t("Wherever they land, ions first turn the shield off, for a moment."),
+        why: t("Only ions turn a shield off, for a moment, wherever they land."),
         isDone: () => helm.battle!.fighters[0].aims.has(ion.index),
         show: () => aimAt(helm, "weapon_ion", [...foe.tiles.values()].map((tile) => tile.position)),
       },

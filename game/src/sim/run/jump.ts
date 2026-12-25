@@ -3,7 +3,7 @@ import { isBridge, type Objects, objectOf } from "../objects";
 import {
   carriedBy, cellsOf, groupsOf, keepTiles, key, largestOf, needed, type PlacedComponent, type Position, problems, type Ship, specOf,
 } from "../ship";
-import { build, holdAfter, whyNotBuild } from "./build";
+import { build, whyNotBuild } from "./build";
 import { slotsOn } from "./hold";
 import type { Run } from "./run";
 import { t } from "../../text";
@@ -32,12 +32,12 @@ export function whyGrounded(ship: Ship, objects: Objects): string | undefined {
 export function whyNotLeave(run: Run, ship: Ship): string | undefined {
   const { ship: kept } = castOff(ship, run.objects);
   return whyGrounded(kept, run.objects) ?? whyNotBuild(run, ship)
-    ?? (slotsFor(holdAfter(run, ship)) > slotsOn(kept, run.objects) ? t("The storage is full") : undefined);
+    ?? (slotsFor(run.hold) > slotsOn(kept, run.objects) ? t("The storage is full") : undefined);
 }
 
-/** Jumps with this ship: what does not hold to it stays behind, and the spoils, the shop and the reserve too. */
+/** Jumps with this ship: what does not hold to it stays behind, and the spoils and the shop too. The reserve follows. */
 export const leave = (run: Run, ship: Ship): Run =>
-  ({ ...build(run, ship), ship: castOff(ship, run.objects).ship, spoils: undefined, shop: undefined, reserve: undefined });
+  ({ ...build(run, ship), ship: castOff(ship, run.objects).ship, spoils: undefined, shop: undefined });
 
 /** If all its weapons that damage need missiles: without any left, it can no longer win. */
 export const canRunDry = (ship: Ship, objects: Objects) =>

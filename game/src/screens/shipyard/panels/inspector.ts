@@ -10,9 +10,9 @@ import type { Preview } from "../preview";
 
 /**
  * Right side: what is selected or in hand. On top, what can be done with it; below, its details, which scroll when the screen is too low.
- * `scrap`: throws a component away, when what is removed goes to the storage.
+ * During a run, what is removed goes to the reserve.
  */
-export function inspector(editor: Editor, preview: Preview, picture: Picture, scrap?: (component: PlacedComponent) => void) {
+export function inspector(editor: Editor, preview: Preview, picture: Picture) {
   const head = el("div", { className: "head" }), body = el("div", { className: "body" });
   const root = el("aside", { className: "plate inspector" }, head, body);
   const paint = painter(root);
@@ -24,9 +24,7 @@ export function inspector(editor: Editor, preview: Preview, picture: Picture, sc
     if (turn.disabled) turn.title = t("Faces the stern");
     const move = toolButton("move", t("Move"), "M", () => { if (placed) editor.lift(placed); });
     const copy = toolButton("copy", t("Copy"), "C", () => { if (placed) editor.hold(placed.id, placed.rotation); });
-    const lose = toolButton("erase", t("Throw"), "", () => { if (placed) scrap?.(placed); }, "danger");
-    lose.title = t("Throw away");
-    move.disabled = copy.disabled = lose.disabled = !placed;
+    move.disabled = copy.disabled = !placed;
     // What this machine can be shown doing.
     const action = actionOf(object), now = preview.mode(object, true);
     const modes: [Mode, string][] = [["off", t("Off")], ["running", t("On")]];
@@ -37,7 +35,7 @@ export function inspector(editor: Editor, preview: Preview, picture: Picture, sc
       return button;
     }));
     states.setAttribute("aria-label", t("State of this machine"));
-    return [el("div", { className: "acts" }, turn, move, ...(scrap ? [remove(t("Store")), lose] : [copy, remove()])), states];
+    return [el("div", { className: "acts" }, turn, move, ...(editor.isLimited ? [remove(t("To reserve"))] : [copy, remove()])), states];
   }
 
   function component(object: GameObject, placed?: PlacedComponent) {

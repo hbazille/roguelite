@@ -1,8 +1,6 @@
-/* Top: the hold, then time in the very middle: its buttons never move, whatever stands on their sides */
-.flight .top { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; }
+/* Top: the hold on the left; on the right, time: its buttons never move, since nothing after them changes */
 .top :is(.start, .end) { display: flex; align-items: center; gap: 18px; min-width: 0; }
-.end .status { min-width: 92px; }
-.end .view { margin-left: auto; }
+.top .end { margin-left: auto; }
 .time { display: flex; gap: 6px; }
 .plates .time .round { width: 58px; height: 34px; border: var(--stroke) solid var(--paper); }
 .plates .time .icon { width: 22px; height: 22px; }
@@ -12,6 +10,8 @@
 @media (prefers-reduced-motion: reduce) { .flight .pause[aria-pressed="true"]:not([data-lit]) { animation: none; background: var(--paper); color: var(--deep); } }
 
 .hold { display: flex; gap: 14px; }
+/* What takes slots, with their count, then what takes none */
+.hold .slots { margin-right: 10px; }
 .plates .hold button { padding: 0; border: 0; background: none; }
 .hold button:disabled { cursor: default; }
 .hold button:hover:not(:disabled) { color: var(--paper); }

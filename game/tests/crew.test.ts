@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "vitest";
 import {
-  crewFor, defeatOf, give, hit, jobAt, jumpIn, launch, levelOf, type LiveShip, memberAt, placeOf, shieldOf, slotsOf, statusOf, stockOf, store, take,
+  cargoOf, crewFor, defeatOf, give, hit, jobAt, jumpIn, launch, levelOf, type LiveShip, memberAt, placeOf, shieldOf, slotsOf, statusOf, stockOf, store, take,
   type Member, takeEvents, totalOf,
 } from "../src/sim/live";
 import { type Position, seatOf } from "../src/sim/ship";
@@ -83,7 +83,7 @@ test("someone only works on the machine that they were sent to, not beside anoth
 test("someone makes any machine better: the shot of a laser, the shield, the jump", () => {
   const firstShot = () => {
     order("auto", "weapon_laser", true);
-    wait(8);
+    wait(9);
     return takeEvents(live).find((e) => e.type === "shot")?.shot;
   };
   board(ship, 0);
@@ -199,19 +199,16 @@ test("what someone would do on a tile is known before they go", () => {
   expect(jobAt(live, ada, at)).toBe("fights a fire");
 });
 
-test("missiles and drones take one slot each, scrap one slot for ten, money none", () => {
+test("missiles and drones take one slot each, scrap and money none", () => {
   // One storage of four slots.
   expect(slotsOf(live)).toEqual({ used: 0, all: 4 });
-  expect(store(live, "scrap", 7)).toBe(0);
-  expect(store(live, "scrap", 3)).toBe(0);
-  expect(slotsOf(live).used).toBe(1);
-  expect(store(live, "scrap", 1)).toBe(0);
-  expect(slotsOf(live).used).toBe(2);
-  expect([store(live, "rocket", 1), store(live, "drone", 1)]).toEqual([0, 0]);
+  expect([store(live, "rocket", 3), store(live, "drone", 1)]).toEqual([0, 0]);
   expect(slotsOf(live)).toEqual({ used: 4, all: 4 });
-  // Full: only the slot of scrap already begun still has room.
-  expect([store(live, "rocket", 1), store(live, "scrap", 12), store(live, "money", 500)]).toEqual([1, 3, 0]);
-  expect([stockOf(live, "scrap"), stockOf(live, "money")]).toEqual([20, 500]);
-  expect([take(live, "scrap", 21), take(live, "scrap", 10)]).toEqual([false, true]);
-  expect(slotsOf(live).used).toBe(3);
+  // Full: only what takes no slot still has room.
+  expect([store(live, "rocket", 1), store(live, "scrap", 30), store(live, "money", 500)]).toEqual([1, 0, 0]);
+  expect([stockOf(live, "scrap"), stockOf(live, "money"), slotsOf(live).used]).toEqual([30, 500, 4]);
+  expect([take(live, "scrap", 31), take(live, "scrap", 10), stockOf(live, "scrap")]).toEqual([false, true, 20]);
+  // A storage that is destroyed only loses what it holds.
+  hit(live, { look: "laser", damage: 99, ignoresShield: true }, tileOf(the("nerve_storage")));
+  expect(cargoOf(live)).toEqual({ scrap: 20, money: 500 });
 });

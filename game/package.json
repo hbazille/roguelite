@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --open",
+    "play": "node play.mjs",
     "build": "tsc --noEmit && vite build",
     "check": "tsc --noEmit && vitest run",
     "e2e": "playwright test"

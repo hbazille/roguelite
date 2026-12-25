@@ -8,14 +8,21 @@ export const levels: Chapter = {
   remember: t("Stopped by a shield? Someone who works on the laser gets it through."),
   steps: (helm) => {
     const foe = foeOf(helm), reactor = machineOf(foe, "power_reactor"), laser = machineOf(helm.live, "weapon_laser");
+    let hasShot = false;
+    /** Its first shot has arrived. */
+    const isSeen = () => {
+      const isFlying = helm.battle!.flights.some((f) => f.by === 0), isOver = hasShot && !isFlying;
+      hasShot ||= isFlying;
+      return isOver;
+    };
     return [
       {
         text: t("Click the red target of the laser, then the enemy reactor."), why: t("The laser is of level 1: its shots have a power of 1."),
         isDone: () => aimedBy(helm, "weapon_laser") === reactor, show: () => aimAt(helm, "weapon_laser", tilesUnder(reactor)),
       },
       {
-        text: t("Watch the shot: the shield of the enemy stops it."), why: t("The shield has 1 level, and takes 1 power: 1 - 1 = 0 damage."),
-        isDone: () => foe.state.shieldOff.length > 0, show: () => ({ look: `${cardOf("weapon_laser")}, .foe .pips` }),
+        text: t("Watch the shot: the shield of the enemy stops it."), why: t("Each level takes 1 power: 1 - 1 = 0 damage. The shield stays as it is."),
+        isDone: isSeen, show: () => ({ look: `${cardOf("weapon_laser")}, .foe .pips` }),
       },
       {
         text: t("Send someone to work on the laser: it goes up to level 2."), why: t("Someone at work gives one more level. The number turns green."),

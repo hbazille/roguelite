@@ -35,7 +35,7 @@ export function launch(ship: Ship, objects: Objects, cargo: Cargo = {}, seed = 1
 
   const barriers = new Map(ship.upgrades.map((u): [string, Barrier] => [edgeKey(u), { upgrade: u, state: { open: !!u.open, heat: 0 } }]));
   const live: LiveShip = {
-    ship, objects, tiles, machines, machineOn, barriers, crew: [], state: { seconds: 0, seed, money: 0, queue: [], shieldOff: [] }, events: [],
+    ship, objects, tiles, machines, machineOn, barriers, crew: [], state: { seconds: 0, seed, purse: {}, queue: [], shieldOff: [] }, events: [],
   };
   for (const machine of startOrder(machines)) switchMachine(live, machine, true);
   for (const [item, count] of Object.entries(cargo)) store(live, item, count);

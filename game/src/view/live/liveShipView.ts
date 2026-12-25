@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js";
 import { holdOf, type LiveEvent, type LiveShip, type Machine, remainsOf, shieldOf, shownStates, Sight, statusOf } from "../../sim/live";
 import { objectOf, stateIn } from "../../sim/objects";
-import { cellsOf, key, type Position } from "../../sim/ship";
+import { cellsOf, key, type Position, type Side } from "../../sim/ship";
 import { ALERT, DEEP, INK } from "../colors";
 import { loadImages, ObjectView, TILE } from "../objects";
 import { MIDDLES, openShip, type ShipView } from "../ship";
@@ -57,13 +57,16 @@ export class LiveShipView extends Container {
     super();
     this.people = new People(live);
     this.drones = new Squadron(live);
-    this.moments = new Effects(live.objects);
+    this.moments = new Effects(live.objects, this.shieldAt);
     this.hull.addChild(ship);
     this.addChild(this.hull, this.places, this.wear, this.over, this.people, this.drones, this.moments);
   }
 
   /** Its place with its shield around it, in pixels. */
   get area() { return this.ship.area; }
+
+  /** Where a shot that flies `toward` a side of this tile meets the shield, in tiles. */
+  shieldAt = (position: Position, toward: Side) => this.ship.shieldAt(position, toward);
 
   /** What just happened. `seconds`: the time of the ship. */
   show(events: LiveEvent[], seconds: number) {

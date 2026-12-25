@@ -40,7 +40,7 @@ export interface Shot {
   beam?: boolean;
   /** Seconds it flies, instead of `flightSeconds` in combat.json. */
   flight?: number;
-  /** Loses one point per active level of the shield, and turns this level off for a moment. */
+  /** Loses one point per active level of the shield. The shield loses nothing. */
   damage?: number;
   /** Tiles hit in a line. One without it. */
   tiles?: number;

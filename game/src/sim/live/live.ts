@@ -1,5 +1,5 @@
 import type { GameObject, Objects } from "../objects";
-import type { PlacedComponent, Position, Ship, Shot, Spec, Upgrade } from "../ship";
+import type { PlacedComponent, Position, Ship, Shot, Side, Spec, Upgrade } from "../ship";
 
 /**
  * A ship that lives: it flies, fights and breaks. What never changes comes from its plan (`ship`) and from the rules (`spec`).
@@ -21,7 +21,8 @@ export interface LiveShip {
     seconds: number;
     /** Where chance is, see Random: the same seed and the same orders give the same battle. */
     seed: number;
-    money: number;
+    /** What takes no slot, by item: money, scrap. Never lost with a storage. */
+    purse: Record<string, number>;
     /** Machines switched on, by index. The first ones get their energy first. */
     queue: number[];
     /** One entry per level of shield turned off: the seconds before it comes back. */
@@ -88,7 +89,7 @@ export interface Machine {
     acting: number;
     /** It acts by itself as soon as it is ready. */
     auto: boolean;
-    /** What a storage holds: a slot only has one kind of item, or one spare component. */
+    /** What a storage holds: a slot only has one kind of item. */
     slots: { item: string; count: number }[];
   };
 }
@@ -122,6 +123,8 @@ export type LiveEvent =
   | { type: "hack"; machine: Machine }
   /** `damage`: what passed the shield. `dealt`: what the machine or the floor lost, nothing for a laser on bare floor. */
   | { type: "impact"; position: Position; shot: Shot; damage: number; dealt: number }
+  /** The shield stopped a shot that was going there, `toward` a side. */
+  | { type: "blocked"; position: Position; toward: Side; shot: Shot }
   /** A drone stopped a shot before it landed there. */
   | { type: "shot down"; position: Position; shot: Shot }
   /** The ship avoided a shot that was going there. */

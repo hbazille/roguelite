@@ -1,7 +1,7 @@
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
-import { type Point, SHIELD_MAX } from "../../sim/ship";
+import { DIRECTIONS, type Point, type Position, SHIELD_MAX, type Side, SIDES } from "../../sim/ship";
 import { TILE } from "../objects";
-import { edgeOf, type End, envelopeOf, reach } from "./envelope";
+import { edgeOf, type End, entryOf, envelopeOf, reach } from "./envelope";
 
 const COLOR = "#4FC3FF", RIM = "#B8ECFF";
 /** Room between what sticks out the most and the edge of the bubble, in pixels. */
@@ -66,6 +66,12 @@ export class ShieldBubble extends Container {
       if (i) glow.scale.y *= -1;
     });
     this.addChild(this.halo, this.rim);
+  }
+
+  /** Where a shot that flies `toward` a side of this tile meets it, in tiles. */
+  meets([x, y]: Position, toward: Side): Point {
+    const middle = { x: x + .5, y: y + .5 }, edge = this.edge.map((p) => ({ x: p.x / TILE, y: p.y / TILE }));
+    return entryOf(edge, middle, DIRECTIONS[SIDES.indexOf(toward)]!) ?? middle;
   }
 
   update(level: number, seconds: number) {

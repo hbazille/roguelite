@@ -3,7 +3,7 @@ import { generateShip, SHAPES } from "../src/sim/generator";
 import { objectOf } from "../src/sim/objects";
 import { DIFFICULTIES } from "../src/sim/run";
 import { cellsOf, hullOf } from "../src/sim/ship";
-import { edgeOf, envelopeOf, outlineOf, reach } from "../src/view/ship/envelope";
+import { edgeOf, entryOf, envelopeOf, outlineOf, reach } from "../src/view/ship/envelope";
 import { objects } from "./objects";
 
 const generated = ["small", "huge"].flatMap((size) => Object.keys(SHAPES).map((shape, seed) => generateShip({ seed, size, tier: 1, shape }, objects).ship));
@@ -41,4 +41,13 @@ test("the edge is where the envelope ends", () => {
     const { height, roundness } = p.y < 2 ? shape.up : shape.down;
     expect(reach((p.x - 3) / 4, (p.y - 2) / height, roundness)).toBeCloseTo(1, 5);
   }
+});
+
+test("a beam meets the edge on the side it comes from, and nothing when it passes beside", () => {
+  const edge = edgeOf({ x: 3, y: 2, rx: 4, up: { height: 6, roundness: 2 }, down: { height: 3, roundness: 2 } });
+  const meets = (x: number, y: number, toward: [number, number]) => entryOf(edge, { x, y }, toward);
+  expect(meets(3, 2, [0, 1])).toMatchObject({ x: expect.closeTo(3, 1), y: expect.closeTo(-4, 1) });
+  expect(meets(3, 2, [0, -1])).toMatchObject({ x: expect.closeTo(3, 1), y: expect.closeTo(5, 1) });
+  expect(meets(5, 2, [1, 0])).toMatchObject({ x: expect.closeTo(-1, 1), y: expect.closeTo(2, 1) });
+  expect(meets(9, 2, [0, 1])).toBeUndefined();
 });

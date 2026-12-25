@@ -15,7 +15,7 @@ export const time: Chapter = {
         why: t("Lost? Home, or the button at the top right, centers your ship again."), show: () => ({ look: ".top .center" }),
       },
       {
-        text: t("Time is stopped. Press Space to start it."), why: t("Or click the pause button, at the top, in the middle."),
+        text: t("Time is stopped. Press Space to start it."), why: t("Or click the pause button, at the top right."),
         isDone: () => clock.speed > 0, show: () => PAUSE,
       },
       {

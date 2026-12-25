@@ -38,7 +38,7 @@ export function whyNotBuy(run: Run, id: string): string | undefined {
   if (!offer) return t("Nothing left");
   if ((run.hold.money ?? 0) < offer.price) return t("Not enough money");
   if (offer.kind === "crew") return run.crew.length >= roomFor(run.ship) ? t("No room for more crew: enlarge the ship") : undefined;
-  // A component waits in the reserve: only what the storage keeps needs room there.
+  // A component goes to the reserve: only what the storage keeps needs room.
   return offer.kind === "component" || withOneMore(run, id) ? undefined : t("The storage is full");
 }
 

@@ -29,8 +29,7 @@
 /* Top: one thin strip */
 .plates .top { grid-area: 1 / 1 / 2 / -1; display: flex; align-items: center; gap: 18px; height: 44px; padding: 0 10px 0 16px; border-bottom: var(--stroke) solid var(--thread); background: var(--deep); white-space: nowrap; }
 .top .brand { display: flex; align-items: center; gap: 14px; }
-.top .brand a { color: var(--soft); text-decoration: none; font-size: 14px; }
-.top .brand a:hover { color: var(--paper); }
+.top .brand .back { padding: 3px 12px; font-size: 15px; }
 .top h1 { font-size: 17px; }
 .top select { max-width: 150px; padding: 3px 6px; border: var(--stroke) solid var(--thread); background: var(--well); color: var(--paper); font: 600 15px "Chakra Petch", sans-serif; }
 .top .middle { flex: 1; display: flex; align-items: center; justify-content: center; gap: 16px; min-width: 0; color: var(--soft); }

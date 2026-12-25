@@ -38,7 +38,7 @@ test("on its own, an ion cannon opens the shield for the laser that shoots with 
     giveIn(battle, 0, { do: "aim", machine: find(0, component).index, at: { position: find(1, "power_reactor").tiles[0]!.position, toward: "south" } });
     giveIn(battle, 0, { do: "auto", machine: find(0, component).index, on: true });
   }
-  wait(9);
+  wait(10);
   expect(find(1, "power_reactor").state.structure).toBe(find(1, "power_reactor").spec.structure - 1);
 });
 

@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js";
-import { BEAM, landingOf, type LiveShip } from "../../sim/live";
+import { BEAM, isBlocked, landingOf, type LiveShip } from "../../sim/live";
 import type { Objects } from "../../sim/objects";
-import { DIRECTIONS, type Position, type Shot, type Side, SIDES } from "../../sim/ship";
+import { DIRECTIONS, type Point, type Position, type Shot, type Side, SIDES } from "../../sim/ship";
 import { TILE } from "../objects";
 import { drawBeam, ENDLESS } from "./beam";
 import { ShotView } from "./shotView";
@@ -25,7 +25,8 @@ interface Drawn { view: Graphics | ShotView; end: { x: number; y: number }; left
 export class Incoming extends Container {
   private readonly drawn = new Map<Coming, Drawn>();
 
-  constructor(private readonly objects: Objects) {
+  /** `shieldAt`: where the shield stops what flies to a tile. */
+  constructor(private readonly objects: Objects, private readonly shieldAt: (position: Position, toward: Side) => Point) {
     super();
   }
 
@@ -41,10 +42,12 @@ export class Incoming extends Container {
 
   private draw(live: LiveShip, coming: Coming, seconds: number) {
     const { shot, tier, aim, left } = coming, places = landingOf(live, shot, aim.position, aim.toward), turn = SIDES.indexOf(aim.toward);
-    // A beam goes through the first tile that it hits, to the last one.
+    // A beam goes through the first tile that it hits, to the last one, unless the shield stops it.
     const [dx, dy] = DIRECTIONS[turn]!, place = shot.beam ? places.at(-1) : places[0], shown = this.drawn.get(coming);
     if (!place) return;
-    const goal = { x: place[0] + .5, y: place[1] + .5 }, drawn = shown ?? { view: this.open(shot, tier), end: goal, left }, { view, end } = drawn;
+    const isStopped = shot.beam && isBlocked(live, shot);
+    const goal = isStopped ? this.shieldAt(place, aim.toward) : { x: place[0] + .5, y: place[1] + .5 };
+    const drawn = shown ?? { view: this.open(shot, tier), end: goal, left }, { view, end } = drawn;
     this.drawn.set(coming, drawn);
     if (view instanceof Graphics) return drawBeam(view.clear(), { x: goal.x - dx * ENDLESS, y: goal.y - dy * ENDLESS }, goal, tier, 1 - left / BEAM);
     const part = Math.min(1, (drawn.left - left) * 6);

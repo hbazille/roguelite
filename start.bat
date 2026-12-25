@@ -1,5 +1,5 @@
 @echo off
-rem Starts Last Hope in the browser. Close this window to stop it.
+rem Starts Last Hope in its own window, in full screen. Quit in its menu, or close this window, to stop it.
 cd /d "%~dp0game"
 
 where npm >nul 2>nul
@@ -17,5 +17,5 @@ if errorlevel 1 (
   exit /b 1
 )
 
-call npm run dev
+call npm run play
 if errorlevel 1 pause

@@ -1,20 +1,14 @@
-import { fill } from "../live";
-import { setAside, slotsOn, withOneMore } from "./hold";
+import { setAside } from "./hold";
 import type { Run } from "./run";
 
 /** What a winner takes on the enemy: one or the other. */
 export type Reward = "scrap" | { component: string };
 
-/** Takes one component of the last enemy, or its scrap. The scrap that does not fit is lost; a component without room waits in the reserve. */
+/** Takes one component of the last enemy, which goes to the reserve, or its scrap. */
 export function claim(run: Run, reward: Reward): Run {
-  const { spoils, ship, objects } = run;
+  const { spoils, hold } = run;
   if (!spoils) return run;
-  if (reward === "scrap") return { ...run, hold: fill(run.hold, "scrap", spoils.scrap, slotsOn(ship, objects)), spoils: undefined };
-  const { component } = reward;
-  if (!spoils.components.includes(component)) return run;
-  const hold = withOneMore(run, component), next = { ...run, spoils: undefined };
-  return hold ? { ...next, hold } : setAside(next, component);
+  const next = { ...run, spoils: undefined };
+  if (reward === "scrap") return { ...next, hold: { ...hold, scrap: (hold.scrap ?? 0) + spoils.scrap } };
+  return spoils.components.includes(reward.component) ? setAside(next, reward.component) : run;
 }
-
-/** How much of the scrap of the last enemy has room in the storage. */
-export const scrapThatFits = (run: Run) => (claim(run, "scrap").hold.scrap ?? 0) - (run.hold.scrap ?? 0);

@@ -1,5 +1,5 @@
 import { isBeaten } from "../../sim/battle";
-import { afterBattle, claim, nextBattle, type Reward, type Run, scrapThatFits, type Start, startRun } from "../../sim/run";
+import { afterBattle, claim, nextBattle, type Reward, type Run, type Start, startRun } from "../../sim/run";
 import type { Ship } from "../../sim/ship";
 import type { Catalog } from "../../view/objects";
 import type { Link } from "../controls/controls";
@@ -25,10 +25,13 @@ export async function openRun(root: HTMLElement, { catalog, ship, start, exit, o
 
   function fight(run: Run) {
     const battle = nextBattle(run);
-    const after = () => afterBattle(run, battle), { live } = battle.fighters[0];
-    const finish = (reward?: Reward) => isBeaten(battle, 0) ? lost() : void build(reward ? claim(after(), reward) : after());
+    const { live } = battle.fighters[0];
+    const finish = (reward?: Reward) => {
+      const after = afterBattle(run, battle);
+      return isBeaten(battle, 0) ? lost() : void build(reward ? claim(after, reward) : after);
+    };
     const place = { count: run.met + 1 }, title = t("Jump {count}", place), score = t("Jump {count}. Enemies beaten: {wins}", { ...place, wins: run.wins });
-    const fight = { battle, finish, scrapThatFits: () => scrapThatFits(after()), score };
+    const fight = { battle, finish, score };
     return series.show(() => openFlight(root, { catalog, live, fight, title, exit }));
   }
   const build = (run: Run) =>

@@ -1,6 +1,6 @@
 import { Container, Graphics, Sprite, Text } from "pixi.js";
 import { idOf, objectOf, type Objects } from "../../sim/objects";
-import { cellsOf, type Position, type Shot, turnedBy } from "../../sim/ship";
+import { cellsOf, type Point, type Position, type Shot, type Side, turnedBy } from "../../sim/ship";
 import { BEAM, type LiveEvent, type Machine, SALVO } from "../../sim/live";
 import { ALERT, GLASS, INK, PAPER } from "../colors";
 import { texture, TILE } from "../objects";
@@ -29,7 +29,8 @@ export const effectImages = [BLAST, "impact_ion", "shot_ion", "shot_rocket"].fla
 export class Effects extends Container {
   private running: Effect[] = [];
 
-  constructor(private readonly objects: Objects) {
+  /** `shieldAt`: where the shield stops what flies to a tile. */
+  constructor(private readonly objects: Objects, private readonly shieldAt: (position: Position, toward: Side) => Point) {
     super();
   }
 
@@ -37,11 +38,15 @@ export class Effects extends Container {
     switch (event.type) {
       case "shot": return this.leave(event.machine, event.shot, seconds);
       case "impact":
-        this.blast(event.position, event.shot.ion ? "impact_ion" : BLAST, event.shot.ion || event.damage ? 2 : 1, seconds);
+        this.blast(event.position, event.shot.ion ? "impact_ion" : BLAST, 2, seconds);
         // Nothing to say when a laser only burns bare floor.
         if (event.dealt) this.write(event.position, `-${Math.ceil(event.dealt)}`, ALERT, seconds);
-        else if (event.shot.damage && !event.damage) this.write(event.position, t("Blocked"), GLASS, seconds);
         return undefined;
+      case "blocked": {
+        const { x, y } = this.shieldAt(event.position, event.toward), place: Position = [x - .5, y - .5];
+        this.blast(place, BLAST, 1, seconds);
+        return this.write(place, t("Blocked"), GLASS, seconds);
+      }
       case "shot down":
         this.blast(event.position, BLAST, 1, seconds);
         return this.write(event.position, t("Shot down"), GLASS, seconds);

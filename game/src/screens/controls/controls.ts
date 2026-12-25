@@ -10,7 +10,7 @@ export interface Link { label: string; href: string }
 
 /** Top left of a screen: the way back, and its name, or something to choose the ship. */
 export const brand = (title: string | HTMLElement, exit: Link) =>
-  el("div", { className: "brand" }, el("a", { href: exit.href }, `← ${exit.label}`), el("h1", {}, title));
+  el("div", { className: "brand" }, el("a", { className: "back", href: exit.href }, `← ${exit.label}`), el("h1", {}, title));
 
 /** A button with an icon, its name and its shortcut, if it has one. */
 export function toolButton(image: Icon, label: string, key: string, run: () => void, className = "") {

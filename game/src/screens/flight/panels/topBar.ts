@@ -19,7 +19,7 @@ interface Options {
 
 const lack = (name: string) => t("No {name}", { name: name.toLowerCase() });
 
-/** Top of the screen: what the ship keeps, and time in the very middle, where the eyes are. */
+/** Top of the screen: what the ship keeps on the left, time on the right. */
 export function topBar(helm: Helm, { title, exit, center, restart, canFill, more }: Options) {
   const { live, clock } = helm, status = el("div", { className: "status" }), stock = hold(helm, canFill);
   status.setAttribute("role", "status");
@@ -31,9 +31,8 @@ export function topBar(helm: Helm, { title, exit, center, restart, canFill, more
   return {
     root: el("header", { className: "top" },
       el("div", { className: "start" }, brand(title, exit), stock.root),
-      el("div", { className: "time" }, pause, fast),
-      el("div", { className: "end" }, status, ...(more ? [more] : []), el("div", { className: "view" },
-        middle, ...(restart ? [roundButton("undo", t("Start again"), "R", restart)] : [])))),
+      el("div", { className: "end" }, status, ...(more ? [more] : []), el("div", { className: "time" }, pause, fast),
+        el("div", { className: "view" }, middle, ...(restart ? [roundButton("undo", t("Start again"), "R", restart)] : [])))),
     update() {
       const lacks = lacksOf(live), defeat = defeatOf(live);
       status.textContent = defeat ?? (!clock.speed ? t("Paused") : lacks.length ? lack(lacks[0]!) : t("Flying"));

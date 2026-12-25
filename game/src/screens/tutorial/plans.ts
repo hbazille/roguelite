@@ -100,6 +100,6 @@ export function startShooting(battle: Battle) {
 
 /** A stop of a run, with its own shop. */
 export function stopOf(id: LessonId, objects: Objects): Run {
-  const { own: { hold = {} }, shop, reserve } = LESSONS[id];
+  const { own: { hold = {} }, shop, reserve = {} } = LESSONS[id];
   return { ...startRun(shipOf(id), objects, SEED), hold, shop, reserve };
 }

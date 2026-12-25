@@ -74,6 +74,9 @@ export class ShipView extends Container {
   /** The place of the ship with its shield around it, even when it is off, in pixels. */
   get area() { return this.shield.area; }
 
+  /** Where a shot that flies `toward` a side of this tile meets the shield, in tiles. */
+  shieldAt = (position: Position, toward: Side) => this.shield.meets(position, toward);
+
   /** Colors the components: white leaves them as they are. */
   tintBy(colorOf: (component: PlacedComponent) => string) {
     for (const { component, view } of this.components) view.tint = colorOf(component);

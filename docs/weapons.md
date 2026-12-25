@@ -9,7 +9,7 @@ Rules without a mark are decided. **(proposal)** marks what was added to complet
 | | Ion | Laser | Rocket | Drone |
 |---|---|---|---|---|
 | Role | Opens the shield | Main damage | Bypasses the shield | Protects the ship from rockets |
-| Against the shield | Each shot turns off 1 level for a moment | Each active level takes 1 power, and is turned off for a moment | Ignores it | - |
+| Against the shield | Each shot turns off 1 level for a moment | Each active level takes 1 power, and stays on | Ignores it | - |
 | Can target | Any tile | Any tile | Any tile, and the side it comes from | Incoming rockets |
 | Can be avoided | No **(proposal)** | No **(proposal)** | Dodged by the engines, shot down by drones | - |
 | Damages components | No | Yes | Yes | No |
@@ -26,14 +26,14 @@ Combat runs in **real time**, since weapons are timed in seconds. The player sto
 
 Each weapon and each hacking station keeps its own target. The player shoots once at the right moment, or lets it shoot by itself each time it is ready **(proposal)**. **Lasers and ions never lack ammunition: every generated ship, like the starter ships, has at least one laser**, so that it is never left without anything to shoot. The player is advised to keep one, not forced to.
 
-**A laser is a beam**: one line from the gun to the edge of the view, then from the edge of the view of the other ship to the impact. It lasts 1.2 s, and does its damage at the end. Ion shots and rockets fly: 1 s for an ion shot, 2 s for a rocket, and those of one salvo follow each other **(proposal)**. **An ion shot lands before a laser that leaves with it**: both on Auto, the ion opens the shield for the laser. The beam is thin, and a little thicker at each tier.
+**A laser is a beam**: one line from the gun to the edge of the view, then from the edge of the view of the other ship to the impact. It lasts 1.2 s, and does its damage at the end. Ion shots and rockets fly: 1 s for an ion shot, 2 s for a rocket, and those of one salvo follow each other **(proposal)**. **A laser that the shield stops ends on the shield**, not on the ship. **An ion shot lands before a laser that leaves with it**: shot together, the ion opens the shield for the laser. On Auto, ion cannons are a little faster than lasers **(proposal)**: some lasers meet the shield again. The beam is thin, and a little thicker at each tier.
 
 ## 2. Shield
 
 The shield covers the whole ship and has **1 to 4 levels**, equal to the tier of the generator **(proposal)**.
 
-- **The shield and the laser cancel each other out, level by level**: each active level takes 1 power from the laser, and is turned off for a moment.
-- Ion shots turn levels off too. All come back by themselves after 3.75 seconds **(proposal)**.
+- **Each active level takes 1 power from a laser, and loses nothing**: a laser never lowers a shield.
+- **Only ion shots turn levels off.** They come back by themselves after 3.75 seconds **(proposal)**.
 - Rockets pass through.
 - A damaged, disabled or unpowered generator gives no shield.
 - Several generators add their levels, 4 at most **(proposal)**.
@@ -46,7 +46,7 @@ Fast fire that opens a short window for the other weapons.
 | | T1 | T2 | T3 | T4 |
 |---|---|---|---|---|
 | Shots at once **(proposal)** | 1 | 2 | 3 | 4 |
-| Time between actions **(proposal)** | 7.5 s | 7.5 s | 7.5 s | 7.5 s |
+| Time between actions **(proposal)** | 6.5 s | 6.5 s | 6.5 s | 6.5 s |
 
 1. The player targets any tile. Each shot turns off **1 level of the shield**, for 3.75 seconds.
 2. **Without a shield, it ionizes the target tile**: the component there loses 1 level, for the same time. A T3 component works as a T2, a T1 stops. It keeps its share of energy **(proposal)**.
@@ -56,21 +56,21 @@ Fast fire that opens a short window for the other weapons.
 
 ## 4. Laser
 
-The main source of damage. Against a shield, what it loses opens the way for the next shot.
+The main source of damage. A shield weakens it, or stops it.
 
 | **(proposal)** | T1 | T2 | T3 | T4 |
 |---|---|---|---|---|
 | Power | 1 | 2 | 3 | 4 |
 | Tiles hit | 1 | 2 | 3 | 4 |
-| Time between shots | 7.5 s | 7.5 s | 7.5 s | 7.5 s |
+| Time between shots | 8.5 s | 8.5 s | 8.5 s | 8.5 s |
 
 1. The player targets any tile. When a shot hits several tiles, they are in a straight line starting from the target, toward the side where there are the most components: nobody has to choose it **(proposal)**.
-2. **Damage = power - active shield levels**, with a minimum of 0. **Each level that took 1 power is turned off for 3.75 seconds** (section 2): a T1 laser does no damage against 1 level, but the shield is then down for a moment.
+2. **Damage = power - active shield levels**, with a minimum of 0. At 0, the beam stops at the shield. The shield keeps its levels (section 2).
 3. This damage applies on each tile hit: to the component there, and to the crew, 15% of its health per point **(proposal)**.
 4. **A laser never destroys the floor.** It breaks components and starts fires; on bare floor, it only hurts the crew and may start a fire.
 5. On each tile it reaches through the shield, it has a chance to **start a fire**: 20% **(proposal)**.
 
-*Example: a T2 laser against 1 level of shield hits as a T1 laser, and the shield is at 0 for a moment.*
+*Example: a T2 laser against 1 level of shield hits as a T1 laser, and the shield still has its level.*
 
 ## 5. Rocket
 
@@ -164,7 +164,6 @@ Any tile can be aimed at, even without sensors: the player just does not know wh
 | Combination | Effect |
 |---|---|
 | Ion, then laser | The laser fires at full power while the shield is down |
-| Laser, then laser | The first one opens the shield, the second one gets through |
 | Ion on the shield generator | Once the shield is down, the generator loses levels too |
 | Two ions, offset | The shield can stay down almost all the time |
 | Two launchers, or a better one | More rockets at once than drones can stop |
@@ -173,7 +172,7 @@ Any tile can be aimed at, even without sensors: the player just does not know wh
 | Rockets, then lasers on the crew | Without floor nor air, nobody repairs |
 | Rocket + laser | Rockets take the floor away, lasers break the machines inside |
 
-**To watch when balancing:** two offset ion cannons can cancel a shield permanently. If this is too strong, the shield can become immune for a short time after coming back. A T1 laser alone still never gets through a shield, which is back before it is ready again: this is why no generated ship has lasers alone ([tiles.md](tiles.md), section 6).
+**To watch when balancing:** two offset ion cannons can cancel a shield permanently. If this is too strong, the shield can become immune for a short time after coming back. **Lasers alone never get through a shield that has as many levels as their power**: this is why no generated ship has lasers alone ([tiles.md](tiles.md), section 6).
 
 ## 12. After the battle
 
@@ -181,12 +180,12 @@ Any tile can be aimed at, even without sensors: the player just does not know wh
 
 Otherwise, the winner chooses **one** reward, on small cards in the middle of the screen, before going to the shipyard:
 
-- **One component of the enemy ship, among all those that are not destroyed**: neither broken, nor on a lost tile. Never its reactor. What the player spares in battle can be taken. It goes to the storage; **without a free slot, it waits in the reserve**, as what is bought ([tiles.md](tiles.md), section 5).
-- **Scrap**, in proportion to the tier of the enemy ship, with a small random part (a bell curve). The tier of a ship is the mean of those of its components: 20 scrap per tier, with a deviation of 15% **(proposal)**. What does not fit in the storages is lost.
+- **One component of the enemy ship, among all those that are not destroyed**: neither broken, nor on a lost tile. Never its reactor. What the player spares in battle can be taken. It goes to the reserve, as what is bought ([tiles.md](tiles.md), section 5).
+- **Scrap**, in proportion to the tier of the enemy ship, with a small random part (a bell curve). The tier of a ship is the mean of those of its components: 20 scrap per tier, with a deviation of 15% **(proposal)**.
 
 The winner also finds **money**, about 10 per tier **(proposal)**. After a ransom or an escape, there is nothing else to choose.
 
-The player then builds with what the storage holds, buys what is missing in the shop, and jumps to the next enemy: see [tiles.md](tiles.md), section 5.
+The player then builds with the scrap and the reserve, buys what is missing in the shop, and jumps to the next enemy: see [tiles.md](tiles.md), section 5.
 
 The cards help to choose for the puzzle: **each one shows the tiles that the component takes**, and what changes from the best one of the same kind aboard. A button hides them for a moment, to look at the ship behind; the one to come back is at the top.
 

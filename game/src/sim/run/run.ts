@@ -12,8 +12,8 @@ export interface Run {
   /** As the last battle left it: some of it can be cut off. */
   readonly ship: Ship;
   readonly hold: Cargo;
-  /** Components that wait beside the ship: bought here, fallen with their floor, or taken when the storage was full. What is left is lost at the jump. */
-  readonly reserve?: Cargo;
+  /** Components that are not on the ship: bought, won, removed, or fallen with their floor. It has no limit, and follows the ship at each jump. */
+  readonly reserve: Cargo;
   /** Names of those who are alive. */
   readonly crew: readonly string[];
   /** Names of the dead: they never come back. */
@@ -29,7 +29,7 @@ export interface Run {
   readonly shop?: readonly Offer[];
 }
 
-/** What a shop sells: items of the storage, spare components, or someone who looks for a ship. */
+/** What a shop sells: items of the storage, components, or someone who looks for a ship. */
 export interface Offer {
   readonly kind: "item" | "component" | "crew";
   /** As in the storage: an item of cargo.json, or an object. For the crew, a name. */

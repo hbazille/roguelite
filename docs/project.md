@@ -40,7 +40,7 @@ Two modes, chosen on the title:
 
 - 5 sectors of increasing difficulty, with bosses.
 - Each sector brings higher-tier components (T1 to T3). T4 is legendary.
-- At each jump, new tiles and components are offered for sale. What is not bought is lost: nothing can be reserved.
+- At each jump, new tiles and components are offered for sale. What is not bought is lost: no offer can be held.
 - A main quest and side quests, which grant temporary and permanent advantages (better starting components, modified offer probabilities).
 - Idea: a "capsule of hope" sends the permanent upgrades to another galaxy after death.
 

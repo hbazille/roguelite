@@ -1,27 +1,27 @@
-import { slotsFor } from "../../../sim/live";
+import { ITEMS, slotsFor } from "../../../sim/live";
 import { castOff, PRICES, slotsOn } from "../../../sim/run";
 import { objectOf, TIERS } from "../../../sim/objects";
 import { setHull } from "../../../sim/ship";
 import { t } from "../../../text";
 import { el } from "../../../ui";
-import { type Picture, tierPicker } from "../../controls/controls";
+import { tierPicker } from "../../controls/controls";
 import { tiles } from "../../controls/facts";
 import { sign } from "../../controls/signs";
-import type { Carry } from "../panels/partCard";
 import type { Depot } from "./depot";
-import { countersPart, sparesPart } from "./stock";
+import { counters } from "./counters";
 
-/** Left side during a run: what the storage holds, and the hull. */
-export function storagePanel(depot: Depot, shown: { picture: Picture; carry: Carry }) {
-  const { editor } = depot, slots = el("small"), left = el("p", { className: "left" }), hull = hullPicker(depot);
-  const parts = [countersPart(depot), sparesPart(depot, shown)];
+/** Left side during a run: what the storage holds, what takes no room, and the hull. */
+export function storagePanel(depot: Depot) {
+  const { editor } = depot, slots = el("small", { className: "slots" }), left = el("p", { className: "left" }), hull = hullPicker(depot);
+  const stored = counters(depot, ITEMS.filter((i) => i.perSlot)), others = counters(depot, ITEMS.filter((i) => !i.perSlot));
   return {
     root: el("aside", { className: "plate parts-panel stock" },
-      el("header", {}, el("h2", {}, t("Storage")), slots), el("div", { className: "scroll" }, ...parts.map((p) => p.root)),
+      el("header", {}, el("h2", {}, t("Storage")), slots), stored.root,
+      el("header", {}, el("h2", {}, t("Resources")), el("small", {}, t("no limit"))), others.root,
       left, el("footer", {}, el("h2", {}, t("Hull")), hull.root)),
     update() {
       const { whole, objects } = editor, lost = leftBehind(depot);
-      for (const part of [...parts, hull]) part.update();
+      for (const part of [stored, others, hull]) part.update();
       slots.textContent = t("{count} of {all} slots", { count: slotsFor(depot.hold), all: slotsOn(whole, objects) });
       left.hidden = !lost.length || !!editor.held?.from;
       left.textContent = t("Not held to the bridge, left behind by the jump: {names}", { names: lost.join(", ") });

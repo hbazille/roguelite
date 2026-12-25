@@ -6,7 +6,7 @@ import { shootDown } from "./drones";
 import { hurtCrew } from "./health";
 import { isDamaged, levelOf, shareEnergy } from "./energy";
 import type { LiveShip, Tile } from "./live";
-import { shieldOf } from "./shield";
+import { isBlocked, pastShield, shieldOf } from "./shield";
 import { isStanding, updateLinks } from "./tiles";
 import { t } from "../../text";
 
@@ -39,7 +39,11 @@ export function hit(live: LiveShip, shot: Shot, position: Position, toward: Side
     live.events.push({ type: "shot down", position: places[0]!, shot });
     return undefined;
   }
-  const damage = (shot.damage ?? 0) - absorb(live, shot);
+  if (isBlocked(live, shot)) {
+    live.events.push({ type: "blocked", position: places[0]!, toward, shot });
+    return undefined;
+  }
+  const damage = pastShield(live, shot);
   if (shot.ion) ionize(live, shot.ion, places[0]!);
   for (const place of places) {
     const tile = live.tiles.get(key(...place))!;
@@ -54,13 +58,6 @@ export function hit(live: LiveShip, shot: Shot, position: Position, toward: Side
   }
   shareEnergy(live);
   return undefined;
-}
-
-/** The shield takes the damage first: one point for each of its levels, which is then off for a moment. Returns the points it took. */
-function absorb(live: LiveShip, { damage = 0, ignoresShield }: Shot): number {
-  const taken = ignoresShield ? 0 : Math.min(damage, shieldOf(live).level);
-  for (let i = 0; i < taken; i++) live.state.shieldOff.push(combat.shieldHitSeconds);
-  return taken;
 }
 
 /** Level by level: turns off the shield, then the machine on the tile once there is no shield. */

@@ -4,19 +4,17 @@ import { isWorking } from "./energy";
 import type { LiveShip } from "./live";
 import { translate } from "../../text";
 
-/** What a ship keeps, and how many: the items of cargo.json, and spare components by the id of their object. */
+/** How many of each: the items of cargo.json in the hold of a ship, or components by the id of their object, in the reserve of a run. */
 export type Cargo = Readonly<Record<string, number>>;
 
-/** Each item that is counted, with its name and how many fit in a slot. Without a number, it takes no room. */
+/** Each item that a ship keeps, with its name and how many fit in a slot. Without a number, it takes no room. */
 export const ITEMS = Object.entries(cargo as Record<string, { name: string; perSlot?: number }>)
   .map(([id, rules]) => ({ id, ...rules, name: translate(rules.name) }));
-const itemOf = (id: string) => ITEMS.find((i) => i.id === id);
-/** A spare component takes one slot, whatever its size. */
 const perSlotOf = (id: string) => {
-  const item = itemOf(id);
-  return item ? item.perSlot : 1;
+  const item = ITEMS.find((i) => i.id === id);
+  if (!item) throw new Error(`Not an item: ${id}`);
+  return item.perSlot;
 };
-export const isSpare = (id: string) => !itemOf(id);
 
 /** Slots that a cargo needs. */
 export const slotsFor = (cargo: Cargo) => Object.entries(cargo).reduce((sum, [id, count]) => sum + Math.ceil(count / (perSlotOf(id) ?? Infinity)), 0);
@@ -29,15 +27,15 @@ export function fill(cargo: Cargo, id: string, count: number, slots: number): Ca
 
 const storages = (live: LiveShip) => live.machines.filter((m) => isStorage(m.object) && isWorking(live, m));
 
-/** How many the ship has, in the storages that work. */
+/** How many the ship has: what takes slots only counts in the storages that work. */
 export function stockOf(live: LiveShip, item: string): number {
-  if (item === "money") return live.state.money;
+  if (perSlotOf(item) === undefined) return live.state.purse[item] ?? 0;
   return storages(live).flatMap((m) => m.state.slots).reduce((sum, slot) => sum + (slot.item === item ? slot.count : 0), 0);
 }
 
 /** Everything on board, also in the storages that do not work for a moment. */
 export function cargoOf({ machines, state }: LiveShip): Cargo {
-  const cargo: Record<string, number> = { money: state.money };
+  const cargo: Record<string, number> = { ...state.purse };
   for (const { item, count } of machines.flatMap((m) => m.state.slots)) cargo[item] = (cargo[item] ?? 0) + count;
   return cargo;
 }
@@ -51,7 +49,7 @@ export function slotsOf(live: LiveShip): { used: number; all: number } {
 export function store(live: LiveShip, item: string, count: number): number {
   const perSlot = perSlotOf(item);
   if (perSlot === undefined) {
-    live.state.money += count;
+    live.state.purse[item] = stockOf(live, item) + count;
     return 0;
   }
   let left = count;
@@ -72,8 +70,8 @@ export function store(live: LiveShip, item: string, count: number): number {
 /** Takes items out, all or nothing. The smallest lots go first, to free their slots. */
 export function take(live: LiveShip, item: string, count: number): boolean {
   if (stockOf(live, item) < count) return false;
-  if (item === "money") {
-    live.state.money -= count;
+  if (perSlotOf(item) === undefined) {
+    live.state.purse[item] = stockOf(live, item) - count;
     return true;
   }
   let left = count;

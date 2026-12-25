@@ -206,7 +206,7 @@
           {"id": "weapon_rocket_v2_t1", "position": [9, 12], "rotation": 270},
           {"id": "nerve_storage_v1_t1", "position": [13, 9], "rotation": 0}
         ],
-        "hold": {"money": 10, "scrap": 20, "rocket": 2}
+        "hold": {"money": 10, "scrap": 20, "rocket": 3, "drone": 1}
       },
       "places": {"storage": [[13, 9]], "second": [[13, 14], [13, 15]]},
       "shop": [{"kind": "item", "id": "rocket", "price": 3, "left": 3}],

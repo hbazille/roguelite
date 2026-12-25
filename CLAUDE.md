@@ -69,8 +69,9 @@ Read the relevant document before working on its subject: see "Game and art rule
 | Make a ship live: energy, actions, damage | `sim/live`: `launch()`, then only `step()`, `give(order)`, `hit()`, `repair()`. The player, an enemy and a test give the same orders |
 | What a ship keeps | `store`, `take`, `stockOf`, `slotsOf` in `sim/live`: never touch the slots by hand |
 | Two ships that fight | `sim/battle`: `startBattle()`, then only `stepBattle()`, `giveIn()` |
-| A component that leaves the ship or waits for it, without the storage | `setAside()` in `sim/run/hold.ts`: the reserve |
+| A component that is not on the ship | `setAside()` in `sim/run/hold.ts`: the reserve. The storage only has missiles and drones |
 | A window over the title | `titleDialog()` in `screens/dialog.ts` |
+| A way back, at the top left | `brand()` in `screens/controls/`, or a link of class `.back` |
 | A window over the shipyard | `dialogWindow()` in `screens/shipyard/trip/` |
 | A run: spoils, prices, what can be built, the next enemy | `sim/run`: each function gives a new `Run`. `whyNotBuild()`, `whyNotBuy()`, `whyNotLeave()` say why it is refused |
 | A mode where battles follow each other | `openRun()` in `screens/run/`: the ship, its enemies, where to go back |
@@ -130,7 +131,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 - Do not edit `game/public/objects/` by hand: change `art/objects/`, build, look, then publish. These files are in git, so that nobody needs Python to work on the game: commit them with the drawing that changed.
 
 ```powershell
-.\start.bat            # runs the game
+.\start.bat            # runs the game, in full screen
 python art/build.py    # only after a change in art/: makes the images again in art/output/ (or art\generate.bat)
 python art/publish.py  # sends them to the game (or art\publish.bat)
 ```

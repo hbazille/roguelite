@@ -35,7 +35,7 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   await page.waitForTimeout(5200);
   await shot("fight");
 
-  // The ship jumps away, and stops in the shipyard, where only the storage is free.
+  // The ship jumps away, and stops in the shipyard, where only the reserve is free.
   await page.getByRole("button", { name: "Jump away" }).click();
   await expect(page.locator(".escape")).toContainText("Jump in");
   const ending = page.getByRole("alertdialog", { name: "Escaped" });
@@ -73,10 +73,7 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   await expect(page.locator(".inspector")).toContainText("Reactor");
   await shot("bought");
 
-  // What is left in the reserve would be lost: the jump asks first.
   await page.getByRole("button", { name: "Jump now" }).click();
-  await expect(reserve).toBeVisible();
-  await reserve.getByRole("button", { name: "Jump without them" }).click();
   await expect(page.locator(".top h1")).toHaveText("Jump 2");
   await expect(page.locator(".foe")).toContainText("Enemy");
   await page.waitForTimeout(300);
@@ -153,7 +150,8 @@ test("a victory gives a reward to choose, before the shipyard", async ({ page })
   await expect(page.locator(".rewards")).toBeVisible();
   const card = victory.getByRole("button", { name: / T\d$/ }).first(), name = (await card.getAttribute("aria-label"))!.replace("Take ", "");
   await card.click();
-  await expect(page.locator(".stock")).toContainText(name);
+  await page.getByRole("button", { name: "Reserve 1" }).click();
+  await expect(page.getByRole("dialog", { name: "Reserve" }).getByRole("button", { name: `Place ${name}` })).toBeVisible();
 });
 
 test("a run with a generated ship and enemy", async ({ page }) => {

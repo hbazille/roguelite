@@ -1,5 +1,5 @@
 import { isShield } from "../objects";
-import { SHIELD_MAX } from "../ship";
+import { SHIELD_MAX, type Shot } from "../ship";
 import { isWorking, levelsWon } from "./energy";
 import type { LiveShip } from "./live";
 
@@ -9,3 +9,9 @@ export function shieldOf(live: LiveShip): { level: number; full: number } {
   const full = Math.min(SHIELD_MAX, levels);
   return { level: Math.max(0, full - live.state.shieldOff.length), full };
 }
+
+/** Damage that gets past the shield: each active level takes one point, and stays as it is. Only ions turn it off. */
+export const pastShield = (live: LiveShip, { damage = 0, ignoresShield }: Shot) => ignoresShield ? damage : Math.max(0, damage - shieldOf(live).level);
+
+/** The shield stops the whole shot. */
+export const isBlocked = (live: LiveShip, shot: Shot) => !!shot.damage && !pastShield(live, shot);

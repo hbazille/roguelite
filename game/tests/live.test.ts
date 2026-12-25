@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
 import starterShip from "../src/data/starterShip.json";
 import {
-  defeatOf, driveOf, dronesOf, energyOf, give, hack, hit, lacksOf, landingOf, launch, type LiveShip, remainsOf, repair, shieldOf, shownStates, Sight,
+  defeatOf, driveOf, dronesOf, energyOf, give, hack, hit, isBlocked, lacksOf, landingOf, launch, type LiveShip, remainsOf, repair, shieldOf, shownStates, Sight,
   sightOf, statusOf, stepUp, stockOf, sweepOf, takeEvents, totalOf,
 } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
@@ -43,7 +43,7 @@ test("a machine only starts with enough energy, and waits when it is gone", () =
 
 test("a weapon gets ready while it runs, then shoots", () => {
   expect(act("weapon_laser")).toBe("Laser is not ready");
-  wait(7.6);
+  wait(8.6);
   expect(act("weapon_laser")).toBeUndefined();
   expect(takeEvents(live)).toMatchObject([{ type: "shot", shot: { damage: 1 } }]);
   expect(shownStates(live)[the("weapon_laser").index]).toMatchObject({ active: true });
@@ -63,22 +63,21 @@ test("missiles come from the storage, until there are none", () => {
   expect(act("weapon_rocket")).toBe("No rocket left");
 });
 
-test("the shield and a laser cancel each other out for a moment, an ion shot turns it off, a rocket ignores it", () => {
+test("the shield weakens a laser and loses nothing, an ion shot turns it off, a rocket ignores it", () => {
   const laser = shotOf("weapon_laser_v1_t3"), empty: Position = [4, 4]; // 3 damage on 3 tiles
   expect(shieldOf(live)).toEqual({ level: 2, full: 2 });
   hit(live, laser, empty);
   // Only a machine suffers from a laser.
   expect(impacts()).toMatchObject([{ damage: 1, dealt: 0 }, { damage: 1, dealt: 0 }, { damage: 1, dealt: 0 }]);
   expect([tileAt(4, 4), tileAt(4, 5), tileAt(5, 4)].map((t) => t.structure)).toEqual([8, 8, 8]);
-  // Both levels took one point: nothing is left for the next shot.
-  expect(shieldOf(live)).toEqual({ level: 0, full: 2 });
-  hit(live, shotOf("weapon_laser_v1_t1"), empty);
-  expect(impacts()).toMatchObject([{ damage: 1 }]);
-  wait(3.9);
-  // One point only turns one level off.
-  hit(live, shotOf("weapon_laser_v1_t1"), empty);
-  expect([impacts(), shieldOf(live).level]).toMatchObject([[{ damage: 0 }], 1]);
-  wait(3.9);
+  // Both levels took one point, and are still there.
+  expect(shieldOf(live)).toEqual({ level: 2, full: 2 });
+  // As many points as levels: nothing lands.
+  const weak = shotOf("weapon_laser_v1_t2");
+  expect(isBlocked(live, weak)).toBe(true);
+  hit(live, weak, empty, "east");
+  expect(takeEvents(live).map((e) => e.type)).toEqual(["blocked"]);
+  expect(shieldOf(live).level).toBe(2);
   hit(live, shotOf("weapon_ion_v1_t1"), empty);
   expect(shieldOf(live).level).toBe(1);
   expect(shownStates(live)[the("shield_generator").index]!.level).toBe(1);

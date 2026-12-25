@@ -28,8 +28,9 @@ small { display: block; color: var(--soft); font-weight: 400; font-size: 14px; }
 /* What to do next */
 .button.next { border-color: var(--paper); background: var(--paper); color: var(--deep); }
 .button.next:hover { background: #FFFFFF; }
-.back { color: var(--soft); text-decoration: none; }
-.back:hover { color: var(--paper); }
+/* The way back, at the top left of every screen */
+.back { display: inline-block; padding: 7px 16px; border: var(--stroke) solid var(--paper); background: var(--well); color: var(--paper); font-weight: 600; text-decoration: none; }
+.back:hover { background: var(--paper); color: var(--deep); }
 .message { display: grid; gap: 16px; max-width: 520px; margin: 15vh auto; }
 
 .sky { position: fixed; inset: 0; overflow: hidden; }
@@ -50,7 +51,6 @@ small { display: block; color: var(--soft); font-weight: 400; font-size: 14px; }
 .assets .menu { padding: 18px 12px; }
 .assets .detail { scrollbar-gutter: stable; }
 .assets h2 { margin: 18px 0 4px; font-size: 14px; color: var(--soft); }
-.menu .back { padding: 0 8px; }
 .menu h2 { padding: 0 8px; }
 .menu h2 i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; }
 .menu button { display: block; width: 100%; padding: 4px 8px; border: 0; background: none; text-align: left; }

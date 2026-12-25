@@ -15,13 +15,13 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 - The player buys tiles to enlarge the ship, then buys components to fill it.
 - **There is no matching puzzle.** Any component fits next to any other.
 - Only two things limit the ship: **space** and **money**.
-- **No offer waits for the next stop.** The shop changes at each jump: what was not bought is lost, and so is what was bought but not used (section 5).
+- **No offer waits for the next stop.** The shop changes at each jump: what was not bought is lost. What was bought is kept (section 5).
 
 ## 2. Building rules
 
 1. A new tile shares at least one side with the ship. The ship, tips and nozzles included, stays inside a square yard of 26 x 26 tiles **(proposal)**.
 2. A component needs every tile of its shape to be free. Two families stick out in empty space, where there is no floor. **Weapons** stand in the ship and only their tip, one tile, is in space. **Engines** also stand in the ship and only their nozzles, at the back, are in space: one nozzle per tile, and one more nozzle at each tier. Nothing can be built in the tiles in space, nor right behind a nozzle or in front of a gun **(proposal)**. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
-3. A component is bought without any room for it: it waits beside the ship until it is placed, or kept in a free storage slot (section 5).
+3. A component is bought without any room for it: it waits in the reserve until it is placed (section 5).
 4. Crew only walk on tiles without a component, and pass through doors, never through walls. A component is used from a free tile beside it, **also through a door between them**, never through a wall. A ship that is badly laid out can leave crew stuck, or a machine out of reach: the shipyard allows it, and says so under the pointer. The small sign (a crossed-out crew member) is only for a machine that **no free tile touches**: nobody can use it, wherever they are.
 5. To fly, a ship needs at least an engine, a reactor, an oxygen generator, and its Bridge. To jump, its engines must carry all its tiles: see [weapons.md](weapons.md), section 8. **It never has two Bridges nor two reactors.** A better reactor takes the place of the old one. A tile no longer connected to it, side by side, loses power **(proposal)**.
 6. Damage is local: **each tile and each component has its own points of structure**, more with its tier, and the ship has no global hull points. A tile at zero is destroyed and leaves empty space.
@@ -77,7 +77,7 @@ The shapes, tile counts and machines of every version are written in `art/object
 | `nerve_bridge` | Controls the ship: no jump nor evasion without it; unique, present from the start |
 | `nerve_sensors` | Reveals the enemy ship step by step, and the map |
 | `nerve_hacking` | Takes control of the enemy doors, then of its components |
-| `nerve_storage` | Holds any item, missiles and drones included: 4, 8, 12, 16 slots |
+| `nerve_storage` | Holds missiles and drones: 4, 8, 12, 16 slots |
 
 **Geometries.** The same component exists in many geometries, or versions, numbered `v1`, `v2`... A component has one to four machines, each used in several shapes.
 - **At the same tier, all versions of a component take the same number of tiles**, inside the ship and in space, and have the same number of slots or charges, so that no offer is better than another. Only the shape and the machine differ.
@@ -89,13 +89,11 @@ The shapes, tile counts and machines of every version are written in `art/object
 
 "Nerve" is the name of command and technical machines: the ship's nervous system.
 
-**Storage.** There is only one kind. The ship keeps missiles, drones, scrap, money and spare components, with a counter for each.
-- **A missile or a drone takes one slot. So does each lot of 10 scrap**, even when it is not full. Money takes none **(proposal)**.
-- When every slot is taken, nothing can be added.
+**Storage.** There is only one kind. **It only holds missiles and drones, one slot each.** Scrap and money take no room, and are never lost with a storage. Components are never there: they go to the reserve (section 5).
+- When every slot is taken, no missile nor drone can be added.
 - **The capacity grows with the size**: each tile holds 4 slots, from 1 tile in T1 to 4 tiles in T4. Every place is open: there are no closed slots.
-- A stored component takes one slot, whatever its size, and does not work until it is placed.
 - When a storage is destroyed, its content is lost.
-- **Places fill one by one**: one item, one more image. Never tile by tile.
+- **Places fill one by one**: one item, one more image, in battle as in the shipyard. Never tile by tile. One storage is full before the next one begins.
 
 **Life support.** Oxygen generators, infirmaries and fire extinguishers work all the time and store nothing. The first makes the oxygen of every tile rise. The two others act on effect tiles.
 
@@ -123,17 +121,18 @@ The shapes, tile counts and machines of every version are written in `art/object
 
 ## 5. Between two battles
 
-The player builds in the shipyard, with the storage of the ship only, and buys in the shop, a window that a button at the top opens.
+The player builds in the shipyard, with the scrap and the reserve of the ship only, and buys in the shop, a window that a button at the top opens.
 
 - **Scrap buys tiles, and a better hull** for the whole ship. Walls and doors cost a little scrap too **(proposal)**. The price of each thing is written under its button. All of them are in `game/src/data/run.json`.
 - What was just built can be taken back for the same price. A tile that was there before gives nothing back **(proposal)**.
-- **Components come from the storage and go back to it**, one slot each. When it is full, a component of the ship cannot be removed. Anything can be thrown away to make room.
+- **The reserve has every component that is not on the ship**: bought, won, removed, or fallen with its floor. It takes no room in the storage, has no limit, **and follows the ship at each jump**. A button at the top, with their number, opens it to place them.
+- **Storage and reserve are two things**: missiles and drones in the storage, by slots; components in the reserve, without limit. A storage cannot be removed when what it holds has no other slot; missiles and drones can be thrown away.
 - **Lost tiles stay lost**: they are bought again. Everything else is repaired for free **(proposal)**.
 - **A component that lost floor under it leaves the ship, and goes to the reserve**, to be placed again after the battle.
-- **Components only cut off from the ship are still where they stood**: the player moves them, stores them, or buys the missing tiles. What does not hold to the bridge at the jump is left behind.
+- **Components only cut off from the ship are still where they stood**: the player moves them, puts them in the reserve, or buys the missing tiles. What does not hold to the bridge at the jump is left behind.
 - The dead do not come back, the others are healed **(proposal)**.
 - **The shop sells missiles, drones, components and crew, for money.** It is there at each stop. It has a limited stock, and what is not bought is gone after the jump **(proposal)**: 12 missiles at 3, 4 drones at 5, 2 people at 30, and 3 components of different kinds at 25 per tier, in the tier of the next enemy. Money comes from the enemies: found after a victory, or paid for their life ([weapons.md](weapons.md), sections 8 and 12).
-- **The reserve is apart from the storage, and takes no room in it.** It receives what is bought, what lost its floor, and what is taken on an enemy when the storage is full. A button at the top, with the number of components, opens it: the player places them, or stores them in a free slot. **What is still in the reserve at the jump is lost**: the game asks first. Missiles and drones need a free slot, people a place in the crew.
+- To be bought, missiles and drones need a free slot, people a place in the crew, components nothing.
 - **The arcade mode has three difficulties. Only the start changes**, the ship and its goods; the enemies are the same, small at first. What each one gives is a **(proposal)**:
 
   | Difficulty | Ship | Weapons | Besides | Goods |
@@ -265,7 +264,7 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 
 - Night blue and violet backgrounds, panels in dark obsidian. No gradient, no shadow, no metal.
 - **A thin cream line all around each panel and each button, with sharp square corners**, neither cut nor rounded. Only the signs of the machines and small counters are round. Every line is closed or goes from one edge of the screen to the other: none stops in the middle of nothing, none ends with an ornament. Titles stand alone, and space separates what a line would. Behind the pages, a calm sky of plain stars, never linked.
-- **The ship has the screen, the panels keep to the edges**, as in *FTL*: a thin strip at the top (hold, time in the very middle), the crew on the left, the enemy in its own reddish frame on the right, energy and machines at the bottom. Panels never cover each other, from 1280x720 up. Only a choice that stops the game opens in the middle, over a darkened screen: the shop, the end of a battle with its rewards, and what a chapter of the tutorial is about.
+- **The ship has the screen, the panels keep to the edges**, as in *FTL*: a thin strip at the top (hold on the left, time on the right), the crew on the left, the enemy in its own reddish frame on the right, energy and machines at the bottom. Panels never cover each other, from 1280x720 up. Only a choice that stops the game opens in the middle, over a darkened screen: the shop, the end of a battle with its rewards, and what a chapter of the tutorial is about.
 - A machine is a round sign: cream when it works, hollow when it is off, red when it is broken, with a red sign and a red ring when it is damaged. A ring shows its structure, a number its level. **Several machines of one kind, as the engines, share one sign and one energy bar**, whatever their tiers: each click takes one step more, and once it cannot go higher, starts again from none. One cell of a bar is one energy. Details only show under the pointer.
 - Cream button for the next step, violet for what is chosen, thin cream frame for the rest. Gold is for energy and for the tutorial, red for danger, cyan for the shield and what is pointed at. What a lesson asks to click beats, with an arrow.
 - **The pause button beats as long as time is stopped**: nobody waits for a battle that waits for them.

@@ -26,7 +26,7 @@ const around = ({ x, y, width, height }: LiveShipView["area"]) => ({ x: x - MARG
 /** A living ship in its own view, with its camera, its marks and the shots that arrive on it. */
 export async function openDeck(host: HTMLElement, live: LiveShip, { frame, background, click }: Options) {
   const [app, view] = await Promise.all([openCanvas(host, background), openLiveShip(live)]);
-  const { canvas } = app, world = new Container(), marks = new Marks(), incoming = new Incoming(live.objects), machines = machinesAt(live);
+  const { canvas } = app, world = new Container(), marks = new Marks(), incoming = new Incoming(live.objects, view.shieldAt), machines = machinesAt(live);
   const events = new AbortController(), { signal } = events, area = around(view.area);
   let cursor: Point | undefined;
   world.addChild(view, marks.below, marks.above, incoming);

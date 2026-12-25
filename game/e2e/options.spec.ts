@@ -30,3 +30,19 @@ test("the options change the language and reset the ships", async ({ page }) => 
   await page.goto("/#/dev/ship");
   await expect(page.locator(".fleet select option")).toHaveText(["Vaisseau de départ"]);
 });
+
+test("Quit asks the launcher to close the window, and says goodbye without it", async ({ page }) => {
+  let isAsked = false;
+  await page.addInitScript(() => { window.close = () => {}; });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Quit" }).click();
+  await expect(page.getByRole("dialog", { name: "See you soon" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.route("**/quit", (route) => {
+    isAsked = true;
+    return route.fulfill({ status: 200 });
+  });
+  await page.getByRole("button", { name: "Quit" }).click();
+  await expect.poll(() => isAsked).toBe(true);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

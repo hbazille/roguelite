@@ -32,7 +32,7 @@ const countOf = (ship: Ship, objects: Objects) => {
 };
 
 function factsOf({ ship, draft }: Fleet["chosen"], objects: Objects): string {
-  const slots = slotsOn(ship, objects), storage = slots ? t("{count} storage slots", { count: slots }) : t("no storage: it cannot take anything");
+  const slots = slotsOn(ship, objects), storage = slots ? t("{count} storage slots", { count: slots }) : t("no storage: neither missiles nor drones");
   const advice = canRunDry(ship, objects) ? `. ${t("Add a laser: it never lacks missiles")}` : "";
   const unsaved = draft ? `. ${t("Its last changes are not saved")}` : "";
   return `${countOf(ship, objects)}, ${storage}${advice}${unsaved}`;

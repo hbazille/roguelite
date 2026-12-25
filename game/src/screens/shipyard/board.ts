@@ -66,8 +66,8 @@ export async function openBoard(host: HTMLElement, editor: Editor, { preview, co
 
   eachFrame(app, (seconds) => {
     const { chosen } = editor;
-    view?.update((component, object) => preview.state(object, component === chosen), seconds);
-    if (ghost) ghost.view.update(preview.state(editor.object(ghost), true), seconds);
+    view?.update((component, object) => preview.state(object, component === chosen, component), seconds);
+    if (ghost) ghost.view.update(preview.state(editor.object(ghost), true, editor.held?.was), seconds);
     lesson.clear();
     if (editor.hint) lesson.hint(editor.hint, seconds);
     marks.above.alpha = .85 + .15 * Math.cos(seconds * 4);
