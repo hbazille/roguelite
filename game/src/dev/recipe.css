@@ -1,10 +1,10 @@
 /* The criteria of a generated ship */
 .recipe .fields { display: grid; gap: 6px; color: var(--soft); }
 .recipe .fields label { display: grid; grid-template-columns: 54px 1fr; align-items: center; margin-top: 3px; }
-.recipe :is(select, input) { width: 100%; min-width: 0; padding: 5px 8px; border: 1px solid var(--thread); border-radius: 2px; background: var(--well); color: var(--paper); font: inherit; }
+.recipe :is(select, input) { width: 100%; min-width: 0; padding: 5px 8px; border: var(--stroke) solid var(--thread); background: var(--well); color: var(--paper); font: inherit; }
 .recipe .choice { flex-wrap: nowrap; gap: 3px; }
 .recipe .choice button { flex: 1 1 auto; padding: 6px 4px; border: 0; background: var(--well); color: var(--soft); font-size: 13px; font-weight: 600; }
 .recipe .choice button:hover { color: var(--paper); }
 .recipe .choice [aria-pressed="true"], .recipe .choice [aria-pressed="true"]:hover { background: var(--violet); color: var(--paper); }
-.recipe .make { width: 100%; margin: 12px 0 6px; padding: 8px; border: 0; border-radius: 2px; background: var(--paper); color: var(--deep); font-weight: 700; }
+.recipe .make { width: 100%; margin: 12px 0 6px; padding: 8px; border: 0; background: var(--paper); color: var(--deep); font-weight: 700; }
 .recipe .make:hover { background: #FFFFFF; }

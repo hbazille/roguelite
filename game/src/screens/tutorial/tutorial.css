@@ -6,7 +6,7 @@
 .guide p { font-size: 18px; font-weight: 600; line-height: 22px; }
 .guide small { font-size: 14px; line-height: 18px; }
 .guide .steps { grid-column: 2 / 4; display: flex; justify-content: flex-end; gap: 7px; }
-.guide .steps i { width: 13px; height: 13px; background: var(--line); mask: var(--star) 50% / contain no-repeat; }
+.guide .steps i { width: 18px; height: 6px; background: var(--line); }
 .guide .steps .now { background: var(--paper); }
 .guide .steps .on { background: var(--good); }
 .guide.done { border-color: var(--good); }
@@ -32,8 +32,6 @@
 .chapter div { grid-column: 1 / -1; display: flex; gap: 12px; color: var(--soft); }
 .chapter .icon { display: block; width: 26px; height: 26px; }
 .chapter:hover :is(b, i, div) { color: inherit; }
-.button.next { border-color: var(--paper); background: var(--paper); color: var(--deep); }
-.button.next:hover { background: #FFFFFF; }
 .chapter.next :is(b, div) { color: inherit; }
 
 /* The end of a chapter */

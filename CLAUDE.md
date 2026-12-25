@@ -77,7 +77,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 | Screens that follow each other | `openSeries()` in `screens/screen.ts` |
 | Draw an object, a ship | `ObjectView`, `openShip()`, `openLiveShip()` |
 | Canvas, animation, colors | `openCanvas()`, `eachFrame()`, `view/colors.ts` (same values as `style.css` **[test]**) |
-| Look of a page: colors, frame, stars | The variables of `style.css`, `.panel` or `.plate`, `.trial` (next step), `.plain` (other buttons). Style: `docs/tiles.md`, section 7 |
+| Look of a page: colors, frame | The variables of `style.css`, `.panel` or `.plate`, `.trial` or `.button.next` (next step), `.plain` (other buttons). Style: `docs/tiles.md`, section 7 |
 | Any text that the player reads | `t("English sentence with {count}", { count })`, and its line in `text/fr.json`, refused without it **[test]**. A name that comes from the data: `translate(name)`. Never glue pieces of a sentence together. French is longer: a word on a small button may stay in English, like On and Off. `dev/assets/`, the tool of the drawings, stays in English |
 | The ships of the player | `Fleet` in `screens/fleet.ts` |
 | Teach something to the player | A chapter in `screens/tutorial/chapters/`. When a rule or a button changes, its lesson follows |

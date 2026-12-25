@@ -4,13 +4,13 @@
 .takeoff .columns { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 26px; }
 .takeoff section { display: grid; gap: 8px; min-width: 0; }
 .takeoff h2 { color: var(--soft); font-size: 14px; }
-.takeoff section > select { width: 100%; padding: 8px 10px; border: 1px solid var(--thread); border-radius: 2px; background: var(--well); color: var(--paper); font: 600 16px "Chakra Petch", sans-serif; cursor: pointer; }
+.takeoff section > select { width: 100%; padding: 8px 10px; border: var(--stroke) solid var(--thread); background: var(--well); color: var(--paper); font: 600 16px "Chakra Petch", sans-serif; cursor: pointer; }
 .takeoff section > select:hover, .takeoff section > select:focus-visible { border-color: var(--paper); outline: none; }
 .takeoff option { background: var(--well); font-size: 15px; }
 .takeoff option:disabled { color: var(--soft); }
 .generated { display: grid; gap: 4px; }
-.takeoff .recipe .make { margin: 8px 0 2px; padding: 5px; background: none; border: 1px solid var(--thread); color: var(--paper); }
+.takeoff .recipe .make { margin: 8px 0 2px; padding: 5px; background: none; border: var(--stroke) solid var(--thread); color: var(--paper); }
 .takeoff .recipe .make:hover { border-color: var(--paper); }
 .from-step { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; color: var(--soft); font-size: 14px; }
-.from-step select { padding: 6px 8px; border: 1px solid var(--thread); border-radius: 2px; background: var(--well); color: var(--paper); font: 600 15px "Chakra Petch", sans-serif; }
+.from-step select { padding: 6px 8px; border: var(--stroke) solid var(--thread); background: var(--well); color: var(--paper); font: 600 15px "Chakra Petch", sans-serif; }
 .takeoff .trial { display: flex; justify-content: center; align-items: center; gap: 9px; margin: 0; padding: 9px; }

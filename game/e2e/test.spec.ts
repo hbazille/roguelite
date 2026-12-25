@@ -18,8 +18,8 @@ test("a ship that lives", async ({ page }) => {
   const status = page.getByRole("status"), energy = page.locator(".reserve b"), { keyboard, mouse } = page;
   await expect(status).toHaveText("Flying");
   await shot(page, "start");
-  // The bubble of its shield, with a quarter of a tile around.
-  const { at, size } = await boxTiles(page, 9.44, 13.68);
+  // The bubble of its shield, with a quarter of a tile around: the ship is not in its middle.
+  const { at, size } = await boxTiles(page, 9.17, 10.61, [13.5, 8.96]);
 
   // Someone of the crew goes to work on the bridge; the hold gets full.
   await page.locator(".member").first().click();

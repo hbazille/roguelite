@@ -10,7 +10,7 @@
 .side section { display: grid; justify-items: start; gap: 4px; }
 .side > section > * { pointer-events: auto; }
 .crew { max-height: 100%; }
-.flight .member { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 3px 8px; width: 100%; padding: 3px 7px 5px; border: 0; border-left: 2px solid var(--line); border-radius: 2px; background: #0F0C1DB3; text-align: left; font-size: 14px; line-height: 17px; }
+.flight .member { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 3px 8px; width: 100%; padding: 2px 7px 4px; border: var(--stroke) solid var(--thread); background: #0F0C1DB3; text-align: left; font-size: 14px; line-height: 17px; }
 .flight .member:hover:not(:disabled) { background: var(--card); }
 .flight .member[aria-pressed="true"] { border-color: var(--glass); background: var(--card); }
 .flight .member:disabled { opacity: .45; }
@@ -25,7 +25,6 @@
 .flight .inspector { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 7px 12px; }
 .flight .inspector .body, .flight .inspector dl { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; font-size: 13px; }
 .flight .inspector h2 { font-size: 15px; }
-.flight .inspector .boost.on { color: var(--good); font-weight: 600; }
 .flight .inspector .gauge { min-width: 96px; white-space: nowrap; }
 .flight .inspector dd { margin-left: -9px; }
 .flight .inspector .tier { min-width: 0; padding: 0 5px; font-size: 12px; line-height: 16px; }
@@ -34,14 +33,12 @@
 .log li:first-child { color: var(--paper); font-weight: 600; }
 .log li:nth-child(n + 4) { display: none; }
 
-/* Bottom: the machines, as the stars of a constellation */
-.systems { grid-area: 3 / 1 / 4 / -1; display: flex; align-items: end; gap: 10px 20px; padding: 9px 16px; border-top: 1px solid var(--thread); background: var(--deep); }
+/* Bottom: the machines, each one as a round sign */
+.systems { grid-area: 3 / 1 / 4 / -1; display: flex; align-items: end; gap: 10px 20px; padding: 9px 16px; border-top: var(--stroke) solid var(--thread); background: var(--deep); }
 .systems .reserve { flex: none; display: grid; justify-items: center; gap: 6px; min-width: 44px; color: var(--gold); font-size: 13px; line-height: 14px; font-variant-numeric: tabular-nums; }
 .systems ul { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
 .systems .line { flex: 0 1 auto; min-width: 212px; gap: 8px; align-items: end; }
 .system { display: grid; justify-items: center; gap: 5px; }
-.systems .line .system { position: relative; }
-.systems .line .system + .system::before { content: ""; position: absolute; right: 100%; bottom: 34px; width: 8px; height: 1px; background: var(--thread); }
 .system > b { color: var(--gold); font-size: 12px; line-height: 13px; }
 .system.off > b { color: var(--soft); }
 .system.selected .disc { box-shadow: 0 0 0 2px var(--gold); }
@@ -56,7 +53,7 @@
 /* A card for each machine that acts: its target in red, then what to click in a word */
 /* Both lists share the width: the one that has the most gives the most */
 .weapons { flex: 1 1 auto; gap: 6px; }
-.weapon { grid-template-columns: 10px 36px 1fr; align-items: center; justify-items: stretch; gap: 7px; padding: 5px 6px; border: 1px solid var(--thread); border-radius: 2px; }
+.weapon { grid-template-columns: 10px 36px 1fr; align-items: center; justify-items: stretch; gap: 7px; padding: 5px 6px; border: var(--stroke) solid var(--thread); }
 .weapon > .energy { align-self: end; }
 .weapon.ready { border-color: var(--paper); }
 .weapon .gun { display: grid; gap: 4px; }
@@ -67,7 +64,7 @@
 .weapon.ready .gun u i { background: var(--paper); }
 .weapon:has(.aim-at[aria-pressed="true"]) { border-color: var(--alert); background: #FF5A4F26; }
 .weapon .row { display: flex; gap: 3px; }
-.flight .weapon .row button { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 42px; height: 24px; padding: 0 7px; border: 1px solid var(--line); border-radius: 2px; background: var(--well); color: var(--paper); font-size: 12px; font-weight: 600; line-height: 1; }
+.flight .weapon .row button { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 42px; height: 24px; padding: 0 7px; border: var(--stroke) solid var(--thread); background: var(--well); color: var(--paper); font-size: 12px; font-weight: 600; line-height: 1; }
 .flight .weapon .row button:hover:not(:disabled) { border-color: var(--paper); background: var(--card); }
 .flight .weapon .row button:disabled { opacity: .4; cursor: default; }
 .flight .weapon .row .icon { width: 16px; height: 16px; }

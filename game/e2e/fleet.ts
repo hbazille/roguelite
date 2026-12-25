@@ -20,12 +20,12 @@ export async function startRun(page: Page, ship: string) {
 }
 
 /**
- * Where the tiles of the box ship are on the screen: 5x6 tiles from 11,6, in the middle of what the panels leave free.
+ * Where the tiles of the box ship are on the screen: 5x6 tiles from 11,6. `middle`: what is in the middle of what the panels leave free.
  * `width` and `height`: tiles shown around it; `most`: pixels of a tile, at the largest zoom.
  */
-export async function boxTiles(page: Page, width: number, height: number, most = 1.6 * 128) {
+export async function boxTiles(page: Page, width: number, height: number, [x0, y0] = [13, 8.5], most = 1.6 * 128) {
   const box = (await page.locator(".room").boundingBox())!, size = Math.min(most, box.width / width, box.height / height);
-  const [left, top] = [box.x + box.width / 2 - 13 * size, box.y + box.height / 2 - 8.5 * size];
+  const [left, top] = [box.x + box.width / 2 - x0 * size, box.y + box.height / 2 - y0 * size];
   return { size, at: (x: number, y: number): [number, number] => [left + x * size, top + y * size] };
 }
 

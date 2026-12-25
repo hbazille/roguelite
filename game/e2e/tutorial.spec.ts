@@ -2,8 +2,8 @@ import { expect, type Page, test } from "@playwright/test";
 
 /** What each view shows around the middle of its ship, in tiles: the ship of the player with its shield, the enemy, and the yard. */
 const VIEWS = {
-  own: { frame: ".room", middle: [12.5, 12], size: [9.44, 13.68] },
-  foe: { frame: ".scope", middle: [12.5, 12.5], size: [7.8, 9.98] },
+  own: { frame: ".room", middle: [12.5, 11.77], size: [7.67, 11] },
+  foe: { frame: ".scope", middle: [12.5, 12.16], size: [7.27, 9.8] },
   yard: { frame: ".room", middle: [12.5, 12], size: [8, 11] },
 } as const;
 

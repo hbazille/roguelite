@@ -1,5 +1,5 @@
 .fleet { display: flex; align-items: center; gap: 5px; }
-.plates .fleet button { padding: 3px 9px; border: 1px solid var(--thread); border-radius: 2px; background: none; font-size: 14px; font-weight: 600; line-height: 20px; }
+.plates .fleet button { padding: 3px 9px; border: var(--stroke) solid var(--thread); background: none; font-size: 14px; font-weight: 600; line-height: 20px; }
 .plates .fleet button:hover:not(:disabled) { border-color: var(--paper); background: var(--paper); color: var(--deep); }
 .plates .fleet .remove:hover:not(:disabled) { border-color: var(--alert); background: var(--alert); }
 .plates .fleet button:disabled { border-color: var(--faint); color: var(--soft); opacity: .6; cursor: default; }

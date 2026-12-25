@@ -46,7 +46,7 @@ To come, with the first need: `src/audio/` for sounds, started by the same trigg
 |---|---|---|
 | Question | How is a machine put together from its images? | How is a ship built from tiles and machines? |
 | Rules | `sim/objects/`: `catalog` (what an object is made of), `machine` (what it is doing, which parts are visible), `motion` (how they move) | `sim/ship/`: `grid` (tiles, sides, neighbors, groups), `ship` (format of a ship, tiles taken by a component), `save` (reads a ship from its file), `rules` (what is allowed), `build` (add and remove, each gives a new ship), `hull` (the plain hull), `posts` (pillars of the walls), `spec` (rules of a component at its tier), `seat` (where one sits on a machine), `effect` (effect tiles), `shield` (levels of the shield), `crew` (what the crew cannot reach on foot) |
-| Drawing | `view/objects/`: `images` (loading), `objectView`, `tiles` (sizes), `picture` (a still picture, for the panels) | `view/ship/`: `shipView`, `bubble` (the shield), `marks` (outlines and colors over the tiles) |
+| Drawing | `view/objects/`: `images` (loading), `objectView`, `tiles` (sizes), `picture` (a still picture, for the panels) | `view/ship/`: `shipView`, `bubble` (the shield) and `envelope` (its round shape, close around the ship), `marks` (outlines and colors over the tiles) |
 | To use it | `await loadImages(objects)`, `new ObjectView(object)`, then `update(state, seconds)` at each frame | `problems(ship, objects)`, `await openShip(ship, objects)`, then `update(stateOf, seconds)` |
 
 - **The ship knows the objects, never the opposite.** An object can be drawn alone, in a shop for example.

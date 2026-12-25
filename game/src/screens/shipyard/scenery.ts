@@ -4,26 +4,24 @@ import { ALERT, DEEP, INK, PAPER } from "../../view/colors";
 import { TILE } from "../../view/objects";
 import { t } from "../../text";
 
-/** Tiles between two stars of the grid. */
+/** Tiles between two brighter lines of the grid. */
 const STEP = 5;
 
-/** The largest ship: a flat grid of thin lines, with a star every few tiles and in the corners. */
+/** The largest ship: a flat grid of thin lines in a frame, a little brighter every few tiles to count them. */
 export function drawBoard() {
-  const [w, h] = BOARD, board = new Container(), ground = new Graphics(), lines = new Graphics(), stars = new Graphics();
+  const [w, h] = BOARD, board = new Container(), ground = new Graphics(), lines = new Graphics();
   ground.rect(0, 0, w * TILE, h * TILE).fill({ color: DEEP, alpha: .75 });
-  for (let x = 1; x < w; x++) lines.moveTo(x * TILE, 0).lineTo(x * TILE, h * TILE);
-  for (let y = 1; y < h; y++) lines.moveTo(0, y * TILE).lineTo(w * TILE, y * TILE);
-  lines.stroke({ width: 3, color: PAPER, alpha: .09 });
-  for (let y = STEP; y < h; y += STEP) for (let x = STEP; x < w; x += STEP) stars.star(x * TILE, y * TILE, 4, 17, 3);
-  stars.fill({ color: PAPER, alpha: .4 });
-  stars.rect(0, 0, w * TILE, h * TILE).stroke({ width: 5, color: PAPER, alpha: .5 });
-  for (const x of [0, w]) for (const y of [0, h]) stars.star(x * TILE, y * TILE, 4, 60, 9);
-  stars.fill(PAPER);
+  for (const [alpha, isMajor] of [[.07, false], [.17, true]] as const) {
+    for (let x = 1; x < w; x++) if ((x % STEP === 0) === isMajor) lines.moveTo(x * TILE, 0).lineTo(x * TILE, h * TILE);
+    for (let y = 1; y < h; y++) if ((y % STEP === 0) === isMajor) lines.moveTo(0, y * TILE).lineTo(w * TILE, y * TILE);
+    lines.stroke({ width: 3, color: PAPER, alpha });
+  }
+  lines.rect(0, 0, w * TILE, h * TILE).stroke({ width: 5, color: PAPER, alpha: .4 });
   const style = { fontFamily: "Chakra Petch, sans-serif", fontSize: 44, fontWeight: "600", fill: PAPER, letterSpacing: 4 } as const;
   const label = new Text({ text: `${t("YARD")} ${w} × ${h}`, style });
   label.alpha = .6;
   label.position.set(8, h * TILE + 40);
-  board.addChild(ground, lines, stars, label);
+  board.addChild(ground, lines, label);
   return board;
 }
 

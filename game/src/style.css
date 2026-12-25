@@ -1,11 +1,11 @@
-/* Flat obsidian, thin cream lines, and a star where they meet. Cream for what matters most, violet for what is chosen, gold for energy only. */
+/* Flat obsidian plates with sharp corners and cream lines. Cream for what matters most, violet for what is chosen, gold for energy only. */
 :root {
   --night: #17142B; --deep: #0F0C1D; --well: #1D1836; --card: #272047; --line: #4D4378; --violet: #6E4FC9; --foe: #27122B;
   --paper: #F6F0E2; --soft: #ACA4C9; --gold: #F5B92E; --copper: #C96C3C; --glass: #7FE9FF; --alert: #FF5A4F; --good: #6FE39A;
-  --thread: #F6F0E24D; --faint: #F6F0E21F;
-  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23F6F0E2' d='M10 0Q10.7 9.3 20 10Q10.7 10.7 10 20Q9.3 10.7 0 10Q9.3 9.3 10 0Z'/%3E%3C/svg%3E");
-  /* Constellations, for the pages without a drawing behind them */
-  --sky: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1800' height='1000' fill='none' stroke='%23F6F0E2'%3E%3Cpath opacity='.16' d='M215 150L330 90L420 210L545 170L500 320M1290 560L1400 480L1490 610L1590 540M200 640L320 730L460 670L540 800M1330 160L1450 240L1560 180'/%3E%3Cpath opacity='.7' stroke='none' fill='%23F6F0E2' d='M215 144Q215 150 221 150Q215 150 215 156Q215 150 209 150Q215 150 215 144ZM330 82Q330 90 338 90Q330 90 330 98Q330 90 322 90Q330 90 330 82ZM420 204Q420 210 426 210Q420 210 420 216Q420 210 414 210Q420 210 420 204ZM545 160Q545 170 555 170Q545 170 545 180Q545 170 535 170Q545 170 545 160ZM500 312Q500 320 508 320Q500 320 500 328Q500 320 492 320Q500 320 500 312ZM1290 552Q1290 560 1298 560Q1290 560 1290 568Q1290 560 1282 560Q1290 560 1290 552ZM1400 474Q1400 480 1406 480Q1400 480 1400 486Q1400 480 1394 480Q1400 480 1400 474ZM1490 604Q1490 610 1496 610Q1490 610 1490 616Q1490 610 1484 610Q1490 610 1490 604ZM1590 534Q1590 540 1596 540Q1590 540 1590 546Q1590 540 1584 540Q1590 540 1590 534ZM200 634Q200 640 206 640Q200 640 200 646Q200 640 194 640Q200 640 200 634ZM320 722Q320 730 328 730Q320 730 320 738Q320 730 312 730Q320 730 320 722ZM460 660Q460 670 470 670Q460 670 460 680Q460 670 450 670Q460 670 460 660ZM540 792Q540 800 548 800Q540 800 540 808Q540 800 532 800Q540 800 540 792ZM1330 154Q1330 160 1336 160Q1330 160 1330 166Q1330 160 1324 160Q1330 160 1330 154ZM1450 234Q1450 240 1456 240Q1450 240 1450 246Q1450 240 1444 240Q1450 240 1450 234ZM1560 170Q1560 180 1570 180Q1560 180 1560 190Q1560 180 1550 180Q1560 180 1560 170Z'/%3E%3Cpath opacity='.5' stroke-width='2' stroke-linecap='round' d='M1104 373h.01M571 803h.01M358 851h.01M222 273h.01M444 970h.01M57 853h.01M1317 831h.01M538 824h.01M561 203h.01M342 322h.01M598 647h.01M1781 754h.01M1755 873h.01M767 93h.01M1735 625h.01M696 692h.01M799 523h.01M514 187h.01M511 489h.01M578 96h.01M1680 891h.01M1126 865h.01M619 12h.01M602 591h.01M1448 908h.01M643 873h.01M1572 525h.01M404 428h.01M872 618h.01M595 446h.01M929 170h.01M482 317h.01M536 837h.01M1638 49h.01M171 52h.01M952 646h.01M579 536h.01M1099 668h.01M970 722h.01M707 153h.01M1384 205h.01M141 427h.01M420 655h.01M1300 456h.01M570 193h.01M733 451h.01M1534 607h.01M661 654h.01M1148 208h.01M667 108h.01M1724 68h.01M1455 239h.01M573 788h.01M1197 635h.01M1770 248h.01M255 344h.01M368 302h.01M945 31h.01M92 370h.01M1433 89h.01M590 757h.01M1387 987h.01M674 23h.01M666 300h.01M663 994h.01M318 798h.01M1340 425h.01M1769 970h.01M1785 640h.01M1397 842h.01M164 305h.01M1270 201h.01M914 304h.01M284 261h.01M786 618h.01M330 344h.01M1178 14h.01M749 50h.01M936 178h.01M752 807h.01M1652 376h.01M599 590h.01M203 454h.01M429 439h.01M430 121h.01M126 68h.01M118 759h.01M350 614h.01M1391 158h.01M1247 46h.01M1123 507h.01M1198 260h.01M663 41h.01M255 859h.01M1088 304h.01M1589 424h.01M1339 210h.01M983 211h.01M500 454h.01M845 508h.01M80 229h.01M867 459h.01M514 667h.01M881 855h.01M446 515h.01M389 37h.01M80 265h.01M523 253h.01M1081 218h.01M1586 242h.01'/%3E%3C/svg%3E");
+  /* Every line: its width, its cream */
+  --stroke: 2px; --thread: #F6F0E266; --faint: #F6F0E21F;
+  /* A few stars, for the pages without a drawing behind them */
+  --sky: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1800' height='1000' fill='none' stroke='%23F6F0E2'%3E%3Cpath opacity='.7' stroke-width='3.5' stroke-linecap='round' d='M215 150h.01M330 90h.01M420 210h.01M545 170h.01M500 320h.01M1290 560h.01M1400 480h.01M1490 610h.01M1590 540h.01M200 640h.01M320 730h.01M460 670h.01M540 800h.01M1330 160h.01M1450 240h.01M1560 180h.01'/%3E%3Cpath opacity='.5' stroke-width='2' stroke-linecap='round' d='M1104 373h.01M571 803h.01M358 851h.01M222 273h.01M444 970h.01M57 853h.01M1317 831h.01M538 824h.01M561 203h.01M342 322h.01M598 647h.01M1781 754h.01M1755 873h.01M767 93h.01M1735 625h.01M696 692h.01M799 523h.01M514 187h.01M511 489h.01M578 96h.01M1680 891h.01M1126 865h.01M619 12h.01M602 591h.01M1448 908h.01M643 873h.01M1572 525h.01M404 428h.01M872 618h.01M595 446h.01M929 170h.01M482 317h.01M536 837h.01M1638 49h.01M171 52h.01M952 646h.01M579 536h.01M1099 668h.01M970 722h.01M707 153h.01M1384 205h.01M141 427h.01M420 655h.01M1300 456h.01M570 193h.01M733 451h.01M1534 607h.01M661 654h.01M1148 208h.01M667 108h.01M1724 68h.01M1455 239h.01M573 788h.01M1197 635h.01M1770 248h.01M255 344h.01M368 302h.01M945 31h.01M92 370h.01M1433 89h.01M590 757h.01M1387 987h.01M674 23h.01M666 300h.01M663 994h.01M318 798h.01M1340 425h.01M1769 970h.01M1785 640h.01M1397 842h.01M164 305h.01M1270 201h.01M914 304h.01M284 261h.01M786 618h.01M330 344h.01M1178 14h.01M749 50h.01M936 178h.01M752 807h.01M1652 376h.01M599 590h.01M203 454h.01M429 439h.01M430 121h.01M126 68h.01M118 759h.01M350 614h.01M1391 158h.01M1247 46h.01M1123 507h.01M1198 260h.01M663 41h.01M255 859h.01M1088 304h.01M1589 424h.01M1339 210h.01M983 211h.01M500 454h.01M845 508h.01M80 229h.01M867 459h.01M514 667h.01M881 855h.01M446 515h.01M389 37h.01M80 265h.01M523 253h.01M1081 218h.01M1586 242h.01'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -17,15 +17,17 @@ small { display: block; color: var(--soft); font-weight: 400; font-size: 14px; }
 :focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 .screen { min-height: 100vh; }
 
-/* A frame: a line with a star in each corner */
-:is(.panel, .plate) { position: relative; border: 1px solid var(--thread); border-radius: 2px; background: var(--deep); }
-:is(.panel, .plate)::before { content: ""; position: absolute; inset: -8px; background: var(--star) 0 0, var(--star) 100% 0, var(--star) 0 100%, var(--star) 100% 100%; background-size: 15px 15px; background-repeat: no-repeat; pointer-events: none; }
+/* A frame: always closed. No line stops in the middle of nothing, no ornament at its ends */
+:is(.panel, .plate) { position: relative; border: var(--stroke) solid var(--thread); background: var(--deep); }
 .panel { padding: 36px; }
 
-.button { display: block; width: 100%; padding: 12px 18px; border: 1px solid var(--thread); border-radius: 2px; background: var(--deep); color: var(--paper); font-size: 18px; font-weight: 600; text-align: left; text-decoration: none; }
+.button { display: block; width: 100%; padding: 12px 18px; border: var(--stroke) solid var(--thread); background: var(--well); color: var(--paper); font-size: 18px; font-weight: 600; text-align: left; text-decoration: none; }
 .button:hover:not(:disabled) { border-color: var(--paper); background: var(--paper); color: var(--deep); }
 .button:hover:not(:disabled) small { color: inherit; }
-.button:disabled { border-color: var(--faint); color: var(--soft); cursor: default; }
+.button:disabled { border-color: var(--faint); background: none; color: var(--soft); cursor: default; }
+/* What to do next */
+.button.next { border-color: var(--paper); background: var(--paper); color: var(--deep); }
+.button.next:hover { background: #FFFFFF; }
 .back { color: var(--soft); text-decoration: none; }
 .back:hover { color: var(--paper); }
 .message { display: grid; gap: 16px; max-width: 520px; margin: 15vh auto; }
@@ -34,7 +36,6 @@ small { display: block; color: var(--soft); font-weight: 400; font-size: 14px; }
 .home { position: relative; min-height: 100vh; display: grid; align-items: center; padding: 6vw; }
 .home .panel { width: min(400px, 100%); }
 .home h1 { font-size: 54px; font-weight: 600; line-height: 1; }
-.home h1::after { content: ""; display: block; height: 13px; margin-top: 20px; background: var(--star) 100% 50% / 13px no-repeat, var(--star) 34% 50% / 9px no-repeat, linear-gradient(var(--thread) 0 0) 50% / 100% 1px no-repeat; }
 .home p { margin: 16px 0 28px; }
 .home nav, .devmenu nav { display: grid; gap: 12px; }
 
@@ -44,15 +45,15 @@ small { display: block; color: var(--soft); font-weight: 400; font-size: 14px; }
 
 .assets { height: 100vh; display: grid; grid-template-columns: 210px minmax(0, 1fr) 380px; }
 .assets .menu, .assets .detail { overflow-y: auto; background: var(--deep); }
-.assets .menu { border-right: 1px solid var(--thread); }
-.assets .detail { border-left: 1px solid var(--thread); }
+.assets .menu { border-right: var(--stroke) solid var(--thread); }
+.assets .detail { border-left: var(--stroke) solid var(--thread); }
 .assets .menu { padding: 18px 12px; }
 .assets .detail { scrollbar-gutter: stable; }
 .assets h2 { margin: 18px 0 4px; font-size: 14px; color: var(--soft); }
 .menu .back { padding: 0 8px; }
 .menu h2 { padding: 0 8px; }
-.menu h2 i { display: inline-block; width: 13px; height: 13px; margin-right: 7px; vertical-align: -1px; mask: var(--star) 50% / contain no-repeat; }
-.menu button { display: block; width: 100%; padding: 4px 8px; border: 0; border-radius: 2px; background: none; text-align: left; }
+.menu h2 i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; }
+.menu button { display: block; width: 100%; padding: 4px 8px; border: 0; background: none; text-align: left; }
 .menu button:hover { background: var(--card); }
 .menu [aria-current] { background: var(--violet) !important; color: var(--paper); font-weight: 600; }
 .stage { position: relative; overflow: hidden; }
@@ -67,27 +68,27 @@ small { display: block; color: var(--soft); font-weight: 400; font-size: 14px; }
 .text output { color: var(--paper); font-size: 16px; }
 .tiles { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
 .shape { display: grid; grid-auto-rows: 18px; grid-auto-columns: 18px; gap: 3px; }
-.shape i { border: 1px solid var(--paper); border-radius: 1px; }
+.shape i { border: var(--stroke) solid var(--paper); }
 .shape .ship { background: var(--paper); }
 .level { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin-bottom: 8px; }
-.level button { height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 2px; background: none; }
+.level button { height: 26px; padding: 0; border: var(--stroke) solid var(--thread); background: none; }
 .level button:hover { border-color: var(--paper); }
 .level .full { background: var(--fill); border-color: var(--paper); }
 .parts { display: grid; gap: 6px; }
-.parts a { display: flex; align-items: center; gap: 12px; padding: 6px; border: 1px solid var(--faint); border-radius: 2px; text-decoration: none; }
+.parts a { display: flex; align-items: center; gap: 12px; padding: 6px; border: var(--stroke) solid var(--faint); text-decoration: none; }
 .parts a:hover, .parts a:focus-visible { border-color: var(--paper); background: var(--card); }
 .parts small { font-size: 13px; line-height: 1.35; }
-.thumb { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 2px; background: #8D8798; }
+.thumb { flex: none; display: grid; place-items: center; width: 54px; height: 54px; background: #8D8798; }
 .thumb i { background: 0 0 no-repeat; }
 .text ul { margin: 10px 0 0; padding: 0; list-style: none; color: var(--soft); }
 .text li { margin: 5px 0; }
 .text li.on { color: var(--paper); font-weight: 600; }
 .text details { margin-top: 20px; }
 .text pre { overflow-x: auto; font-size: 12px; }
-.copy { width: 100%; margin-top: 14px; padding: 8px; border: 0; border-radius: 2px; background: var(--paper); color: var(--deep); font-weight: 700; }
+.copy { width: 100%; margin-top: 14px; padding: 8px; border: 0; background: var(--paper); color: var(--deep); font-weight: 700; }
 .copy:hover { background: #FFFFFF; }
 .choice { display: flex; flex-wrap: wrap; gap: 6px; }
-.choice button { flex: 1 0 34px; padding: 5px 8px; border: 1px solid var(--thread); border-radius: 2px; background: none; }
+.choice button { flex: 1 0 34px; padding: 5px 8px; border: var(--stroke) solid var(--thread); background: none; }
 .choice button:hover:not(:disabled) { border-color: var(--paper); }
 .choice [aria-pressed="true"] { background: var(--violet); border-color: var(--violet); color: var(--paper); font-weight: 600; }
 .choice button:disabled { opacity: .4; cursor: default; }

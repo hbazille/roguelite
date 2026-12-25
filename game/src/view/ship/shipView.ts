@@ -5,6 +5,7 @@ import {
 } from "../../sim/ship";
 import { loadImages, ObjectView, texture, TILE } from "../objects";
 import { ShieldBubble } from "./bubble";
+import { outlineOf } from "./envelope";
 
 /** Middle of each side of a tile, in tiles, and how to turn what is placed there. */
 export const MIDDLES: Record<Side, { x: number; y: number; angle: number }> = {
@@ -65,10 +66,8 @@ export class ShipView extends Container {
       this.addChild(view);
       this.damage.push(view);
     }
-    this.shield = new ShieldBubble([
-      ...ship.tiles.map(({ position: [x, y] }) => ({ x, y })),
-      ...this.components.flatMap(({ component, object }) => cellsOf(object, component)),
-    ]);
+    const cells = this.components.flatMap(({ component, object }) => cellsOf(object, component));
+    this.shield = new ShieldBubble(outlineOf([...ship.tiles.map(({ position: [x, y] }) => ({ x, y })), ...cells], hull));
     this.addChild(this.shield);
   }
 

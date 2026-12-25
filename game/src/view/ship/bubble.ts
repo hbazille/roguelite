@@ -1,66 +1,83 @@
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
-import { SHIELD_MAX } from "../../sim/ship";
+import { type Point, SHIELD_MAX } from "../../sim/ship";
 import { TILE } from "../objects";
+import { edgeOf, type End, envelopeOf, reach } from "./envelope";
 
 const COLOR = "#4FC3FF", RIM = "#B8ECFF";
-/** Room between the outermost tile and the edge of the bubble, in pixels. */
-const MARGIN = TILE * .8;
+/** Room between what sticks out the most and the edge of the bubble, in pixels. */
+const MARGIN = TILE * .65;
 /** Half of its line when it is the most marked, in pixels. */
 const EDGE = 17;
 
-/** Clear in the middle, so that the ship stays readable, and thicker toward the edge. Drawn once. */
-let glow: Texture | undefined;
-function glowTexture() {
-  if (glow) return glow;
-  const size = 512, canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const draw = canvas.getContext("2d")!, half = size / 2, fill = draw.createRadialGradient(half, half, 0, half, half, half);
-  for (const [at, alpha] of [[0, .12], [.6, .2], [.85, .5], [1, 1]] as const) fill.addColorStop(at, `rgba(79, 195, 255, ${alpha})`);
-  draw.fillStyle = fill;
-  draw.arc(half, half, half, 0, Math.PI * 2);
-  draw.fill();
-  return glow = Texture.from(canvas);
+/** How the glow gets stronger, from the middle to the edge: clear in the middle, so that the ship stays readable. */
+const GLOW = [[0, .12], [.6, .2], [.85, .5], [1, 1]] as const;
+/** Pixels of the image of an end: half as high as wide. */
+const SIZE = 256;
+
+/** One image for each roundness, drawn once: the end that goes up. */
+const glows = new Map<number, Texture>();
+function glowOf(roundness: number) {
+  const known = glows.get(roundness);
+  if (known) return known;
+  const canvas = document.createElement("canvas"), half = SIZE / 2;
+  canvas.width = SIZE;
+  canvas.height = half;
+  const draw = canvas.getContext("2d")!, image = draw.createImageData(SIZE, half);
+  for (let i = 0; i < SIZE * half; i++) {
+    const far = reach((i % SIZE + .5) / half - 1, 1 - (Math.floor(i / SIZE) + .5) / half, roundness);
+    image.data.set([79, 195, 255, 255 * glowAt(far)], i * 4);
+  }
+  draw.putImageData(image, 0, 0);
+  const glow = Texture.from(canvas);
+  glows.set(roundness, glow);
+  return glow;
 }
 
-/** The shield around a ship: an ellipse that holds all its tiles. The more levels, the more marked. */
+function glowAt(far: number) {
+  const next = GLOW.findIndex(([at]) => far < at);
+  if (next < 1) return 0;
+  const [from, low] = GLOW[next - 1]!, [to, high] = GLOW[next]!;
+  return low + (high - low) * (far - from) / (to - from);
+}
+
+/** The shield around a ship: the smallest round shape that holds it, with some room. The more levels, the more marked. */
 export class ShieldBubble extends Container {
-  private halo = new Sprite({ texture: glowTexture(), anchor: .5 });
+  private halo = new Container();
   private rim = new Graphics();
+  private edge: Point[] = [];
   /** The place it takes, its edge included, in pixels. */
   area = { x: 0, y: 0, width: 0, height: 0 };
-  private rx = 0;
-  private ry = 0;
   private level = 0;
 
-  /** `cells`: every tile the ship takes. */
-  constructor(cells: { x: number; y: number }[]) {
+  /** `outline`: every point that it must hold, in tiles. */
+  constructor(outline: Point[]) {
     super();
     this.visible = false;
-    if (!cells.length) return;
-    const xs = cells.map((c) => c.x), ys = cells.map((c) => c.y);
-    const left = Math.min(...xs), top = Math.min(...ys), w = (Math.max(...xs) + 1 - left) / 2, h = (Math.max(...ys) + 1 - top) / 2;
-    const cx = left + w, cy = top + h;
-    // The smallest ellipse of these proportions that holds every corner.
-    const k = Math.max(...cells.flatMap(({ x, y }) => [0, 1].flatMap((a) => [0, 1].map((b) => Math.hypot((x + a - cx) / w, (y + b - cy) / h)))));
-    this.rx = w * k * TILE + MARGIN;
-    this.ry = h * k * TILE + MARGIN;
-    this.position.set(cx * TILE, cy * TILE);
-    const [aside, above] = [this.rx + EDGE, this.ry + EDGE];
-    this.area = { x: cx * TILE - aside, y: cy * TILE - above, width: aside * 2, height: above * 2 };
-    this.halo.width = this.rx * 2;
-    this.halo.height = this.ry * 2;
+    if (!outline.length) return;
+    const { x, y, rx, up, down } = envelopeOf(outline), wider = (length: number) => length * TILE + MARGIN;
+    const end = ({ height, roundness }: End): End => ({ height: wider(height), roundness });
+    const shape = { x: x * TILE, y: y * TILE, rx: wider(rx), up: end(up), down: end(down) };
+    this.edge = edgeOf(shape);
+    const xs = this.edge.map((p) => p.x), ys = this.edge.map((p) => p.y), left = Math.min(...xs) - EDGE, top = Math.min(...ys) - EDGE;
+    this.area = { x: left, y: top, width: Math.max(...xs) + EDGE - left, height: Math.max(...ys) + EDGE - top };
+    this.halo.position.set(shape.x, shape.y);
+    [shape.up, shape.down].forEach(({ height, roundness }, i) => {
+      const glow = this.halo.addChild(new Sprite({ texture: glowOf(roundness), anchor: { x: .5, y: 1 }, width: shape.rx * 2, height }));
+      if (i) glow.scale.y *= -1;
+    });
     this.addChild(this.halo, this.rim);
   }
 
   update(level: number, seconds: number) {
-    this.visible = level > 0 && this.rx > 0;
+    const { halo, edge } = this;
+    this.visible = level > 0 && !!edge.length;
     if (!this.visible) return;
     const strength = level / SHIELD_MAX;
     if (level !== this.level) {
       this.level = level;
-      this.halo.alpha = .25 + .45 * strength;
-      this.rim.clear().ellipse(0, 0, this.rx, this.ry).stroke({ width: 8 + 26 * strength, color: COLOR, alpha: .2 + .35 * strength })
-        .ellipse(0, 0, this.rx, this.ry).stroke({ width: 2 + 8 * strength, color: RIM, alpha: .3 + .6 * strength });
+      halo.alpha = .25 + .45 * strength;
+      this.rim.clear().poly(edge).stroke({ width: 8 + 26 * strength, color: COLOR, alpha: .2 + .35 * strength })
+        .poly(edge).stroke({ width: 2 + 8 * strength, color: RIM, alpha: .3 + .6 * strength });
     }
     this.alpha = .93 + .07 * Math.sin(seconds * 2.2);
   }

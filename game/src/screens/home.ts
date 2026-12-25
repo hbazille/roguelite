@@ -19,7 +19,7 @@ export const home: Screen = async (root) => {
       el("h1", {}, t("Last Hope")),
       el("p", {}, t("The stars are going out. Build your ship, tile by tile.")),
       el("nav", {},
-        el("button", { className: "button", onclick: () => modes.showModal() }, t("Play")),
+        el("button", { className: "button next", onclick: () => modes.showModal() }, t("Play")),
         el("a", { className: "button", href: "#/tutorial" }, t("Tutorial")),
         el("a", { className: "button", href: "#/dev" }, t("Development")),
         el("button", { className: "button", onclick: () => options.showModal() }, t("Options")))),
@@ -36,12 +36,12 @@ export const home: Screen = async (root) => {
 async function showShip(app: Application) {
   const { objects } = await loadCatalog();
   const ship = await openShip(testShip as Ship, objects);
-  const { x, y, width, height } = ship.getLocalBounds();
+  const { x, y, width, height } = ship.area;
   app.stage.addChild(ship);
   eachFrame(app, (seconds) => {
     ship.update((_, object) => stateIn("action", Math.ceil((object.levels ?? 0) * (isStorage(object) ? .7 : 1))), seconds);
     const { screen } = app, scale = screen.height * .96 / height;
     ship.scale.set(scale);
-    ship.position.set(Math.max(screen.width * .2, screen.width * 1.1 - width * scale) - x * scale, screen.height * .02 - y * scale);
+    ship.position.set(Math.max(screen.width * .2, screen.width * 1.19 - width * scale) - x * scale, screen.height * .02 - y * scale);
   });
 }

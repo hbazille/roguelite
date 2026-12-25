@@ -13,8 +13,8 @@
 .foe footer { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 6px 14px 8px; }
 
 /* Under the enemy, over what is known of it: how to choose the target */
-.foe .aim { position: absolute; left: 8px; right: 8px; bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 12px; border-radius: 2px; background: var(--alert); color: var(--deep); font-size: 14px; font-weight: 600; line-height: 17px; }
-.foe .aim button { padding: 4px 10px; border: 0; border-radius: 2px; background: var(--deep); color: var(--paper); font-weight: 600; }
+.foe .aim { position: absolute; left: 8px; right: 8px; bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 12px; background: var(--alert); color: var(--deep); font-size: 14px; font-weight: 600; line-height: 17px; }
+.foe .aim button { padding: 4px 10px; border: 0; background: var(--deep); color: var(--paper); font-weight: 600; }
 
 /* Around the enemy: the side a rocket comes from. They beat until one is pointed at */
 .from-sides .from { position: absolute; display: grid; place-items: center; width: 42px; height: 42px; margin: -21px 0 0 -21px; padding: 0; border: 2px solid var(--deep); border-radius: 50%; background: var(--paper); color: var(--deep); animation: beat 1s infinite; }
@@ -26,7 +26,7 @@
 @media (prefers-reduced-motion: reduce) { .from-sides .from { animation: none; } }
 
 /* The way out */
-.plates .escape { padding: 3px 14px; border: 1px solid var(--paper); border-radius: 2px; background: none; color: var(--paper); font-weight: 600; font-variant-numeric: tabular-nums; }
+.plates .escape { padding: 3px 14px; border: var(--stroke) solid var(--paper); background: none; color: var(--paper); font-weight: 600; font-variant-numeric: tabular-nums; }
 .escape:hover:not(:disabled) { background: var(--paper); color: var(--deep); }
 .escape[aria-pressed="true"] { border-color: var(--violet); background: var(--violet); }
 .escape:disabled { border-color: var(--faint); color: var(--soft); cursor: default; }
@@ -45,7 +45,7 @@
 /* The rewards are dealt one after the other, and the one pointed at stands out */
 .rewards { display: flex; justify-content: center; gap: 16px; margin-top: 8px; }
 .rewards:empty { display: none; }
-.rewards .about { width: 206px; border: 1px solid var(--thread); border-radius: 2px; color: inherit; text-align: left; cursor: pointer; animation: deal .35s backwards; }
+.rewards .about { width: 206px; border: var(--stroke) solid var(--thread); color: inherit; text-align: left; cursor: pointer; animation: deal .35s backwards; }
 .plates .rewards .about { transition: translate .15s, border-color .15s, background .15s; }
 .rewards .about:nth-child(2) { animation-delay: .1s; } .rewards .about:nth-child(3) { animation-delay: .2s; } .rewards .about:nth-child(n + 4) { animation-delay: .3s; }
 .rewards .about:is(:hover, :focus-visible) { border-color: var(--paper); background: var(--card); translate: 0 -8px; }

@@ -259,18 +259,18 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 
 ### Pages and panels
 
-**Flat obsidian, with cream lines and stars.** The interface is sober, so that the ships stay the most colorful thing on screen.
+**Flat obsidian plates with sharp corners and cream lines.** The interface is sober, so that the ships stay the most colorful thing on screen.
 
-- Night blue and violet backgrounds, panels in dark obsidian. No gradient, no shadow, no metal, corners almost square.
-- **A thin cream line around each panel, with a four-pointed star in its corners.** The strips at the top and at the bottom only have a line. Behind the pages, faint constellations.
+- Night blue and violet backgrounds, panels in dark obsidian. No gradient, no shadow, no metal.
+- **A thin cream line all around each panel and each button, with sharp square corners**, neither cut nor rounded. Only the signs of the machines and small counters are round. Every line is closed or goes from one edge of the screen to the other: none stops in the middle of nothing, none ends with an ornament. Titles stand alone, and space separates what a line would. Behind the pages, a calm sky of plain stars, never linked.
 - **The ship has the screen, the panels keep to the edges**, as in *FTL*: a thin strip at the top (hull, hold, time), the crew on the left, the enemy in its own reddish frame on the right, energy and machines at the bottom. Panels never cover each other, from 1280x720 up. Only a choice that stops the game opens in the middle, over a darkened screen: the shop, and the end of a battle with its rewards.
-- A machine is a round sign: cream when it works, hollow when it is off, red when it is broken. A ring shows its structure, a number its level. The signs hang on a thin line, as the stars of a constellation. **Several machines of one kind, as the engines, share one sign and one energy bar**, whatever their tiers: each click takes one step more, and once it cannot go higher, starts again from none. One cell of a bar is one energy. Details only show under the pointer.
+- A machine is a round sign: cream when it works, hollow when it is off, red when it is broken. A ring shows its structure, a number its level. **Several machines of one kind, as the engines, share one sign and one energy bar**, whatever their tiers: each click takes one step more, and once it cannot go higher, starts again from none. One cell of a bar is one energy. Details only show under the pointer.
 - Cream button for the next step, violet for what is chosen, thin cream frame for the rest. Gold is for energy, red for danger, cyan for the shield and what is pointed at.
-- Families and tiers keep their own colors: a small star for a family, a plain badge for a tier.
+- Families and tiers keep their own colors: a small mark for a family, a plain badge for a tier.
 
 ### Shield bubble
 
-A ship with a shield is wrapped in a see-through bluish bubble: an ellipse around the whole ship, clear in the middle so that the ship stays readable, brighter toward its edge. **The more shield levels are active, the more marked it is**: fuller, with a thicker and brighter edge. With no active level (no generator, no energy, no charge, turned off by ions) there is no bubble. It is drawn by the game, above the ship, and is not an image of the workshop.
+A ship with a shield is wrapped in a see-through bluish bubble: a round shape that holds the whole ship closely, with its nose and its fins. Its front and its back differ, as those of the ship: around a ship in V, it is long at the front and flatter behind the wings, never trailing far behind. It is clear in the middle so that the ship stays readable, brighter toward its edge. **The more shield levels are active, the more marked it is**: fuller, with a thicker and brighter edge. With no active level (no generator, no energy, no charge, turned off by ions) there is no bubble. It is drawn by the game, above the ship, and is not an image of the workshop.
 
 ### Still image and moving parts
 
