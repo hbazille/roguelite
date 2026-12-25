@@ -1,5 +1,5 @@
 import generation from "../../data/generation.json";
-import { isStorage, type Objects, objectOf } from "../objects";
+import { isStorage, type Objects, objectOf, TIERS } from "../objects";
 import { carriedBy, MAX_WEAPONS, needed, outOfReach, problems, type Ship } from "../ship";
 import { MACHINES, Machines, type Ways } from "./machines";
 import { Random } from "../random";
@@ -67,6 +67,9 @@ export function generateShip(recipe: Recipe, objects: Objects): GeneratedShip {
   throw new Error(`No ship for ${JSON.stringify(recipe)}`);
 }
 
+/** From this tier down to the first one: older sensors are better than none when there is little room. */
+const lowerTiers = (tier: number) => TIERS.filter((t) => t <= tier).reverse();
+
 function build(shape: string, size: Size, style: Style, tier: number, objects: Objects, random: Random): Ship | undefined {
   const floor = floorOf(shape, size.tiles, random);
   if (!floor) return undefined;
@@ -102,6 +105,8 @@ function build(shape: string, size: Size, style: Style, tier: number, objects: O
 
   // One of each: the reactor is never of a lower tier, since it feeds everything. Early, or the small ships would never have the room for them.
   if (!addIn("power_reactor", tier, { axis: .8, side: 0 }).length || !add("shield_generator", { axis: .4, side: 0 }).length) return undefined;
+  // Without it, the crew would shoot blind.
+  if (!lowerTiers(tier).some((t) => addIn("nerve_sensors", t, { axis: .4, side: 0 }).length)) return undefined;
   if (!add("life_oxygen", { axis: 0, side: 0 }).length) return undefined;
   // Without it, nothing is kept: neither missiles, nor what is found.
   if (!add("nerve_storage", { axis: 0, side: 0 }).length) return undefined;

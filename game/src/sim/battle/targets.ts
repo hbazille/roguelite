@@ -17,12 +17,12 @@ export function isWorth(foe: LiveShip, at: Aim | HackTarget | undefined, { spec,
   return machine ? machine.state.structure > 0 : !!spec.shot?.breaksFloor || state.charge > 1;
 }
 
-/** A tile for a weapon, under a machine as long as one is left. */
+/** A tile for a weapon: any of them, or a machine once the sensors show where they are. */
 export function aimAt(live: LiveShip, foe: LiveShip, { spec }: Machine): Aim | undefined {
   const alive = foe.machines.filter((m) => m.state.structure > 0 && m.tiles.some((t) => isStanding(foe, t.position)));
   const { shot } = spec, isSwept = shot && !shot.fromEdge;
   const toAim = (position: Position): Aim => ({ position, toward: isSwept ? sweepOf(foe, shot, position) : pickOne(live, SIDES) });
-  if (!alive.length) {
+  if (sightOf(live) < Sight.Places || !alive.length) {
     const tiles = [...foe.tiles.values()].filter((t) => t.state.structure > 0);
     return tiles.length ? toAim(pickOne(live, tiles).position) : undefined;
   }

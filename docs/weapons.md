@@ -26,7 +26,7 @@ Combat runs in **real time**, since weapons are timed in seconds. Pausing to giv
 
 Each weapon and each hacking station keeps its own target. The player shoots once at the right moment, or lets it shoot by itself each time it is ready **(proposal)**. **Lasers and ions never lack ammunition: every generated ship, like the starter ship, has at least one laser**, so that it is never left without anything to shoot. The player is advised to keep one, not forced to.
 
-**A laser is a beam**: one line from the gun to the edge of the view, then from the edge of the view of the other ship to the impact. It lasts 1.2 s, and does its damage at the end. Ion shots and rockets fly: they take 3 s, and those of one salvo follow each other **(proposal)**.
+**A laser is a beam**: one line from the gun to the edge of the view, then from the edge of the view of the other ship to the impact. It lasts 1.2 s, and does its damage at the end. Ion shots and rockets fly: they take 2 s, and those of one salvo follow each other **(proposal)**. The beam is thin, and a little thicker at each tier.
 
 ## 2. Shield
 
@@ -143,17 +143,17 @@ A hacking station takes control of the other ship, step by step. What counts is 
 
 ## 10. Sensors
 
-They show the enemy ship step by step. The best sensors of the ship count alone **(proposal)**.
+They show the enemy ship step by step, so every ship has some from the start. The best sensors of the ship count alone **(proposal)**.
 
 | | What is seen |
 |---|---|
-| Without | The hull, the floor, and gray tiles where the components are |
-| T1 | Which components they are: in color, with their list |
-| T2 | Inside the ship: walls, doors, crew, air, fires, breaches |
-| T3 | What the components are doing |
-| T4 **(proposal)** | The damage, and what stops each component |
+| Without | The hull and the floor, in gray |
+| T1 | Gray tiles where the components are |
+| T2 | Which components they are, in gray, with their list |
+| T3 | The components and the floor in color, the walls and the doors |
+| T4 | Everything: the crew, the air, fires, breaches, the damage, and what each component is doing |
 
-Without sensors, the player sees where to aim, but does not know what is there. **The floor of the enemy stays gray until the sensors see inside.** The enemy has the same limits **(proposal)**.
+Any tile can be aimed at, even without sensors: the player just does not know what is there. The enemy has the same limits **(proposal)**.
 
 ## 11. How they work together
 

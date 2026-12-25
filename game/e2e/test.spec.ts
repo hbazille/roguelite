@@ -9,6 +9,8 @@ test("a ship that lives", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  // The time gives the seed: a fire must not take the reactor by chance.
+  await page.clock.setFixedTime(1_000_000_003);
   await page.goto("/#/dev");
   await putShips(page, boxShip, testShip);
   await page.getByRole("link", { name: "Ship editor" }).click();

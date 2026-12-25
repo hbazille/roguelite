@@ -18,7 +18,7 @@ const SITS = "crew_sit", FEEDS_A_GUN = "crew_gun", CHEERS = "crew_cheer";
 export const crewImages = [...new Set([...Object.values(POSES), SITS, FEEDS_A_GUN, CHEERS])];
 
 /** How long someone is happy to be called, in seconds. */
-const JOY = 1.3;
+const JOY = .6;
 /** How fast they reach their new place and turn, in parts per second: they never jump from one to the other. */
 const EASE = 9;
 

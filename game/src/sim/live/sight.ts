@@ -3,18 +3,18 @@ import type { LiveShip } from "./live";
 
 /** What sensors show of another ship, step by step. Each one also shows those before it. */
 export enum Sight {
-  /** The hull, the floor, and where the machines are: gray tiles, all the same. */
+  /** The hull and the floor. */
   Outside,
-  /** Which machines they are, in color. */
+  /** Where the machines are: gray tiles, all the same. */
+  Places,
+  /** The machines themselves, in gray. */
   Machines,
-  /** Walls, doors, crew, air, fires and breaches. */
+  /** The machines in color, the walls and the doors. */
   Inside,
-  /** What the machines are doing. */
-  Actions,
-  /** The damage, and what stops each machine. */
-  States,
+  /** Everything: crew, air, fires, breaches, damage, what the machines are doing and what stops them. */
+  All,
 }
 
 /** What a ship sees of the others: its best sensors count alone. */
 export const sightOf = (live: LiveShip): Sight =>
-  Math.min(Sight.States, Math.max(Sight.Outside, ...live.machines.map((m) => m.spec.sight && isWorking(live, m) ? specNow(m).sight! : 0)));
+  Math.min(Sight.All, Math.max(Sight.Outside, ...live.machines.map((m) => m.spec.sight && isWorking(live, m) ? specNow(m).sight! : 0)));

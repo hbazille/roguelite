@@ -27,10 +27,10 @@ test.concurrent.for(recipes)("$size $shape T$tier ($style) can fly", (recipe) =>
   expect([...new Set(guns)].sort()).toEqual(kinds.sort());
   expect(guns.length).toBeLessThanOrEqual(MAX_WEAPONS);
   expect(ship.components.some((c) => isStorage(objectOf(objects, c.id)))).toBe(true);
-  // One of each machine, a shield included. Only guns, storages, and the engines that carry the ship can be several.
+  // One of each machine, a shield and sensors included. Only guns, storages, and the engines that carry the ship can be several.
   const alone = components.filter((c) => !c.startsWith("weapon") && !["nerve_storage", "thruster_engine"].includes(c));
   expect(alone).toEqual([...new Set(alone)]);
-  expect(alone).toContain("shield_generator");
+  expect(alone).toEqual(expect.arrayContaining(["shield_generator", "nerve_sensors"]));
   // The same on both sides.
   const floor = new Set(ship.tiles.map((t) => t.position.join())), xs = ship.tiles.map((t) => t.position[0]), sum = Math.min(...xs) + Math.max(...xs);
   expect(ship.tiles.every(({ position: [x, y] }) => floor.has([sum - x, y].join()))).toBe(true);

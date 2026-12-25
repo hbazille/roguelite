@@ -6,6 +6,7 @@ import { ALERT, GLASS, INK, PAPER } from "../colors";
 import { texture, TILE } from "../objects";
 import { drawBeam, ENDLESS } from "./beam";
 import { SPEED } from "./incoming";
+import { ShotView } from "./shotView";
 
 interface Effect {
   view: Container;
@@ -18,7 +19,7 @@ interface Effect {
 
 const BLAST = "impact_explosion";
 /** Seconds during which a shot that leaves is seen. */
-const LEAVES = 1.5, FLIGHT = SPEED * LEAVES * TILE;
+const LEAVES = 1, FLIGHT = SPEED * LEAVES * TILE;
 
 /** Everything the effects can show. To load before. */
 export const effectImages = [BLAST, "impact_ion", "shot_ion", "shot_rocket"].flatMap((name) => [1, 2, 3, 4].map((tier) => idOf(name, tier)));
@@ -75,18 +76,20 @@ export class Effects extends Container {
   }
 
   /** From the tip of the gun, straight out. Several shots of one gun follow each other. */
-  private leave(machine: Machine, { look, beam }: Shot, seconds: number) {
+  private leave(machine: Machine, shot: Shot, seconds: number) {
     const { placed, object } = machine, tip = cellsOf(object, placed).find((c) => c.type === "space");
     if (!tip) return;
     const [dx, dy] = turnedBy([0, -1], placed.rotation), x = (tip.x + .5) * TILE, y = (tip.y + .5) * TILE;
-    if (beam) {
+    if (shot.beam) {
       const from = { x: tip.x + .5, y: tip.y + .5 }, to = { x: from.x + dx * ENDLESS, y: from.y + dy * ENDLESS }, line = new Graphics();
       return this.add({ view: line, from: seconds, lasts: BEAM, draw: (_, t) => drawBeam(line.clear(), from, to, object.tier ?? 1, t) });
     }
-    const view = this.image(`shot_${look}`, object.tier ?? 1), before = this.running.filter((e) => e.view.label === placed.id && e.from >= seconds).length;
+    const view = new ShotView(this.objects, shot, object.tier ?? 1);
+    const before = this.running.filter((e) => e.view.label === placed.id && e.from >= seconds).length;
     view.angle = placed.rotation;
     view.label = placed.id;
     this.add({ view, from: seconds + before * SALVO, lasts: LEAVES, draw: (v, t) => {
+      view.fly(seconds + t);
       v.position.set(x + dx * t * FLIGHT, y + dy * t * FLIGHT);
       v.alpha = Math.min(1, (1 - t) * 3);
     } });

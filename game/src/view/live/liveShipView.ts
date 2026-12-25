@@ -1,4 +1,4 @@
-import { Container, Graphics } from "pixi.js";
+import { ColorMatrixFilter, Container, Graphics } from "pixi.js";
 import { holdOf, type LiveEvent, type LiveShip, type Machine, remainsOf, shieldOf, shownStates, Sight, type Status, statusOf } from "../../sim/live";
 import { objectOf, stateIn } from "../../sim/objects";
 import { cellsOf, key, type Position } from "../../sim/ship";
@@ -18,8 +18,12 @@ const TINTS: Partial<Record<Status, string>> = { broken: "#57464E", "cut off": "
 const PLAIN = "#FFFFFF";
 /** The floor, when the sensors do not see inside. */
 const FOG = "#6B6584";
-/** The tiles of a machine, when the sensors do not tell which one it is. */
+/** The tiles of a machine that sensors find, but do not recognize. */
 const UNKNOWN = "#4A4270";
+/** The machines, when the sensors see them badly. */
+const GRAY = new ColorMatrixFilter({ resolution: "inherit", antialias: "inherit" });
+GRAY.desaturate();
+GRAY.brightness(1.15, true);
 /** How it looks before the sensors see what it is doing. */
 const STILL = stateIn("off", 0);
 
@@ -38,7 +42,7 @@ export async function openLiveShip(live: LiveShip) {
 /** A ship that lives. It only reads the ship: the simulation decides. */
 export class LiveShipView extends Container {
   /** What is shown of it: everything, or what the sensors of another ship see. */
-  sight = Sight.States;
+  sight = Sight.All;
   private readonly hull = new Container();
   private readonly places = new Graphics();
   private readonly wear = new Graphics();
@@ -71,11 +75,13 @@ export class LiveShipView extends Container {
   /** To call at each frame, with the time of the ship: it does not move during a pause. `now`: the time of the player. */
   update(seconds: number, now: number) {
     const { live, ship, sight } = this, states = shownStates(live), of = new Map(live.machines.map((m) => [m.placed, m]));
-    ship.walls.visible = this.over.visible = this.people.visible = sight >= Sight.Inside;
+    ship.walls.visible = sight >= Sight.Inside;
+    this.over.visible = this.people.visible = this.wear.visible = sight >= Sight.All;
+    ship.machines.visible = sight >= Sight.Machines;
+    ship.machines.filters = sight === Sight.Machines ? [GRAY] : [];
     ship.floor.tint = sight >= Sight.Inside ? PLAIN : FOG;
-    this.wear.visible = sight >= Sight.States;
     ship.tintBy((component) => this.colorOf(of.get(component)!));
-    ship.update((component) => sight >= Sight.Actions ? states[of.get(component)!.index]! : STILL, seconds, shieldOf(live).level);
+    ship.update((component) => sight >= Sight.All ? states[of.get(component)!.index]! : STILL, seconds, shieldOf(live).level);
     this.drawPlaces();
     this.drawWear();
     this.drawOverlays(seconds);
@@ -85,8 +91,7 @@ export class LiveShipView extends Container {
   }
 
   private colorOf(machine: Machine) {
-    if (this.sight < Sight.Machines) return undefined;
-    return this.sight < Sight.States ? PLAIN : TINTS[statusOf(this.live, machine)] ?? PLAIN;
+    return this.sight < Sight.All ? PLAIN : TINTS[statusOf(this.live, machine)] ?? PLAIN;
   }
 
   /** The ship is drawn again: with a hole for each lost tile, and its doors as they are now. */
@@ -99,10 +104,10 @@ export class LiveShipView extends Container {
     this.hull.addChild(next);
   }
 
-  /** Without sensors, the machines are only tiles, all the same. */
+  /** Sensors that only find the machines show their tiles, all the same. */
   private drawPlaces() {
     this.places.clear();
-    if (this.sight >= Sight.Machines) return;
+    if (this.sight !== Sight.Places) return;
     for (const machine of this.live.machines) if (statusOf(this.live, machine) !== "no floor") {
       for (const { x, y } of cellsOf(machine.object, machine.placed)) this.places.roundRect(x * TILE + 8, y * TILE + 8, TILE - 16, TILE - 16, 20);
     }

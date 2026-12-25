@@ -119,7 +119,7 @@ The shapes, tile counts and machines of every version are written in `art/object
 
 ## 5. Between two battles
 
-The player builds in the shipyard, with the storage of the ship only, and buys in the shop.
+The player builds in the shipyard, with the storage of the ship only, and buys in the shop, a window that a button at the top opens.
 
 - **Scrap buys tiles, and a better hull** for the whole ship. Walls and doors cost a little scrap too **(proposal)**. The prices are in `game/src/data/run.json`.
 - What was just built can be taken back for the same price. A tile that was there before gives nothing back **(proposal)**.
@@ -146,7 +146,7 @@ The game makes enemy ships by itself, with the building rules above. A ship come
 - **It must look like a ship**: the floor is the same on both sides, with a bow, a stern and clean slopes. Engines are balanced, weapons go by pairs when there is room, the bridge is at the front, the reactor on the axis. Nothing of the ship is in front of a gun or behind a nozzle.
 - **The crew is never stuck**: every free tile leads to all the others, through doors, and every machine has a free tile beside it, in its own room.
 - **Every ship can hurt a ship with a shield: it has a missile launcher, or at least one ion cannon with a laser.** The starter ship too.
-- **Every ship has at least one laser**, which needs no ammunition, a shield and a storage, and most of them have several storages. Every ship can jump.
+- **Every ship has at least one laser**, which needs no ammunition, a shield, sensors and a storage, and most of them have several storages. Every ship can jump.
 - **One machine of each kind, a single shield and a single reactor included.** Only weapons and storages can be several, and the engines, since the ship needs enough of them to jump.
 - **Ships stay lean**: the size alone sets the number of machines, whatever the tier. A small ship has 2 or 3 weapons, a medium one also, a large one 3 to 5, a huge one 4 to 7. A style with more kinds of weapons than that has one of each.
 - The criteria and their numbers are in `game/src/data/generation.json`.
@@ -251,7 +251,7 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 
 - Night blue and violet backgrounds, panels in dark obsidian. No gradient, no shadow, no metal, corners almost square.
 - **A thin cream line around each panel, with a four-pointed star in its corners.** The strips at the top and at the bottom only have a line. Behind the pages, faint constellations.
-- **The ship has the screen, the panels keep to the edges**, as in *FTL*: a thin strip at the top (hull, hold, time), the crew on the left, the enemy in its own reddish frame on the right, energy and machines at the bottom. Panels never cover each other, from 1280x720 up.
+- **The ship has the screen, the panels keep to the edges**, as in *FTL*: a thin strip at the top (hull, hold, time), the crew on the left, the enemy in its own reddish frame on the right, energy and machines at the bottom. Panels never cover each other, from 1280x720 up. Only the shop opens in the middle, over a darkened shipyard.
 - A machine is a round sign: cream when it works, hollow when it is off, red when it is broken. A ring shows its structure, a number its level. The signs hang on a thin line, as the stars of a constellation. **Several machines of one kind, as the engines, share one sign and one energy bar**, whatever their tiers: each click takes one step more, and once it cannot go higher, starts again from none. Details only show under the pointer.
 - Cream button for the next step, violet for what is chosen, thin cream frame for the rest. Gold is for energy, red for danger, cyan for the shield and what is pointed at.
 - Families and tiers keep their own colors: a small star for a family, a plain badge for a tier.
@@ -278,7 +278,7 @@ The kinds of parts, how they move and when are listed in `art/kit/motion.py`.
 
 - **The crew is seen from above, as the machines**: a padded suit, a leather cap with big brass goggles, thick gloves, two small brass bottles on the back. One image for each thing they do: wait, walk, repair, put out a fire, close a hole, run a machine, feed a gun, sit on the bridge. Tools and hands are always toward what they work on.
 - **Each person has a color of suit**, painted by the game. The rest never changes.
-- **No frame around someone who is chosen**: they throw their arms up with joy, and a small golden arrow floats above them.
+- **No frame around someone who is chosen**: they throw their arms up with joy for a moment, and a small golden arrow floats above them.
 - A see-through dark shadow under them keeps them apart from the machines. It is the only shadow of the game.
 - **While someone is chosen, the pointer says what they will do** on the tile pointed at: a small brass arrow with a sign (boots, flame, torch, wrench, gear, flight stick), or a white cross on red when they cannot go there. A weapon in hand has a small red crosshair, the same as on its button.
 - Shots and drones are large and slow enough to be followed with the eyes.

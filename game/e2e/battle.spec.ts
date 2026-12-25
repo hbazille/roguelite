@@ -46,16 +46,23 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   await shot("yard");
   await expect(page.getByTitle("Hull of tier 2")).toBeDisabled();
 
-  await page.getByRole("button", { name: "Buy Missiles" }).click();
-  await expect(page.locator(".shop")).toContainText("27 money");
-  await expect(page.locator(".shop")).toContainText("11 left");
+  await page.getByRole("button", { name: "Shop", exact: true }).click();
+  const shop = page.getByRole("dialog", { name: "Shop" }), money = shop.locator(".purse b");
+  await expect(shop).toBeVisible();
+  await page.waitForTimeout(300);
+  await shot("shop");
+  await shop.getByRole("button", { name: "Buy Missiles" }).click();
+  await expect(money).toHaveText("27");
+  await expect(shop).toContainText("11 left");
   // A component waits beside the ship, ready to be placed.
-  await page.locator(".shop").getByRole("button", { name: / T1$/ }).first().click();
-  await expect(page.locator(".shop")).toContainText("2 money");
+  await shop.getByRole("button", { name: / T1$/ }).first().click();
+  await expect(money).toHaveText("2");
+  await page.keyboard.press("Escape");
+  await expect(shop).toBeHidden();
   await expect(page.locator(".stock .spare")).toHaveCount(1);
   await page.mouse.click(660, 430);
   await expect(page.locator(".inspector")).toContainText("Reactor");
-  await shot("shop");
+  await shot("bought");
 
   await page.getByRole("button", { name: "Jump", exact: true }).click();
   await expect(page.locator(".top h1")).toHaveText("Jump 2");

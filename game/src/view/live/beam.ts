@@ -12,7 +12,7 @@ const LAYERS = [[1.45, INK], [1, ALERT], [.62, "#FFB9A8"], [.3, PAPER]] as const
 
 /** A laser: one line from a point to another, in tiles. `t`: 0 when it starts, 1 when it is over. A better one is wider. */
 export function drawBeam(on: Graphics, from: Point, to: Point, tier: number, t: number) {
-  const reach = Math.min(1, t / GROWS), left = Math.min(1, (1 - t) / (1 - FADES)), width = (16 + 6 * tier) * left * (1 + .12 * Math.sin(t * 60));
+  const reach = Math.min(1, t / GROWS), left = Math.min(1, (1 - t) / (1 - FADES)), width = (6 + 4 * tier) * left * (1 + .12 * Math.sin(t * 60));
   const end = { x: from.x + (to.x - from.x) * reach, y: from.y + (to.y - from.y) * reach };
   if (width <= 0) return;
   for (const [part, color] of LAYERS) {

@@ -4,6 +4,9 @@ import { ALERT, DEEP, GLASS } from "../colors";
 import { TILE } from "../objects";
 import { MIDDLES } from "./shipView";
 
+/** An arrow head that points ahead, and the space between two of them, in tiles. */
+const HEAD = [[.26, 0], [-.2, .3], [-.07, 0], [-.2, -.3]] as const, GAP = .52;
+
 interface Spot { x: number; y: number }
 
 /** Each side of a tile: the tile beside it, then its line, in tiles. */
@@ -44,14 +47,15 @@ export class Marks {
     this.outline(spots, ALERT, 6);
   }
 
-  /** From a point to another, in tiles, with its head at the end. */
-  arrow(from: Point, to: Point, color: string, alpha = 1) {
-    const turn = Math.atan2(to.y - from.y, to.x - from.x), wing = (side: number) =>
-      [(to.x - Math.cos(turn + side * .6) * .6) * TILE, (to.y - Math.sin(turn + side * .6) * .6) * TILE] as const;
-    for (const [width, tint] of [[32, DEEP], [18, color]] as const) {
-      this.above.moveTo(from.x * TILE, from.y * TILE).lineTo(to.x * TILE, to.y * TILE);
-      this.above.moveTo(...wing(1)).lineTo(to.x * TILE, to.y * TILE).lineTo(...wing(-1));
-      this.above.stroke({ width, color: tint, alpha, cap: "round", join: "round" });
+  /** Arrow heads in a row that fly to a tile, larger and clearer as they come close. `moved`: tiles that they went through. */
+  way(end: Point, [dx, dy]: Readonly<Position>, { count, color, alpha, moved }: { count: number; color: string; alpha: number; moved: number }) {
+    for (let i = 0; i < count; i++) {
+      // The last one leaves as the first one appears.
+      const step = i + (count > 1 ? moved / GAP % 1 : 0), near = (step + 1) / count, away = .8 + (count - 1 - step) * GAP, size = .7 + .3 * Math.min(1, near);
+      const points = HEAD.flatMap(([ahead, aside]) =>
+        [(end.x + dx * (ahead * size - away) - dy * aside * size) * TILE, (end.y + dy * (ahead * size - away) + dx * aside * size) * TILE]);
+      const shown = alpha * Math.min(1, near) * Math.min(1, (count - step) * 3);
+      this.above.poly(points).fill({ color, alpha: shown }).stroke({ width: 7, color: DEEP, alpha: shown, join: "round" });
     }
   }
 

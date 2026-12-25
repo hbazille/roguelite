@@ -14,8 +14,8 @@ interface Options {
 /** The keyboard of the shipyard, until `signal`. */
 export function listenKeys(editor: Editor, options: Options, signal: AbortSignal) {
   addEventListener("keydown", (e) => {
-    // The keys belong to the field being filled.
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.altKey) return;
+    // The keys belong to the field being filled, or to the window that is open over the shipyard.
+    if (document.querySelector("dialog:modal") || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.altKey) return;
     const run = e.ctrlKey || e.metaKey ? historyKey(editor, e) : plainKey(editor, e, options);
     if (!run) return;
     e.preventDefault();

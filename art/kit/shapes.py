@@ -579,27 +579,6 @@ class Kit:
         return (path(polygon(outline(shape, 3, 8)), base if self.tier < 4 else self.M2, OUT) + path(polygon(outline(shape, 5.5, 7)), w=1.6, stroke=light)
                 + path(polygon(outline(shape, 9, 5)), self.M1, IN))
 
-    def rocket(self, x, y, length, width, turn=0, flame=False):
-        """Fat rocket pointing up, centered on x, y."""
-        h, w = length / 2, width / 2
-        dark, red, _ = self.paint("weapon")
-        body = CREAM if self.tier < 4 else self.M2
-        s = ""
-        if flame:
-            hot, core = ("#FF7A2E", "#FFE08A") if self.tier < 4 else ("#35C9EE", "#FFFFFF")
-            s += path(f"M{n(-w*.6)} {n(h*.62)}Q{n(-w*.9)} {n(h*.95)} 0 {n(h*1.5)}Q{n(w*.9)} {n(h*.95)} {n(w*.6)} {n(h*.62)}Z", hot, IN)
-            s += path(f"M{n(-w*.3)} {n(h*.62)}Q{n(-w*.4)} {n(h*.9)} 0 {n(h*1.18)}Q{n(w*.4)} {n(h*.9)} {n(w*.3)} {n(h*.62)}Z", core, 0, "none")
-        for side in (-1, 1):
-            s += path(f"M{n(side*w*.7)} {n(h*.2)}L{n(side*w*1.45)} {n(h*.62)}V{n(h*.9)}L{n(side*w*.6)} {n(h*.72)}Z", red, IN)
-        s += rect(-w * .55, h * .62, w * 1.1, h * .2, 1, self.K2, IN)
-        s += path(f"M0 {n(-h)}C{n(w*1.1)} {n(-h*.62)} {n(w*1.15)} {n(h*.1)} {n(w*.66)} {n(h*.68)}H{n(-w*.66)}C{n(-w*1.15)} {n(h*.1)} {n(-w*1.1)} {n(-h*.62)} 0 {n(-h)}Z", body, IN * 1.15)
-        s += path(f"M0 {n(-h)}C{n(w*.75)} {n(-h*.75)} {n(w*.88)} {n(-h*.5)} {n(w*.93)} {n(-h*.32)}H{n(-w*.93)}C{n(-w*.88)} {n(-h*.5)} {n(-w*.75)} {n(-h*.75)} 0 {n(-h)}Z", red, IN)
-        if self.tier == 4:
-            s += big_star(0, h * .1, w * .75)
-        else:
-            s += circle(0, h * .08, w * .36, self.K2, 1.4) + circle(0, h * .08, w * .18, self.M0, 0)
-        return group(s, x, y, turn)
-
     def door_posts(self, lamp):
         """The two solid posts of a door, 128 x 32, with a lamp each. The 20 px at each end go under the pillars of the walls."""
         s = rect(1.7, 5, 24, 22, 3, self.M1, OUT) + rect(102.3, 5, 24, 22, 3, self.M1, OUT)

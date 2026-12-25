@@ -78,15 +78,14 @@ export async function openShipyard(root: HTMLElement, options: Options): Promise
   const right = inspector(editor, preview, picture, depot?.scrap);
   const depart = trip && depot && { label: "Jump", whyNot: depot.whyNotLeave, run: () => trip.depart(depot.leave()) };
   const bottom = dock(editor), top = topBar(editor, {
-    title, exit, trial, depart, commands: commands?.(editor) ?? [], power: preview, center: fit,
+    title, exit, trial, depart, shop: extra?.shop.button, commands: commands?.(editor) ?? [], power: preview, center: fit,
   }), needs = checklist(editor, free?.show);
   const panels = [top, extra?.storage ?? free, right, extra?.shop, bottom, needs].filter((panel) => panel !== undefined);
   const update = () => { for (const panel of panels) void panel.update(); };
   maker = generator && generatorDock(generator((made) => { editor.load(made); fit(); }));
-  const corner = [extra?.shop.root, maker?.root].filter((panel) => panel !== undefined);
   room.append(needs.root);
   screen.append(top.root, ...[extra?.storage ?? free].flatMap((panel) => panel ? [panel.root] : []),
-    el("div", { className: "aside" }, right.root, ...corner), bottom.root, tip);
+    el("div", { className: "aside" }, right.root, ...(maker ? [maker.root] : [])), bottom.root, tip, ...(extra ? [extra.shop.root] : []));
   if (!ship.tiles.length) editor.setTool("floor");
   update();
   // The ship stands in what the panels leave free: they must be there first.

@@ -49,12 +49,12 @@ export async function openStage({ space, room, scope }: Places, helm: Helm, refr
     else if (door || deck.spotsAt(tile).length) deck.app.canvas.style.cursor = "pointer";
   }
 
-  function drawFoe(on: Deck) {
+  function drawFoe(on: Deck, now: number) {
     const at = on.cursor();
     on.marks.clear();
     if (battle) drawAims(on, battle.fighters[0], !aiming.weapon);
     on.app.canvas.style.cursor = aiming.weapon ? AIM : "grab";
-    if (at) drawAiming(on, aiming, at);
+    if (at) drawAiming(on, aiming, at, now);
   }
 
   eachFrame(deck.app, (seconds, passed) => {
@@ -62,7 +62,7 @@ export async function openStage({ space, room, scope }: Places, helm: Helm, refr
     const happened = helm.news();
     helm.tell(happened);
     deck.view.show(happened, clock.seconds);
-    deck.view.sight = helm.tool?.sight?.() ?? Sight.States;
+    deck.view.sight = helm.tool?.sight?.() ?? Sight.All;
     deck.view.people.chosen = helm.member;
     deck.view.update(clock.seconds, seconds);
     drawOwn();
@@ -70,9 +70,9 @@ export async function openStage({ space, room, scope }: Places, helm: Helm, refr
       foe.view.show(battle.fighters[1].events.splice(0), clock.seconds);
       foe.view.sight = sightOf(live);
       foe.view.update(clock.seconds, seconds);
-      deck.showShots(battle.flights.filter((f) => f.by !== 0));
-      foe.showShots(battle.flights.filter((f) => f.by !== 1));
-      drawFoe(foe);
+      deck.showShots(battle.flights.filter((f) => f.by !== 0), clock.seconds);
+      foe.showShots(battle.flights.filter((f) => f.by !== 1), clock.seconds);
+      drawFoe(foe, seconds);
     }
     sky.position.set(deck.world.x * .04 - 60, deck.world.y * .04 - 60);
     refresh(seconds);

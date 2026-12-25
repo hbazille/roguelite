@@ -61,6 +61,12 @@ for (const [width, height] of [[1280, 720], [1920, 1080]] as const) test(`every 
   await page.getByRole("button", { name: "Jump away" }).click();
   await check("battle");
   await page.getByRole("button", { name: "Continue" }).click({ timeout: 20_000 });
-  await expect(page.locator(".shop")).toBeVisible();
+  await expect(page.locator(".stock")).toBeVisible();
   await check("trip");
+  await page.getByRole("button", { name: "Shop", exact: true }).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `e2e/output/layout-shop-${width}.png` });
+  const shop = (await page.locator(".shop").boundingBox())!, body = page.locator(".shop .body");
+  expect(shop.y >= 0 && shop.y + shop.height <= height, "the shop is on the screen").toBe(true);
+  expect(await body.evaluate((e) => e.scrollHeight <= e.clientHeight + 1), "the shop shows everything").toBe(true);
 });

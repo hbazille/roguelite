@@ -11,6 +11,8 @@ interface Options {
   exit: Link;
   /** Leaves with the ship. `whyNot`: why it cannot. */
   depart?: { label: string; whyNot: () => string | undefined; run: () => void };
+  /** What opens the shop, during a run. */
+  shop?: HTMLElement;
   /** Where the ship can be tried, alive. */
   trial?: Link;
   /** In the menu. */
@@ -22,7 +24,7 @@ interface Options {
 }
 
 /** Top of the screen: the state of the ship, history, view. */
-export function topBar(editor: Editor, { title, exit, trial, depart, commands, power, center }: Options) {
+export function topBar(editor: Editor, { title, exit, trial, depart, shop, commands, power, center }: Options) {
   const status = el("div", { className: "status" }), tiles = el("strong"), carried = el("strong"), machines = el("strong");
   status.setAttribute("role", "status");
   const undo = roundButton("undo", "Undo", "Ctrl+Z", editor.undo), redo = roundButton("redo", "Redo", "Ctrl+Y", editor.redo);
@@ -36,7 +38,7 @@ export function topBar(editor: Editor, { title, exit, trial, depart, commands, p
       el("span", { title: "Tiles that the engines can carry in a jump. What is left helps to dodge" }, carried, " carried"),
       el("span", {}, machines, " machines")),
     el("div", { className: "view" },
-      ...(trial ? [el("a", { className: "trial", href: trial.href }, trial.label)] : []), ...(go ? [go] : []), undo, redo,
+      ...(trial ? [el("a", { className: "trial", href: trial.href }, trial.label)] : []), ...(shop ? [shop] : []), ...(go ? [go] : []), undo, redo,
       roundButton("center", "Center the ship", "Home", center), run, ...(commands.length ? [menu] : [])));
   return {
     root,

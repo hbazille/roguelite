@@ -34,6 +34,7 @@ const postId = ({ tier }: Post) => idOf("wall_post", tier);
 export class ShipView extends Container {
   private components: { component: PlacedComponent; object: GameObject; view: ObjectView }[] = [];
   readonly floor = new Container();
+  readonly machines = new Container();
   /** Walls, doors and their pillars. */
   readonly walls = new Container();
   private damage: ObjectView[] = [];
@@ -49,9 +50,10 @@ export class ShipView extends Container {
     this.addChild(this.floor);
     for (const { position: [x, y] } of ship.tiles) this.floor.addChild(centeredSprite(objectOf(objects, "floor"), x + .5, y + .5, 0));
     for (const { id, x, y, turn, flip } of hull) centered(id, x, y, turn * 90, flip);
+    this.addChild(this.machines);
     for (const component of ship.components) {
       const object = objectOf(objects, component.id), view = new ObjectView(object);
-      this.addChild(turned(view, object, component.position, component.rotation));
+      this.machines.addChild(turned(view, object, component.position, component.rotation));
       this.components.push({ component, object, view });
     }
     this.addChild(this.walls);
@@ -70,13 +72,9 @@ export class ShipView extends Container {
     this.addChild(this.shield);
   }
 
-  /** Colors the components: white leaves them as they are, and nothing hides them. */
-  tintBy(colorOf: (component: PlacedComponent) => string | undefined) {
-    for (const { component, view } of this.components) {
-      const color = colorOf(component);
-      view.visible = !!color;
-      if (color) view.tint = color;
-    }
+  /** Colors the components: white leaves them as they are. */
+  tintBy(colorOf: (component: PlacedComponent) => string) {
+    for (const { component, view } of this.components) view.tint = colorOf(component);
   }
 
   /** To call at each frame. `stateOf` says what each component is doing. `shield`: its levels, when the machines do not say it all. */

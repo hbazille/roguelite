@@ -219,7 +219,7 @@ test("hacking goes as far as the difference: the doors, then one level of a mach
 test("the best sensors that work say what is seen of another ship", () => {
   expect(sightOf(live)).toBe(Sight.Outside);
   live = launch({ ...ship, components: [...ship.components, put("nerve_sensors_v1_t2", 4, 8)] }, objects);
-  expect(sightOf(live)).toBe(Sight.Inside);
+  expect(sightOf(live)).toBe(Sight.Machines);
   order("switch", "nerve_sensors", false);
   expect(sightOf(live)).toBe(Sight.Outside);
 });

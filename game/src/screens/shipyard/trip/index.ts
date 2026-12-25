@@ -8,6 +8,6 @@ import "./trip.css";
 
 export { Depot } from "./depot";
 
-/** The panels that a run adds: the storage on the left, the shop at the bottom right. */
+/** The panels that a run adds: the storage on the left, and the shop in the middle once its button is pressed. */
 export const tripPanels = (depot: Depot, shown: { picture: Picture; carry: Carry }) =>
   ({ storage: storagePanel(depot, shown), shop: shopPanel(depot, shown.picture) });

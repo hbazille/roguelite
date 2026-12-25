@@ -1,6 +1,6 @@
 import { Container } from "pixi.js";
 import type { Flight } from "../../sim/battle";
-import { isStanding, type LiveShip, type Machine } from "../../sim/live";
+import { isStanding, type LiveShip, type Machine, Sight } from "../../sim/live";
 import { cellsOf, key, type Point, type Position } from "../../sim/ship";
 import { Camera, coverOf } from "../../view/camera";
 import { closeCanvas, openCanvas } from "../../view/canvas";
@@ -53,7 +53,8 @@ export async function openDeck(host: HTMLElement, live: LiveShip, { frame, backg
   });
   watch.observe(frame);
 
-  const machineAt = ([x, y]: Position): Machine | undefined => machines.get(key(x, y));
+  /** What can be pointed at there, for those who see the machines. */
+  const machineAt = ([x, y]: Position): Machine | undefined => view.sight >= Sight.Places ? machines.get(key(x, y)) : undefined;
   return {
     app, live, view, marks, world, fit, machineAt,
     cursor: () => cursor,
@@ -62,7 +63,7 @@ export async function openDeck(host: HTMLElement, live: LiveShip, { frame, backg
       const machine = machineAt(position), [x, y] = position;
       return machine ? cellsOf(machine.object, machine.placed) : isStanding(live, position) ? [{ x, y }] : [];
     },
-    showShots: (flights: Flight[]) => incoming.update(live, flights),
+    showShots: (flights: Flight[], seconds: number) => incoming.update(live, flights, seconds),
     close() {
       events.abort();
       watch.disconnect();

@@ -28,7 +28,7 @@ export function factsOf(object: GameObject): Fact[] {
   if (spec.reload) facts.push(["Reload", `${spec.reload} s`]);
   if (spec.carries) facts.push(["Carries", tiles(spec.carries)]);
   if (spec.hacks) facts.push(["Hacking", String(spec.hacks)]);
-  if (spec.sight) facts.push(["Shows", ["", "Machines", "Inside", "Actions", "Damage"][Math.min(4, spec.sight)]!]);
+  if (spec.sight) facts.push(["Shows", ["", "Places", "Machines", "Walls", "Everything"][Math.min(4, spec.sight)]!]);
   if (spec.oxygen) facts.push(["Oxygen", String(spec.oxygen)]);
   if (effect) facts.push(["Reach", effect.range === "ship" ? "Whole ship" : tiles(effect.range)]);
   if (count("ship")) facts.push(["Floor", tiles(count("ship"))]);
