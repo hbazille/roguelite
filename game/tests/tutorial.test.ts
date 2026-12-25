@@ -197,7 +197,7 @@ const aimAt = (component: string, foe: string) => {
   helm.target(middle(tileOf(foe, enemy)), the(foe, enemy));
 };
 
-test("attack: the battle is won in a short time, without danger", () => {
+test.each(["power_reactor", "nerve_storage", "weapon_laser"])("attack: won in a short time, without danger, with ions on: %s", (hit) => {
   start("attack");
   read();
   waits();
@@ -205,7 +205,7 @@ test("attack: the battle is won in a short time, without danger", () => {
   until();
   pass(20);
   expect(helm.battle!.end, "the laser alone is not enough").toBeUndefined();
-  aimAt("weapon_ion", "power_reactor");
+  aimAt("weapon_ion", hit);
   until();
   send(0, tileOf("weapon_laser"));
   helm.togglePause();

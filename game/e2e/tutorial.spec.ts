@@ -168,7 +168,10 @@ test("attack: the reactor explodes, and nothing is left", async ({ page }) => {
   await click(page, "foe", 12, 13);
   await next(2);
   await page.locator("[data-component=weapon_ion] .aim-at").click();
-  await click(page, "foe", 12, 13);
+  await page.waitForTimeout(300);
+  await look("3-anywhere");
+  // Far from the reactor: ions turn the shield off all the same.
+  await click(page, "foe", 11, 10);
   await next(3);
   await page.locator(".member").first().click();
   await click(page, "own", 14, 11);

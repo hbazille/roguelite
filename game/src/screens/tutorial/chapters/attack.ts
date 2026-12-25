@@ -8,10 +8,8 @@ export const attack: Chapter = {
   goal: t("To win: destroy the enemy reactor, or kill its whole crew."),
   remember: t("Aim at the reactor or at the crew, and protect yours: this decides every battle."),
   steps: (helm) => {
-    const reactor = machineOf(foeOf(helm), "power_reactor"), laser = machineOf(helm.live, "weapon_laser");
-    const aiming = (component: string) => ({
-      isDone: () => aimedBy(helm, component) === reactor, show: () => aimAt(helm, component, tilesUnder(reactor)),
-    });
+    const foe = foeOf(helm), reactor = machineOf(foe, "power_reactor");
+    const laser = machineOf(helm.live, "weapon_laser"), ion = machineOf(helm.live, "weapon_ion");
     return [
       {
         text: t("You win if its reactor is destroyed, or if its whole crew is dead."),
@@ -19,12 +17,15 @@ export const attack: Chapter = {
         show: () => ({ foe: { tiles: tilesUnder(reactor) }, own: { tiles: tilesUnder(machineOf(helm.live, "power_reactor")) } }),
       },
       {
-        text: t("Aim at the reactor: click the red target of the laser, then the reactor."), why: t("It then shoots by itself, as soon as it is ready."),
-        ...aiming("weapon_laser"),
+        text: t("Aim at the reactor: click the red target of the laser, then the reactor."),
+        why: t("It then shoots by itself, as soon as it is ready."),
+        isDone: () => aimedBy(helm, "weapon_laser") === reactor, show: () => aimAt(helm, "weapon_laser", tilesUnder(reactor)),
       },
       {
-        text: t("Its shield stops the laser: aim the ion cannon at the reactor too."), why: t("Ions turn the shield off for a moment."),
-        ...aiming("weapon_ion"),
+        text: t("Its shield stops the laser: aim the ion cannon at any tile of the enemy."),
+        why: t("Wherever they land, ions first turn the shield off, for a moment."),
+        isDone: () => helm.battle!.fighters[0].aims.has(ion.index),
+        show: () => aimAt(helm, "weapon_ion", [...foe.tiles.values()].map((tile) => tile.position)),
       },
       {
         text: t("Send someone to the laser, then destroy the reactor: victory!"), why: t("One more level is one more damage. ×2 makes time faster."),
