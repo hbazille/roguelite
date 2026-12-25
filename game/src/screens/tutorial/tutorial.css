@@ -16,6 +16,9 @@
 /* What to click beats, in the color of what is pointed at */
 [data-lit] { outline: 2px solid var(--glass) !important; outline-offset: 1px; animation: lit 1s infinite; }
 @keyframes lit { 50% { box-shadow: 0 0 0 6px #7FE9FF59; } }
+/* Inside its own edges: the list of the parts cuts what goes out of it, and the families and the crew touch each other */
+:is(.card, .family, .member)[data-lit] { outline-offset: -2px; animation-name: lit-inside; }
+@keyframes lit-inside { 50% { box-shadow: inset 0 0 0 7px #7FE9FF59; } }
 @media (prefers-reduced-motion: reduce) { [data-lit] { animation: none; } }
 
 /* The list of the chapters */
