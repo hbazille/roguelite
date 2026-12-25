@@ -30,6 +30,8 @@ interface Options {
   canFill?: boolean;
   /** A panel at the place of the enemy, to do more on the ship. */
   tools?: (helm: Helm) => { root: HTMLElement; update: () => void };
+  /** A panel over the ship that tells the player what to do: a lesson. */
+  guide?: (helm: Helm) => HTMLElement;
 }
 
 /** Seconds between two updates of the panels. The ship itself moves at each frame. */
@@ -37,15 +39,16 @@ const REFRESH = .1;
 
 /** The screen where the player commands a ship that lives: the ship in the middle, the enemy in its frame on the right. */
 export async function openFlight(root: HTMLElement, options: Options): Promise<Cleanup> {
-  const { catalog, live, fight, title, exit, restart, tools, canFill = false } = options;
+  const { catalog, live, fight, title, exit, restart, tools, guide, canFill = false } = options;
   const helm = new Helm(live, fight?.battle), space = el("div", { className: "stage" });
   const picture: Picture = (object, scale) => stage.picture(object, scale);
   const aim = aimDock(helm.aiming, helm.cancel), enemy = fight && battlePanels(helm, fight, aim.root, picture), more = tools?.(helm);
   const about = inspector(helm), log = logPanel(helm), crew = crewPanel(helm), systems = systemsPanel(helm, catalog.families);
   const top = topBar(helm, { title, exit, center: () => stage.fit(), restart, canFill, more: enemy?.escape });
-  const room = el("div", { className: "room" }, about.root, log.root), aside = [enemy?.foe, more?.root].filter((panel) => panel !== undefined);
+  const room = el("div", { className: "room" }, about.root, log.root), lesson = guide ? [guide(helm)] : [];
+  const aside = [enemy?.foe, more?.root].filter((panel) => panel !== undefined);
   // The panels come first: the ships stand in what they leave free.
-  root.append(el("main", { className: "plates flight" }, space, top.root, crew.root, room, ...aside, systems.root, ...(enemy?.notices ?? [])));
+  root.append(el("main", { className: "plates flight" }, space, top.root, crew.root, ...lesson, room, ...aside, systems.root, ...(enemy?.notices ?? [])));
 
   function update() {
     for (const part of [top, crew, about, log, systems, more, aim, enemy]) part?.update();

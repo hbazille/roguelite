@@ -25,6 +25,7 @@ export function partsPanel(editor: Editor, { parts, colors, picture, carry }: Op
   const families = [...new Set(parts.map((p) => p.family))].map((id) => {
     const button = el("button", { className: "family", onclick: () => show(components.find((c) => kindOf(c).family === id)!) }, colors[id]!.name);
     button.style.setProperty("--family", colors[id]!.color);
+    button.dataset.family = id;
     return { id, button };
   });
   const names = components.map((id) => {

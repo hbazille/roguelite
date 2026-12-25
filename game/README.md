@@ -28,11 +28,11 @@ If every test fails with "Vitest failed to find...", the terminal is in `d:\` in
 | Path | Content |
 |---|---|
 | `src/sim/` | Rules and calculations, with no display, one folder per subject. Only imports from `data/` |
-| `src/data/` | Rules and content, in JSON: `components.json` (rules of each component: a list is one value per tier), `combat.json` (structure of the tiles, shield, fire, air, evasion, hacking, spoils, ransom, choices of the enemy), `crew.json` (number of people, what heals and hurts them, speed of their work), `cargo.json` (what a ship keeps, and how many in a slot), `run.json` (enemies of a run in order, prices, shop, what a ship starts with, size and tier of a generated first ship), `building.json` (largest ship, machines needed to fly), `generation.json` (sizes and styles of the generated ships), `starterShip.json` and `testShip.json` (ships in the format of the save file; the second is behind the title) |
+| `src/data/` | Rules and content, in JSON: `components.json` (rules of each component: a list is one value per tier), `combat.json` (structure of the tiles, shield, fire, air, evasion, hacking, spoils, ransom, choices of the enemy), `crew.json` (number of people, what heals and hurts them, speed of their work), `cargo.json` (what a ship keeps, and how many in a slot), `run.json` (enemies of a run in order, prices, shop, what a ship starts with, size and tier of a generated first ship), `building.json` (largest ship, machines needed to fly), `generation.json` (sizes and styles of the generated ships), `starterShip.json` and `testShip.json` (ships in the format of the save file; the second is behind the title), `tutorial.json` (ships of the tutorial, and the places it shows) |
 | `src/view/` | Drawing with PixiJS, with the same folders as `sim/`; canvas, camera and colors |
 | `src/screens/` | Screens of the game, in HTML/CSS |
 | `src/dev/` | Development modules, one folder each, and their menu. Shared by them: the choice of a saved ship (`shipPicker.ts`), the form of a generated ship (`recipe.ts`) |
-| `src/router.ts` | Opens the screen of the address: `#/`, `#/dev`, `#/dev/<module>` |
+| `src/router.ts` | Opens the screen of the address: `#/`, `#/tutorial`, `#/tutorial/<chapter>`, `#/dev`, `#/dev/<module>` |
 | `src/text/` | Everything the player reads. The English sentence is written where it is used, in `t()`, and is the key of its French one in `fr.json`. The language is the one of the browser, or the one chosen in the options; changing it opens the page again |
 | `src/ui.ts`, `src/style.css` | HTML helpers and style |
 | `public/objects/` | Images, `catalog.json` and `prompts.json`, sent by `art/publish.py`. Never edited by hand |
@@ -71,6 +71,7 @@ To come, with the first need: `src/audio/` for sounds, started by the same trigg
 | An order of the player | One entry of `Order` in `sim/live/step.ts` |
 | A work of the crew | One entry of `JOBS` in `sim/live/work.ts`, with its image in `view/live/people.ts` and its pointer in `screens/flight/pointer.ts` |
 | An item to keep | One entry in `data/cargo.json` |
+| A chapter of the tutorial | Its ships in `data/tutorial.json`, one file in `screens/tutorial/chapters/`, one line in `CHAPTERS`, and what the player does in `tests/tutorial.test.ts` |
 
 ## A ship that lives
 
@@ -116,6 +117,18 @@ takeEvents(live);                                 // what happened: shots, impac
 | `shipyard.ts` | Puts them together |
 
 Keys: `V` `F` `W` `D` `X` tools, `1` to `4` tier, `R` turn, `M` move, `C` copy, `O` open a door, `Del` remove, `P` activate the ship, `Home` center, `Ctrl+Z` / `Ctrl+Y`, `Esc`. Right drag always moves the view.
+
+## The tutorial
+
+`screens/tutorial/` teaches the game in the real screens: `openFlight()` and `openShipyard()` receive a `guide`, the panel that says what to do. A chapter is a list of steps (`Step` in `lesson.ts`): one short sentence, the rule behind it, `isDone()` that looks at the ship to check the player, and `show()` that says what beats, on the ship or among the buttons.
+
+| File | Role |
+|---|---|
+| `chapters/` | One file per chapter: its steps only. `flying.ts` has what the chapters in flight share |
+| `plans.ts` | The ships of a chapter, from `data/tutorial.json` |
+| `lesson.ts` | Goes from one step to the next. No display |
+| `coach.ts`, `scene.ts` | The panel over the ship; the chapter in its screen |
+| `pages.ts`, `progress.ts` | The list of the chapters and the end of one; the chapters done, kept in the browser |
 
 ## Add a screen or a development module
 

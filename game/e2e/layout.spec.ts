@@ -1,10 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
 import starterShip from "../src/data/starterShip.json" with { type: "json" };
 import testShip from "../src/data/testShip.json" with { type: "json" };
+import tutorial from "../src/data/tutorial.json" with { type: "json" };
 import fr from "../src/text/fr.json" with { type: "json" };
 import { putShips } from "./fleet";
 
-const PANELS = ".takeoff > .plate, .top, .side, .foe, .systems, .parts-panel, .panels, .dock .plate, .aside > *";
+const PANELS = ".guide, .takeoff > .plate, .top, .side, .foe, .systems, .parts-panel, .panels, .dock .plate, .aside > *";
 
 /** What goes out of the screen, out of its own panel, or over another panel. */
 const misplaced = (page: Page) => page.evaluate((selector) => {
@@ -82,5 +83,19 @@ for (const [width, height, language] of CASES) test(`every panel has its place a
   const shop = (await page.locator(".shop").boundingBox())!, body = page.locator(".shop .body");
   expect(shop.y >= 0 && shop.y + shop.height <= height, "the shop is on the screen").toBe(true);
   expect(await body.evaluate((e) => e.scrollHeight <= e.clientHeight + 1), "the shop shows everything").toBe(true);
+  await page.close();
+});
+
+for (const [width, height, language] of CASES) test(`every lesson has its place at ${width}x${height} in ${language}`, async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, locale: language, viewport: { width, height } });
+  await page.goto("/#/tutorial");
+  await expect(page.locator(".chapter").last()).toBeInViewport({ ratio: 1 });
+  for (const id of Object.keys(tutorial.lessons)) {
+    await page.goto(`/#/tutorial/${id}`);
+    await expect(page.locator(".guide p")).not.toBeEmpty();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `e2e/output/layout-lesson-${id}-${width}-${language}.png` });
+    expect(await misplaced(page), id).toEqual([]);
+  }
   await page.close();
 });

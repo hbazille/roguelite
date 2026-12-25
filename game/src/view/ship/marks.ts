@@ -12,6 +12,9 @@ const ENDLESS = 200 * TILE;
 
 interface Spot { x: number; y: number }
 
+/** Where the player should look on a ship: tiles, or a wall or a door. */
+export interface Hint { tiles?: readonly Position[]; edge?: Edge }
+
 /** Each side of a tile: the tile beside it, then its line, in tiles. */
 const LINES = [[0, -1, 0, 0, 1, 0], [1, 0, 1, 0, 1, 1], [0, 1, 1, 1, 0, 1], [-1, 0, 0, 1, 0, 0]] as const;
 
@@ -48,6 +51,16 @@ export class Marks {
     const spots = tiles.map(([x, y]) => ({ x, y }));
     this.fill(spots, ALERT, .35);
     this.outline(spots, ALERT, 6);
+  }
+
+  /** Shows where to act, with a color that beats with `seconds`. */
+  hint({ tiles = [], edge }: Hint, seconds: number) {
+    const spots = tiles.map(([x, y]) => ({ x, y })), beat = .5 + .5 * Math.sin(seconds * 5);
+    if (spots.length) {
+      this.fill(spots, GLASS, .2 + .3 * beat);
+      this.outline(spots, GLASS, 9 + 5 * beat);
+    }
+    if (edge) this.edge(edge, GLASS, 9 + 5 * beat);
   }
 
   /** Darkens everything, before what matters is drawn. */

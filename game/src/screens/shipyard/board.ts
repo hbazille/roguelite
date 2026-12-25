@@ -114,6 +114,7 @@ export async function openBoard(host: HTMLElement, editor: Editor, { preview, co
     drawHand(held && loaded.has(held.id) ? held : undefined);
     hand.alpha = wrong ? .55 : .9;
 
+    if (editor.hint) marks.hint(editor.hint, 0);
     if (editor.tool === "floor") drawFrontier();
     const { selected, chosen } = editor;
     if (chosen) {

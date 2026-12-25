@@ -4,6 +4,7 @@ import {
   setUpgrade, type Ship, sizeOf, tileUnder, type Upgrade, upgradeAt,
 } from "../../sim/ship";
 import { type Intent, type Lock, type Target, targetAt, turnedTo, without } from "./target";
+import type { Hint } from "../../view/ship";
 
 export type Tool = "select" | "floor" | "wall" | "door" | "erase";
 
@@ -20,6 +21,8 @@ export class Editor {
   /** During a drag, all the changes are a single step to undo. */
   private stroke?: { saved: boolean };
 
+  /** Where a lesson shows the player what to do. */
+  hint?: Hint;
   /** Why the last command was refused. */
   notice?: string;
 
@@ -133,6 +136,12 @@ export class Editor {
     this.future = [];
     this.ship = ship;
     this.checkSelection();
+    this.changed();
+  }
+
+  /** Shows a place on the ship, until the next call. */
+  pointTo(hint?: Hint) {
+    this.hint = hint;
     this.changed();
   }
 

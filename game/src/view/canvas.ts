@@ -9,7 +9,8 @@ export async function openCanvas(host: HTMLElement, background = NIGHT): Promise
   return app;
 }
 
-export const closeCanvas = (app: Application) => app.destroy(true, { children: true });
+/** Never `destroy(true)`: it also frees what all the canvases share, and a screen that closes late would break the next one. */
+export const closeCanvas = (app: Application) => app.destroy({ removeView: true }, { children: true });
 
 /** Calls `draw` at each frame, with the seconds since the start, and since the last frame. */
 export function eachFrame(app: Application, draw: (seconds: number, passed: number) => void) {

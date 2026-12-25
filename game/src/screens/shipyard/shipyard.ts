@@ -38,13 +38,15 @@ interface Options {
   commands?: (editor: Editor) => Command[];
   /** Content of a panel that makes whole ships, opened by its own button. */
   generator?: (show: (ship: Ship) => void) => HTMLElement;
+  /** A panel over the ship that tells the player what to do: a lesson. `depot`: during a run. */
+  guide?: (editor: Editor, depot?: Depot) => HTMLElement;
   /** Called after each change of the ship. */
   save?: (ship: Ship) => void;
 }
 
 /** The screen where the player builds the ship. */
 export async function openShipyard(root: HTMLElement, options: Options): Promise<Cleanup> {
-  const { catalog, ship, parts = [], trip, title = t("Shipyard"), exit, trial, commands, generator, save } = options;
+  const { catalog, ship, parts = [], trip, title = t("Shipyard"), exit, trial, commands, generator, guide, save } = options;
   let saved = ship, maker: ReturnType<typeof generatorDock> | undefined;
   const changed = () => {
     update();
@@ -87,6 +89,7 @@ export async function openShipyard(root: HTMLElement, options: Options): Promise
   const update = () => { for (const panel of panels) void panel.update(); };
   maker = generator && generatorDock(generator((made) => { editor.load(made); fit(); }));
   room.append(needs.root);
+  if (guide) screen.append(guide(editor, depot));
   screen.append(top.root, ...[extra?.storage ?? free].flatMap((panel) => panel ? [panel.root] : []),
     el("div", { className: "aside" }, right.root, ...(maker ? [maker.root] : [])), bottom.root, tip, ...(extra ? [extra.reserve.root, extra.shop.root] : []));
   if (!ship.tiles.length) editor.setTool("floor");

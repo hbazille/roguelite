@@ -19,6 +19,7 @@ export const home: Screen = async (root) => {
       el("p", {}, t("The stars are going out. Build your ship, tile by tile.")),
       el("nav", {},
         el("button", { className: "button", disabled: true }, t("New game"), el("small", {}, t("Not ready yet"))),
+        el("a", { className: "button", href: "#/tutorial" }, t("Tutorial")),
         el("a", { className: "button", href: "#/dev" }, t("Development")),
         el("button", { className: "button", onclick: () => options.showModal() }, t("Options")))),
     options));

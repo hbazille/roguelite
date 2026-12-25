@@ -23,6 +23,7 @@ export function system(helm: Helm, machines: Machine[]) {
   const toggle = el("button", { className: "switch", onclick: click }, sign.root, word);
   toggle.setAttribute("aria-label", t("Energy of {name}", { name: object.name }));
   const root = el("li", { className: "system" }, spec.gives ? gives : bar.root, toggle);
+  root.dataset.component = object.component;
   root.onpointerenter = () => { helm.pointed = machines; };
   root.onpointerleave = () => { helm.pointed = []; };
   return {

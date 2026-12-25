@@ -8,6 +8,7 @@ import { Aiming } from "./aiming";
 import { newsOf } from "./news";
 import { doorIn, machinesAt } from "./pointing";
 import { t } from "../../text";
+import type { Hint } from "../../view/ship";
 
 /** What a click on the ship does, instead of selecting. */
 export interface Tool {
@@ -33,6 +34,8 @@ export class Helm {
   member?: Member;
   /** The target that the player is choosing, during a battle. */
   readonly aiming: Aiming;
+  /** Where a lesson shows the player what to do, on each ship. */
+  hints: { own?: Hint; foe?: Hint } = {};
   /** What happened, the last one first. */
   log: string[] = [];
   readonly clock: Clock;

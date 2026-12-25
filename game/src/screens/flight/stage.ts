@@ -71,6 +71,7 @@ export async function openStage({ space, room, scope }: Places, helm: Helm, refr
     deck.view.people.chosen = helm.member;
     deck.view.update(clock.seconds, seconds);
     drawOwn();
+    if (helm.hints.own) deck.marks.hint(helm.hints.own, seconds);
     if (battle && foe) {
       foe.view.show(battle.fighters[1].events.splice(0), clock.seconds);
       foe.view.sight = sightOf(live);
@@ -78,6 +79,7 @@ export async function openStage({ space, room, scope }: Places, helm: Helm, refr
       deck.showShots(battle.flights.filter((f) => f.by !== 0), clock.seconds);
       foe.showShots(battle.flights.filter((f) => f.by !== 1), clock.seconds);
       drawFoe(foe, seconds);
+      if (helm.hints.foe) foe.marks.hint(helm.hints.foe, seconds);
     }
     sky.position.set(deck.world.x * .04 - 60, deck.world.y * .04 - 60);
     refresh(seconds);

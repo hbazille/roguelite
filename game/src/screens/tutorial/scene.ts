@@ -1,0 +1,53 @@
+import { isBeaten } from "../../sim/battle";
+import { objectOf } from "../../sim/objects";
+import { t } from "../../text";
+import type { Catalog } from "../../view/objects";
+import { openFlight } from "../flight/flight";
+import type { Cleanup } from "../screen";
+import { openShipyard } from "../shipyard/shipyard";
+import type { Chapter } from "./chapters";
+import { coach } from "./coach";
+import type { Signpost, Step } from "./lesson";
+import { launchLesson, shipOf, stopOf } from "./plans";
+
+interface Options {
+  catalog: Catalog;
+  chapter: Chapter;
+  again: () => void;
+  skip: () => void;
+  over: () => void;
+}
+
+/** A chapter in the real screens of the game, with its lesson over the ship. */
+export async function openScene(root: HTMLElement, { catalog, chapter, again, skip, over }: Options): Promise<Cleanup> {
+  const { objects } = catalog, { id, name: title } = chapter, exit = { label: t("Chapters"), href: "#/tutorial" };
+  let lesson: ReturnType<typeof coach> | undefined;
+  const teach = (steps: Step[], point: (at: Signpost) => void) => {
+    lesson = coach({ steps, point, again, skip, over });
+    return lesson.root;
+  };
+
+  function open(): Promise<Cleanup> {
+    if (chapter.on === "yard") return openShipyard(root, {
+      catalog, ship: shipOf(id), parts: chapter.parts.map((part) => objectOf(objects, part)), title, exit,
+      guide: (editor) => teach(chapter.steps(editor), (at) => editor.pointTo(at.own)),
+    });
+    if (chapter.on === "stop") return openShipyard(root, {
+      catalog, ship: shipOf(id), trip: { run: stopOf(id, objects), depart: over }, title, exit,
+      guide: (editor, depot) => teach(chapter.steps(depot!), (at) => editor.pointTo(at.own)),
+    });
+    const { live, battle } = launchLesson(id, objects);
+    return openFlight(root, {
+      catalog, live, title, exit,
+      fight: battle && { battle, finish: () => isBeaten(battle, 0) ? again() : over(), scrapThatFits: () => Infinity },
+      guide: (helm) => teach(chapter.steps(helm), (at) => { helm.hints = at; }),
+    });
+  }
+
+  const close = await open();
+  lesson?.start();
+  return () => {
+    lesson?.stop();
+    close();
+  };
+}
