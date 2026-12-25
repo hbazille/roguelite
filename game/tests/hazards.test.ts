@@ -37,15 +37,25 @@ test("a fire lasts long, then goes out by itself, or sooner with an extinguisher
   expect(tileAt(4, 9).fire).toBe(0);
 });
 
-test("a machine can burn, but a fire damages neither machines nor floor", () => {
-  const before = live.machines.map((m) => m.state.structure);
+test("a fire damages the machine on its tile, never the floor; forgotten, it breaks a small one", () => {
   hit(live, { look: "laser", damage: .001, ignoresShield: true, fire: 1 }, [5, 5]);
   expect(tileAt(5, 5).fire).toBe(1);
   live = launch(ship, objects);
-  for (const { state } of live.tiles.values()) state.fire = 1;
-  wait(combat.fire.lasts / 2);
-  expect(live.machines.map((m) => m.state.structure)).toEqual(before);
+  const { state } = live.machineOn.get("5,5")!, whole = state.structure;
+  tileAt(5, 5).fire = 1;
+  wait(10);
+  expect(state.structure).toBeCloseTo(whole - 10 * combat.fire.damage, 1);
+  wait(combat.fire.lasts - 10);
+  expect(state.structure).toBe(0);
   expect([...live.tiles.values()].every((t) => t.state.structure === t.max)).toBe(true);
+});
+
+test("a machine all on fire is not damaged faster, and a reactor holds", () => {
+  const reactor = the("power_reactor"), whole = reactor.state.structure;
+  expect(reactor.tiles.length).toBeGreaterThan(1);
+  for (const { state } of reactor.tiles) state.fire = 1;
+  wait(10);
+  expect(reactor.state.structure).toBeCloseTo(whole - 10 * combat.fire.damage, 1);
 });
 
 test("left alone, every fire ends", () => {

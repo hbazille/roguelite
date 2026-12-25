@@ -115,7 +115,7 @@
         ],
         "off": ["life_extinguisher"]
       },
-      "places": {"fire": [[14, 11], [14, 12]], "fires": [[12, 14], [14, 14]], "room": [[13, 9], [13, 10]], "hole": [[13, 9]]},
+      "places": {"fire": [[14, 11], [14, 12]], "fires": [[13, 12], [14, 14]], "room": [[13, 9], [13, 10]], "hole": [[13, 9]]},
       "door": {"position": [13, 10], "side": "west"},
       "airlock": {"position": [13, 9], "side": "east"}
     },

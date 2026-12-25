@@ -136,6 +136,7 @@ test("someone puts out a fire, and gets hurt", () => {
 test("someone puts out a whole machine at once, in the time of one tile", () => {
   const oxygen = the("life_oxygen");
   for (const { state } of oxygen.tiles) state.fire = 1;
+  oxygen.state.structure = 2;
   expect(go(tileOf(oxygen))).toBeUndefined();
   while (ada.state.task !== "fights a fire") wait(.1);
   const { health } = ada.state;
@@ -144,6 +145,12 @@ test("someone puts out a whole machine at once, in the time of one tile", () => 
   expect(oxygen.tiles.map((t) => t.state.fire)).toEqual(oxygen.tiles.map(() => 0));
   // Hurt as by one fire.
   expect(health - ada.state.health).toBeLessThan(16);
+  // The fire first, whatever it damaged, then the machine.
+  expect(oxygen.state.structure).toBeLessThan(2);
+  wait(.2);
+  expect(ada.state.task).toBe("repairs");
+  wait(10);
+  expect([oxygen.state.structure, ada.state.task]).toEqual([oxygen.spec.structure, "works"]);
 });
 
 test("flames hurt whoever stands in them, once, and nobody walks into them", () => {
