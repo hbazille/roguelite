@@ -1,5 +1,5 @@
 import { isStorage } from "../../../sim/objects";
-import { slotsOn } from "../../../sim/run";
+import { RESERVE_SIZE, slotsOn } from "../../../sim/run";
 import { t } from "../../../text";
 import type { Chapter } from "./chapter";
 import { placesOf } from "../plans";
@@ -7,7 +7,7 @@ import { placesOf } from "../plans";
 export const storage: Chapter = {
   id: "storage", name: t("The storage"), on: "stop", about: ["nerve_storage", "rocket", "drone"],
   goal: t("Storage or reserve: learn where each thing goes."),
-  remember: t("Storage: missiles and drones, one slot each. Reserve: components, without limit."),
+  remember: t("Storage: missiles and drones, one slot each. Reserve: components, {count} at most.", { count: RESERVE_SIZE }),
   steps: (depot) => {
     const { editor } = depot, storages = () => editor.ship.components.filter((c) => isStorage(editor.object(c)));
     const all = slotsOn(editor.ship, editor.objects), before = storages().length, [spare] = Object.keys(depot.reserve) as [string];
@@ -23,8 +23,8 @@ export const storage: Chapter = {
         why: t("Scrap and money take no slot: keep as much as you want."), show: () => ({ look: ".stock .counters" }),
       },
       {
-        text: t("Components go to the reserve instead: it takes no slot, and has no limit."),
-        why: t("Bought, won, removed, or left without floor: they wait there, jump after jump."), show: () => ({ look: ".open-reserve" }),
+        text: t("Components go to the reserve instead: no slot, but {count} at most.", { count: RESERVE_SIZE }),
+        why: t("It is full? Place a component on the ship, or leave one behind."), show: () => ({ look: ".open-reserve" }),
       },
       {
         text: t("Open the reserve: a second storage waits. Place it on the marked tiles."),

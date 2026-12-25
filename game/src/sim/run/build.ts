@@ -1,7 +1,7 @@
 import rules from "../../data/run.json";
 import { type Cargo, slotsFor } from "../live";
 import { edgeKey, key, type Ship } from "../ship";
-import { slotsOn } from "./hold";
+import { slotsOn, surplusOf } from "./hold";
 import type { Run } from "./run";
 import { t } from "../../text";
 
@@ -32,6 +32,8 @@ export function whyNotBuild(run: Run, to: Ship): string | undefined {
   const { hold, reserve } = stockAfter(run, to), scrap = hold.scrap ?? 0;
   if (scrap < 0) return t("{count} more scrap needed", { count: -scrap });
   if (Object.values(reserve).some((count) => count < 0)) return t("None left in the reserve");
+  // After a battle there can already be too many: only what makes it worse is refused.
+  if (surplusOf(reserve) > surplusOf(run.reserve)) return t("The reserve is full");
   return slotsFor(hold) > slotsOn(to, run.objects) ? t("The storage is full") : undefined;
 }
 

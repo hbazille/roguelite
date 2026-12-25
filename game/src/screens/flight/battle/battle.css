@@ -38,6 +38,7 @@
 .ending h2:focus { outline: none; }
 .ending strong { display: block; margin-top: 4px; color: var(--paper); font-size: 17px; text-align: center; }
 .ending h2 { font-size: 26px; }
+.ending > p { text-align: center; }
 .ending .answers { display: flex; gap: 10px; margin: 6px 0; }
 .flight .ending :is(.trial, .plain) { margin: 0; padding: 8px 20px; }
 .flight .ending > .trial { margin-top: 6px; }
@@ -51,19 +52,17 @@
 .ending.away > :not(.peek) { display: none; }
 .plates > .ending.away::backdrop { background: none; }
 
-/* The rewards are dealt one after the other, and the one pointed at stands out */
-.rewards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: calc(100vw - 120px); max-height: calc(100vh - 170px); padding: 8px 6px 4px; overflow-y: auto; }
+/* The rewards on the left, what is known of the one pointed at on the right. Its height never changes, so that nothing moves */
+.rewards { display: flex; gap: 20px; margin-top: 8px; }
 .rewards:empty { display: none; }
-.rewards .about { grid-template-rows: auto auto 1fr auto; gap: 5px; width: 148px; padding: 8px; border: var(--stroke) solid var(--thread); color: inherit; text-align: left; cursor: pointer; animation: deal .35s backwards; }
-.plates .rewards .about { transition: translate .15s, border-color .15s, background .15s; }
-.rewards .about:nth-child(2) { animation-delay: .1s; } .rewards .about:nth-child(3) { animation-delay: .2s; } .rewards .about:nth-child(n + 4) { animation-delay: .3s; }
-.rewards .about:is(:hover, :focus-visible) { border-color: var(--paper); background: var(--card); translate: 0 -5px; }
-.rewards .shown { height: 60px; }
+.rewards .offers { display: flex; flex-wrap: wrap; align-content: start; gap: 8px; width: 832px; }
+.flight .ending .rewards .plain { margin-top: 14px; }
+.plates .offers button { position: relative; display: grid; grid-template-rows: 66px 1fr; justify-items: center; gap: 4px; width: 132px; height: 116px; padding: 8px 6px; border: var(--stroke) solid var(--thread); background: var(--well); color: inherit; font-size: 13px; line-height: 15px; text-align: center; }
+.plates .offers button.pointed { border-color: var(--paper); background: var(--card); }
+.offers .shown { display: grid; place-items: center; }
+.offers b { align-self: center; }
+.plates .offers .tier { position: absolute; top: 6px; right: 6px; min-width: 0; padding: 0 5px; font-size: 12px; line-height: 16px; }
 .rewards .shown .icon { width: 42px; height: 42px; }
-.rewards .shape { grid-auto-rows: 8px; grid-auto-columns: 8px; }
-.rewards header b { font-size: 14px; line-height: 16px; }
-.rewards dl { gap: 0 6px; font-size: 12px; line-height: 15px; }
-.rewards .yours { gap: 6px; min-height: 28px; padding-top: 5px; font-size: 12px; }
-.rewards p { color: var(--soft); font-size: 12px; line-height: 15px; }
-@keyframes deal { from { opacity: 0; transform: translateY(40px); } }
-@media (prefers-reduced-motion: reduce) { .rewards .about { animation: none; } }
+.rewards .about { box-sizing: border-box; width: 270px; min-height: 380px; }
+.rewards .about .shown { height: 100px; }
+.rewards p { color: var(--soft); font-size: 13px; line-height: 17px; }

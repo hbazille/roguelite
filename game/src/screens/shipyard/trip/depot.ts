@@ -1,4 +1,6 @@
-import { build, buy, leave, PRICES, type Run, stockAfter, takenIn, throwAway, whyNotBuild, whyNotBuy, whyNotLeave } from "../../../sim/run";
+import {
+  abandon, build, buy, leave, PRICES, type Run, stockAfter, takenIn, throwAway, whyNotBuild, whyNotBuy, whyNotLeave,
+} from "../../../sim/run";
 import type { PlacedComponent, Ship } from "../../../sim/ship";
 import { Editor, type Tool } from "../editor";
 
@@ -30,6 +32,8 @@ export class Depot {
     tool === "floor" ? PRICES.tile : tool === "wall" || tool === "door" ? PRICES[tool] * tier : undefined;
 
   throw = (id: string, count: number) => this.change((run) => throwAway(run, id, count));
+  /** Leaves one component of the reserve behind. */
+  abandon = (id: string) => this.change((run) => abandon(run, id));
   whyNotBuy = (id: string) => whyNotBuy(this.run, id);
   buy = (id: string) => this.change((run) => buy(run, id), this.whyNotBuy(id));
   whyNotLeave = () => whyNotLeave(this.saved, this.editor.whole);

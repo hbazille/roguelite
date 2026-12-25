@@ -3,8 +3,8 @@ import { generateShip } from "../src/sim/generator";
 import { cargoOf, driveOf, hit, launch } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
 import {
-  afterBattle, build, buy, castOff, claim, DIFFICULTIES, FOES, leave, nextBattle, type Offer, type Run, startRun, stockAfter, takenIn, whyGrounded,
-  whyNotBuild, whyNotBuy, whyNotLeave,
+  abandon, afterBattle, build, buy, castOff, claim, DIFFICULTIES, FOES, leave, nextBattle, type Offer, RESERVE_SIZE, type Run, startRun, stockAfter,
+  surplusOf, takenIn, whyGrounded, whyNotBuild, whyNotBuy, whyNotLeave,
 } from "../src/sim/run";
 import { addComponent, addTile, removeComponent, setHull, setUpgrade, type Ship } from "../src/sim/ship";
 import { put, ship as plain } from "./livingShip";
@@ -68,6 +68,32 @@ test("components come from the reserve, and go back to it, even when the storage
   expect(build(run, without)).toMatchObject({ hold: { rocket: 4 }, reserve: { life_oxygen_v1_t1: 1, [laser.id]: 1 } });
   // The storage itself is in use.
   expect(whyNotBuild(run, removeComponent(ship, ship.components.find((c) => c.id.includes("storage"))!))).toBe("The storage is full");
+});
+
+test("the reserve holds four components: once full, one more is refused, or takes the place of another", () => {
+  const spare = "life_oxygen_v1_t1", full: Run = { ...run, hold: { scrap: 30, money: 99 }, reserve: { [spare]: RESERVE_SIZE } };
+  expect([RESERVE_SIZE, whyNotLeave(full, ship)]).toEqual([4, undefined]);
+  const laser = ship.components.find((c) => c.id.startsWith("weapon_laser"))!, without = removeComponent(ship, laser);
+  expect(whyNotBuild(full, without)).toBe("The reserve is full");
+  // One is placed, another one is removed: they are swapped.
+  expect(whyNotBuild(full, addComponent(without, put(spare, 9, 8)))).toBeUndefined();
+  const shop: Offer[] = [{ kind: "component", id: laser.id, price: 25, left: 1 }];
+  expect(whyNotBuy({ ...full, shop }, laser.id)).toBe("The reserve is full");
+  expect(whyNotBuy({ ...abandon(full, spare), shop }, laser.id)).toBeUndefined();
+  expect(abandon(full, laser.id)).toBe(full);
+  const won = { ...full, spoils: { ...spoils, components: [laser.id] } };
+  expect(claim(won, { component: laser.id })).toBe(won);
+  expect(claim(won, { component: laser.id, instead: "weapon_ion_v1_t1" })).toBe(won);
+  expect(claim(won, { component: laser.id, instead: spare }).reserve).toEqual({ [spare]: 3, [laser.id]: 1 });
+});
+
+test("what falls in a full reserve during a battle must be sorted before the jump", () => {
+  const spare = "life_oxygen_v1_t1", over: Run = { ...run, reserve: { [spare]: RESERVE_SIZE + 1 } };
+  const laser = ship.components.find((c) => c.id.startsWith("weapon_laser"))!;
+  expect([surplusOf(over.reserve), whyNotLeave(over, ship)]).toEqual([1, "Too many components in the reserve"]);
+  // The ship can still be built, as long as nothing more comes.
+  expect([whyNotBuild(over, addTile(ship, [12, 4])), whyNotBuild(over, removeComponent(ship, laser))]).toEqual([undefined, "The reserve is full"]);
+  expect([whyNotLeave(over, addComponent(ship, put(spare, 9, 8))), whyNotLeave(abandon(over, spare), ship)]).toEqual([undefined, undefined]);
 });
 
 test("the winner takes one component, which goes to the reserve, or scrap: neither needs a slot", () => {

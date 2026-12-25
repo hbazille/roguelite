@@ -1,3 +1,4 @@
+import rules from "../../data/run.json";
 import { type Cargo, fill, slotsFor } from "../live";
 import { isStorage, type Objects, objectOf } from "../objects";
 import { type PlacedComponent, type Ship, specOf } from "../ship";
@@ -41,8 +42,22 @@ export function supplyOf(ship: Ship, objects: Objects, stock: Cargo): Cargo {
   return Object.entries(wanted).reduce((now, [id, count]) => fill(now, id, count - (now[id] ?? 0), slots), shared);
 }
 
-/** Puts a component in the reserve, where it takes no room. */
+/** Components that the reserve can hold. */
+export const RESERVE_SIZE = rules.reserve;
+
+const countOf = (reserve: Cargo) => Object.values(reserve).reduce((sum, count) => sum + count, 0);
+export const isFull = (reserve: Cargo) => countOf(reserve) >= RESERVE_SIZE;
+/** Components in excess: only a battle can do this, when machines lose all their floor. They must be sorted before the jump. */
+export const surplusOf = (reserve: Cargo) => Math.max(0, countOf(reserve) - RESERVE_SIZE);
+
+/** Puts a component in the reserve, without a look at its room: the caller checks it, but for what falls there in a battle. */
 export const setAside = (run: Run, id: string): Run => ({ ...run, reserve: { ...run.reserve, [id]: (run.reserve[id] ?? 0) + 1 } });
+
+/** Leaves one component of the reserve behind, for good. Returns the same run when there is none. */
+export function abandon(run: Run, id: string): Run {
+  const count = run.reserve[id] ?? 0;
+  return count > 0 ? { ...run, reserve: { ...run.reserve, [id]: count - 1 } } : run;
+}
 
 /** Throws items away, to make room. */
 export const throwAway = (run: Run, item: string, count: number): Run =>

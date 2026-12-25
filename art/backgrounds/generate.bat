@@ -1,6 +1,6 @@
 @echo off
 rem Makes a batch of space backgrounds (20 minutes by default). ComfyUI must be running.
-rem Options are passed to generate.py, for example: generate.bat black_hole --count 4
+rem Options are passed to generate.py, for example: generate.bat s2_ringed_planet --count 4
 cd /d "%~dp0"
 
 where python >nul 2>nul

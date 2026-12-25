@@ -1,5 +1,5 @@
 """Someone of the crew who waits, seen from above and facing up: a padded suit in white and grey, that the game paints, two small brass air bottles on the
-back, a leather cap with big round brass goggles, thick orange leather gloves along the body. They breathe, and look a little to each side.
+back, a round leather cap with a short stiff peak at the front and a brass button on top, thick orange leather gloves along the body. They breathe, and look a little to each side.
 Separate parts: the suit, then the head, the gloves and the bottles. The rest of the crew is this same person."""
 from kit.crew import *
 

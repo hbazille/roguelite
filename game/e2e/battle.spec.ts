@@ -1,7 +1,30 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import starterShip from "../src/data/starterShip.json" with { type: "json" };
 import testShip from "../src/data/testShip.json" with { type: "json" };
 import { clickEnemy, putShips, startRun } from "./fleet";
+
+/** So that the lasers have all the energy. */
+const others = ["weapon_ion", "weapon_rocket", "weapon_drone", "nerve_hacking", "life_infirmary", "life_extinguisher"];
+const lasersAlone = { ...testShip, components: testShip.components.filter((c) => !others.some((o) => c.id.startsWith(o))) };
+
+/** Every gun shoots at the crew of the enemy, until the victory. */
+async function win(page: Page) {
+  const guns = page.locator(".weapon:not(.off) [aria-label^=Aim]"), aim = page.locator(".aim");
+  const { x, y, width, height } = (await page.locator(".scope").boundingBox())!;
+  for (const gun of await guns.all()) {
+    await gun.click();
+    await expect(aim).toBeVisible();
+    // In the middle, where its crew works, once the enemy is drawn. Not on the reactor: nothing would be left.
+    await expect(async () => {
+      await page.mouse.click(x + width / 2 + 12, y + height * .55);
+      await expect(aim).toBeHidden({ timeout: 300 });
+    }).toPass();
+  }
+  await page.getByTitle("Twice as fast").click();
+  const victory = page.getByRole("alertdialog", { name: "Victory" });
+  await expect(victory).toBeVisible({ timeout: 40_000 });
+  return victory;
+}
 
 test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   const errors: string[] = [];
@@ -109,27 +132,15 @@ test("a victory gives a reward to choose, before the shipyard", async ({ page })
   test.setTimeout(60_000);
   await page.clock.setFixedTime(1_000_000_015);
   await page.goto("/#/dev");
-  // Lasers alone, so that they have all the energy.
-  const others = ["weapon_ion", "weapon_rocket", "weapon_drone", "nerve_hacking", "life_infirmary", "life_extinguisher"];
-  await putShips(page, { ...testShip, components: testShip.components.filter((c) => !others.some((o) => c.id.startsWith(o))) });
+  await putShips(page, lasersAlone);
   await page.getByRole("link", { name: "Battle" }).click();
   await startRun(page, "Ship 1");
-  const guns = page.locator(".weapon:not(.off) [aria-label^=Aim]"), aim = page.locator(".aim");
-  const { x, y, width, height } = (await page.locator(".scope").boundingBox())!;
-  for (const gun of await guns.all()) {
-    await gun.click();
-    await expect(aim).toBeVisible();
-    // In the middle, where its crew works, once the enemy is drawn. Not on the reactor: nothing would be left.
-    await expect(async () => {
-      await page.mouse.click(x + width / 2 + 12, y + height * .55);
-      await expect(aim).toBeHidden({ timeout: 300 });
-    }).toPass();
-  }
-  await page.getByTitle("Twice as fast").click();
-  const victory = page.getByRole("alertdialog", { name: "Victory" });
-  await expect(victory).toBeVisible({ timeout: 40_000 });
-  // Scrap, and every whole component of the enemy.
+  const victory = await win(page);
+  // Scrap, and every whole component of the enemy, without anything to scroll, from the first moment.
   expect(await page.locator(".rewards button").count()).toBeGreaterThan(4);
+  const scrolls = () => victory.evaluate((e) => [e, ...e.querySelectorAll<HTMLElement>("*")].filter((part) =>
+    /auto|scroll/.test(getComputedStyle(part).overflowY) && part.scrollHeight > part.clientHeight).map((part) => part.className));
+  expect(await scrolls()).toEqual([]);
   // Neither a key of the battle nor Escape chooses for the player.
   await page.keyboard.press("Space");
   await page.keyboard.press("Escape");
@@ -139,6 +150,8 @@ test("a victory gives a reward to choose, before the shipyard", async ({ page })
   await page.locator(".rewards button").nth(1).hover();
   await page.waitForTimeout(300);
   await expect(page.getByRole("alertdialog")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".rewards aside")).toContainText("Yours");
+  expect(await scrolls()).toEqual([]);
   await page.screenshot({ path: "e2e/output/battle-reward.png" });
   await expect(victory).toBeVisible();
   // The window makes way for the ship, and comes back.
@@ -152,6 +165,58 @@ test("a victory gives a reward to choose, before the shipyard", async ({ page })
   await card.click();
   await page.getByRole("button", { name: "Reserve 1" }).click();
   await expect(page.getByRole("dialog", { name: "Reserve" }).getByRole("button", { name: `Place ${name}` })).toBeVisible();
+});
+
+test("a full reserve: nothing more is removed, and a reward takes the place of a component", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.clock.setFixedTime(1_000_000_014);
+  await page.goto("/#/dev");
+  await putShips(page, lasersAlone);
+  await page.getByRole("link", { name: "Battle" }).click();
+  await startRun(page, "Ship 1");
+  await page.getByTitle("Twice as fast").click();
+  // The engines take the energy of the shield, to carry the whole ship.
+  const away = page.getByRole("button", { name: "Jump away" });
+  await page.locator("[data-component=shield_generator] .switch").click();
+  await expect(async () => {
+    if (await away.isDisabled()) await page.locator("[data-component=thruster_engine] .switch").click();
+    await expect(away).toBeEnabled({ timeout: 300 });
+  }).toPass({ timeout: 10_000 });
+  await away.click();
+  await page.getByRole("button", { name: "Continue" }).click({ timeout: 20_000 });
+  const open = page.locator(".open-reserve"), about = page.locator(".inspector h2"), reserve = page.getByRole("dialog", { name: "Reserve" });
+  // Wherever they are on the ship: its storages, empty, go to the reserve.
+  const { x, y, width, height } = (await page.locator(".room").boundingBox())!, full = async () => await open.textContent() === "Reserve4/4";
+  for (let i = 0; i < 600 && !await full(); i++) {
+    await page.mouse.click(x + width * (.1 + .8 * (i % 30) / 30), y + height * (.05 + .9 * Math.floor(i / 30) / 20));
+    if (await about.count() && await about.textContent() === "Storage") await page.keyboard.press("Delete");
+  }
+  await expect(open).toHaveText("Reserve4/4");
+  await page.locator(".stage").click({ position: { x: 5, y: 5 }, force: true });
+  await open.click();
+  await expect(reserve).toContainText("The reserve is full");
+  await expect(reserve.getByRole("button", { name: /^Leave behind / }).first()).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "e2e/output/battle-reserve-full.png" });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  expect(await reserve.locator(".body").evaluate((e) => e.scrollHeight <= e.clientHeight + 1), "the reserve shows everything").toBe(true);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Shop", exact: true }).click();
+  await expect(page.locator(".shop .machines .buy").first()).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Jump now" }).click();
+  await expect(page.locator(".top h1")).toHaveText("Jump 2");
+  const victory = await win(page);
+  await victory.getByRole("button", { name: / T\d$/ }).first().click();
+  await expect(victory).toContainText("What do you leave behind?");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "e2e/output/battle-reward-swap.png" });
+  await victory.getByRole("button", { name: "Back to the rewards" }).click();
+  await expect(victory).toContainText("Choose your reward");
+  await victory.getByRole("button", { name: / T\d$/ }).first().click();
+  await victory.getByRole("button", { name: /^Leave behind / }).first().click();
+  await expect(open).toHaveText("Reserve4/4");
 });
 
 test("a run with a generated ship and enemy", async ({ page }) => {

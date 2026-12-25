@@ -2,7 +2,7 @@ import rules from "../../data/run.json";
 import { NAMES, roomFor } from "../live";
 import { isShared } from "../objects";
 import { Random } from "../random";
-import { setAside, withOneMore } from "./hold";
+import { isFull, setAside, withOneMore } from "./hold";
 import type { Offer, Run } from "./run";
 import { t } from "../../text";
 
@@ -38,8 +38,8 @@ export function whyNotBuy(run: Run, id: string): string | undefined {
   if (!offer) return t("Nothing left");
   if ((run.hold.money ?? 0) < offer.price) return t("Not enough money");
   if (offer.kind === "crew") return run.crew.length >= roomFor(run.ship) ? t("No room for more crew: enlarge the ship") : undefined;
-  // A component goes to the reserve: only what the storage keeps needs room.
-  return offer.kind === "component" || withOneMore(run, id) ? undefined : t("The storage is full");
+  if (offer.kind === "component") return isFull(run.reserve) ? t("The reserve is full") : undefined;
+  return withOneMore(run, id) ? undefined : t("The storage is full");
 }
 
 /** Buys one of an offer. Returns the same run when it cannot. */

@@ -198,7 +198,7 @@ Any tile can be aimed at, even without sensors: the player just does not know wh
 
 Otherwise, the winner chooses **one** reward, on small cards in the middle of the screen, before going to the shipyard:
 
-- **One component of the enemy ship, among all those that are not destroyed**: neither broken, nor on a lost tile. Never its reactor. What the player spares in battle can be taken. It goes to the reserve, as what is bought ([tiles.md](tiles.md), section 5).
+- **One component of the enemy ship, among all those that are not destroyed**: neither broken, nor on a lost tile. Never its reactor. What the player spares in battle can be taken. It goes to the reserve, as what is bought, and takes the place of another one when it is full ([tiles.md](tiles.md), section 5).
 - **Scrap**, in proportion to the tier of the enemy ship, with a small random part (a bell curve), **and half of the missiles and drones left in its storages**, rounded up **(proposal)**. The card says how many: those without a free slot are left behind. The tier of a ship is the mean of those of its components: 20 scrap per tier, with a deviation of 15% **(proposal)**.
 
 The winner also finds **money**, about 10 per tier **(proposal)**. After a ransom or an escape, there is nothing else to choose.

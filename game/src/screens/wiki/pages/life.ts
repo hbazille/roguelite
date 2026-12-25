@@ -3,7 +3,7 @@ import combat from "../../../data/combat.json";
 import components from "../../../data/components.json";
 import crew from "../../../data/crew.json";
 import run from "../../../data/run.json";
-import { PRICES } from "../../../sim/run";
+import { PRICES, RESERVE_SIZE } from "../../../sim/run";
 import { t, translate } from "../../../text";
 import { percent } from "../../controls/facts";
 import { sign } from "../../controls/signs";
@@ -153,7 +153,9 @@ export const LIFE: ShipPage[] = [
       },
       {
         title: t("Reserve and storage"), lines: [
-          t("The reserve holds the components that are not on your ship. It has no limit, and follows you at each jump."),
+          t("The reserve holds the components that are not on your ship: bought, won, removed, or left without any floor."),
+          t("It has room for {count}, and follows you at each jump. When it is full, you can neither buy a component nor remove one.", { count: RESERVE_SIZE }),
+          t("To make room, place a component on the ship, or leave one behind: it is lost. A reward can take the place of one of them."),
           t("The storage only holds missiles and drones, one in each slot."),
         ],
       },

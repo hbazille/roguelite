@@ -16,7 +16,9 @@ from pathlib import Path
 HERE = Path(__file__).parent
 PROMPTS = HERE / "prompts"
 SHARED = ("style", "negative")
-# Nodes of workflow.json (Flux.2 Klein 4B base, template of ComfyUI)
+# Both workflows come from templates of ComfyUI. Z-Image Turbo has no negative prompt.
+WORKFLOWS = {"klein": "workflow.json", "z_image": "workflow_z_image.json"}
+# Nodes that both name the same way
 PROMPT, NEGATIVE, WIDTH, HEIGHT, SEED, SAVE = "76", "75:67", "75:68", "75:69", "75:73", "9"
 
 
@@ -31,15 +33,17 @@ def read(name):
     return (PROMPTS / f"{name}.txt").read_text(encoding="utf-8").strip()
 
 
-def make(url, zone, width, height, folder):
+def make(url, model, zone, width, height, folder):
     """Makes one image of a zone and returns its file."""
-    graph = json.loads((HERE / "workflow.json").read_text(encoding="utf-8"))
+    graph = json.loads((HERE / WORKFLOWS[model]).read_text(encoding="utf-8"))
     seed = random.randrange(2**48)
     graph[PROMPT]["inputs"]["value"] = f"{read(zone)} {read('style')}"
-    graph[NEGATIVE]["inputs"]["text"] = read("negative")
+    if NEGATIVE in graph:
+        graph[NEGATIVE]["inputs"]["text"] = read("negative")
     graph[WIDTH]["inputs"]["value"] = width
     graph[HEIGHT]["inputs"]["value"] = height
-    graph[SEED]["inputs"]["noise_seed"] = seed
+    seeds = graph[SEED]["inputs"]
+    seeds["noise_seed" if "noise_seed" in seeds else "value"] = seed
     graph[SAVE]["inputs"]["filename_prefix"] = f"lasthope_backgrounds/{zone}"
     job = json.loads(call(f"{url}/prompt", {"prompt": graph}))["prompt_id"]
     while not (entry := json.loads(call(f"{url}/history/{job}")).get(job)):
@@ -58,9 +62,10 @@ def main():
     zones = sorted(path.stem for path in PROMPTS.glob("*.txt") if path.stem not in SHARED)
     options = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     options.add_argument("zones", nargs="*", help=f"zones to make (all by default): {', '.join(zones)}")
+    options.add_argument("--model", choices=WORKFLOWS, default="klein", help="image model")
     options.add_argument("--minutes", type=float, default=20, help="no new image starts if it would end later")
     options.add_argument("--count", type=int, help="stop after this number of images")
-    options.add_argument("--size", default="2560x1440", help="width x height, multiples of 16")
+    options.add_argument("--size", default="3840x1088", help="width x height, multiples of 16")
     options.add_argument("--out", type=Path, default=HERE / "output")
     options.add_argument("--url", default="http://127.0.0.1:8188", help="address of ComfyUI")
     args = options.parse_args()
@@ -76,7 +81,7 @@ def main():
     while made != args.count and time.time() - start + last < args.minutes * 60:
         zone = min(args.zones or zones, key=lambda name: len(list((args.out / name).glob("*.png"))))
         begin = time.time()
-        file = make(args.url, zone, width, height, args.out)
+        file = make(args.url, args.model, zone, width, height, args.out)
         last, made = time.time() - begin, made + 1
         print(f"{made}. {file} ({last:.0f} s)", flush=True)
 

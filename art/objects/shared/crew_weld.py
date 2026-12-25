@@ -1,4 +1,4 @@
-"""The person of `crew_idle` who closes a hole in the floor: leaning forward, the dark steel mask of a welder instead of the goggles, a brass torch in the right hand with
+"""The person of `crew_idle` who closes a hole in the floor: leaning forward, the dark steel mask of a welder over the front of the cap, a brass torch in the right hand with
 a blue flame, a small steel plate held by the left one, and a white and blue star of light that shivers where they meet. Separate parts: the suit, then the head, the gloves,
 the plate, the torch and the light."""
 from kit.crew import *

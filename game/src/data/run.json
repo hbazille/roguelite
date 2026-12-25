@@ -8,6 +8,7 @@
   "startAmmo": {"rocket": 12, "drone": 4},
   "foe": {"rocket": 20, "drone": 8},
   "prizeOdds": 0.35,
+  "reserve": 4,
   "prices": {"tile": 5, "wall": 1, "door": 2, "hull": [0, 30, 60, 90]},
   "shop": {
     "items": [{"id": "rocket", "price": 3, "left": 12}, {"id": "drone", "price": 5, "left": 4}],

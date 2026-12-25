@@ -12,7 +12,7 @@ export interface Run {
   /** As the last battle left it: some of it can be cut off. */
   readonly ship: Ship;
   readonly hold: Cargo;
-  /** Components that are not on the ship: bought, won, removed, or fallen with their floor. It has no limit, and follows the ship at each jump. */
+  /** Components that are not on the ship: bought, won, removed, or fallen with their floor. It follows the ship at each jump, and holds RESERVE_SIZE. */
   readonly reserve: Cargo;
   /** Names of those who are alive. */
   readonly crew: readonly string[];

@@ -70,7 +70,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 | Make a ship live: energy, actions, damage | `sim/live`: `launch()`, then only `step()`, `give(order)`, `hit()`, `repair()`. The player, an enemy and a test give the same orders |
 | What a ship keeps | `store`, `take`, `stockOf`, `slotsOf` in `sim/live`: never touch the slots by hand |
 | Two ships that fight | `sim/battle`: `startBattle()`, then only `stepBattle()`, `giveIn()` |
-| A component that is not on the ship | `setAside()` in `sim/run/hold.ts`: the reserve. The storage only has missiles and drones |
+| A component that is not on the ship | `setAside()` in `sim/run/hold.ts`: the reserve; its room: `isFull()`, `surplusOf()`. The storage only has missiles and drones |
 | A window over the title | `titleDialog()` in `screens/dialog.ts` |
 | A way back, at the top left | `brand()` in `screens/controls/`, or a link of class `.back` |
 | A window over the shipyard | `dialogWindow()` in `screens/shipyard/trip/` |

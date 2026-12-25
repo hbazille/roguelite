@@ -1,13 +1,13 @@
 # Space backgrounds
 
-Backgrounds of the game, one kind per zone, made with a local image generator (ComfyUI, Flux.2 Klein 4B base). Trial: the game does not show them yet.
+Panoramas of the places that the ship visits, in flat design, made with a local image generator (ComfyUI, with Flux.2 Klein 4B base or Z-Image Turbo). Trial: the game does not show them yet.
 
 | File | Content |
 |---|---|
-| `prompts/<zone>.txt` | What is seen in a zone. A new file is a new zone |
+| `prompts/<zone>.txt` | What is seen in a zone. A new file is a new zone, named `s<sector>_<place>` |
 | `prompts/style.txt` | Style shared by every zone |
 | `prompts/negative.txt` | What must not appear |
-| `workflow.json` | ComfyUI workflow, API format |
+| `workflow.json`, `workflow_z_image.json` | ComfyUI workflows (Klein, Z-Image), API format |
 | `generate.py`, `generate.bat` | Make the images |
 | `publish.py`, `publish.bat` | Send the images to the game |
 | `output/` | Images made, not in git |
@@ -15,12 +15,10 @@ Backgrounds of the game, one kind per zone, made with a local image generator (C
 Start ComfyUI, then:
 
 ```powershell
-art\backgrounds\generate.bat                                  # 20 minutes, all zones
-art\backgrounds\generate.bat black_hole gas_giant --count 4   # some zones only
-art\backgrounds\generate.bat --size 1280x720                  # quick drafts
+art\backgrounds\generate.bat s2_ringed_planet --model z_image --size 1920x544 --count 4 --out output/z_image
+art\backgrounds\generate.bat --size 1920x544 --count 5       # quick drafts, one per zone
+art\backgrounds\generate.bat s2_ringed_planet --count 4      # one zone, full size (3840x1088)
 ```
-
-About 2 min 30 for a 2560x1440 image on an RTX 5070 Ti laptop.
 
 ## Sending to the game
 
@@ -32,10 +30,10 @@ art\backgrounds\publish.bat
 
 They go to `game/public/backgrounds/<zone>/` as WebP, listed in `backgrounds.json`. These files are in git: do not edit them by hand. A zone with no image in `output/` stays as it is in the game, unless its prompt is deleted.
 
-## Readability
+## Charter (proposal)
 
-The ship must stay the most visible thing on screen:
-
-- Dark sky, low contrast. The feature of a zone sits in a corner or along the edges, the middle stays open.
-- No cyan (shields), no ships, nothing that looks like a part of the game.
+- **Painted**, with matter and depth, dimmer and softer than the ships, which have thick ink.
+- **One sky color per sector**, warm and lively at the start, cold and empty at the center: stars become rare.
+- **One subject per image**, toward an edge. The middle stays calm: it is the place of the ships.
+- **No cyan, bright red, green or gold**: they have a meaning in the game.
 - Judge an image behind a screenshot of a battle before keeping it.

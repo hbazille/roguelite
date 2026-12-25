@@ -1,4 +1,4 @@
-"""The person of `crew_idle` who is called, and full of joy: the head thrown back with a laughing face, the goggles on the forehead, both arms thrown up in a V that wave,
+"""The person of `crew_idle` who is called, and full of joy: the head thrown back with a laughing face under a lock of brown hair, both arms thrown up in a V that wave,
 and the body that jumps. Separate parts: the suit, then the face and the gloves."""
 from kit.crew import *
 

@@ -21,7 +21,7 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 
 1. A new tile shares at least one side with the ship. The ship, tips and nozzles included, stays inside a square yard of 26 x 26 tiles **(proposal)**.
 2. A component needs every tile of its shape to be free. Two families stick out in empty space, where there is no floor. **Weapons** stand in the ship and only their tip, one tile, is in space. **Engines** also stand in the ship and only their nozzles, at the back, are in space: one nozzle per tile, and one more nozzle at each tier. Nothing can be built in the tiles in space, nor right behind a nozzle or in front of a gun **(proposal)**. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
-3. A component is bought without any room for it: it waits in the reserve until it is placed (section 5).
+3. A component is bought without any room for it on the ship: it waits in the reserve until it is placed (section 5).
 4. Crew only walk on tiles without a component, and pass through doors, never through walls. A component is used from a free tile beside it, **also through a door between them**, never through a wall. A ship that is badly laid out can leave crew stuck, or a machine out of reach: the shipyard allows it, and says so under the pointer. The small sign (a crossed-out crew member) is only for a machine that **no free tile touches**: nobody can use it, wherever they are.
 5. To fly, a ship needs at least an engine, a reactor, an oxygen generator, and its Bridge. To jump, its engines must carry all its tiles: see [weapons.md](weapons.md), section 8. **It never has two Bridges nor two reactors.** A better reactor takes the place of the old one. A tile no longer connected to it, side by side, loses power **(proposal)**.
 6. Damage is local: **each tile and each component has its own points of structure**, more with its tier, and the ship has no global hull points. A tile at zero is destroyed and leaves empty space.
@@ -125,15 +125,16 @@ The player builds in the shipyard, with the scrap and the reserve of the ship on
 
 - **Scrap buys tiles, and a better hull** for the whole ship. Walls and doors cost a little scrap too **(proposal)**. The price of each thing is written under its button. All of them are in `game/src/data/run.json`.
 - What was just built can be taken back for the same price. A tile that was there before gives nothing back **(proposal)**.
-- **The reserve has every component that is not on the ship**: bought, won, removed, or left without any floor. It takes no room in the storage, has no limit, **and follows the ship at each jump**. A button at the top, with their number, opens it to place them.
-- **Storage and reserve are two things**: missiles and drones in the storage, by slots; components in the reserve, without limit. A storage cannot be removed when what it holds has no other slot; missiles and drones can be thrown away.
+- **The reserve has every component that is not on the ship**: bought, won, removed, or left without any floor. It takes no room in the storage. A button at the top, with their number, opens it to place them.
+- **The reserve holds 4 components at most.** Once it is full, no component can be bought nor removed from the ship: one must first be placed, or left behind for good. A reward takes the place of one of them, chosen by the player. Only a battle can go over, when machines lose all their floor: the jump is then refused until the surplus is placed or left behind.
+- **Storage and reserve are two things**: missiles and drones in the storage, by slots; components in the reserve, 4 at most. A storage cannot be removed when what it holds has no other slot; missiles and drones can be thrown away.
 - **Lost tiles stay lost**: they are bought again. Everything else is repaired for free **(proposal)**.
 - **A component that lost all its floor is in the reserve**, since the moment of the battle when it happened.
 - **One that still holds by a tile stays there**, and the ship cannot jump before its floor is laid again, or before it is moved or put in the reserve.
 - **Components only cut off from the ship are still where they stood**: the player moves them, puts them in the reserve, or buys the missing tiles. What does not hold to the bridge at the jump is left behind.
 - The dead do not come back, the others are healed **(proposal)**.
 - **The shop sells missiles, drones, components and crew, for money.** It is there at each stop. It has a limited stock, and what is not bought is gone after the jump **(proposal)**: 12 missiles at 3, 4 drones at 5, 2 people at 30, and 3 components of different kinds at 25 per tier, in the tier of the next enemy. Money comes from the enemies: found after a victory, or paid for their life ([weapons.md](weapons.md), sections 8 and 12).
-- To be bought, missiles and drones need a free slot, people a place in the crew, components nothing.
+- To be bought, missiles and drones need a free slot, people a place in the crew, components a place in the reserve.
 - **The arcade mode has three difficulties. Only the start changes**, the ship and its goods; the enemies are the same, small at first. What each one gives is a **(proposal)**:
 
   | Difficulty | Ship | Weapons | Besides | Goods |
@@ -224,7 +225,7 @@ The body of a machine is painted in the color of its family, in every tier. It m
 | `thruster` | Orange | Fuel tanks, exhausts, fire |
 | `life` | Pink **(proposal)** | Air, plants, beds, white cross, red bottles |
 | `nerve` | Metal of the tier, violet edge and glass | Desks, screens, dishes, keyboards, storage slots |
-| Walls, doors | Bare metal of the tier | Thin plain plates for walls. A door is thicker, with yellow and ink warning stripes and two big lamps, green when closed, yellow when open: it must be seen at first sight |
+| Walls, doors | Bare metal of the tier | Thin plain plates for walls. A door is thicker, with plain bright yellow panels, never striped, and two big lamps, green when closed, yellow when open: it must be seen at first sight |
 | Hull | Dark steel, silver, gold, then in T4 bright amethyst on an obsidian frame, because plain obsidian cannot be seen in space; bright edge, wine red stripe, cyan in T4 | Thick plates cut at 45°, windows, vents, prow, fins |
 
 Ion weapons are red like the other weapons; only their crystal is cyan, because they act on shields.
@@ -292,7 +293,7 @@ The kinds of parts, how they move and when are listed in `art/kit/motion.py`.
 
 ### Crew and pointers
 
-- **The crew is seen from above, as the machines**: a padded suit, a leather cap with big brass goggles, thick gloves, two small brass bottles on the back. One image for each thing they do: wait, walk, repair, put out a fire, close a hole, run a machine, feed a gun, sit on the bridge. Tools and hands are always toward what they work on.
+- **The crew is seen from above, as the machines**: a padded suit, a round leather cap whose short peak says where they look, never goggles, thick gloves, two small brass bottles on the back. One image for each thing they do: wait, walk, repair, put out a fire, close a hole, run a machine, feed a gun, sit on the bridge. Tools and hands are always toward what they work on.
 - **Each person has a color of suit**, painted by the game. The rest never changes.
 - **No frame around someone who is chosen**: they throw their arms up with joy for a moment, and a small golden arrow floats above them. They stay chosen, whatever is asked of them, until `Esc` or a right click.
 - **Someone who is being healed has a light green ring around them, and green crosses that rise on both sides** (`crew_heal`).

@@ -1,6 +1,6 @@
 import { ITEMS, roomFor } from "../../../sim/live";
 import { objectOf } from "../../../sim/objects";
-import type { Offer } from "../../../sim/run";
+import { type Offer, RESERVE_SIZE } from "../../../sim/run";
 import { t } from "../../../text";
 import { el, replace } from "../../../ui";
 import type { Picture } from "../../controls/controls";
@@ -21,7 +21,7 @@ export function shopPanel(depot: Depot, picture: Picture) {
   const { root, body, open } = dialogWindow("shop", t("Shop"), purse), paint = painter(root);
   const button = el("button", { className: "plain open-shop", onclick: open }, t("Shop"));
   body.append(
-    el("section", {}, el("h3", {}, t("Components"), el("small", {}, t("They go to the reserve, beside the ship"))), machines),
+    el("section", {}, el("h3", {}, t("Components"), el("small", {}, t("They go to the reserve, which holds {count}", { count: RESERVE_SIZE }))), machines),
     el("section", {}, el("h3", {}, t("Supplies")), supplies), el("section", {}, el("h3", {}, t("Crew")), people, crew));
 
   function buyButton({ id, price }: Offer, name: string) {

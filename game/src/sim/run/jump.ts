@@ -3,8 +3,8 @@ import { isBridge, type Objects, objectOf } from "../objects";
 import {
   carriedBy, cellsOf, groupsOf, keepTiles, key, largestOf, needed, type PlacedComponent, type Position, problems, type Ship, specOf,
 } from "../ship";
-import { build, whyNotBuild } from "./build";
-import { slotsOn } from "./hold";
+import { build, stockAfter, whyNotBuild } from "./build";
+import { slotsOn, surplusOf } from "./hold";
 import type { Run } from "./run";
 import { t } from "../../text";
 
@@ -32,7 +32,8 @@ export function whyGrounded(ship: Ship, objects: Objects): string | undefined {
 export function whyNotLeave(run: Run, ship: Ship): string | undefined {
   const { ship: kept } = castOff(ship, run.objects);
   return whyGrounded(kept, run.objects) ?? whyNotBuild(run, ship)
-    ?? (slotsFor(run.hold) > slotsOn(kept, run.objects) ? t("The storage is full") : undefined);
+    ?? (slotsFor(run.hold) > slotsOn(kept, run.objects) ? t("The storage is full") : undefined)
+    ?? (surplusOf(stockAfter(run, ship).reserve) ? t("Too many components in the reserve") : undefined);
 }
 
 /** Jumps with this ship: what does not hold to it stays behind, and the spoils and the shop too. The reserve follows. */

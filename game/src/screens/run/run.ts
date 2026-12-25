@@ -31,7 +31,7 @@ export async function openRun(root: HTMLElement, { catalog, ship, start, exit, o
       return isBeaten(battle, 0) ? lost() : void build(reward ? claim(after, reward) : after);
     };
     const place = { count: run.met + 1 }, title = t("Jump {count}", place), score = t("Jump {count}. Enemies beaten: {wins}", { ...place, wins: run.wins });
-    const fight = { battle, finish, score };
+    const fight = { battle, finish, score, reserve: () => afterBattle(run, battle).reserve };
     return series.show(() => openFlight(root, { catalog, live, fight, title, exit }));
   }
   const build = (run: Run) =>

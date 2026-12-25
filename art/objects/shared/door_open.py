@@ -1,4 +1,4 @@
-"""The same door, open: the two striped panels have slid into the posts, where only their end shows, and the way
+"""The same door, open: the two yellow panels have slid into the posts, where only their end shows, and the way
 between them is free: the floor is seen there. The lamps are yellow, and a thin dashed rail marks the floor.
 T1: One panel is stuck a little further out.
 T2: Both panels are in.

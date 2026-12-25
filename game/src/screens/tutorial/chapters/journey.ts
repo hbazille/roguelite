@@ -1,3 +1,4 @@
+import { RESERVE_SIZE } from "../../../sim/run";
 import { hasTile } from "../../../sim/ship";
 import { t } from "../../../text";
 import type { Chapter } from "./chapter";
@@ -6,7 +7,7 @@ import { placesOf } from "../plans";
 export const journey: Chapter = {
   id: "journey", name: t("The journey"), on: "stop", about: ["nerve_storage", "money", "scrap"],
   goal: t("Between two battles: buy, build, fill your storage, then jump."),
-  remember: t("The shop changes at each jump. Your reserve and your storage follow you."),
+  remember: t("The shop changes at each jump. Your storage follows you, and your reserve too: {count} components at most.", { count: RESERVE_SIZE }),
   steps: (depot) => {
     const { editor } = depot, machine = depot.run.shop!.find((o) => o.kind === "component")!.id, start = editor.ship.tiles.length;
     const floor = placesOf("journey", "floor"), isPlaced = () => !editor.held?.from && editor.ship.components.some((c) => c.id === machine);

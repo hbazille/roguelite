@@ -7,7 +7,7 @@ from kit.shapes import *
 
 PIXELS = (136, 160)  # larger than a tile: foam and sparks go over what is in front
 WHITE, SHADE, BOOT = "#FFFFFF", "#CFCBD4", "#6E6870"
-GLOVE, SKIN, CAP, CAP_LIGHT = "#C9803F", "#F6C79C", "#7A4426", "#A9683C"
+GLOVE, SKIN, CAP, CAP_LIGHT, HAIR = "#C9803F", "#F6C79C", "#7A4426", "#A9683C", "#4A2A1C"
 BRASS, BRASS_LIGHT, GLASS, STEEL = "#D99A2B", "#FFDC6E", "#7FE6FF", "#C3CAD6"
 
 
@@ -43,20 +43,21 @@ def tank(lift=0):
 
 
 def head(x=0, y=-3, turn=0, mask=False):
-    """A leather cap, with big round goggles at the front, or the dark mask of a welder."""
-    s = circle(0, 0, 18.5, CAP, OUT) + path("M-11 -9A14 14 0 0 1 2 -14", w=4, stroke=CAP_LIGHT) + path("M0 16V-8", w=1.6) + path("M-17 -4Q0 3 17 -4", w=5.4) + path("M-17 -4Q0 3 17 -4", w=2.6, stroke=LEATHER)
+    """A leather cap sewn in four, whose peak at the front says where they look, or the dark mask of a welder over it."""
+    peak = "" if mask else path("M-16 -8C-16 -22 -8 -27 0 -27C8 -27 16 -22 16 -8Z", CAP_LIGHT, OUT) + path("M-9 -20.5Q0 -25 9 -20.5", w=2.4, stroke="#D9975F")
+    s = peak + circle(0, 0, 18, CAP, OUT) + path("M-13 -13Q0 -3 13 -13M-13 13Q0 3 13 13", w=1.6) + path("M-13 -4A13 13 0 0 1 -5 -12", w=4, stroke=CAP_LIGHT)
     if mask:
         s += path("M-17 -7Q-15 -23 0 -24Q15 -23 17 -7Q0 -1 -17 -7Z", "#5A6579", OUT * .8) + rect(-10, -18, 20, 7, 3, "#16323C", IN) + rect(-7, -16.6, 7, 2, 1, GLASS, 0)
     else:
-        for side in (-1, 1):
-            s += circle(side * 8, -11, 8, BRASS, IN) + circle(side * 8, -11.6, 5, GLASS, 1.3) + circle(side * 8 - 1.6, -13.4, 1.7, WHITE, 0)
+        s += circle(0, 0, 4, BRASS, IN) + circle(-1, -1.2, 1.3, BRASS_LIGHT, 0)
     return group(s, x, y, turn)
 
 
 def face(y=-5, mouth=1):
-    """The head thrown back: one sees a laughing face, the goggles on the forehead."""
+    """The head thrown back: one sees a laughing face, and a lock of hair that comes out of the cap."""
     s = circle(0, 0, 20, CAP, OUT) + circle(0, 3, 15.5, SKIN, IN)
-    s += "".join(circle(side * 7.6, -12, 7, BRASS, IN) + circle(side * 7.6, -12.4, 4.3, GLASS, 1.2) + path(f"M{side * 6 - 3.6} 2Q{side * 6} -3 {side * 6 + 3.6} 2", w=2.4) for side in (-1, 1))
+    s += path("M-14 -3C-13 -10 -7 -13 0 -13C8 -13 13 -9 14 -3Q8 -4 5 -8Q-3 -2 -14 -3Z", HAIR, IN)
+    s += "".join(path(f"M{side * 6 - 3.6} 2Q{side * 6} -3 {side * 6 + 3.6} 2", w=2.4) for side in (-1, 1))
     s += path(f"M-7 6Q0 {n(8 + 9 * mouth)} 7 6Z", "#7A1420", IN) + "".join(circle(side * 11, 6, 2.6, "#F09A86", 0) for side in (-1, 1))
     return group(s, 0, y)
 
