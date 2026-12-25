@@ -30,6 +30,11 @@ test("chosen criteria make every enemy, the list is left aside", () => {
   }
 });
 
+test("the enemies start small and of tier 1, and their tier never goes down", () => {
+  expect(FOES[0]).toEqual({ size: "small", tier: 1 });
+  expect(FOES.map((f) => f.tier)).toEqual(FOES.map((f) => f.tier).sort());
+});
+
 test("floor, walls and hull cost scrap; taking back what was just added costs nothing", () => {
   const larger = addTile(ship, [12, 4]);
   expect(holdAfter(run, larger).scrap).toBe(25);
@@ -58,10 +63,10 @@ test("components come from the storage, and go back to it", () => {
   expect(scrapComponent(run, ship.components.find((c) => c.id.includes("storage"))!)).toBe(run);
 });
 
-test("the winner takes one component, which waits on the dock without a free slot, or scrap", () => {
+test("the winner takes one component, which waits in the reserve without a free slot, or scrap", () => {
   const full = { ...run, hold: { rocket: 4 }, spoils };
   const waits = claim(full, { component: "life_oxygen_v1_t1" });
-  expect(waits).toMatchObject({ hold: { rocket: 4 }, dock: { life_oxygen_v1_t1: 1 } });
+  expect(waits).toMatchObject({ hold: { rocket: 4 }, reserve: { life_oxygen_v1_t1: 1 } });
   expect(waits.spoils).toBeUndefined();
   const freed = claim(throwAway(full, "rocket", 1), { component: "life_oxygen_v1_t1" });
   expect(freed.hold).toEqual({ rocket: 3, life_oxygen_v1_t1: 1 });
@@ -73,19 +78,19 @@ test("the winner takes one component, which waits on the dock without a free slo
   expect(scrapThatFits({ ...run, hold: { scrap: 35 }, spoils })).toBe(5);
 });
 
-test("after a battle, lost tiles stay lost and their machines are set aside, on the dock when the storage is full", () => {
+test("after a battle, lost tiles stay lost and their machines go to the reserve, not to the storage", () => {
   const battle = nextBattle(run), { live } = battle.fighters[0];
   // The row of machines is cut: what is below no longer holds to the bridge.
   for (let x = 4; x < 12; x++) live.tiles.get(`${x},7`)!.state.structure = 0;
   live.crew[0]!.state.health = 0;
   battle.end = { winner: 0, reason: "Crew dead", spoils };
   const next = afterBattle(run, battle), behind = castOff(next.ship, objects);
-  const lost = ship.components.filter((c) => !next.ship.components.includes(c)).map((c) => c.id), { dock = {} } = next;
+  const lost = ship.components.filter((c) => !next.ship.components.includes(c)).map((c) => c.id), { reserve = {} } = next;
   expect(next).toMatchObject({ met: 1, wins: 1, spoils, hold: { scrap: 30, money: 12 }, dead: ["Ada"] });
   expect(lost).toHaveLength(3);
-  for (const id of lost) expect((next.hold[id] ?? 0) + (dock[id] ?? 0)).toBeGreaterThan(0);
-  // The storage had one free slot, if it was not lost itself.
-  expect(slotsFor(next.hold)).toBeLessThanOrEqual(4);
+  // The storage had one free slot: it is not used.
+  expect([Object.values(reserve).reduce((sum, count) => sum + count, 0), slotsFor(next.hold)]).toEqual([3, 3]);
+  for (const id of lost) expect(reserve[id]).toBeGreaterThan(0);
   expect(next.crew).toHaveLength(run.crew.length - 1);
   expect([next.ship.tiles.length, next.ship.components.length]).toEqual([40, ship.components.length - 3]);
   expect([behind.tiles, behind.ship.tiles.length]).toEqual([16, 24]);
@@ -153,19 +158,19 @@ test("a component needs no storage to be bought: it waits beside the ship, and i
   const rich: Run = { ...afterBattle(run, battle), hold: { money: 60, rocket: 4 } };
   const [one, two] = rich.shop!.filter((o) => o.kind === "component").map((o) => o.id);
   const next = buy(rich, one!);
-  expect([next.hold, next.dock]).toEqual([{ money: 35, rocket: 4 }, { [one!]: 1 }]);
+  expect([next.hold, next.reserve]).toEqual([{ money: 35, rocket: 4 }, { [one!]: 1 }]);
   expect([whyNotBuy(next, one!), whyNotBuy(next, two!)]).toEqual(["Nothing left", undefined]);
   // The storage is full: it can only be placed, or lost.
   expect(stow(next, one!)).toBe(next);
-  expect(leave(next, next.ship).dock).toBeUndefined();
+  expect(leave(next, next.ship).reserve).toBeUndefined();
   const stored = stow(throwAway(next, "rocket", 1), one!);
-  expect([stored.hold[one!], stored.dock?.[one!] ?? 0]).toEqual([1, 0]);
+  expect([stored.hold[one!], stored.reserve?.[one!] ?? 0]).toEqual([1, 0]);
 });
 
 test("a component that was bought is placed before one of the storage", () => {
   const id = "life_oxygen_v1_t1", more = addComponent(ship, put(id, 9, 8));
-  const bought: Run = { ...run, hold: { [id]: 1 }, dock: { [id]: 1 } };
+  const bought: Run = { ...run, hold: { [id]: 1 }, reserve: { [id]: 1 } };
   expect(whyNotBuild(bought, more)).toBeUndefined();
   const placed = build(bought, more);
-  expect([placed.hold[id], placed.dock?.[id] ?? 0]).toEqual([1, 0]);
+  expect([placed.hold[id], placed.reserve?.[id] ?? 0]).toEqual([1, 0]);
 });

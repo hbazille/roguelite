@@ -10,7 +10,24 @@
     "crew": {"price": 30, "count": 2}
   },
   "foes": [
-    {"size": "small", "tier": 1}, {"size": "small", "tier": 1}, {"size": "small", "tier": 2}, {"size": "medium", "tier": 2}, {"size": "medium", "tier": 2},
-    {"size": "medium", "tier": 3}, {"size": "large", "tier": 3}, {"size": "large", "tier": 4}, {"size": "huge", "tier": 4}
+    {"size": "small", "tier": 1},
+    {"size": "small", "tier": 1},
+    {"size": "small", "tier": 1},
+    {"size": "small", "tier": 1},
+    {"size": "medium", "tier": 1},
+    {"size": "small", "tier": 2},
+    {"size": "medium", "tier": 2},
+    {"size": "medium", "tier": 2},
+    {"size": "medium", "tier": 2},
+    {"size": "large", "tier": 2},
+    {"size": "medium", "tier": 3},
+    {"size": "medium", "tier": 3},
+    {"size": "medium", "tier": 3},
+    {"size": "large", "tier": 3},
+    {"size": "large", "tier": 3},
+    {"size": "large", "tier": 4},
+    {"size": "large", "tier": 4},
+    {"size": "huge", "tier": 4},
+    {"size": "huge", "tier": 4}
   ]
 }

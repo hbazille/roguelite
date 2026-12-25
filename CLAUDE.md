@@ -69,7 +69,8 @@ Read the relevant document before working on its subject: see "Game and art rule
 | Make a ship live: energy, actions, damage | `sim/live`: `launch()`, then only `step()`, `give(order)`, `hit()`, `repair()`. The player, an enemy and a test give the same orders |
 | What a ship keeps | `store`, `take`, `stockOf`, `slotsOf` in `sim/live`: never touch the slots by hand |
 | Two ships that fight | `sim/battle`: `startBattle()`, then only `stepBattle()`, `giveIn()` |
-| A component that is not on the ship: won, or its floor lost | `setAside()` in `sim/run/hold.ts`: the storage, or the dock without room. `putOnDock()` for what is bought |
+| A component that leaves the ship or waits for it, without the storage | `setAside()` in `sim/run/hold.ts`: the reserve |
+| A window over the shipyard | `dialogWindow()` in `screens/shipyard/trip/` |
 | A run: spoils, prices, what can be built, the next enemy | `sim/run`: each function gives a new `Run`. `whyNotBuild()`, `whyNotBuy()`, `whyNotLeave()` say why it is refused |
 | Screens that follow each other | `openSeries()` in `screens/screen.ts` |
 | Draw an object, a ship | `ObjectView`, `openShip()`, `openLiveShip()` |

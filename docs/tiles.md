@@ -121,17 +121,17 @@ The shapes, tile counts and machines of every version are written in `art/object
 
 The player builds in the shipyard, with the storage of the ship only, and buys in the shop, a window that a button at the top opens.
 
-- **Scrap buys tiles, and a better hull** for the whole ship. Walls and doors cost a little scrap too **(proposal)**. The prices are in `game/src/data/run.json`.
+- **Scrap buys tiles, and a better hull** for the whole ship. Walls and doors cost a little scrap too **(proposal)**. The price of each thing is written under its button. All of them are in `game/src/data/run.json`.
 - What was just built can be taken back for the same price. A tile that was there before gives nothing back **(proposal)**.
 - **Components come from the storage and go back to it**, one slot each. When it is full, a component of the ship cannot be removed. Anything can be thrown away to make room.
 - **Lost tiles stay lost**: they are bought again. Everything else is repaired for free **(proposal)**.
-- **A component that lost floor under it leaves the ship**: it is set aside in the storage, or on the dock without a free slot.
+- **A component that lost floor under it leaves the ship, and goes to the reserve**, to be placed again after the battle.
 - **Components only cut off from the ship are still where they stood**: the player moves them, stores them, or buys the missing tiles. What does not hold to the bridge at the jump is left behind.
 - The dead do not come back, the others are healed **(proposal)**.
 - **The shop sells missiles, drones, components and crew, for money.** It is there at each stop. It has a limited stock, and what is not bought is gone after the jump **(proposal)**: 12 missiles at 3, 4 drones at 5, 2 people at 30, and 3 components of different kinds at 25 per tier, in the tier of the next enemy. Money comes from the enemies: found after a victory, or paid for their life ([weapons.md](weapons.md), sections 8 and 12).
-- **A component that is bought needs no storage**, nor one taken on an enemy, or recovered from a lost tile, when the storage is full. It waits on the dock, beside the ship: the player places it, or stores it in a free slot. **What is still on the dock at the jump is lost.** Missiles and drones need a free slot, people a place in the crew.
+- **The reserve is apart from the storage, and takes no room in it.** It receives what is bought, what lost its floor, and what is taken on an enemy when the storage is full. A button at the top, with the number of components, opens it: the player places them, or stores them in a free slot. **What is still in the reserve at the jump is lost**: the game asks first. Missiles and drones need a free slot, people a place in the crew.
 - A run starts with a ship saved in the shipyard, or with a generated one (section 6), medium and of tier 1 unless chosen otherwise.
-- The jump follows the rules to fly (section 2), then comes the next enemy, stronger and stronger.
+- The jump follows the rules to fly (section 2), then comes the next enemy, a little stronger each time: first small ships of tier 1, then better sizes and tiers. **An enemy follows the same rules as the player**: a run gets harder by the ships it meets, never by changed rules, even if its start is hard. The list is in `game/src/data/run.json`.
 
 ## 6. Generated ships
 

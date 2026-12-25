@@ -13,19 +13,13 @@ export function withOneMore({ hold, ship, objects }: Run, id: string): Cargo | u
   return (next[id] ?? 0) > (hold[id] ?? 0) ? next : undefined;
 }
 
-/** Puts a component beside the ship: it waits there, without taking any room, until the jump. */
-export const putOnDock = (run: Run, id: string): Run => ({ ...run, dock: { ...run.dock, [id]: (run.dock?.[id] ?? 0) + 1 } });
+/** Sets a component aside: it waits in the reserve, without taking any room, until the jump. */
+export const setAside = (run: Run, id: string): Run => ({ ...run, reserve: { ...run.reserve, [id]: (run.reserve?.[id] ?? 0) + 1 } });
 
-/** Keeps a component that is not on the ship: in the storage, or on the dock when it has no room there. */
-export function setAside(run: Run, id: string): Run {
-  const hold = withOneMore(run, id);
-  return hold ? { ...run, hold } : putOnDock(run, id);
-}
-
-/** Puts a component of the dock in the storage, to keep it after the jump. Returns the same run when it has no room. */
+/** Puts a component of the reserve in the storage, to keep it after the jump. Returns the same run when it has no room. */
 export function stow(run: Run, id: string): Run {
-  const count = run.dock?.[id] ?? 0, hold = count > 0 ? withOneMore(run, id) : undefined;
-  return hold ? { ...run, hold, dock: { ...run.dock, [id]: count - 1 } } : run;
+  const count = run.reserve?.[id] ?? 0, hold = count > 0 ? withOneMore(run, id) : undefined;
+  return hold ? { ...run, hold, reserve: { ...run.reserve, [id]: count - 1 } } : run;
 }
 
 /** Throws items away, to make room. */

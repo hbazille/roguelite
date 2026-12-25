@@ -68,6 +68,11 @@
 .tool[aria-pressed="true"] { background: var(--violet); }
 .tool:is(.erase, .attack)[aria-pressed="true"] { background: var(--alert); color: var(--deep); }
 
+/* Scrap that something costs */
+.price { display: flex; align-items: center; gap: 3px; min-height: 15px; color: var(--paper); font-size: 12px; font-weight: 600; line-height: 15px; font-variant-numeric: tabular-nums; }
+.plates .price .icon { width: 12px; height: 12px; }
+.price.lacking { color: var(--alert); }
+
 /* A window in the middle, over everything */
 .plates > dialog.plate { position: fixed; inset: 0; width: fit-content; height: fit-content; margin: auto; padding: 0; overflow: visible; color: inherit; }
 .plates dialog::backdrop { background: #0F0C1DBF; }

@@ -8,7 +8,7 @@ import { setAside, slotsOn } from "./hold";
 import type { Run } from "./run";
 import { openShop } from "./shop";
 
-/** The enemies of a run, in order. The last one comes again and again. */
+/** The enemies of a run, in order: only their size and tier change, they follow the rules of the player. The last one comes again and again. */
 export const FOES: readonly { size: string; tier: number }[] = rules.foes;
 
 /** Size and tier of a generated first ship, when nothing else is chosen. */
@@ -41,7 +41,7 @@ export function nextBattle(run: Run): Battle {
 }
 
 /**
- * What is left once a battle is over: the crew closes breaches and repairs machines, but a lost tile stays lost, and its machine is set aside.
+ * What is left once a battle is over: the crew closes breaches and repairs machines, but a lost tile stays lost, and its machine goes to the reserve.
  * Then the shop opens.
  */
 export function afterBattle(run: Run, battle: Battle): Run {

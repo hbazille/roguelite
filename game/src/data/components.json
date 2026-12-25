@@ -1,6 +1,6 @@
 {
   "weapon_ion": {"structure": [4, 6, 8, 10], "needs": [1, 2, 3, 4], "reload": 7.5, "shots": [1, 2, 3, 4],
-    "shot": {"look": "ion", "ion": 1}},
+    "shot": {"look": "ion", "ion": 1, "flight": 1}},
   "weapon_laser": {"structure": [4, 6, 8, 10], "needs": [1, 2, 3, 4], "reload": 7.5,
     "shot": {"look": "laser", "beam": true, "damage": [1, 2, 3, 4], "tiles": [1, 2, 3, 4], "fire": 0.2, "hurtsCrew": 15}},
   "weapon_rocket": {"structure": [4, 6, 8, 10], "needs": [1, 2, 3, 4], "reload": 12, "shots": [1, 2, 3, 4], "ammo": "rocket",

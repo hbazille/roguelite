@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from "vitest";
 import combat from "../src/data/combat.json";
+import starterShip from "../src/data/starterShip.json";
 import { type Battle, gainsOf, giveIn, isBeaten, spoilsOf, startBattle, stepBattle } from "../src/sim/battle";
 import { generateShip } from "../src/sim/generator";
 import { launch, STEP } from "../src/sim/live";
@@ -29,6 +30,16 @@ test("a weapon needs a target; its shot takes a moment to reach the other ship",
   expect(battle.flights).toHaveLength(0);
   expect(happened(1)).toContain("impact");
   expect(happened(0)).not.toContain("impact");
+});
+
+test("on its own, an ion cannon opens the shield for the laser that shoots with it", () => {
+  start(starterShip as Ship, starterShip as Ship);
+  for (const component of ["weapon_ion", "weapon_laser"]) {
+    giveIn(battle, 0, { do: "aim", machine: find(0, component).index, at: { position: find(1, "power_reactor").tiles[0]!.position, toward: "south" } });
+    giveIn(battle, 0, { do: "auto", machine: find(0, component).index, on: true });
+  }
+  wait(9);
+  expect(find(1, "power_reactor").state.structure).toBe(find(1, "power_reactor").spec.structure - 1);
 });
 
 test("a weapon whose target is gone waits for another one", () => {

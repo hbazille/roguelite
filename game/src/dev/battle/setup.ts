@@ -5,7 +5,7 @@ import { type Objects, objectOf } from "../../sim/objects";
 import { canRunDry, FOES, FIRST_SHIP, slotsOn, whyGrounded } from "../../sim/run";
 import type { Ship } from "../../sim/ship";
 import { t, translate } from "../../text";
-import { choice, el } from "../../ui";
+import { el } from "../../ui";
 import { aboutShip, newSeed, recipeForm } from "../recipe";
 
 /** What the runs are started with, kept from a run to the next one. */
@@ -80,21 +80,17 @@ function shipColumn(fleet: Fleet, objects: Objects) {
 function foeColumn(objects: Objects) {
   const list = el("select", {}, el("option", { value: "" }, t("As in a run")), el("option", { value: GENERATED }, t("Generated ship")));
   list.value = chosen.custom ? GENERATED : "";
-  const steps = el("div", { className: "steps" }), made = generatedPart(chosen.foe, objects);
-  const pick = (met: number) => {
-    chosen.met = met;
-    const { size, tier } = FOES[met]!;
-    steps.replaceChildren(el("span", {}, t("First enemy")), choice(FOES.map((_, n) => [n, String(n + 1)]), met, pick),
-      el("small", {}, `${translate(SIZES[size]!.name)}, T${tier}`));
-  };
-  pick(chosen.met);
+  const steps = FOES.map(({ size, tier }, n) => el("option", { value: String(n) }, `${n + 1}. ${translate(SIZES[size]!.name)} T${tier}`));
+  const first = el("select", { onchange: () => { chosen.met = Number(first.value); } }, ...steps), made = generatedPart(chosen.foe, objects);
+  first.value = String(chosen.met);
+  const from = el("label", { className: "from-step" }, t("First enemy"), first);
   list.onchange = () => {
     chosen.custom = list.value === GENERATED;
     made.hidden = !chosen.custom;
-    steps.hidden = chosen.custom;
+    from.hidden = chosen.custom;
   };
   list.dispatchEvent(new Event("change"));
-  return column(t("Enemy"), list, steps, made);
+  return column(t("Enemy"), list, from, made);
 }
 
 /** Before a run: its ship, and its enemies. */

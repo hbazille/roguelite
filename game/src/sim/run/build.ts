@@ -20,20 +20,20 @@ function priceOf(from: Ship, to: Ship): number {
 }
 
 /**
- * The storage and the dock once the ship is built this way: scrap is spent, components go in and out. Those of the dock are used first,
+ * The storage and the reserve once the ship is built this way: scrap is spent, components go in and out. Those of the reserve are used first,
  * and nothing goes back there. Below zero, something is missing.
  */
-export function stockAfter({ ship, hold, dock = {} }: Run, to: Ship): { hold: Cargo; dock: Cargo } {
-  const next: Record<string, number> = { ...hold }, left: Record<string, number> = { ...dock }, moved: Record<string, number> = {};
+export function stockAfter({ ship, hold, reserve = {} }: Run, to: Ship): { hold: Cargo; reserve: Cargo } {
+  const next: Record<string, number> = { ...hold }, left: Record<string, number> = { ...reserve }, moved: Record<string, number> = {};
   next.scrap = (next.scrap ?? 0) - priceOf(ship, to);
   for (const { id } of ship.components) moved[id] = (moved[id] ?? 0) + 1;
   for (const { id } of to.components) moved[id] = (moved[id] ?? 0) - 1;
   for (const [id, count] of Object.entries(moved)) {
-    const docked = Math.min(left[id] ?? 0, Math.max(0, -count));
-    if (docked) left[id] = left[id]! - docked;
-    next[id] = (next[id] ?? 0) + count + docked;
+    const taken = Math.min(left[id] ?? 0, Math.max(0, -count));
+    if (taken) left[id] = left[id]! - taken;
+    next[id] = (next[id] ?? 0) + count + taken;
   }
-  return { hold: next, dock: left };
+  return { hold: next, reserve: left };
 }
 
 /** The storage alone. */

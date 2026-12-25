@@ -55,17 +55,28 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   await shop.getByRole("button", { name: "Buy Missiles" }).click();
   await expect(money).toHaveText("27");
   await expect(shop).toContainText("11 left");
-  // A component waits beside the ship, ready to be placed.
+  // A component goes to the reserve: its button says how many there are.
   await shop.getByRole("button", { name: / T1$/ }).first().click();
   await expect(money).toHaveText("2");
   await page.keyboard.press("Escape");
   await expect(shop).toBeHidden();
-  await expect(page.locator(".stock .spare")).toHaveCount(1);
+  const reserve = page.getByRole("dialog", { name: "Reserve" });
+  await page.getByRole("button", { name: "Reserve 1" }).click();
+  await page.waitForTimeout(300);
+  await shot("reserve");
+  // Placed: it is in hand, over the ship. Escape gives it back.
+  await reserve.getByRole("button", { name: /^Place / }).click();
+  await expect(reserve).toBeHidden();
+  await expect(page.locator(".inspector")).toContainText("In hand");
+  await page.keyboard.press("Escape");
   await page.mouse.click(660, 430);
   await expect(page.locator(".inspector")).toContainText("Reactor");
   await shot("bought");
 
+  // What is left in the reserve would be lost: the jump asks first.
   await page.getByRole("button", { name: "Jump now" }).click();
+  await expect(reserve).toBeVisible();
+  await reserve.getByRole("button", { name: "Jump without them" }).click();
   await expect(page.locator(".top h1")).toHaveText("Jump 2");
   await expect(page.locator(".foe")).toContainText("Enemy");
   await page.waitForTimeout(300);

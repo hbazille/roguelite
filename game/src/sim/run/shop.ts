@@ -2,7 +2,7 @@ import rules from "../../data/run.json";
 import { NAMES, roomFor } from "../live";
 import { isShared } from "../objects";
 import { Random } from "../random";
-import { putOnDock, withOneMore } from "./hold";
+import { setAside, withOneMore } from "./hold";
 import type { Offer, Run } from "./run";
 import { t } from "../../text";
 
@@ -38,7 +38,7 @@ export function whyNotBuy(run: Run, id: string): string | undefined {
   if (!offer) return t("Nothing left");
   if ((run.hold.money ?? 0) < offer.price) return t("Not enough money");
   if (offer.kind === "crew") return run.crew.length >= roomFor(run.ship) ? t("No room for more crew: enlarge the ship") : undefined;
-  // A component waits on the dock: only what the storage keeps needs room there.
+  // A component waits in the reserve: only what the storage keeps needs room there.
   return offer.kind === "component" || withOneMore(run, id) ? undefined : t("The storage is full");
 }
 
@@ -48,7 +48,7 @@ export function buy(run: Run, id: string): Run {
   if (!offer || whyNotBuy(run, id)) return run;
   const { kind, price } = offer, hold = kind === "item" ? withOneMore(run, id)! : run.hold;
   return {
-    ...(kind === "component" ? putOnDock(run, id) : run), hold: { ...hold, money: (hold.money ?? 0) - price },
+    ...(kind === "component" ? setAside(run, id) : run), hold: { ...hold, money: (hold.money ?? 0) - price },
     shop: run.shop?.map((o) => o === offer ? { ...o, left: o.left - 1 } : o),
     crew: kind === "crew" ? [...run.crew, id] : run.crew,
   };

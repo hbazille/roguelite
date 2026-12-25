@@ -1,8 +1,8 @@
 import {
-  build, buy, leave, type Run, scrapComponent, stockAfter, stow, throwAway, whyNotBuild, whyNotBuy, whyNotLeave,
+  build, buy, leave, PRICES, type Run, scrapComponent, stockAfter, stow, throwAway, whyNotBuild, whyNotBuy, whyNotLeave,
 } from "../../../sim/run";
 import type { PlacedComponent, Ship } from "../../../sim/ship";
-import { Editor } from "../editor";
+import { Editor, type Tool } from "../editor";
 import { t } from "../../../text";
 
 /** The shipyard during a run: an editor that only builds with what the storage holds. No display. */
@@ -22,8 +22,12 @@ export class Depot {
   get before() { return this.saved.ship; }
   /** What the storage holds. Below zero, something is missing. */
   get hold() { return stockAfter(this.saved, this.editor.whole).hold; }
-  /** What was bought and is not used yet. */
-  get dock() { return stockAfter(this.saved, this.editor.whole).dock; }
+  /** What was bought or has fallen, and is not on the ship yet. */
+  get reserve() { return stockAfter(this.saved, this.editor.whole).reserve; }
+
+  /** Scrap for the next tile, wall or door of this tier. Nothing for the other tools. */
+  priceOf = (tool: Tool, tier: number): number | undefined =>
+    tool === "floor" ? PRICES.tile : tool === "wall" || tool === "door" ? PRICES[tool] * tier : undefined;
 
   stow = (id: string) => this.change((run) => stow(run, id), t("The storage is full"));
   throw = (id: string, count: number) => this.change((run) => throwAway(run, id, count));

@@ -38,9 +38,9 @@ export function whyNotLeave(run: Run, ship: Ship): string | undefined {
     ?? (slotsFor(holdAfter(run, ship)) > slotsOn(kept, run.objects) ? t("The storage is full") : undefined);
 }
 
-/** Jumps with this ship: what does not hold to it stays behind, and the spoils, the shop and the dock too. */
+/** Jumps with this ship: what does not hold to it stays behind, and the spoils, the shop and the reserve too. */
 export const leave = (run: Run, ship: Ship): Run =>
-  ({ ...build(run, ship), ship: castOff(ship, run.objects).ship, spoils: undefined, shop: undefined, dock: undefined });
+  ({ ...build(run, ship), ship: castOff(ship, run.objects).ship, spoils: undefined, shop: undefined, reserve: undefined });
 
 /** If all its weapons that damage need missiles: without any left, it can no longer win. */
 export const canRunDry = (ship: Ship, objects: Objects) =>

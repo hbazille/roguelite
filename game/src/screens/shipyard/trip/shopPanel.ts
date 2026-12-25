@@ -9,25 +9,20 @@ import { aboutObject } from "../../controls/objectCard";
 import { painter } from "../../controls/painter";
 import { sign } from "../../controls/signs";
 import type { Depot } from "./depot";
+import { dialogWindow } from "./window";
 
 /**
  * The shop, in the middle of the screen: ammunition, components and crew, for money. `button` opens it.
  * What is not bought is lost at the jump.
  */
 export function shopPanel(depot: Depot, picture: Picture) {
-  const { objects } = depot.editor, money = el("b"), crew = el("small");
-  const supplies = el("div", { className: "wares" }), people = el("div", { className: "wares" });
-  const machines = el("div", { className: "machines" }), root = el("dialog", { className: "plate shop" }), paint = painter(root);
-  const button = el("button", { className: "plain open-shop", onclick: () => root.showModal() }, t("Shop"));
-  const close = el("button", { className: "round", title: t("Close"), onclick: () => root.close() }, "×");
-  close.setAttribute("aria-label", t("Close the shop"));
-  root.setAttribute("aria-label", t("Shop"));
-  root.append(el("div", { className: "body" },
-    el("header", {}, el("h2", {}, t("Shop")), el("span", { className: "purse" }, sign("money"), money), close),
-    el("section", {}, el("h3", {}, t("Components"), el("small", {}, t("They wait beside the ship: place them before the jump, or store them"))), machines),
-    el("section", {}, el("h3", {}, t("Supplies")), supplies), el("section", {}, el("h3", {}, t("Crew")), people, crew)));
-  // A click beside it closes it, as Escape does.
-  root.onclick = (e) => { if (e.target === root) root.close(); };
+  const { objects } = depot.editor, money = el("b"), crew = el("small"), purse = el("span", { className: "purse" }, sign("money"), money);
+  const supplies = el("div", { className: "wares" }), people = el("div", { className: "wares" }), machines = el("div", { className: "machines" });
+  const { root, body, open } = dialogWindow("shop", t("Shop"), purse), paint = painter(root);
+  const button = el("button", { className: "plain open-shop", onclick: open }, t("Shop"));
+  body.append(
+    el("section", {}, el("h3", {}, t("Components"), el("small", {}, t("They go to the reserve, beside the ship"))), machines),
+    el("section", {}, el("h3", {}, t("Supplies")), supplies), el("section", {}, el("h3", {}, t("Crew")), people, crew));
 
   function buyButton({ id, price }: Offer, name: string) {
     const refused = depot.whyNotBuy(id), buy = el("button", { className: "buy", disabled: !!refused }, sign("money"), String(price));

@@ -12,8 +12,8 @@ export interface Run {
   /** As the last battle left it: some of it can be cut off. */
   readonly ship: Ship;
   readonly hold: Cargo;
-  /** Components bought here, taken or recovered when the storage was full: they need no room, and are lost at the jump if they are not used. */
-  readonly dock?: Cargo;
+  /** Components that wait beside the ship: bought here, fallen with their floor, or taken when the storage was full. What is left is lost at the jump. */
+  readonly reserve?: Cargo;
   /** Names of those who are alive. */
   readonly crew: readonly string[];
   /** Names of the dead: they never come back. */

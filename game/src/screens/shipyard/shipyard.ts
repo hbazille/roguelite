@@ -74,19 +74,21 @@ export async function openShipyard(root: HTMLElement, options: Options): Promise
     },
   });
   const { picture, carry, fit } = board;
-  const extra = depot && tripPanels(depot, { picture, carry });
+  const leave = () => { if (trip && depot) trip.depart(depot.leave()); }, extra = depot && tripPanels(depot, { picture, carry }, leave);
   const free = extra ? undefined : partsPanel(editor, { parts, colors: catalog.families, picture, carry });
   const right = inspector(editor, preview, picture, depot?.scrap);
-  const depart = trip && depot && { label: t("Jump now"), whyNot: depot.whyNotLeave, run: () => trip.depart(depot.leave()) };
-  const bottom = dock(editor), top = topBar(editor, {
-    title, exit, trial, depart, shop: extra?.shop.button, commands: commands?.(editor) ?? [], power: preview, center: fit,
+  // What is still in the reserve would be lost: the player says so first.
+  const run = () => extra?.reserve.hasAny() ? extra.reserve.show(true) : leave();
+  const depart = depot && { label: t("Jump now"), whyNot: depot.whyNotLeave, run };
+  const bottom = dock(editor, depot), top = topBar(editor, {
+    title, exit, trial, depart, windows: extra && [extra.reserve.button, extra.shop.button], commands: commands?.(editor) ?? [], power: preview, center: fit,
   }), needs = checklist(editor, free?.show);
-  const panels = [top, extra?.storage ?? free, right, extra?.shop, bottom, needs].filter((panel) => panel !== undefined);
+  const panels = [top, extra?.storage ?? free, right, extra?.reserve, extra?.shop, bottom, needs].filter((panel) => panel !== undefined);
   const update = () => { for (const panel of panels) void panel.update(); };
   maker = generator && generatorDock(generator((made) => { editor.load(made); fit(); }));
   room.append(needs.root);
   screen.append(top.root, ...[extra?.storage ?? free].flatMap((panel) => panel ? [panel.root] : []),
-    el("div", { className: "aside" }, right.root, ...(maker ? [maker.root] : [])), bottom.root, tip, ...(extra ? [extra.shop.root] : []));
+    el("div", { className: "aside" }, right.root, ...(maker ? [maker.root] : [])), bottom.root, tip, ...(extra ? [extra.reserve.root, extra.shop.root] : []));
   if (!ship.tiles.length) editor.setTool("floor");
   update();
   // The ship stands in what the panels leave free: they must be there first.

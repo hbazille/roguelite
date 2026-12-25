@@ -33,7 +33,7 @@ function collect(battle: Battle, by: number) {
     if (!at) continue;
     if ("position" in at) {
       if (event.type !== "shot") continue;
-      const left = (event.shot.beam ? BEAM : combat.flightSeconds) + before * SALVO;
+      const left = (event.shot.beam ? BEAM : event.shot.flight ?? combat.flightSeconds) + before * SALVO;
       battle.flights.push({ by, shot: event.shot, tier: object.tier ?? 1, aim: at, left });
       salvos.set(index, before + 1);
     } else if (event.type === "hack") hack(foe, totalOf(live, "hacks"), at);

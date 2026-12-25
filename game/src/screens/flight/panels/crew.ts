@@ -39,7 +39,8 @@ function people(helm: Helm) {
         bar.style.width = `${health}%`;
         bar.className = health < 35 ? "low" : "";
         task.textContent = t(now);
-        root.disabled = !isAlive(member);
+        // The dead leave the list.
+        root.hidden = !isAlive(member);
         press(root, helm.member === member);
       }
     },

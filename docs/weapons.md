@@ -26,7 +26,7 @@ Combat runs in **real time**, since weapons are timed in seconds. Pausing to giv
 
 Each weapon and each hacking station keeps its own target. The player shoots once at the right moment, or lets it shoot by itself each time it is ready **(proposal)**. **Lasers and ions never lack ammunition: every generated ship, like the starter ship, has at least one laser**, so that it is never left without anything to shoot. The player is advised to keep one, not forced to.
 
-**A laser is a beam**: one line from the gun to the edge of the view, then from the edge of the view of the other ship to the impact. It lasts 1.2 s, and does its damage at the end. Ion shots and rockets fly: they take 2 s, and those of one salvo follow each other **(proposal)**. The beam is thin, and a little thicker at each tier.
+**A laser is a beam**: one line from the gun to the edge of the view, then from the edge of the view of the other ship to the impact. It lasts 1.2 s, and does its damage at the end. Ion shots and rockets fly: 1 s for an ion shot, 2 s for a rocket, and those of one salvo follow each other **(proposal)**. **An ion shot lands before a laser that leaves with it**: both on Auto, the ion opens the shield for the laser. The beam is thin, and a little thicker at each tier.
 
 ## 2. Shield
 
@@ -177,7 +177,7 @@ Any tile can be aimed at, even without sensors: the player just does not know wh
 
 The winner chooses **one** reward, on cards in the middle of the screen, before going to the shipyard:
 
-- **One of three components of the enemy ship**, drawn by chance **(proposal)** among those that are not destroyed: neither broken, nor on a lost tile. It goes to the storage; **without a free slot, it waits on the dock**, as what is bought ([tiles.md](tiles.md), section 5).
+- **One of three components of the enemy ship**, drawn by chance **(proposal)** among those that are not destroyed: neither broken, nor on a lost tile. It goes to the storage; **without a free slot, it waits in the reserve**, as what is bought ([tiles.md](tiles.md), section 5).
 - **Scrap**, in proportion to the tier of the enemy ship, with a small random part (a bell curve). The tier of a ship is the mean of those of its components: 20 scrap per tier, with a deviation of 15% **(proposal)**. What does not fit in the storages is lost.
 
 The winner also finds **money**, about 10 per tier **(proposal)**. After a ransom or an escape, there is nothing else to choose.
