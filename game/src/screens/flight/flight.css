@@ -48,7 +48,7 @@
 
 /* The switch: the sign of the machine, and its state in a word */
 .systems .switch { display: grid; justify-items: center; gap: 3px; padding: 0; border: 0; background: none; cursor: pointer; }
-.switch small { min-width: 30px; border-radius: 7px; background: var(--good); color: var(--deep); font-size: 11px; font-weight: 700; line-height: 14px; text-align: center; }
+.switch small { min-width: 30px; padding: 0 4px; border-radius: 7px; background: var(--good); color: var(--deep); font-size: 11px; font-weight: 700; line-height: 14px; text-align: center; }
 .switch[aria-pressed="false"] small { background: var(--card); color: var(--soft); }
 .switch:hover .disc { filter: brightness(1.25); }
 .switch:hover small { outline: 1px solid var(--paper); }

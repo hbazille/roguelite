@@ -1,5 +1,5 @@
 import { isBridge } from "../objects";
-import { around, edgeKey, groupsOf, key, largestOf, type Position, type Ship, type Side, tilesOf } from "../ship";
+import { around, edgeKey, groupsOf, key, largestOf, type PlacedComponent, type Position, type Ship, type Side, tilesOf } from "../ship";
 import type { Barrier, LiveShip } from "./live";
 
 /** It still has its floor. */
@@ -40,10 +40,17 @@ export function remainsOf(live: LiveShip): Ship {
 }
 
 /**
- * The plan of a ship after a battle: its lost tiles are gone, with their walls, but every machine can be recovered,
- * even cut off or without floor under it.
+ * The plan of a ship after a battle: its lost tiles are gone, with their walls. Every machine is recovered: `loose` are those that no longer
+ * have their floor, and are not on the ship anymore.
  */
-export function wreckOf({ ship, tiles }: LiveShip): Ship {
+export function wreckOf({ ship, tiles, machines }: LiveShip): { ship: Ship; loose: PlacedComponent[] } {
   const stands = (position: Position) => (tiles.get(key(...position))?.state.structure ?? 0) > 0;
-  return { ...ship, tiles: ship.tiles.filter((t) => stands(t.position)), upgrades: ship.upgrades.filter((u) => tilesOf(u).every(stands)) };
+  const loose = machines.filter((m) => !m.tiles.every((t) => stands(t.position))).map((m) => m.placed);
+  return {
+    loose,
+    ship: {
+      ...ship, tiles: ship.tiles.filter((t) => stands(t.position)), components: ship.components.filter((c) => !loose.includes(c)),
+      upgrades: ship.upgrades.filter((u) => tilesOf(u).every(stands)),
+    },
+  };
 }

@@ -6,8 +6,10 @@ import type { Deck } from "../deck";
 import { doorIn } from "../pointing";
 import type { Aiming } from "./aiming";
 
-/** Arrow heads on the way of a rocket: those of the chosen side, which move, of a target already chosen, and of the other sides. */
-const CHOSEN = 5, AIMED = 2, OTHER = 1;
+/** Arrow heads on the way of a rocket: those of the side pointed at, which move, and of a target already chosen. */
+const CHOSEN = 5, AIMED = 2;
+/** How far the four ways go around the ship, in tiles. */
+const FAR = 40;
 /** Tiles that the arrow heads go through in one second. */
 const PACE = 1.1;
 
@@ -30,19 +32,29 @@ export function drawAims(on: Deck, { live, aims }: Fighter, ways: boolean) {
   }
 }
 
-/** What the weapon in hand would hit from there, and the four ways to reach the chosen tile. `now`: the time of the player. */
-export function drawAiming(on: Deck, aiming: Aiming, at: Point, now: number) {
-  const { weapon, tile } = aiming, under = tileUnder(at);
-  if (!weapon) return;
-  const { shot } = weapon.spec;
+/** What the weapon in hand would hit, then the four ways to the chosen tile. `at`: where the player points. `now`: the time of the player. */
+export function drawAiming(on: Deck, aiming: Aiming, at: Point | undefined, now: number) {
+  const { weapon, tile } = aiming, shot = weapon?.spec.shot;
+  if (weapon && shot && tile) return drawWays(on, shot, tile, at ? aiming.lean(at) : aiming.toward, now);
+  if (!weapon || !at) return;
+  const under = tileUnder(at);
   if (!shot) return drawIntrusion(on, at);
   if (!shot.fromEdge) return on.marks.target(landingOf(on.live, shot, under, sweepOf(on.live, shot, under)));
-  if (!tile) return on.marks.target(isStanding(on.live, under) ? [under] : []);
-  const chosen = aiming.lean(at), way = (toward: Side): Aim => ({ position: tile, toward });
-  on.marks.target(landingOf(on.live, shot, tile, chosen));
-  on.marks.outline([spot(tile)], GOLD, 12);
-  for (const side of SIDES) if (side !== chosen) drawWay(on, shot, way(side), OTHER, PAPER, .6);
-  drawWay(on, shot, way(chosen), CHOSEN, ALERT, 1, now);
+  on.marks.target(isStanding(on.live, under) ? [under] : []);
+}
+
+/** The ship gets dark, so that only the choice is left: four ways to the tile, and the one pointed at in red. */
+function drawWays(on: Deck, shot: Shot, tile: Position, chosen: Side | undefined, now: number) {
+  const { marks, live } = on;
+  marks.shade();
+  for (const side of SIDES) {
+    const [first] = landingOf(live, shot, tile, side), [dx, dy] = DIRECTIONS[SIDES.indexOf(side)]!, isChosen = side === chosen;
+    if (first) marks.lane(first, [first[0] - dx * FAR, first[1] - dy * FAR], isChosen ? ALERT : PAPER, isChosen ? .55 : .2);
+  }
+  marks.outline([spot(tile)], GOLD, 12);
+  if (!chosen) return;
+  marks.target(landingOf(live, shot, tile, chosen));
+  drawWay(on, shot, { position: tile, toward: chosen }, CHOSEN, PAPER, 1, now);
 }
 
 /** The door or the machine that a hacking station would enter. */

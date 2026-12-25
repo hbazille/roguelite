@@ -2,3 +2,4 @@
 export { Aiming } from "./aiming";
 export { aimDock } from "./dock";
 export { drawAiming, drawAims } from "./marks";
+export { sidePicker } from "./sides";

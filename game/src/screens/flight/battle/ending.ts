@@ -1,6 +1,7 @@
 import type { Battle, End, Spoils } from "../../../sim/battle";
 import { objectOf } from "../../../sim/objects";
 import type { Reward } from "../../../sim/run";
+import { t } from "../../../text";
 import { el, replace } from "../../../ui";
 import type { Picture } from "../../controls/controls";
 import { named } from "../../controls/facts";
@@ -18,10 +19,12 @@ export interface Fight {
 }
 
 function resultOf(end: End): [title: string, reason: string, next: string] {
-  if ("fled" in end) return [end.fled ? "The enemy is gone" : "Escaped", `${end.fled ? "It" : "Your ship"} jumped away: nothing to take`, "Continue"];
-  if ("spared" in end) return ["Paid", `The enemy leaves ${end.ransom.money} money and ${end.ransom.scrap} scrap`, "Continue"];
+  if ("fled" in end) return end.fled ? [t("The enemy is gone"), t("It jumped away: nothing to take"), t("Continue")]
+    : [t("Escaped"), t("Your ship jumped away: nothing to take"), t("Continue")];
+  if ("spared" in end) return [t("Paid"), t("The enemy leaves {money} money and {scrap} scrap", end.ransom), t("Continue")];
   const why = end.reason.toLowerCase();
-  return end.winner ? ["Defeat", `Your ship: ${why}`, "Start again"] : ["Victory", `The enemy: ${why}. ${end.spoils.money} money found`, "Continue"];
+  return end.winner ? [t("Defeat"), t("Your ship: {why}", { why }), t("Start again")]
+    : [t("Victory"), t("The enemy: {why}. {money} money found", { why, money: end.spoils.money }), t("Continue")];
 }
 
 /** Over everything, once the battle is over: how it ended, then the reward to choose after a victory. */
@@ -35,10 +38,10 @@ export function ending({ battle, finish, scrapThatFits }: Fight, picture: Pictur
   root.oncancel = (e) => e.preventDefault();
 
   function scrapCard(scrap: number) {
-    const fits = scrapThatFits(), text = fits < scrap ? `The storage only has room for ${fits}` : "To build tiles and a better hull";
+    const fits = scrapThatFits(), text = fits < scrap ? t("The storage only has room for {count}", { count: fits }) : t("To build tiles and a better hull");
     const card = el("button", { className: "about", onclick: () => finish("scrap") },
-      el("div", { className: "shown" }, sign("scrap")), el("header", {}, el("b", {}, `${scrap} scrap`)), el("p", {}, text));
-    card.setAttribute("aria-label", `Take ${scrap} scrap`);
+      el("div", { className: "shown" }, sign("scrap")), el("header", {}, el("b", {}, t("{count} scrap", { count: scrap }))), el("p", {}, text));
+    card.setAttribute("aria-label", t("Take {name}", { name: t("{count} scrap", { count: scrap }) }));
     return card;
   }
 
@@ -46,7 +49,7 @@ export function ending({ battle, finish, scrapThatFits }: Fight, picture: Pictur
     const objects = components.map((id) => objectOf(battle.fighters[0].live.objects, id));
     void paint("rewards", objects, () => replace(choices, [scrapCard(scrap), ...objects.map((object) => {
       const card = el("button", { className: "about", onclick: () => finish({ component: object.id }) }, ...aboutObject(object, picture));
-      card.setAttribute("aria-label", `Take ${named(object)}`);
+      card.setAttribute("aria-label", t("Take {name}", { name: named(object) }));
       return card;
     })]));
   }
@@ -59,7 +62,7 @@ export function ending({ battle, finish, scrapThatFits }: Fight, picture: Pictur
       const [name, why, next] = resultOf(end), isWon = "winner" in end && end.winner === 0;
       [title.textContent, reason.textContent] = [name, why];
       root.setAttribute("aria-label", name);
-      if (isWon) reason.append(el("strong", {}, "Choose your reward"));
+      if (isWon) reason.append(el("strong", {}, t("Choose your reward")));
       else root.append(el("button", { className: "trial", onclick: () => finish() }, next));
       root.showModal();
       if (isWon) showRewards(end.spoils);

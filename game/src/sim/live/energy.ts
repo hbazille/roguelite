@@ -1,5 +1,6 @@
 import { type Spec, specOf } from "../ship";
 import type { LiveShip, Machine } from "./live";
+import { t } from "../../text";
 
 /** What stops a machine, the most serious first, or `running`. */
 export type Status = "no floor" | "broken" | "cut off" | "off" | "no energy" | "hacked" | "ionized" | "running";
@@ -64,9 +65,10 @@ export function switchMachine(live: LiveShip, machine: Machine, on: boolean): st
   }
   else {
     const status = statusOf(live, machine);
-    if (status !== "off") return `${machine.object.name}: ${status}`;
+    if (status !== "off") return t("{name}: {text}", { name: machine.object.name, text: t(status) });
     const { given, used } = energyOf(live);
-    if ((spec.needs ?? 0) > given - used) return `${machine.object.name} needs ${spec.needs} energy, ${given - used} left`;
+    const { needs = 0 } = spec, left = given - used;
+    if (needs > left) return t("{name} needs {needs} energy, {left} left", { name: machine.object.name, needs, left });
     queue.push(index);
   }
   shareEnergy(live);

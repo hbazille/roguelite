@@ -3,6 +3,7 @@ import { tierPicker, toolButton } from "../../screens/controls/controls";
 import { hack, hit, landingOf, repair, sweepOf } from "../../sim/live";
 import { isShared } from "../../sim/objects";
 import { key, type Position, type Side, SIDES, specOf } from "../../sim/ship";
+import { t } from "../../text";
 import { choice, el, press } from "../../ui";
 
 /** What the arrows mean, for each side the shots fly to. */
@@ -10,7 +11,7 @@ const ARROWS: Record<Side, string> = { north: "↑", east: "→", south: "↓", 
 
 /** Four arrows to choose the side that shots fly to. */
 function sidePicker(now: () => Side, pick: (side: Side) => void) {
-  const root = el("div", { className: "sides", title: "Where the shots fly" });
+  const root = el("div", { className: "sides", title: t("Where the shots fly") });
   const draw = () => root.replaceChildren(choice(SIDES.map((side): [Side, string] => [side, ARROWS[side]]), now(), (side) => { pick(side); draw(); }));
   draw();
   return root;
@@ -41,7 +42,7 @@ export function attackPanel(helm: Helm) {
     aim: (position) => helm.machineOn(position)?.tiles.map((t) => t.position) ?? [],
     use(position, door) {
       const machine = helm.machineOn(position);
-      return door ? hack(live, tier, { door }) : machine ? hack(live, tier, { machine: machine.index }) : "Choose a door or a machine";
+      return door ? hack(live, tier, { door }) : machine ? hack(live, tier, { machine: machine.index }) : t("Choose a door or a machine");
     },
   };
   const watch: Tool = { aim: () => [], use: () => undefined, sight: () => tier };
@@ -53,17 +54,17 @@ export function attackPanel(helm: Helm) {
   };
   const guns = weapons.map((weapon) => ({ name: weapon.name, asksSide: specOf(weapon).shot!.fromEdge, tool: attack(weapon.component) }));
   const buttons: { tool?: Tool; button: HTMLElement }[] = [
-    { button: toolButton("select", "Select", "Esc", pick()) },
+    { button: toolButton("select", t("Select"), "Esc", pick()) },
     ...guns.map(({ name, tool }) => ({ tool, button: toolButton("target", name, "", pick(tool), "attack") })),
-    { tool: intrude, button: toolButton("door", "Hack", "", pick(intrude), "attack") },
-    { tool: watch, button: toolButton("eye", "Seen by", "", pick(watch)) },
-    { tool: mend, button: toolButton("repair", "Repair", "", pick(mend)) },
+    { tool: intrude, button: toolButton("door", t("Hack"), "", pick(intrude), "attack") },
+    { tool: watch, button: toolButton("eye", t("Seen by"), "", pick(watch)) },
+    { tool: mend, button: toolButton("repair", t("Repair"), "", pick(mend)) },
   ];
-  const tiers = tierPicker((t) => `Enemy of tier ${t}`, () => tier, (t) => { tier = t; });
+  const tiers = tierPicker((of) => t("Enemy of tier {tier}", { tier: of }), () => tier, (picked) => { tier = picked; });
   const sides = sidePicker(() => toward, (side) => { toward = side; });
 
   return {
-    root: el("div", { className: "plate panels" }, el("h2", {}, "Attacker"), tiers.root,
+    root: el("div", { className: "plate panels" }, el("h2", {}, t("Attacker")), tiers.root,
       el("div", { className: "tools" }, ...buttons.map((b) => b.button)), sides),
     update() {
       sides.hidden = !guns.some((g) => g.asksSide && g.tool === helm.tool);

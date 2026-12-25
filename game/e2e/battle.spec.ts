@@ -65,7 +65,7 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   await expect(page.locator(".inspector")).toContainText("Reactor");
   await shot("bought");
 
-  await page.getByRole("button", { name: "Jump", exact: true }).click();
+  await page.getByRole("button", { name: "Jump now" }).click();
   await expect(page.locator(".top h1")).toHaveText("Jump 2");
   await expect(page.locator(".foe")).toContainText("Enemy");
   await page.waitForTimeout(300);
@@ -84,11 +84,15 @@ test("a rocket asks a tile, then the side it comes from", async ({ page }) => {
   await expect(aim).toContainText("choose a tile");
   await clickEnemy(page, async () => (await aim.textContent())!.includes("comes from"));
   await expect(aim).toContainText("comes from");
-  const { x, y } = (await page.locator(".scope").boundingBox())!;
-  await page.mouse.move(x + 20, y + 250);
-  await page.waitForTimeout(200);
+  // Four arrows around the enemy: nothing is chosen yet.
+  const side = page.getByRole("button", { name: "From the left" });
+  await expect(page.locator(".from")).toHaveCount(4);
+  await expect(page.locator(".from[aria-pressed=true]")).toHaveCount(0);
+  await page.screenshot({ path: "e2e/output/battle-sides.png" });
+  await side.hover();
+  await expect(side).toHaveAttribute("aria-pressed", "true");
   await page.screenshot({ path: "e2e/output/battle-side.png" });
-  await page.mouse.click(x + 20, y + 250);
+  await side.click();
   await expect(aim).toBeHidden();
   await expect(launcher.getByText("Auto")).toHaveAttribute("aria-pressed", "true");
 });

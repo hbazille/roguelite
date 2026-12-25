@@ -1,11 +1,13 @@
 import {
-  type Barrier, Clock, give, isAlive, isStanding, type LiveEvent, type LiveShip, type Machine, type Member, memberAt, type Sight, step, takeEvents,
+  type Barrier, Clock, give, type HackTarget, isAlive, isStanding, type LiveEvent, type LiveShip, type Machine, type Member, memberAt, type Sight, step,
+  takeEvents,
 } from "../../sim/live";
-import { type Battle, type BattleOrder, giveIn, stepBattle } from "../../sim/battle";
-import { edgeKey, key, type Point, type Position, tileUnder } from "../../sim/ship";
+import { type Aim, type Battle, type BattleOrder, giveIn, stepBattle } from "../../sim/battle";
+import { edgeKey, key, type Point, type Position, type Side, tileUnder } from "../../sim/ship";
 import { Aiming } from "./aiming";
 import { newsOf } from "./news";
 import { doorIn, machinesAt } from "./pointing";
+import { t } from "../../text";
 
 /** What a click on the ship does, instead of selecting. */
 export interface Tool {
@@ -76,9 +78,19 @@ export class Helm {
   /** A click on the other ship: the target of the weapon in hand, which then shoots by itself. `machine`: the one that is seen there. */
   target(point: Point, machine?: Machine) {
     const { weapon } = this.aiming, at = this.aiming.choose(point, machine);
-    if (!weapon) return this.say("To attack, click the red target of a weapon first");
+    if (!weapon) return this.say(t("To attack, click the red target of a weapon first"));
     if (!at) return;
     if ("refused" in at) return this.say(at.refused);
+    this.shootAt(weapon, at);
+  }
+
+  /** The side a rocket flies to, once its tile is chosen. */
+  shootFrom = (toward: Side) => {
+    const { weapon, tile } = this.aiming;
+    if (weapon && tile) this.shootAt(weapon, { position: tile, toward });
+  };
+
+  private shootAt(weapon: Machine, at: Aim | HackTarget) {
     this.order({ do: "aim", machine: weapon.index, at });
     this.order({ do: "auto", machine: weapon.index, on: true });
     this.aiming.drop();

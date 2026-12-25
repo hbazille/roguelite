@@ -9,10 +9,10 @@ export interface Run {
   readonly objects: Objects;
   /** The same seed gives the same enemies. */
   readonly seed: number;
-  /** As the last battle left it: machines can be cut off, or without floor. */
+  /** As the last battle left it: some of it can be cut off. */
   readonly ship: Ship;
   readonly hold: Cargo;
-  /** Components bought here, or taken when the storage was full: they need no room, and are lost at the jump if they are not used. */
+  /** Components bought here, taken or recovered when the storage was full: they need no room, and are lost at the jump if they are not used. */
   readonly dock?: Cargo;
   /** Names of those who are alive. */
   readonly crew: readonly string[];

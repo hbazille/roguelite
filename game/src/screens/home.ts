@@ -2,22 +2,26 @@ import type { Application } from "pixi.js";
 import testShip from "../data/testShip.json";
 import { isStorage, stateIn } from "../sim/objects";
 import type { Ship } from "../sim/ship";
+import { t } from "../text";
 import { el } from "../ui";
 import { closeCanvas, eachFrame, openCanvas } from "../view/canvas";
 import { loadCatalog } from "../view/objects";
 import { openShip } from "../view/ship";
 import { drawSky } from "../view/sky";
+import { optionsDialog } from "./options";
 import type { Screen } from "./screen";
 
 export const home: Screen = async (root) => {
-  const sky = el("div", { className: "sky" });
+  const sky = el("div", { className: "sky" }), options = optionsDialog();
   root.append(sky, el("main", { className: "home" },
     el("div", { className: "panel" },
-      el("h1", {}, "Last Hope"),
-      el("p", {}, "The stars are going out. Build your ship, tile by tile."),
+      el("h1", {}, t("Last Hope")),
+      el("p", {}, t("The stars are going out. Build your ship, tile by tile.")),
       el("nav", {},
-        el("button", { className: "button", disabled: true }, "New game", el("small", {}, "Not ready yet")),
-        el("a", { className: "button", href: "#/dev" }, "Development")))));
+        el("button", { className: "button", disabled: true }, t("New game"), el("small", {}, t("Not ready yet"))),
+        el("a", { className: "button", href: "#/dev" }, t("Development")),
+        el("button", { className: "button", onclick: () => options.showModal() }, t("Options")))),
+    options));
 
   const app = await openCanvas(sky);
   app.stage.addChild(drawSky());

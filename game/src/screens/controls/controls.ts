@@ -1,4 +1,5 @@
 import { type GameObject, TIERS } from "../../sim/objects";
+import { translate } from "../../text";
 import { el, press } from "../../ui";
 import { type Icon, icon } from "./icons";
 
@@ -13,8 +14,8 @@ export const brand = (title: string | HTMLElement, exit: Link) =>
 
 /** A button with an icon, its name and its shortcut, if it has one. */
 export function toolButton(image: Icon, label: string, key: string, run: () => void, className = "") {
-  const parts = [icon(image), el("span", {}, label), ...(key ? [el("kbd", {}, key)] : [])];
-  return el("button", { className: `tool ${className}`, title: key ? `${label} (${key})` : label, onclick: run }, ...parts);
+  const parts = [icon(image), el("span", {}, label), ...(key ? [el("kbd", {}, translate(key))] : [])];
+  return el("button", { className: `tool ${className}`, title: key ? `${label} (${translate(key)})` : label, onclick: run }, ...parts);
 }
 
 /** T1 to T4, each in its metal. */
@@ -43,7 +44,7 @@ export function gauge(name: string): Gauge {
 
 /** A round button with an icon only. */
 export function roundButton(image: Icon, label: string, key: string, run: () => void) {
-  const button = el("button", { className: "round", title: `${label} (${key})`, onclick: run }, icon(image));
+  const button = el("button", { className: "round", title: `${label} (${translate(key)})`, onclick: run }, icon(image));
   button.setAttribute("aria-label", label);
   return button;
 }

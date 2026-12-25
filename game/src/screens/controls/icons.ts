@@ -4,6 +4,7 @@ const PATHS = {
   floor: '<path d="M4 4h16v16H4z" fill="currentColor" fill-opacity=".25"/><path d="M12 8.5v7M8.5 12h7"/>',
   wall: '<path d="M2.5 9h19v6h-19z" fill="currentColor" fill-opacity=".25"/><path d="M9 9v6M15 9v6"/>',
   door: '<path d="M2.5 8.5H7v7H2.5zM17 8.5h4.500v7H17z" fill="currentColor" fill-opacity=".25"/><path d="M9.500 12h5" stroke-dasharray="1.500 3"/>',
+  arrow: '<path d="M12 4v14M5.500 12L12 18.500 18.500 12"/>',
   erase: '<path d="M6 6l12 12M18 6L6 18"/>',
   undo: '<path d="M8 5L4 9l4 4M4.500 9H14a5 5 0 010 10H9"/>',
   redo: '<path d="M16 5l4 4-4 4M19.500 9H10a5 5 0 000 10h5"/>',

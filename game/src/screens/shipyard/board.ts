@@ -11,6 +11,7 @@ import type { Editor } from "./editor";
 import type { Preview } from "./preview";
 import { drawBoard, drawNoAccess } from "./scenery";
 import type { Lock } from "./target";
+import { t } from "../../text";
 
 interface Options {
   /** What the machines are doing. */
@@ -139,7 +140,7 @@ export async function openBoard(host: HTMLElement, editor: Editor, { preview, co
     }
     canvas.style.cursor = editor.held ? "grabbing" : editor.tool !== "select" ? "crosshair" : intent ? "pointer" : "grab";
     const pointed = intent && !editor.held && "component" in intent.target ? intent.target.component : undefined;
-    if (last) say(intent?.problems[0]?.rule ?? (pointed && stuck.includes(pointed) ? "Out of reach of the crew" : undefined), last.x, last.y);
+    if (last) say(intent?.problems[0]?.rule ?? (pointed && stuck.includes(pointed) ? t("Out of reach of the crew") : undefined), last.x, last.y);
   }
 
   const cellsFor = (component: PlacedComponent) => cellsOf(editor.object(component), component);

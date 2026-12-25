@@ -4,6 +4,7 @@ import "./shipyard.css";
 import type { GameObject } from "../../sim/objects";
 import type { Run } from "../../sim/run";
 import type { Ship } from "../../sim/ship";
+import { t } from "../../text";
 import { el } from "../../ui";
 import { coverOf } from "../../view/camera";
 import type { Catalog } from "../../view/objects";
@@ -43,7 +44,7 @@ interface Options {
 
 /** The screen where the player builds the ship. */
 export async function openShipyard(root: HTMLElement, options: Options): Promise<Cleanup> {
-  const { catalog, ship, parts = [], trip, title = "Shipyard", exit, trial, commands, generator, save } = options;
+  const { catalog, ship, parts = [], trip, title = t("Shipyard"), exit, trial, commands, generator, save } = options;
   let saved = ship, maker: ReturnType<typeof generatorDock> | undefined;
   const changed = () => {
     update();
@@ -76,7 +77,7 @@ export async function openShipyard(root: HTMLElement, options: Options): Promise
   const extra = depot && tripPanels(depot, { picture, carry });
   const free = extra ? undefined : partsPanel(editor, { parts, colors: catalog.families, picture, carry });
   const right = inspector(editor, preview, picture, depot?.scrap);
-  const depart = trip && depot && { label: "Jump", whyNot: depot.whyNotLeave, run: () => trip.depart(depot.leave()) };
+  const depart = trip && depot && { label: t("Jump now"), whyNot: depot.whyNotLeave, run: () => trip.depart(depot.leave()) };
   const bottom = dock(editor), top = topBar(editor, {
     title, exit, trial, depart, shop: extra?.shop.button, commands: commands?.(editor) ?? [], power: preview, center: fit,
   }), needs = checklist(editor, free?.show);

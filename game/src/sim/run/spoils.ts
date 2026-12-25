@@ -1,5 +1,5 @@
 import { fill } from "../live";
-import { slotsOn, withOneMore } from "./hold";
+import { setAside, slotsOn } from "./hold";
 import type { Run } from "./run";
 
 /** What a winner takes on the enemy: one or the other. */
@@ -11,9 +11,7 @@ export function claim(run: Run, reward: Reward): Run {
   if (!spoils) return run;
   if (reward === "scrap") return { ...run, hold: fill(run.hold, "scrap", spoils.scrap, slotsOn(ship, objects)), spoils: undefined };
   const { component } = reward;
-  if (!spoils.components.includes(component)) return run;
-  const hold = withOneMore(run, component);
-  return { ...run, spoils: undefined, ...(hold ? { hold } : { dock: { ...run.dock, [component]: (run.dock?.[component] ?? 0) + 1 } }) };
+  return spoils.components.includes(component) ? setAside({ ...run, spoils: undefined }, component) : run;
 }
 
 /** How much of the scrap of the last enemy has room in the storage. */

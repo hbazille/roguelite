@@ -1,4 +1,5 @@
 import { levelOf, levelsWon, type LiveShip, type Machine, statusOf } from "../../sim/live";
+import { t } from "../../text";
 import { el } from "../../ui";
 import { sign } from "./signs";
 
@@ -63,8 +64,8 @@ export function pips(name: string) {
     set(level: number, full: number) {
       if (shown === `${level}/${full}`) return;
       shown = `${level}/${full}`;
-      root.title = `${name}: ${level} of ${full}`;
-      points.replaceChildren(...full ? Array.from({ length: full }, (_, i) => el("i", { className: i < level ? "on" : "" })) : ["No shield"]);
+      root.title = t("{name}: {text}", { name, text: t("{count} of {all}", { count: level, all: full }) });
+      points.replaceChildren(...full ? Array.from({ length: full }, (_, i) => el("i", { className: i < level ? "on" : "" })) : [t("No shield")]);
     },
   };
 }

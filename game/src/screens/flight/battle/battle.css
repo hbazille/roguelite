@@ -16,6 +16,15 @@
 .foe .aim { position: absolute; left: 8px; right: 8px; bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 12px; border-radius: 2px; background: var(--alert); color: var(--deep); font-size: 14px; font-weight: 600; line-height: 17px; }
 .foe .aim button { padding: 4px 10px; border: 0; border-radius: 2px; background: var(--deep); color: var(--paper); font-weight: 600; }
 
+/* Around the enemy: the side a rocket comes from. They beat until one is pointed at */
+.from-sides .from { position: absolute; display: grid; place-items: center; width: 42px; height: 42px; margin: -21px 0 0 -21px; padding: 0; border: 2px solid var(--deep); border-radius: 50%; background: var(--paper); color: var(--deep); animation: beat 1s infinite; }
+.from-sides .icon { width: 28px; height: 28px; stroke-width: 3.2; }
+.from.north .icon { rotate: 180deg; } .from.east .icon { rotate: -90deg; } .from.west .icon { rotate: 90deg; }
+.from-sides:has([aria-pressed="true"]) .from { animation: none; }
+.plates .from[aria-pressed="true"] { background: var(--alert); scale: 1.2; }
+@keyframes beat { 50% { box-shadow: 0 0 0 7px #F6F0E240; } }
+@media (prefers-reduced-motion: reduce) { .from-sides .from { animation: none; } }
+
 /* The way out */
 .plates .escape { padding: 3px 14px; border: 1px solid var(--paper); border-radius: 2px; background: none; color: var(--paper); font-weight: 600; font-variant-numeric: tabular-nums; }
 .escape:hover:not(:disabled) { background: var(--paper); color: var(--deep); }

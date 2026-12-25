@@ -2,12 +2,14 @@ import cargo from "../../data/cargo.json";
 import { isStorage } from "../objects";
 import { isWorking } from "./energy";
 import type { LiveShip } from "./live";
+import { translate } from "../../text";
 
 /** What a ship keeps, and how many: the items of cargo.json, and spare components by the id of their object. */
 export type Cargo = Readonly<Record<string, number>>;
 
 /** Each item that is counted, with its name and how many fit in a slot. Without a number, it takes no room. */
-export const ITEMS = Object.entries(cargo as Record<string, { name: string; perSlot?: number }>).map(([id, rules]) => ({ id, ...rules }));
+export const ITEMS = Object.entries(cargo as Record<string, { name: string; perSlot?: number }>)
+  .map(([id, rules]) => ({ id, ...rules, name: translate(rules.name) }));
 const itemOf = (id: string) => ITEMS.find((i) => i.id === id);
 /** A spare component takes one slot, whatever its size. */
 const perSlotOf = (id: string) => {

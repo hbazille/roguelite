@@ -1,7 +1,7 @@
 import starterShip from "../data/starterShip.json";
 import type { Objects } from "../sim/objects";
 import { readShip, type Ship } from "../sim/ship";
-import { el } from "../ui";
+import { t } from "../text";
 
 const KEY = "last-hope.dev.fleet";
 /** Where the only ship was, before there were several. */
@@ -15,6 +15,9 @@ interface Saved {
   draft?: Ship;
 }
 
+/** The one that everyone has. */
+const starter = (): Saved => ({ name: t("Starter ship"), ship: starterShip as Ship });
+
 const isSame = (a: Ship, b: Ship) => JSON.stringify(a) === JSON.stringify(b);
 
 function read(): { index: number; ships: Saved[] } {
@@ -22,16 +25,19 @@ function read(): { index: number; ships: Saved[] } {
     const { index, ships } = JSON.parse(localStorage.getItem(KEY) ?? "") as { index: number; ships: Saved[] };
     return { index, ships };
   } catch {
-    const starter = { name: "Starter ship", ship: starterShip as Ship }, old = localStorage.getItem(OLD_KEY);
+    const old = localStorage.getItem(OLD_KEY);
     try {
-      return { index: 0, ships: old ? [{ name: "My ship", ship: JSON.parse(old) as Ship }, starter] : [starter] };
+      return { index: 0, ships: old ? [{ name: t("My ship"), ship: JSON.parse(old) as Ship }, starter()] : [starter()] };
     } catch {
-      return { index: 0, ships: [starter] };
+      return { index: 0, ships: [starter()] };
     }
   }
 }
 
-/** The ships made in the shipyard, kept in the browser. The development modules work on the one that is chosen. */
+/** Forgets every ship of the player: only the starter ship is left. */
+export const resetFleet = () => [KEY, OLD_KEY].forEach((key) => localStorage.removeItem(key));
+
+/** The ships made in the shipyard, kept in the browser. One of them is chosen: the player works on it, and plays with it. */
 export class Fleet {
   ships: Saved[];
   index: number;
@@ -43,7 +49,7 @@ export class Fleet {
     const isRead = ({ ship, draft }: Saved) => canRead(ship) && (!draft || canRead(draft));
     this.ships = ships.filter(isRead);
     this.unread = ships.filter((s) => !isRead(s));
-    if (!this.ships.length) this.ships = [{ name: "Starter ship", ship: starterShip as Ship }];
+    if (!this.ships.length) this.ships = [starter()];
     this.index = Math.max(0, this.ships.indexOf(ships[index]!));
   }
 
@@ -92,13 +98,4 @@ export class Fleet {
   private write() {
     localStorage.setItem(KEY, JSON.stringify({ index: this.index, ships: [...this.ships, ...this.unread] }));
   }
-}
-
-/** A list to choose a ship. `changed`: to open the screen again. */
-export function shipPicker(fleet: Fleet, changed: () => void) {
-  const options = fleet.ships.map(({ name }, i) => el("option", { value: String(i) }, name));
-  const list = el("select", { onchange: () => { fleet.choose(Number(list.value)); changed(); } }, ...options);
-  list.setAttribute("aria-label", "Ship");
-  list.value = String(fleet.index);
-  return list;
 }

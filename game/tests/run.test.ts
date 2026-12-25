@@ -73,16 +73,21 @@ test("the winner takes one component, which waits on the dock without a free slo
   expect(scrapThatFits({ ...run, hold: { scrap: 35 }, spoils })).toBe(5);
 });
 
-test("after a battle, lost tiles stay lost and machines can be recovered", () => {
+test("after a battle, lost tiles stay lost and their machines are set aside, on the dock when the storage is full", () => {
   const battle = nextBattle(run), { live } = battle.fighters[0];
   // The row of machines is cut: what is below no longer holds to the bridge.
   for (let x = 4; x < 12; x++) live.tiles.get(`${x},7`)!.state.structure = 0;
   live.crew[0]!.state.health = 0;
   battle.end = { winner: 0, reason: "Crew dead", spoils };
   const next = afterBattle(run, battle), behind = castOff(next.ship, objects);
+  const lost = ship.components.filter((c) => !next.ship.components.includes(c)).map((c) => c.id), { dock = {} } = next;
   expect(next).toMatchObject({ met: 1, wins: 1, spoils, hold: { scrap: 30, money: 12 }, dead: ["Ada"] });
+  expect(lost).toHaveLength(3);
+  for (const id of lost) expect((next.hold[id] ?? 0) + (dock[id] ?? 0)).toBeGreaterThan(0);
+  // The storage had one free slot, if it was not lost itself.
+  expect(slotsFor(next.hold)).toBeLessThanOrEqual(4);
   expect(next.crew).toHaveLength(run.crew.length - 1);
-  expect([next.ship.tiles.length, next.ship.components.length]).toEqual([40, ship.components.length]);
+  expect([next.ship.tiles.length, next.ship.components.length]).toEqual([40, ship.components.length - 3]);
   expect([behind.tiles, behind.ship.tiles.length]).toEqual([16, 24]);
   expect(behind.components.map((c) => c.id)).toContain("thruster_engine_v1_t2");
   expect(whyNotLeave(next, next.ship)).toMatch(/^No /);

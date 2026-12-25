@@ -3,6 +3,7 @@ import { type Cargo, slotsFor } from "../live";
 import { edgeKey, key, type Ship } from "../ship";
 import { slotsOn } from "./hold";
 import type { Run } from "./run";
+import { t } from "../../text";
 
 // Between two battles, the player builds with what is in the storage. The price is the difference between the ship of the run and
 // the one being built: taking back what was just added costs nothing.
@@ -41,9 +42,9 @@ export const holdAfter = (run: Run, to: Ship): Cargo => stockAfter(run, to).hold
 /** Why the player cannot build this ship, or nothing. The building rules are checked apart, by problems(). */
 export function whyNotBuild(run: Run, to: Ship): string | undefined {
   const hold = holdAfter(run, to), scrap = hold.scrap ?? 0;
-  if (scrap < 0) return `${-scrap} more scrap needed`;
-  if (Object.values(hold).some((count) => count < 0)) return "None left in the storage";
-  return slotsFor(hold) > slotsOn(to, run.objects) ? "The storage is full" : undefined;
+  if (scrap < 0) return t("{count} more scrap needed", { count: -scrap });
+  if (Object.values(hold).some((count) => count < 0)) return t("None left in the storage");
+  return slotsFor(hold) > slotsOn(to, run.objects) ? t("The storage is full") : undefined;
 }
 
 /** The run with this ship built, and paid. */

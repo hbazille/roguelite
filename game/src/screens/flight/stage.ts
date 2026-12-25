@@ -5,7 +5,7 @@ import { eachFrame } from "../../view/canvas";
 import { ALERT, FOE, GLASS, GOLD } from "../../view/colors";
 import { pictureOf } from "../../view/objects";
 import { drawSky } from "../../view/sky";
-import { drawAiming, drawAims } from "./aiming";
+import { drawAiming, drawAims, sidePicker } from "./aiming";
 import { type Deck, openDeck } from "./deck";
 import type { Helm } from "./helm";
 import { AIM, pointerFor } from "./pointer";
@@ -25,10 +25,12 @@ export async function openStage({ space, room, scope }: Places, helm: Helm, refr
   const foe: Deck | undefined = battle && scope && await openDeck(scope, battle.fighters[1].live, {
     frame: scope, background: FOE, click: (at) => helm.target(at, foe?.machineAt(tileUnder(at))),
   });
+  const sides = foe && sidePicker(aiming, helm.shootFrom);
+  if (sides) scope?.append(sides.root);
   deck.app.stage.addChildAt(sky, 0);
   const events = new AbortController();
   // A right click puts down what is in hand, as Escape does.
-  for (const { app } of foe ? [deck, foe] : [deck]) app.canvas.addEventListener("contextmenu", (e) => {
+  for (const view of scope ? [space, scope] : [space]) view.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     helm.cancel();
   }, { signal: events.signal });
@@ -56,7 +58,8 @@ export async function openStage({ space, room, scope }: Places, helm: Helm, refr
     on.marks.clear();
     if (battle) drawAims(on, battle.fighters[0], !aiming.weapon);
     on.app.canvas.style.cursor = aiming.weapon ? AIM : "grab";
-    if (at) drawAiming(on, aiming, at, now);
+    drawAiming(on, aiming, at, now);
+    sides?.update(on);
   }
 
   eachFrame(deck.app, (seconds, passed) => {

@@ -3,6 +3,7 @@ import {
 } from "../../../sim/run";
 import type { PlacedComponent, Ship } from "../../../sim/ship";
 import { Editor } from "../editor";
+import { t } from "../../../text";
 
 /** The shipyard during a run: an editor that only builds with what the storage holds. No display. */
 export class Depot {
@@ -24,9 +25,9 @@ export class Depot {
   /** What was bought and is not used yet. */
   get dock() { return stockAfter(this.saved, this.editor.whole).dock; }
 
-  stow = (id: string) => this.change((run) => stow(run, id), "The storage is full");
+  stow = (id: string) => this.change((run) => stow(run, id), t("The storage is full"));
   throw = (id: string, count: number) => this.change((run) => throwAway(run, id, count));
-  scrap = (component: PlacedComponent) => this.change((run) => scrapComponent(run, component), "The storage is full");
+  scrap = (component: PlacedComponent) => this.change((run) => scrapComponent(run, component), t("The storage is full"));
   whyNotBuy = (id: string) => whyNotBuy(this.run, id);
   buy = (id: string) => this.change((run) => buy(run, id), this.whyNotBuy(id));
   whyNotLeave = () => whyNotLeave(this.saved, this.editor.whole);

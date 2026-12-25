@@ -2,6 +2,7 @@ import { around, edgeKey, key, type Position, SIDES } from "../ship";
 import { isAlive } from "./health";
 import type { LiveShip, Machine, Member } from "./live";
 import { isHeld, isStanding } from "./tiles";
+import { t } from "../../text";
 
 /** The crew walks on the floor, not on the machines. */
 export const isWalkable = (live: LiveShip, position: Position) => isStanding(live, position) && !live.machineOn.has(key(...position));
@@ -32,8 +33,8 @@ function wayTo(live: LiveShip, from: Position, suits: (tile: Position) => boolea
 /** The tiles to go through to reach a tile, or a place beside the machine or the hole that is there. A text says why there is no way. */
 export function routeTo(live: LiveShip, member: Member, to: Position): Position[] | string {
   const { state, name } = member, machine: Machine | undefined = live.machineOn.get(key(...to)), tile = live.tiles.get(key(...to));
-  if (!isAlive(member)) return `${name} is dead`;
-  if (!tile) return "Not on the ship";
+  if (!isAlive(member)) return t("{name} is dead", { name });
+  if (!tile) return t("Not on the ship");
   const taken = new Set(live.crew.filter((m) => m !== member && isAlive(m)).map((m) => key(...(m.state.path.at(-1) ?? m.state.position))));
   // Halfway to a tile, it finishes its step first.
   const [step] = state.moved > 0 ? state.path : [], isBeside = machine || !isStanding(live, to);
@@ -44,7 +45,7 @@ export function routeTo(live: LiveShip, member: Member, to: Position): Position[
   // A fire, a breach or a hole is on one tile of the machine: beside this one first.
   const isUrgent = tile.state.fire > 0 || tile.state.breached || tile.state.structure <= 0;
   const path = (isUrgent || !machine ? reach([to]) : undefined) ?? (machine && reach(machine.tiles.map((t) => t.position)));
-  if (!path) return `${name} cannot get there`;
+  if (!path) return t("{name} cannot get there", { name });
   return step ? [step, ...path] : path;
 }
 

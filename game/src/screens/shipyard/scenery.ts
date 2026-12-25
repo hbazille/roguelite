@@ -2,6 +2,7 @@ import { Container, Graphics, Text } from "pixi.js";
 import { BOARD } from "../../sim/ship";
 import { ALERT, DEEP, INK, PAPER } from "../../view/colors";
 import { TILE } from "../../view/objects";
+import { t } from "../../text";
 
 /** Tiles between two stars of the grid. */
 const STEP = 5;
@@ -19,7 +20,7 @@ export function drawBoard() {
   for (const x of [0, w]) for (const y of [0, h]) stars.star(x * TILE, y * TILE, 4, 60, 9);
   stars.fill(PAPER);
   const style = { fontFamily: "Chakra Petch, sans-serif", fontSize: 44, fontWeight: "600", fill: PAPER, letterSpacing: 4 } as const;
-  const label = new Text({ text: `YARD ${w} × ${h}`, style });
+  const label = new Text({ text: `${t("YARD")} ${w} × ${h}`, style });
   label.alpha = .6;
   label.position.set(8, h * TILE + 40);
   board.addChild(ground, lines, stars, label);

@@ -4,7 +4,7 @@ import { generateShip, type Recipe } from "../generator";
 import { type Cargo, cargoOf, crewFor, fill, isAlive, launch, wreckOf } from "../live";
 import { type Objects, objectOf } from "../objects";
 import { type Ship, specOf } from "../ship";
-import { slotsOn } from "./hold";
+import { setAside, slotsOn } from "./hold";
 import type { Run } from "./run";
 import { openShop } from "./shop";
 
@@ -40,14 +40,18 @@ export function nextBattle(run: Run): Battle {
   return startBattle(launch(ship, objects, hold, seed + met, crew), launch(foe, objects, rules.foe, seed + met + 1, crewFor(foe)));
 }
 
-/** What is left once a battle is over: the crew closes breaches and repairs machines, but a lost tile stays lost. Then the shop opens. */
+/**
+ * What is left once a battle is over: the crew closes breaches and repairs machines, but a lost tile stays lost, and its machine is set aside.
+ * Then the shop opens.
+ */
 export function afterBattle(run: Run, battle: Battle): Run {
-  const { live } = battle.fighters[0], { spoils, ransom } = gainsOf(battle, 0), ship = wreckOf(live), slots = slotsOn(ship, run.objects);
+  const { live } = battle.fighters[0], { spoils, ransom } = gainsOf(battle, 0), { ship, loose } = wreckOf(live);
+  const slots = slotsOn(ship, run.objects);
   const names = (alive: boolean) => live.crew.filter((m) => isAlive(m) === alive).map((m) => m.name);
   const rich = fill(cargoOf(live), "money", (spoils ?? ransom)?.money ?? 0, slots);
   const next: Run = {
     ...run, ship, hold: ransom ? fill(rich, "scrap", ransom.scrap, slots) : rich, crew: names(true), dead: [...run.dead, ...names(false)],
     met: run.met + 1, wins: run.wins + (spoils ? 1 : 0), spoils,
   };
-  return { ...next, shop: openShop(next, foeOf(next).tier) };
+  return loose.reduce<Run>((now, { id }) => setAside(now, id), { ...next, shop: openShop(next, foeOf(next).tier) });
 }

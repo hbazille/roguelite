@@ -1,7 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import starterShip from "../src/data/starterShip.json" with { type: "json" };
 import testShip from "../src/data/testShip.json" with { type: "json" };
-import { putShips, startRun } from "./fleet";
+import fr from "../src/text/fr.json" with { type: "json" };
+import { putShips } from "./fleet";
 
 const PANELS = ".takeoff > .plate, .top, .side, .foe, .systems, .parts-panel, .panels, .dock .plate, .aside > *";
 
@@ -20,16 +21,28 @@ const misplaced = (page: Page) => page.evaluate((selector) => {
     for (const e of panel.querySelectorAll<HTMLElement>("*:not(.scope *, svg *, .menu-box *, .cards *, .scroll *)")) {
       const { left, right, top, bottom, width } = e.getBoundingClientRect(), text = `${name} > ${e.className || e.tagName} ${e.textContent}`;
       if (width && (left < box.left - 1 || right > box.right + 1 || top < box.top - 1 || bottom > box.bottom + 1)) wrong.push(`${text}: out of its panel`);
+      // The words themselves: on a badge, they must not touch its edges.
+      const words = document.createRange(), isBadge = getComputedStyle(e).backgroundColor !== "rgba(0, 0, 0, 0)";
+      words.selectNodeContents(e);
+      if (!e.children.length && width && isBadge && words.getBoundingClientRect().width > width - 3) wrong.push(`${text}: too tight`);
       if (!e.children.length && e.clientWidth && e.scrollWidth > e.clientWidth + 1) wrong.push(`${text}: cut`);
     }
   });
   return wrong;
 }, PANELS);
 
-for (const [width, height] of [[1280, 720], [1920, 1080]] as const) test(`every panel has its place at ${width}x${height}`, async ({ page }) => {
+/** Each screen size, in each language: French is longer. */
+const CASES = [[1280, 720, "en"], [1920, 1080, "en"], [1280, 720, "fr"], [1920, 1080, "fr"]] as const;
+
+for (const [width, height, language] of CASES) test(`every panel has its place at ${width}x${height} in ${language}`, async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, locale: language }), say = (text: keyof typeof fr) => language === "fr" ? fr[text] : text;
+  const start = async (ship: string) => {
+    await page.getByLabel(say("Ship"), { exact: true }).selectOption({ label: ship });
+    await page.getByRole("button", { name: say("Start") }).click();
+  };
   const check = async (name: string) => {
     await page.waitForTimeout(400);
-    await page.screenshot({ path: `e2e/output/layout-${name}-${width}.png` });
+    await page.screenshot({ path: `e2e/output/layout-${name}-${width}-${language}.png` });
     expect(await misplaced(page), name).toEqual([]);
   };
   // The jump alone takes fifteen seconds.
@@ -42,31 +55,32 @@ for (const [width, height] of [[1280, 720], [1920, 1080]] as const) test(`every 
   await expect(page.locator(".card").first()).toBeVisible();
   await check("shipyard");
   await page.goto("/#/dev/test");
-  await expect(page.getByRole("status")).toHaveText("Flying");
+  await expect(page.getByRole("status")).toHaveText(say("Flying"));
   await check("test");
   await page.goto("/#/dev/battle");
   const choice = (await page.locator(".takeoff .plate").boundingBox())!;
   expect(Math.abs(choice.x + choice.width / 2 - width / 2), "the choice of the ship is in the middle").toBeLessThan(2);
   expect(Math.abs(choice.y + choice.height / 2 - height / 2), "the choice of the ship is in the middle").toBeLessThan(2);
-  await page.getByLabel("Ship", { exact: true }).selectOption({ label: "Generated ship" });
-  await page.getByLabel("Enemy", { exact: true }).selectOption({ label: "Generated ship" });
+  await page.getByLabel(say("Ship"), { exact: true }).selectOption({ label: say("Generated ship") });
+  await page.getByLabel(say("Enemy"), { exact: true }).selectOption({ label: say("Generated ship") });
   await check("setup");
-  await page.getByLabel("Enemy", { exact: true }).selectOption({ label: "As in a run" });
-  await startRun(page, "Ship 1");
-  await page.locator(".weapon [aria-label^=Aim]").first().click();
+  await page.getByLabel(say("Enemy"), { exact: true }).selectOption({ label: say("As in a run") });
+  await start("Ship 1");
+  await page.locator(".weapon .aim-at").first().click();
   await check("large");
   await page.goto("/#/dev");
   await page.goto("/#/dev/battle");
-  await startRun(page, "Ship 2");
-  await page.getByRole("button", { name: "Jump away" }).click();
+  await start("Ship 2");
+  await page.getByRole("button", { name: say("Jump away") }).click();
   await check("battle");
-  await page.getByRole("button", { name: "Continue" }).click({ timeout: 20_000 });
+  await page.getByRole("button", { name: say("Continue") }).click({ timeout: 20_000 });
   await expect(page.locator(".stock")).toBeVisible();
   await check("trip");
-  await page.getByRole("button", { name: "Shop", exact: true }).click();
+  await page.getByRole("button", { name: say("Shop"), exact: true }).click();
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `e2e/output/layout-shop-${width}.png` });
+  await page.screenshot({ path: `e2e/output/layout-shop-${width}-${language}.png` });
   const shop = (await page.locator(".shop").boundingBox())!, body = page.locator(".shop .body");
   expect(shop.y >= 0 && shop.y + shop.height <= height, "the shop is on the screen").toBe(true);
   expect(await body.evaluate((e) => e.scrollHeight <= e.clientHeight + 1), "the shop shows everything").toBe(true);
+  await page.close();
 });

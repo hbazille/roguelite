@@ -1,5 +1,6 @@
 import { type Cargo, isSpare, ITEMS } from "../../../sim/live";
 import { objectOf } from "../../../sim/objects";
+import { t } from "../../../text";
 import { el, press, replace } from "../../../ui";
 import type { Picture } from "../../controls/controls";
 import { named } from "../../controls/facts";
@@ -10,14 +11,14 @@ import type { Depot } from "./depot";
 
 function loseButton(what: string, title: string, sign: string, run: () => void) {
   const button = el("button", { className: "lose", title, onclick: run }, sign);
-  button.setAttribute("aria-label", `Throw away ${what}`);
+  button.setAttribute("aria-label", t("Throw away {name}", { name: what }));
   return button;
 }
 
 /** A counter for each item of the storage. */
 export function countersPart(depot: Depot) {
   const rows = ITEMS.map(({ id, name, perSlot }) => {
-    const count = el("b"), lose = perSlot && loseButton(name.toLowerCase(), `Throw away ${perSlot}`, "−", () => depot.throw(id, perSlot));
+    const count = el("b"), lose = perSlot && loseButton(name.toLowerCase(), t("Throw away {name}", { name: perSlot }), "−", () => depot.throw(id, perSlot));
     return { id, count, lose, root: el("div", {}, name, count, ...(lose ? [lose] : [])) };
   });
   return {
@@ -36,15 +37,15 @@ type Shown = { picture: Picture; carry: Carry };
 
 /** The spare components of the storage, to build with. */
 export const sparesPart = (depot: Depot, shown: Shown) => cardsPart(depot, shown, {
-  title: "Components", stock: () => depot.hold, button: (id, name) => loseButton(name, "Throw away", "×", () => depot.throw(id, 1)),
+  title: t("Components"), stock: () => depot.hold, button: (id, name) => loseButton(name, t("Throw away"), "×", () => depot.throw(id, 1)),
 });
 
-/** What was bought, or taken when the storage was full: it waits to be placed, without taking any room. */
+/** What was bought, or taken and recovered when the storage was full: it waits to be placed, without taking any room. */
 export const dockPart = (depot: Depot, shown: Shown) => cardsPart(depot, shown, {
-  title: "On the dock", note: "Place them now: what is left here is lost at the jump", stock: () => depot.dock,
+  title: t("On the dock"), note: t("Place them now: what is left here is lost at the jump"), stock: () => depot.dock,
   button(id, name) {
-    const button = el("button", { className: "plain stow", title: "Keep it in a free slot of the storage", onclick: () => depot.stow(id) }, "Store");
-    button.setAttribute("aria-label", `Store ${name}`);
+    const button = el("button", { className: "plain stow", title: t("Keep it in a free slot of the storage"), onclick: () => depot.stow(id) }, t("Store"));
+    button.setAttribute("aria-label", t("Store {name}", { name }));
     return button;
   },
 });

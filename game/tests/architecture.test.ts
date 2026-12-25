@@ -25,12 +25,13 @@ test("the links are found", () => {
 
 /** What each part of src/ can import, itself included. Only router.ts and main.ts see everything. */
 const LAYERS: Record<string, string[]> = {
+  text: ["text"],
   data: [],
-  sim: ["sim", "data"],
-  view: ["view", "sim", "pixi.js"],
+  sim: ["sim", "data", "text"],
+  view: ["view", "sim", "text", "pixi.js"],
   "ui.ts": [],
-  screens: ["screens", "view", "sim", "data", "ui", "pixi.js"],
-  dev: ["dev", "screens", "view", "sim", "data", "ui", "pixi.js"],
+  screens: ["screens", "view", "sim", "data", "text", "ui", "pixi.js"],
+  dev: ["dev", "screens", "view", "sim", "data", "text", "ui", "pixi.js"],
 };
 
 test.for(Object.entries(LAYERS))("%s only knows what is below it", ([layer, known]) => {

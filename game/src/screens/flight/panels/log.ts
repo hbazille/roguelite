@@ -1,3 +1,4 @@
+import { t } from "../../../text";
 import { el } from "../../../ui";
 import type { Helm } from "../helm";
 
@@ -5,7 +6,7 @@ import type { Helm } from "../helm";
 export function logPanel(helm: Helm) {
   const root = el("ol", { className: "log" });
   let told = helm.log;
-  root.setAttribute("aria-label", "Log");
+  root.setAttribute("aria-label", t("Log"));
   return {
     root,
     update() {

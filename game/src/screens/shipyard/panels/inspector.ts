@@ -1,8 +1,9 @@
 import { actionOf, type GameObject, type Mode } from "../../../sim/objects";
 import type { PlacedComponent } from "../../../sim/ship";
+import { t } from "../../../text";
 import { el, press, replace } from "../../../ui";
 import { type Picture, tierBadge, toolButton } from "../../controls/controls";
-import { factsOf, list } from "../../controls/facts";
+import { factsOf, list, verbOf } from "../../controls/facts";
 import { painter } from "../../controls/painter";
 import type { Editor } from "../editor";
 import type { Preview } from "../preview";
@@ -15,34 +16,34 @@ export function inspector(editor: Editor, preview: Preview, picture: Picture, sc
   const head = el("div", { className: "head" }), body = el("div", { className: "body" });
   const root = el("aside", { className: "plate inspector" }, head, body);
   const paint = painter(root);
-  const remove = (name = "Remove") => toolButton("erase", name, "Del", () => editor.remove(), "danger");
+  const remove = (name = t("Remove")) => toolButton("erase", name, "Del", () => editor.remove(), "danger");
 
   function commands(object: GameObject, placed?: PlacedComponent) {
-    const turn = toolButton("turn", "Turn", "R", () => editor.turn(1));
+    const turn = toolButton("turn", t("Turn"), "R", () => editor.turn(1));
     turn.disabled = !editor.canTurn(object);
-    if (turn.disabled) turn.title = "Faces the stern";
-    const move = toolButton("move", "Move", "M", () => { if (placed) editor.lift(placed); });
-    const copy = toolButton("copy", "Copy", "C", () => { if (placed) editor.hold(placed.id, placed.rotation); });
-    const lose = toolButton("erase", "Throw", "", () => { if (placed) scrap?.(placed); }, "danger");
-    lose.title = "Throw away";
+    if (turn.disabled) turn.title = t("Faces the stern");
+    const move = toolButton("move", t("Move"), "M", () => { if (placed) editor.lift(placed); });
+    const copy = toolButton("copy", t("Copy"), "C", () => { if (placed) editor.hold(placed.id, placed.rotation); });
+    const lose = toolButton("erase", t("Throw"), "", () => { if (placed) scrap?.(placed); }, "danger");
+    lose.title = t("Throw away");
     move.disabled = copy.disabled = lose.disabled = !placed;
     // What this machine can be shown doing.
     const action = actionOf(object), now = preview.mode(object, true);
-    const modes: [Mode, string][] = [["off", "Off"], ["running", "On"]];
-    if (action) modes.push(["action", action[0]!.toUpperCase() + action.slice(1)]);
+    const modes: [Mode, string][] = [["off", t("Off")], ["running", t("On")]];
+    if (action) modes.push(["action", verbOf(action)]);
     const states = el("div", { className: "states" }, ...modes.map(([mode, name]) => {
       const button = el("button", { onclick: () => preview.try(object, mode) }, name);
       press(button, mode === now);
       return button;
     }));
-    states.setAttribute("aria-label", "State of this machine");
-    return [el("div", { className: "acts" }, turn, move, ...(scrap ? [remove("Store"), lose] : [copy, remove()])), states];
+    states.setAttribute("aria-label", t("State of this machine"));
+    return [el("div", { className: "acts" }, turn, move, ...(scrap ? [remove(t("Store")), lose] : [copy, remove()])), states];
   }
 
   function component(object: GameObject, placed?: PlacedComponent) {
     return [
       el("div", { className: "portrait" }, picture(object, Math.min(56, 180 / Math.max(...object.size!)))),
-      el("h2", {}, object.name), el("div", { className: "line" }, tierBadge(object.tier), el("small", {}, placed ? "On the ship" : "In hand")),
+      el("h2", {}, object.name), el("div", { className: "line" }, tierBadge(object.tier), el("small", {}, placed ? t("On the ship") : t("In hand"))),
       list(factsOf(object)),
     ];
   }
@@ -61,10 +62,10 @@ export function inspector(editor: Editor, preview: Preview, picture: Picture, sc
           replace(body, component(object, placed));
         });
       } else if (selected && "upgrade" in selected) void paint(key, [], () => {
-        const { type, tier, open } = selected.upgrade, isDoor = type === "door", state = !isDoor ? "Always closed" : open ? "Open" : "Closed";
-        const door = isDoor ? [toolButton("door", open ? "Close" : "Open", "O", () => editor.toggleDoor())] : [];
+        const { type, tier, open } = selected.upgrade, isDoor = type === "door", state = !isDoor ? t("Always closed") : open ? t("Held open") : t("Closed");
+        const door = isDoor ? [toolButton("door", open ? t("Close") : t("Open"), "O", () => editor.toggleDoor())] : [];
         replace(head, [el("div", { className: "acts" }, ...door, remove())]);
-        replace(body, [el("h2", {}, isDoor ? "Door" : "Wall"), el("div", { className: "line" }, tierBadge(tier), el("small", {}, state))]);
+        replace(body, [el("h2", {}, isDoor ? t("Door") : t("Wall")), el("div", { className: "line" }, tierBadge(tier), el("small", {}, state))]);
       });
     },
   };

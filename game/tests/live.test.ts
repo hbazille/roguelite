@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
 import starterShip from "../src/data/starterShip.json";
 import {
-  Clock, defeatOf, driveOf, dronesOf, energyOf, give, hack, hit, lacksOf, landingOf, launch, type LiveShip, remainsOf, repair, shieldOf, shownStates, Sight,
+  defeatOf, driveOf, dronesOf, energyOf, give, hack, hit, lacksOf, landingOf, launch, type LiveShip, remainsOf, repair, shieldOf, shownStates, Sight,
   sightOf, statusOf, stepUp, stockOf, sweepOf, takeEvents, totalOf,
 } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
@@ -63,21 +63,29 @@ test("missiles come from the storage, until there are none", () => {
   expect(act("weapon_rocket")).toBe("No rocket left");
 });
 
-test("the shield weakens a laser, an ion shot turns it off, a rocket ignores it", () => {
+test("the shield and a laser cancel each other out for a moment, an ion shot turns it off, a rocket ignores it", () => {
   const laser = shotOf("weapon_laser_v1_t3"), empty: Position = [4, 4]; // 3 damage on 3 tiles
   expect(shieldOf(live)).toEqual({ level: 2, full: 2 });
   hit(live, laser, empty);
   // Only a machine suffers from a laser.
   expect(impacts()).toMatchObject([{ damage: 1, dealt: 0 }, { damage: 1, dealt: 0 }, { damage: 1, dealt: 0 }]);
   expect([tileAt(4, 4), tileAt(4, 5), tileAt(5, 4)].map((t) => t.structure)).toEqual([8, 8, 8]);
-  hit(live, shotOf("weapon_laser_v1_t2"), empty);
-  expect(impacts()).toMatchObject([{ damage: 0 }, { damage: 0 }]);
+  // Both levels took one point: nothing is left for the next shot.
+  expect(shieldOf(live)).toEqual({ level: 0, full: 2 });
+  hit(live, shotOf("weapon_laser_v1_t1"), empty);
+  expect(impacts()).toMatchObject([{ damage: 1 }]);
+  wait(3.9);
+  // One point only turns one level off.
+  hit(live, shotOf("weapon_laser_v1_t1"), empty);
+  expect([impacts(), shieldOf(live).level]).toMatchObject([[{ damage: 0 }], 1]);
+  wait(3.9);
   hit(live, shotOf("weapon_ion_v1_t1"), empty);
   expect(shieldOf(live).level).toBe(1);
   expect(shownStates(live)[the("shield_generator").index]!.level).toBe(1);
   wait(3.9);
   expect(shieldOf(live).level).toBe(2);
   hit(live, shotOf("weapon_rocket_v1_t1"), empty);
+  expect(shieldOf(live).level).toBe(2);
   expect(tileAt(4, 4).structure).toBe(5);
 });
 
@@ -266,17 +274,6 @@ test("the same orders always give the same battle", () => {
   };
   expect(lacksOf(launch(starterShip as Ship, objects))).toEqual([]);
   expect(play()).toBe(play());
-});
-
-test("the clock follows the screen, whatever its pace", () => {
-  let steps = 0;
-  const clock = new Clock(() => steps++);
-  for (let i = 0; i < 144; i++) clock.pass(1 / 144);
-  expect(steps).toBeGreaterThanOrEqual(29);
-  expect(steps).toBeLessThanOrEqual(30);
-  clock.speed = 0;
-  clock.pass(1);
-  expect(steps).toBeLessThanOrEqual(30);
 });
 
 test("a rocket breaks the floor under a machine, a laser never does", () => {

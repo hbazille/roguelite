@@ -1,5 +1,6 @@
 import { Assets, Rectangle, Texture } from "pixi.js";
 import { byId, type CatalogFile, type GameObject, type Objects, type Part } from "../../sim/objects";
+import { translate } from "../../text";
 
 /** Address of a file of public/objects/. */
 export const imageUrl = (file: string) => new URL(`${import.meta.env.BASE_URL}objects/${file}`, document.baseURI).href;
@@ -16,7 +17,8 @@ export function loadCatalog(): Promise<Catalog> {
   return catalog ??= fetch(imageUrl("catalog.json")).then(async (answer) => {
     if (!answer.ok) throw new Error("public/objects/catalog.json is missing.");
     const { families, objects }: CatalogFile = await answer.json();
-    return { families, objects: byId(objects) };
+    const named = Object.entries(families).map(([id, family]) => [id, { ...family, name: translate(family.name) }]);
+    return { families: Object.fromEntries(named), objects: byId(objects.map((o) => ({ ...o, name: translate(o.name) }))) };
   }).catch((error) => {
     catalog = undefined; // so that the next visit tries again
     throw error;

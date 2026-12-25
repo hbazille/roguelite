@@ -2,6 +2,7 @@ import { devMenu } from "./dev/menu";
 import { DEV_MODULES } from "./dev/modules";
 import { home } from "./screens/home";
 import type { Cleanup, Screen } from "./screens/screen";
+import { t } from "./text";
 import { el } from "./ui";
 
 /** Addresses: `#/`, `#/dev`, `#/dev/<module>/<path>`. */
@@ -32,9 +33,9 @@ export function startRouter(app: HTMLElement) {
     } catch (error) {
       console.error(error);
       root.replaceChildren(el("div", { className: "panel message" },
-        el("h2", {}, "This screen could not open"),
+        el("h2", {}, t("This screen could not open")),
         el("p", {}, error instanceof Error ? error.message : String(error)),
-        el("a", { className: "button", href: "#/" }, "Back to the title")));
+        el("a", { className: "button", href: "#/" }, t("Back to the title"))));
     }
   }
 

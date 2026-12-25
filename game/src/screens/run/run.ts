@@ -5,6 +5,7 @@ import type { Link } from "../controls/controls";
 import { openFlight } from "../flight/flight";
 import { type Cleanup, openSeries } from "../screen";
 import { openShipyard } from "../shipyard/shipyard";
+import { t } from "../../text";
 
 interface Options {
   catalog: Catalog;
@@ -23,7 +24,7 @@ export async function openRun(root: HTMLElement, { catalog, run: first, exit, ov
     const after = () => afterBattle(run, battle), { live } = battle.fighters[0];
     const finish = (reward?: Reward) => isBeaten(battle, 0) ? over() : void build(reward ? claim(after(), reward) : after());
     const fight = { battle, finish, scrapThatFits: () => scrapThatFits(after()) };
-    return series.show(() => openFlight(root, { catalog, live, fight, title: `Jump ${run.met + 1}`, exit }));
+    return series.show(() => openFlight(root, { catalog, live, fight, title: t("Jump {count}", { count: run.met + 1 }), exit }));
   }
   const build = (run: Run) =>
     series.show(() => openShipyard(root, { catalog, ship: run.ship, exit, trip: { run, depart: (next) => void fight(next) } }));

@@ -3,6 +3,7 @@ import { BEAM, defeatOf, hack, hit, jumpIn, landingOf, SALVO, step, STEP, takeEv
 import type { Battle } from "./battle";
 import { command } from "./captain";
 import { spoilsOf } from "./spoils";
+import { t } from "../../text";
 
 /** One step of the two ships, always the same time: see STEP. Nothing moves after the end, nor before the answer to an offer. */
 export function stepBattle(battle: Battle) {
@@ -19,7 +20,7 @@ export function stepBattle(battle: Battle) {
   const losers = fighters.map((f) => defeatOf(f.live)), loser = losers.findIndex(Boolean);
   if (loser >= 0) battle.end = { winner: 1 - loser, reason: losers[loser]!, spoils: spoilsOf(fighters[loser]!.live) };
   const fled = fighters.findIndex((f) => jumpIn(f.live) === 0);
-  if (!battle.end && fled >= 0) battle.end = { fled, reason: "Jumped away" };
+  if (!battle.end && fled >= 0) battle.end = { fled, reason: t("Jumped away") };
 }
 
 /** Reads what a ship did, and sends it to the other one. */

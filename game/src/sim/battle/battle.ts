@@ -1,5 +1,6 @@
 import { give, type HackTarget, type LiveEvent, type LiveShip, type Machine, type Order } from "../live";
 import type { Position, Shot, Side } from "../ship";
+import { t } from "../../text";
 
 /** Where a weapon shoots: a tile of the other ship, and the side the shots fly to. */
 export interface Aim { position: Position; toward: Side }
@@ -72,15 +73,15 @@ export function giveIn(battle: Battle, who: number, order: BattleOrder): string 
     return undefined;
   }
   const isAction = order.do === "act" || order.do === "auto" && order.on;
-  if (isAction && needsAim(live.machines[order.machine]!) && !aims.has(order.machine)) return "Choose a target first";
+  if (isAction && needsAim(live.machines[order.machine]!) && !aims.has(order.machine)) return t("Choose a target first");
   return give(live, order);
 }
 
 /** The other ship pays and leaves, or the battle goes on. */
 function answer(battle: Battle, who: number, accept: boolean): string | undefined {
   const { offer } = battle;
-  if (!offer || offer.by === who) return "Nobody offers anything";
-  if (accept) battle.end = { spared: offer.by, ransom: offer.ransom, reason: "Paid for its life" };
+  if (!offer || offer.by === who) return t("Nobody offers anything");
+  if (accept) battle.end = { spared: offer.by, ransom: offer.ransom, reason: t("Paid for its life") };
   battle.offer = undefined;
   return undefined;
 }

@@ -1,4 +1,5 @@
 import { isSwitchedOn, type Machine, specNow, statusOf, stepUp } from "../../../sim/live";
+import { t } from "../../../text";
 import { el, press } from "../../../ui";
 import { disc, energyCells } from "../../controls/meters";
 import type { Helm } from "../helm";
@@ -20,7 +21,7 @@ export function system(helm: Helm, machines: Machine[]) {
     if (!wanted.length && !running.length) turn(first, true);
   };
   const toggle = el("button", { className: "switch", onclick: click }, sign.root, word);
-  toggle.setAttribute("aria-label", `Energy of ${object.name}`);
+  toggle.setAttribute("aria-label", t("Energy of {name}", { name: object.name }));
   const root = el("li", { className: "system" }, spec.gives ? gives : bar.root, toggle);
   root.onpointerenter = () => { helm.pointed = machines; };
   root.onpointerleave = () => { helm.pointed = []; };
@@ -32,9 +33,10 @@ export function system(helm: Helm, machines: Machine[]) {
       root.classList.toggle("selected", machines.some((m) => m === helm.machine));
       bar.set(taken, needs);
       gives.textContent = `+${sum((m) => specNow(m).gives ?? 0)}`;
-      word.textContent = isOn ? "On" : "Off";
-      toggle.title = machines.length > 1 ? `${object.name}: ${taken} of ${needs} energy. Click for more, then to start again from none`
-        : `${object.name}: ${statusOf(live, first)}. Click to switch it ${isOn ? "off" : "on"}`;
+      word.textContent = isOn ? t("On") : t("Off");
+      toggle.title = t("{name}: {text}", { name: object.name, text: machines.length > 1
+        ? t("{taken} of {needs} energy. Click for more, then to start again from none", { taken, needs })
+        : `${t(statusOf(live, first))}. ${isOn ? t("Click to switch it off") : t("Click to switch it on")}` });
       press(toggle, isOn);
       sign.update();
     },

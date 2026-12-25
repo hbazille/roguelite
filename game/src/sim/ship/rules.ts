@@ -3,6 +3,7 @@ import { type GameObject, idOf, isBridge, type Objects, objectOf } from "../obje
 import { edgeKey, groupsOf, key, largestOf, type Position, tilesOf, turnedBy } from "./grid";
 import { type Cell, cellsOf, type PlacedComponent, type Ship, type Upgrade } from "./ship";
 import { specOf } from "./spec";
+import { type Text, translate } from "../../text";
 
 /** The largest ship: everything stands on this board, guns and nozzles too. In tiles, from 0, 0. */
 export const BOARD = building.board as [width: number, height: number];
@@ -39,7 +40,7 @@ interface Plan {
 const at = ({ component, cell }: Use): Broken => ({ component, tile: [cell.x, cell.y] });
 
 /** The building rules of docs/tiles.md, section 2. Each one returns what breaks it. To add a rule, add an entry here. */
-const RULES: Record<string, (plan: Plan) => Broken[]> = {
+const RULES: Partial<Record<Text, (plan: Plan) => Broken[]>> = {
   "Outside the yard": ({ ship, uses }) =>
     [...ship.tiles.map((t) => ({ tile: t.position })), ...uses.map(at)].filter(({ tile }) => !isOnBoard(tile)),
 
@@ -69,7 +70,7 @@ const RULES: Record<string, (plan: Plan) => Broken[]> = {
     return bridges.filter(({ component }) => component !== bridges[0]!.component).map(at);
   },
 
-  [`No more than ${MAX_WEAPONS} weapons`]: ({ uses }) => {
+  "No more than {count} weapons": ({ uses }) => {
     const guns = new Map(uses.filter(({ object }) => object.family === "weapon").map((use) => [use.component, use]));
     return [...guns.values()].slice(MAX_WEAPONS).map(at);
   },
@@ -102,7 +103,7 @@ export function problems(ship: Ship, objects: Objects): Problem[] {
   const taken = new Map<string, PlacedComponent>();
   for (const { component, cell } of uses) if (!taken.has(key(cell.x, cell.y))) taken.set(key(cell.x, cell.y), component);
   const plan: Plan = { ship, floor: new Set(ship.tiles.map((t) => key(...t.position))), uses, taken };
-  return Object.entries(RULES).flatMap(([rule, check]) => check(plan).map((broken) => ({ rule, ...broken })));
+  return Object.entries(RULES).flatMap(([rule, check]) => check(plan).map((broken) => ({ rule: translate(rule, { count: MAX_WEAPONS }), ...broken })));
 }
 
 /** Tiles that its engines can carry: a ship with more tiles cannot jump. */

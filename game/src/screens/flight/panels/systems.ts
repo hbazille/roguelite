@@ -1,5 +1,6 @@
 import { energyOf, hasAction, hasSwitch } from "../../../sim/live";
 import type { CatalogFile } from "../../../sim/objects";
+import { t } from "../../../text";
 import { el } from "../../../ui";
 import { energyCells, kindsOf } from "../../controls/meters";
 import type { Helm } from "../helm";
@@ -20,7 +21,7 @@ export function systemsPanel(helm: Helm, families: CatalogFile["families"]) {
       const { given, used } = energyOf(live);
       reserve.set(given - used, given);
       left.textContent = `${given - used}/${given}`;
-      energy.title = `Energy: ${given - used} left of ${given}`;
+      energy.title = t("Energy: {count} left of {all}", { count: given - used, all: given });
       for (const part of [...systems, ...weapons]) part.update();
     },
   };

@@ -3,6 +3,7 @@ import { berthsOf } from "./drones";
 import { isWorking, specNow, statusOf } from "./energy";
 import { stockOf, take } from "./hold";
 import type { LiveShip, Machine } from "./live";
+import { t, translate } from "../../text";
 
 /** Seconds between two shots of one salvo: they never fly on top of each other. */
 export const SALVO = combat.salvoSeconds;
@@ -16,10 +17,10 @@ export const isReady = ({ spec, state }: Machine) => spec.reload !== undefined &
 /** Why a machine cannot do its action now, or nothing. */
 export function whyIdle(live: LiveShip, machine: Machine): string | undefined {
   const { spec, object } = machine;
-  if (!isWorking(live, machine)) return `${object.name}: ${statusOf(live, machine)}`;
-  if (!isReady(machine)) return `${object.name} is not ready`;
-  if (spec.guard && !berthsOf(machine)) return "Every drone is already out";
-  return spec.ammo && !stockOf(live, spec.ammo) ? `No ${spec.ammo} left` : undefined;
+  if (!isWorking(live, machine)) return t("{name}: {text}", { name: object.name, text: t(statusOf(live, machine)) });
+  if (!isReady(machine)) return t("{name} is not ready", { name: object.name });
+  if (spec.guard && !berthsOf(machine)) return t("Every drone is already out");
+  return spec.ammo && !stockOf(live, spec.ammo) ? t("No {name} left", { name: translate(spec.ammo) }) : undefined;
 }
 
 /** A machine does what it is made for. Returns why it cannot, or nothing. */

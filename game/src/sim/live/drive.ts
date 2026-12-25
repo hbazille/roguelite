@@ -2,6 +2,7 @@ import combat from "../../data/combat.json";
 import { isBridge } from "../objects";
 import { isWorking, levelsWon, totalOf } from "./energy";
 import type { LiveShip } from "./live";
+import { t } from "../../text";
 
 export interface Drive {
   /** Tiles that the engines can carry, and tiles of the ship. */
@@ -19,7 +20,7 @@ const steering = (live: LiveShip) => live.machines.filter((m) => isBridge(m.obje
 export function driveOf(live: LiveShip): Drive {
   const carried = totalOf(live, "carries"), tiles = [...live.tiles.values()].filter((t) => t.state.structure > 0 && t.state.linked).length;
   const isSteered = steering(live).length > 0;
-  const grounded = !isSteered ? "No bridge" : !carried ? "No engine" : carried < tiles ? "Too heavy" : undefined;
+  const grounded = !isSteered ? t("No bridge") : !carried ? t("No engine") : carried < tiles ? t("Too heavy") : undefined;
   // What the engines could carry on top of the ship, counted in ships of this size. As it was built: losing tiles never helps.
   const spare = Math.max(0, carried / live.tiles.size - 1), { perSpareShip, max } = combat.evasion;
   return { carried, tiles, grounded, evasion: grounded ? 0 : Math.min(max, spare * perSpareShip) };
@@ -28,7 +29,7 @@ export function driveOf(live: LiveShip): Drive {
 /** Gets ready to jump away, or stays. Returns why it is refused, or nothing. */
 export function prepareJump(live: LiveShip, on: boolean): string | undefined {
   const { grounded } = driveOf(live);
-  if (on && grounded) return `No jump: ${grounded.toLowerCase()}`;
+  if (on && grounded) return t("No jump: {reason}", { reason: grounded.toLowerCase() });
   live.state.jump = on ? live.state.jump ?? 0 : undefined;
   return undefined;
 }

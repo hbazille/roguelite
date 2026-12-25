@@ -30,10 +30,20 @@ test("a rocket asks a tile, then the side it comes from", () => {
   expect(helm.aiming.tile).toBeUndefined();
 });
 
-test("each side of the tile is a way, and the tile itself keeps the last one", () => {
+test("each side of the tile is a way, and the tile itself is none", () => {
   take("weapon_rocket");
   helm.target(middle(6, 6));
-  expect([middle(20, 7), middle(6, 20), middle(0, 5), middle(6, 6)].map((p) => helm.aiming.lean(p))).toEqual(["west", "north", "east", "east"]);
+  expect([middle(20, 7), middle(6, 20), middle(0, 5), middle(6, 6)].map((p) => helm.aiming.lean(p))).toEqual(["west", "north", "east", undefined]);
+});
+
+test("the arrow of a side shoots from there; the tile itself is not a side", () => {
+  take("weapon_rocket");
+  helm.target(middle(6, 6));
+  helm.target(middle(6, 6));
+  expect([aims(), helm.log[0]]).toEqual([[], "Click the arrow of the side it comes from"]);
+  helm.shootFrom("west");
+  expect(aims()).toEqual([{ position: [6, 6], toward: "west" }]);
+  expect(helm.aiming.weapon).toBeUndefined();
 });
 
 test("a shot on a single tile needs one click", () => {

@@ -8,6 +8,7 @@ import { levelOf, shareEnergy } from "./energy";
 import type { LiveShip, Tile } from "./live";
 import { shieldOf } from "./shield";
 import { isStanding, updateLinks } from "./tiles";
+import { t } from "../../text";
 
 /** The tiles a shot hits when it aims at `position`, flying `toward` a side. Empty when there is nothing left to aim at. */
 export function landingOf(live: LiveShip, shot: Shot, position: Position, toward: Side): Position[] {
@@ -29,7 +30,7 @@ export function sweepOf(live: LiveShip, shot: Shot, position: Position): Side {
 /** A shot aimed at a tile reaches the ship. The rules are in docs/weapons.md. Returns why it cannot, or nothing. `toward`: the side it flies to. */
 export function hit(live: LiveShip, shot: Shot, position: Position, toward: Side = "south"): string | undefined {
   const places = landingOf(live, shot, position, toward);
-  if (!places.length) return "Nothing left here";
+  if (!places.length) return t("Nothing left here");
   if (shot.canBeDodged && chance(live, driveOf(live).evasion)) {
     live.events.push({ type: "dodged", position: places[0]!, shot });
     return undefined;
@@ -38,7 +39,7 @@ export function hit(live: LiveShip, shot: Shot, position: Position, toward: Side
     live.events.push({ type: "shot down", position: places[0]!, shot });
     return undefined;
   }
-  const damage = Math.max(0, (shot.damage ?? 0) - (shot.ignoresShield ? 0 : shieldOf(live).level));
+  const damage = (shot.damage ?? 0) - absorb(live, shot);
   if (shot.ion) ionize(live, shot.ion, places[0]!);
   for (const place of places) {
     const tile = live.tiles.get(key(...place))!;
@@ -53,6 +54,13 @@ export function hit(live: LiveShip, shot: Shot, position: Position, toward: Side
   }
   shareEnergy(live);
   return undefined;
+}
+
+/** The shield takes the damage first: one point for each of its levels, which is then off for a moment. Returns the points it took. */
+function absorb(live: LiveShip, { damage = 0, ignoresShield }: Shot): number {
+  const taken = ignoresShield ? 0 : Math.min(damage, shieldOf(live).level);
+  for (let i = 0; i < taken; i++) live.state.shieldOff.push(combat.shieldHitSeconds);
+  return taken;
 }
 
 /** Level by level: turns off the shield, then the machine on the tile once there is no shield. */
@@ -110,7 +118,7 @@ export function hurt(live: LiveShip, tile: Tile, damage: number, floorToo = fals
  */
 export function repair(live: LiveShip, position: Position, points = Infinity): string | undefined {
   const tile = live.tiles.get(key(...position)), isLost = !isStanding(live, position);
-  if (!tile || isLost && !around(position).some((t) => isStanding(live, t))) return "Nothing to hold on to";
+  if (!tile || isLost && !around(position).some((t) => isStanding(live, t))) return t("Nothing to hold on to");
   const machine = live.machineOn.get(key(...position));
   const onTile = Math.min(points, tile.max - tile.state.structure);
   tile.state.structure += onTile;

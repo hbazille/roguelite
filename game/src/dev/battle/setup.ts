@@ -1,10 +1,11 @@
 import { icon } from "../../screens/controls/icons";
-import { generateShip, type Recipe } from "../../sim/generator";
+import type { Fleet } from "../../screens/fleet";
+import { generateShip, type Recipe, SIZES } from "../../sim/generator";
 import { type Objects, objectOf } from "../../sim/objects";
 import { canRunDry, FOES, FIRST_SHIP, slotsOn, whyGrounded } from "../../sim/run";
 import type { Ship } from "../../sim/ship";
+import { t, translate } from "../../text";
 import { choice, el } from "../../ui";
-import type { Fleet } from "../fleet";
 import { aboutShip, newSeed, recipeForm } from "../recipe";
 
 /** What the runs are started with, kept from a run to the next one. */
@@ -27,12 +28,13 @@ export interface Setup { ship: Ship; met: number; foe?: Recipe }
 
 const countOf = (ship: Ship, objects: Objects) => {
   const guns = ship.components.filter((c) => objectOf(objects, c.id).family === "weapon").length;
-  return `${ship.tiles.length} tiles, ${ship.components.length} machines, ${guns} weapons`;
+  return t("{tiles} tiles, {machines} machines, {guns} weapons", { tiles: ship.tiles.length, machines: ship.components.length, guns });
 };
 
 function factsOf({ ship, draft }: Fleet["chosen"], objects: Objects): string {
-  const slots = slotsOn(ship, objects), storage = slots ? `${slots} storage slots` : "no storage: it cannot take anything";
-  const advice = canRunDry(ship, objects) ? ". Add a laser: it never lacks missiles" : "", unsaved = draft ? ". Its last changes are not saved" : "";
+  const slots = slotsOn(ship, objects), storage = slots ? t("{count} storage slots", { count: slots }) : t("no storage: it cannot take anything");
+  const advice = canRunDry(ship, objects) ? `. ${t("Add a laser: it never lacks missiles")}` : "";
+  const unsaved = draft ? `. ${t("Its last changes are not saved")}` : "";
   return `${countOf(ship, objects)}, ${storage}${advice}${unsaved}`;
 }
 
@@ -60,7 +62,7 @@ function shipColumn(fleet: Fleet, objects: Objects) {
     const refused = refusals[i];
     return el("option", { value: String(i), disabled: !!refused }, refused ? `${name} (${refused.toLowerCase()})` : name);
   });
-  const list = el("select", {}, el("option", { value: GENERATED }, "Generated ship"), ...saved);
+  const list = el("select", {}, el("option", { value: GENERATED }, t("Generated ship")), ...saved);
   list.value = chosen.generated || refusals[fleet.index] ? GENERATED : String(fleet.index);
   const facts = el("small", { className: "facts" }), made = generatedPart(chosen.ship, objects);
   list.onchange = () => {
@@ -71,18 +73,19 @@ function shipColumn(fleet: Fleet, objects: Objects) {
     if (!chosen.generated) facts.textContent = factsOf(fleet.chosen, objects);
   };
   list.dispatchEvent(new Event("change"));
-  return column("Ship", list, facts, made);
+  return column(t("Ship"), list, facts, made);
 }
 
 /** The enemies: those of the list, from a chosen place, or all made with the same criteria. */
 function foeColumn(objects: Objects) {
-  const list = el("select", {}, el("option", { value: "" }, "As in a run"), el("option", { value: GENERATED }, "Generated ship"));
+  const list = el("select", {}, el("option", { value: "" }, t("As in a run")), el("option", { value: GENERATED }, t("Generated ship")));
   list.value = chosen.custom ? GENERATED : "";
   const steps = el("div", { className: "steps" }), made = generatedPart(chosen.foe, objects);
   const pick = (met: number) => {
     chosen.met = met;
     const { size, tier } = FOES[met]!;
-    steps.replaceChildren(el("span", {}, "First enemy"), choice(FOES.map((_, n) => [n, String(n + 1)]), met, pick), el("small", {}, `${size}, tier ${tier}`));
+    steps.replaceChildren(el("span", {}, t("First enemy")), choice(FOES.map((_, n) => [n, String(n + 1)]), met, pick),
+      el("small", {}, `${translate(SIZES[size]!.name)}, T${tier}`));
   };
   pick(chosen.met);
   list.onchange = () => {
@@ -91,7 +94,7 @@ function foeColumn(objects: Objects) {
     steps.hidden = chosen.custom;
   };
   list.dispatchEvent(new Event("change"));
-  return column("Enemy", list, steps, made);
+  return column(t("Enemy"), list, steps, made);
 }
 
 /** Before a run: its ship, and its enemies. */
@@ -101,7 +104,7 @@ export function setupPanel(objects: Objects, fleet: Fleet, start: (setup: Setup)
     start({ ship, met: chosen.custom ? 0 : chosen.met, foe: chosen.custom ? { ...chosen.foe } : undefined });
   };
   return el("main", { className: "plates takeoff" }, el("div", { className: "plate" },
-    el("a", { className: "back", href: "#/dev" }, "← Development"), el("h1", {}, "Prepare the battle"),
+    el("a", { className: "back", href: "#/dev" }, `← ${t("Development")}`), el("h1", {}, t("Prepare the battle")),
     el("div", { className: "columns" }, shipColumn(fleet, objects), foeColumn(objects)),
-    el("button", { className: "trial", onclick: leave }, icon("target"), "Start")));
+    el("button", { className: "trial", onclick: leave }, icon("target"), t("Start"))));
 }

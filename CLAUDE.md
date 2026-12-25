@@ -20,12 +20,13 @@ Last Hope (working title): a 2D steampunk cartoon space roguelite where you buil
 | `art/output/` | Images just made by `build.py`, not in git |
 | `game/public/objects/` | Images of the game, sent there by `publish.py`: `catalog.json` describes every object, `prompts.json` is for the Assets module |
 | `game/src/data/` | Rules and content in JSON, file by file in `game/README.md` |
+| `game/src/text/` | What the player reads, in English and in French |
 
 Read the relevant document before working on its subject: see "Game and art rules".
 
 ## Working rules
 
-- Talk to the user in French. Write project files in English.
+- Talk to the user in French. Write project files in English. The game itself is in English and in French.
 - Keep it simple: small team, small budget. No multiplayer, no 3D, no pure sandbox.
 - Describe each thing in one place only. Data formats (JSON, types) are described by the code and its comments, never copied in a document.
 - Keep documents short. When a rule changes, update every document that mentions it, and remove the old version.
@@ -45,10 +46,10 @@ Read the relevant document before working on its subject: see "Game and art rule
 | Part | Content | Can import |
 |---|---|---|
 | `dev/` | Development modules, their menu | Everything below |
-| `screens/` | Screens of the game, in HTML/CSS. Never imports `dev/` | `view`, `sim`, `data`, `ui.ts` |
-| `view/` | Drawing with PixiJS: ships, shots, effects | `sim` |
-| `sim/` | Rules and calculations, no PixiJS nor HTML: the simulation decides, the view shows | `data` |
-| `data/`, `ui.ts` | JSON; HTML helpers | Nothing |
+| `screens/` | Screens of the game, in HTML/CSS. Never imports `dev/` | `view`, `sim`, `data`, `text`, `ui.ts` |
+| `view/` | Drawing with PixiJS: ships, shots, effects | `sim`, `text` |
+| `sim/` | Rules and calculations, no PixiJS nor HTML: the simulation decides, the view shows | `data`, `text` |
+| `data/`, `text/`, `ui.ts` | JSON; sentences in each language; HTML helpers | Nothing |
 
 - A subject (`objects`, `ship`, `generator`, `live`, `battle`, `run`...) is a folder in `sim/`, and one in `view/` if it is drawn. Others only import its `index.ts` **[test]**: any folder with an `index.ts` has this only door, also in `screens/`. `ship` knows `objects`; `generator` and `live` know `ship`; `battle` knows `live`; `run` knows them all; never the opposite **[test]**. No import loops **[test]**.
 - What the game will need is never written in `dev/`: a development tool only calls the code of the game.
@@ -68,11 +69,14 @@ Read the relevant document before working on its subject: see "Game and art rule
 | Make a ship live: energy, actions, damage | `sim/live`: `launch()`, then only `step()`, `give(order)`, `hit()`, `repair()`. The player, an enemy and a test give the same orders |
 | What a ship keeps | `store`, `take`, `stockOf`, `slotsOf` in `sim/live`: never touch the slots by hand |
 | Two ships that fight | `sim/battle`: `startBattle()`, then only `stepBattle()`, `giveIn()` |
+| A component that is not on the ship: won, or its floor lost | `setAside()` in `sim/run/hold.ts`: the storage, or the dock without room. `putOnDock()` for what is bought |
 | A run: spoils, prices, what can be built, the next enemy | `sim/run`: each function gives a new `Run`. `whyNotBuild()`, `whyNotBuy()`, `whyNotLeave()` say why it is refused |
 | Screens that follow each other | `openSeries()` in `screens/screen.ts` |
 | Draw an object, a ship | `ObjectView`, `openShip()`, `openLiveShip()` |
 | Canvas, animation, colors | `openCanvas()`, `eachFrame()`, `view/colors.ts` (same values as `style.css` **[test]**) |
 | Look of a page: colors, frame, stars | The variables of `style.css`, `.panel` or `.plate`, `.trial` (next step), `.plain` (other buttons). Style: `docs/tiles.md`, section 7 |
+| Any text that the player reads | `t("English sentence with {count}", { count })`, and its line in `text/fr.json`, refused without it **[test]**. A name that comes from the data: `translate(name)`. Never glue pieces of a sentence together. French is longer: a word on a small button may stay in English, like On and Off. `dev/assets/`, the tool of the drawings, stays in English |
+| The ships of the player | `Fleet` in `screens/fleet.ts` |
 | HTML | `el()`, `choice()`, `press()`, `replace()` in `ui.ts` |
 | The tile under a point | `tileUnder()` |
 | Draw a panel only when it changes, with images | `painter()` in `screens/controls/` |

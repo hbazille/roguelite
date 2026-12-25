@@ -7,6 +7,7 @@ import { texture, TILE } from "../objects";
 import { drawBeam, ENDLESS } from "./beam";
 import { SPEED } from "./incoming";
 import { ShotView } from "./shotView";
+import { t } from "../../text";
 
 interface Effect {
   view: Container;
@@ -39,16 +40,16 @@ export class Effects extends Container {
         this.blast(event.position, event.shot.ion ? "impact_ion" : BLAST, event.shot.ion || event.damage ? 2 : 1, seconds);
         // Nothing to say when a laser only burns bare floor.
         if (event.dealt) this.write(event.position, `-${Math.ceil(event.dealt)}`, ALERT, seconds);
-        else if (event.shot.damage && !event.damage) this.write(event.position, "Blocked", GLASS, seconds);
+        else if (event.shot.damage && !event.damage) this.write(event.position, t("Blocked"), GLASS, seconds);
         return undefined;
       case "shot down":
         this.blast(event.position, BLAST, 1, seconds);
-        return this.write(event.position, "Shot down", GLASS, seconds);
-      case "dead": return this.write(event.member.state.position, "Dead", ALERT, seconds);
-      case "dodged": return this.write(event.position, "Dodged", GLASS, seconds);
-      case "hacked": return event.machine.tiles[0] && this.write(event.machine.tiles[0].position, "Hacked", "#C79BFF", seconds);
-      case "fire": return this.write(event.tile.position, "Fire", ALERT, seconds);
-      case "breach": return this.write(event.tile.position, "Breach", PAPER, seconds);
+        return this.write(event.position, t("Shot down"), GLASS, seconds);
+      case "dead": return this.write(event.member.state.position, t("Dead"), ALERT, seconds);
+      case "dodged": return this.write(event.position, t("Dodged"), GLASS, seconds);
+      case "hacked": return event.machine.tiles[0] && this.write(event.machine.tiles[0].position, t("Hacked"), "#C79BFF", seconds);
+      case "fire": return this.write(event.tile.position, t("Fire"), ALERT, seconds);
+      case "breach": return this.write(event.tile.position, t("Breach"), PAPER, seconds);
       case "broken": return event.machine.tiles[0] && this.blast(event.machine.tiles[0].position, BLAST, 3, seconds);
       case "lost": return this.blast(event.tile.position, BLAST, 4, seconds);
     }

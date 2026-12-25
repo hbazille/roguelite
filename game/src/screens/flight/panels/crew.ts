@@ -1,4 +1,5 @@
 import { airOf, driveOf, dronesOf, isAlive, shieldOf } from "../../../sim/live";
+import { t } from "../../../text";
 import { el, press } from "../../../ui";
 import { percent } from "../../controls/facts";
 import { chip, pips } from "../../controls/meters";
@@ -6,8 +7,8 @@ import type { Helm } from "../helm";
 
 /** Left side: what protects the ship. */
 function defenses({ live }: Helm) {
-  const shield = pips("Shield"), dodge = chip("dodge", "Dodge", "Chance to dodge a rocket"), air = chip("life_oxygen", "Oxygen");
-  const drones = chip("drone", "Drones", "Ready, and all those that guard the ship"), jump = chip("thruster_engine", "Jump");
+  const shield = pips(t("Shield")), dodge = chip("dodge", t("Dodge"), t("Chance to dodge a rocket")), air = chip("life_oxygen", t("Oxygen"));
+  const drones = chip("drone", t("Drones"), t("Ready, and all those that guard the ship")), jump = chip("thruster_engine", t("Jump"));
   return {
     root: el("section", { className: "defenses" }, shield.root, dodge.root, air.root, drones.root, jump.root),
     update() {
@@ -17,8 +18,8 @@ function defenses({ live }: Helm) {
       air.set(percent(airOf(live)), airOf(live) < .5);
       drones.root.hidden = !all;
       drones.set(`${ready}/${all}`);
-      jump.root.title = `The engines carry ${carried} tiles, the ship has ${tiles}`;
-      jump.set(grounded ?? "ready", !!grounded);
+      jump.root.title = t("The engines carry {carried} tiles, the ship has {tiles}", { carried, tiles });
+      jump.set(grounded ?? t("ready"), !!grounded);
     },
   };
 }
@@ -37,7 +38,7 @@ function people(helm: Helm) {
         const { health, task: now } = member.state;
         bar.style.width = `${health}%`;
         bar.className = health < 35 ? "low" : "";
-        task.textContent = now;
+        task.textContent = t(now);
         root.disabled = !isAlive(member);
         press(root, helm.member === member);
       }

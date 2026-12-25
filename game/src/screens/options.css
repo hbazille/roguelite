@@ -1,0 +1,13 @@
+.options { width: min(440px, calc(100vw - 32px)); color: inherit; overflow: visible; }
+/* The frame takes the clicks: only what is beside it closes it */
+.options { padding: 32px 36px; }
+.options::backdrop { background: #0F0C1DBF; }
+.options h2 { font-size: 30px; font-weight: 600; }
+.options h3 { margin: 24px 0 10px; font-size: 16px; font-weight: 600; color: var(--soft); }
+.options .choice button { padding: 9px 12px; font-size: 17px; }
+.options p { margin: 0 0 12px; }
+.options .button { text-align: center; }
+.options > .button { margin-top: 28px; }
+.options .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.options .danger { border-color: var(--alert); color: var(--alert); }
+.options .danger:hover { border-color: var(--alert); background: var(--alert); }

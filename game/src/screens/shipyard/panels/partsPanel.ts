@@ -1,4 +1,5 @@
 import type { GameObject } from "../../../sim/objects";
+import { t } from "../../../text";
 import { el, press, replace } from "../../../ui";
 import type { Catalog } from "../../../view/objects";
 import { type Picture, tierPicker } from "../../controls/controls";
@@ -30,13 +31,13 @@ export function partsPanel(editor: Editor, { parts, colors, picture, carry }: Op
     const { family, name } = kindOf(id);
     return { id, family, button: el("button", { className: "kind", onclick: () => show(id) }, name) };
   });
-  const hull = tierPicker((tier) => `Hull of tier ${tier}`, () => editor.ship.hull, (tier) => editor.setHull(tier));
+  const hull = tierPicker((tier) => t("Hull of tier {tier}", { tier }), () => editor.ship.hull, (tier) => editor.setHull(tier));
   const tiers = partTier(editor), kinds = el("div", { className: "kinds" }, ...names.map((k) => k.button)), cards = el("div", { className: "cards" });
   const root = el("aside", { className: "plate parts-panel" },
-    el("header", {}, el("h2", {}, "Parts"), tiers.root),
+    el("header", {}, el("h2", {}, t("Parts")), tiers.root),
     el("nav", { className: "families" }, ...families.map((f) => f.button)),
     kinds, cards,
-    el("footer", {}, el("h2", {}, "Hull"), hull.root));
+    el("footer", {}, el("h2", {}, t("Hull")), hull.root));
   const paint = painter(root), offer = (name: string) => parts.filter((p) => p.component === name && p.tier === editor.tier);
 
   /** Open a component, and its category. */

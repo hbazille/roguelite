@@ -7,6 +7,9 @@ import { MIDDLES } from "./shipView";
 /** An arrow head that points ahead, and the space between two of them, in tiles. */
 const HEAD = [[.26, 0], [-.2, .3], [-.07, 0], [-.2, -.3]] as const, GAP = .52;
 
+/** Larger than any view, in pixels. */
+const ENDLESS = 200 * TILE;
+
 interface Spot { x: number; y: number }
 
 /** Each side of a tile: the tile beside it, then its line, in tiles. */
@@ -45,6 +48,17 @@ export class Marks {
     const spots = tiles.map(([x, y]) => ({ x, y }));
     this.fill(spots, ALERT, .35);
     this.outline(spots, ALERT, 6);
+  }
+
+  /** Darkens everything, before what matters is drawn. */
+  shade() {
+    this.below.rect(-ENDLESS, -ENDLESS, ENDLESS * 2, ENDLESS * 2).fill({ color: DEEP, alpha: .5 });
+  }
+
+  /** A band from the edge of a tile to another one in the same line. */
+  lane([x, y]: Position, [toX, toY]: Position, color: string, alpha: number) {
+    const [dx, dy] = [Math.sign(toX - x), Math.sign(toY - y)], [startX, startY] = [x + .5 + dx * .5, y + .5 + dy * .5];
+    this.above.moveTo(startX * TILE, startY * TILE).lineTo((toX + .5) * TILE, (toY + .5) * TILE).stroke({ width: TILE * .62, color, alpha });
   }
 
   /** Arrow heads in a row that fly to a tile, larger and clearer as they come close. `moved`: tiles that they went through. */

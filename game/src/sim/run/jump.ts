@@ -6,6 +6,7 @@ import {
 import { build, holdAfter, whyNotBuild } from "./build";
 import { slotsOn } from "./hold";
 import type { Run } from "./run";
+import { t } from "../../text";
 
 /** The part of a ship that jumps: what holds to the bridge. What is left behind: components and tiles. */
 export function castOff(ship: Ship, objects: Objects): { ship: Ship; components: PlacedComponent[]; tiles: number } {
@@ -26,15 +27,15 @@ export function castOff(ship: Ship, objects: Objects): { ship: Ship; components:
 /** Why a ship cannot leave, or nothing. */
 export function whyGrounded(ship: Ship, objects: Objects): string | undefined {
   const lack = needed(ship, objects).find((n) => !n.found);
-  if (lack) return `No ${lack.name.toLowerCase()}`;
-  return problems(ship, objects)[0]?.rule ?? (carriedBy(ship, objects) < ship.tiles.length ? "Too heavy to jump" : undefined);
+  if (lack) return t("No {name}", { name: lack.name.toLowerCase() });
+  return problems(ship, objects)[0]?.rule ?? (carriedBy(ship, objects) < ship.tiles.length ? t("Too heavy to jump") : undefined);
 }
 
 /** Why the player cannot jump with this ship, or nothing. */
 export function whyNotLeave(run: Run, ship: Ship): string | undefined {
   const { ship: kept } = castOff(ship, run.objects);
   return whyGrounded(kept, run.objects) ?? whyNotBuild(run, ship)
-    ?? (slotsFor(holdAfter(run, ship)) > slotsOn(kept, run.objects) ? "The storage is full" : undefined);
+    ?? (slotsFor(holdAfter(run, ship)) > slotsOn(kept, run.objects) ? t("The storage is full") : undefined);
 }
 
 /** Jumps with this ship: what does not hold to it stays behind, and the spoils, the shop and the dock too. */

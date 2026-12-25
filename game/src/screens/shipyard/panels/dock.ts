@@ -1,14 +1,15 @@
+import { t } from "../../../text";
 import { el, press } from "../../../ui";
 import { toolButton } from "../../controls/controls";
 import type { Editor, Tool } from "../editor";
 import { partTier } from "./partTier";
 
 const TOOLS: { id: Tool; name: string; key: string }[] = [
-  { id: "select", name: "Select", key: "V" },
-  { id: "floor", name: "Floor", key: "F" },
-  { id: "wall", name: "Wall", key: "W" },
-  { id: "door", name: "Door", key: "D" },
-  { id: "erase", name: "Erase", key: "X" },
+  { id: "select", name: t("Select"), key: "V" },
+  { id: "floor", name: t("Floor"), key: "F" },
+  { id: "wall", name: t("Wall"), key: "W" },
+  { id: "door", name: t("Door"), key: "D" },
+  { id: "erase", name: t("Erase"), key: "X" },
 ];
 
 type Hint = [key: string, what: string];
@@ -32,13 +33,15 @@ export function dock(editor: Editor) {
 
 function hintsOf({ held, tool, selected, canTurn }: Editor): Hint[] {
   if (held) {
-    const turn: Hint[] = canTurn(held) ? [["R", "turn"]] : [];
-    return [["Click", held.last ? "place another" : "place"], ...turn, ["Esc", held.from ? "put back" : "done"]];
+    const turn: Hint[] = canTurn(held) ? [["R", t("turn")]] : [];
+    return [[t("Click"), held.last ? t("place another") : t("place")], ...turn, [t("Esc"), held.from ? t("put back") : t("done")]];
   }
-  if (tool === "floor") return [["Drag", "add floor"], ["Right drag", "move the view"], ["Esc", "done"]];
-  if (tool === "wall" || tool === "door") return [["Drag", `add ${tool}s in a line`], ["1–4", "tier"], ["Esc", "done"]];
-  if (tool === "erase") return [["Drag", "erase the same kind"], ["Esc", "done"]];
-  if (!selected) return [["Drag", "move the view"], ["Wheel", "zoom"], ["Click", "select"]];
-  const first: Hint[] = "component" in selected ? [["Drag", "move"]] : selected.upgrade.type === "door" ? [["O", "open or close"]] : [];
-  return [...first, ["Del", "remove"], ["Esc", "deselect"]];
+  if (tool === "floor") return [[t("Drag"), t("add floor")], [t("Right drag"), t("move the view")], [t("Esc"), t("done")]];
+  if (tool === "wall" || tool === "door") {
+    return [[t("Drag"), tool === "wall" ? t("add walls in a line") : t("add doors in a line")], ["1–4", t("tier")], [t("Esc"), t("done")]];
+  }
+  if (tool === "erase") return [[t("Drag"), t("erase the same kind")], [t("Esc"), t("done")]];
+  if (!selected) return [[t("Drag"), t("move the view")], [t("Wheel"), t("zoom")], [t("Click"), t("select")]];
+  const first: Hint[] = "component" in selected ? [[t("Drag"), t("move")]] : selected.upgrade.type === "door" ? [["O", t("open or close")]] : [];
+  return [...first, [t("Del"), t("remove")], [t("Esc"), t("deselect")]];
 }

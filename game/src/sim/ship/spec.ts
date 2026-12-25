@@ -38,7 +38,7 @@ export interface Shot {
   look: string;
   /** One line of light from the gun to what it hits, instead of something that flies. */
   beam?: boolean;
-  /** Loses one point per active level of the shield. */
+  /** Loses one point per active level of the shield, and turns this level off for a moment. */
   damage?: number;
   /** Tiles hit in a line. One without it. */
   tiles?: number;
