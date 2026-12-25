@@ -1,13 +1,13 @@
 import { beforeEach, expect, test } from "vitest";
 import combat from "../src/data/combat.json";
-import { airOf, give, hit, launch, type LiveShip, repair, wreckOf } from "../src/sim/live";
+import { airOf, give, hit, launch, type LiveShip, reachOf, repair, wreckOf } from "../src/sim/live";
 import { edgeKey, type Position, type Ship } from "../src/sim/ship";
 import { put, ship, split, wordsFor } from "./livingShip";
 import { objects } from "./objects";
 
 let live: LiveShip;
 beforeEach(() => { live = launch(ship, objects, { rocket: 2 }); });
-const { order, wait, tileAt, destroy } = wordsFor(() => live);
+const { the, order, wait, tileAt, destroy } = wordsFor(() => live);
 
 test("a breach lets the air of its room out until it is closed", () => {
   order("switch", "life_oxygen", false);
@@ -146,4 +146,17 @@ test("nothing burns without air, nor in a room open to space", () => {
   for (const tile of live.tiles.values()) tile.state.air = 0;
   wait(3.2);
   expect(tileAt(4, 9).fire).toBe(0);
+});
+
+test("the effect tiles of a machine: those that stand, further with one more level", () => {
+  live = launch({ ...ship, components: [...ship.components, put("life_infirmary_v1_t1", 5, 8)] }, objects);
+  const care = the("life_infirmary"), has = (x: number, y: number) => reachOf(live, care).some((t) => t.join() === [x, y].join());
+  const [x, y] = care.tiles[0]!.position;
+  expect([has(x, y), has(x - 1, y), has(x - 1, y - 2), has(x + 4, y)]).toEqual([true, true, false, false]);
+  const near = reachOf(live, care).length;
+  destroy(x - 1, y);
+  expect(reachOf(live, care)).toHaveLength(near - 1);
+  care.state.manned = true;
+  expect(reachOf(live, care).length).toBeGreaterThan(near);
+  expect(reachOf(live, the("weapon_laser"))).toEqual([]);
 });

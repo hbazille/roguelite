@@ -217,8 +217,8 @@ test("effect tiles grow with the tier, up to the whole ship", () => {
   const infirmary = (tier: number) => objectOf(objects, `life_infirmary_v1_t${tier}`);
   const cells = (tier: number) => cellsOf(infirmary(tier), put("", 0, 0));
   const count = (tier: number) => tilesAround(cells(tier), effectOf(infirmary(tier))!.range as number).length;
-  expect(count(1)).toBe(6);
-  expect([18, 20]).toContain(count(2));
+  expect(count(1)).toBe(16);
+  expect([33, 36]).toContain(count(2));
   expect(effectOf(infirmary(4))!.range).toBe("ship");
   expect(effectOf(objectOf(objects, "nerve_storage_v1_t1"))).toBeUndefined();
 });

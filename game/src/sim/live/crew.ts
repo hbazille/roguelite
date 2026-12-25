@@ -51,9 +51,13 @@ export function liveCrew(live: LiveShip, seconds: number) {
   }
 }
 
+/** An infirmary gives them health back now. */
+export const isHealed = (live: LiveShip, member: Member) => isAlive(member) && member.state.health < rules.health
+  && live.machines.some((m) => isInfirmary(m.object) && isWorking(live, m) && reaches(m, tileUnderCrew(live, member)));
+
 function keepAlive(live: LiveShip, member: Member, seconds: number) {
-  const { state } = member, isCared = live.machines.some((m) => isInfirmary(m.object) && isWorking(live, m) && reaches(m, tileUnderCrew(live, member)));
-  if (isCared) state.health = Math.min(rules.health, state.health + rules.heal * seconds);
+  const { state } = member;
+  if (isHealed(live, member)) state.health = Math.min(rules.health, state.health + rules.heal * seconds);
   if (!isStanding(live, state.position)) {
     // The floor is gone: one jump to what is left, or space.
     const refuge = around(state.position).find((t) => isWalkable(live, t));

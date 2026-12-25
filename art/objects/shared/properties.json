@@ -36,6 +36,7 @@
   "crew_gun": {"name": "Crew, feeding a gun"},
   "crew_sit": {"name": "Crew, in the seat of a bridge"},
   "crew_cheer": {"name": "Crew, called"},
+  "crew_heal": {"name": "Crew, healed"},
   "cursor_walk": {"name": "Pointer: walk"},
   "cursor_fire": {"name": "Pointer: put out a fire"},
   "cursor_weld": {"name": "Pointer: close a hole"},

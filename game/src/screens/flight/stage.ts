@@ -1,4 +1,4 @@
-import { memberAt, Sight, sightOf } from "../../sim/live";
+import { memberAt, reachOf, Sight, sightOf } from "../../sim/live";
 import type { GameObject } from "../../sim/objects";
 import { cellsOf, type Point, tileUnder } from "../../sim/ship";
 import { eachFrame } from "../../view/canvas";
@@ -38,6 +38,10 @@ export async function openStage({ space, room, scope }: Places, helm: Helm, refr
   function drawOwn() {
     const { marks } = deck, { canvas } = deck.app, { selected, pointed } = helm, at = deck.cursor();
     marks.clear();
+    // Those of the sign under the cursor, or of the machine that is selected.
+    for (const machine of pointed.length ? pointed : helm.machine ? [helm.machine] : []) {
+      marks.effect(reachOf(live, machine).filter((tile) => helm.machineOn(tile) !== machine));
+    }
     if (selected) marks.outline(deck.spotsAt(selected), GOLD, 9);
     for (const { object, placed } of pointed) marks.outline(cellsOf(object, placed), GLASS, 9);
     canvas.style.cursor = helm.tool ? "crosshair" : "grab";

@@ -51,6 +51,7 @@ MOTION = {  # kind: (visible, trigger of the movement, animation)
     "emitter": ("level", "always", pulse(.6, 2.4)),  # shields
     "fire": ("always", "always", {"type": "frames", "period": .8}),  # tile on fire
     "arc": ("always", "always", {"type": "blink", "period": .9}),  # ionized tile
+    "cure": ("always", "always", {"type": "rise", "period": 1.6, "distance": 62}),  # crosses around someone who is healed
     # Someone of the crew: the game paints the suit. Each pose gives its own period.
     "suit": ("always", "always", {"type": "frames", "period": .8}),
     "figure": ("always", "always", {"type": "frames", "period": .8}),

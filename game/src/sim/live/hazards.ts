@@ -46,6 +46,10 @@ export function reaches(machine: Machine, [x, y]: Position) {
   return range === "ship" || machine.tiles.some(({ position: [a, b] }) => Math.abs(a - x) + Math.abs(b - y) <= range);
 }
 
+/** Where a machine acts now, at its level: its effect tiles that still stand. Nothing for a machine without effect. */
+export const reachOf = (live: LiveShip, machine: Machine): Position[] =>
+  machine.spec.effect ? [...live.tiles.values()].map((t) => t.position).filter((t) => isStanding(live, t) && reaches(machine, t)) : [];
+
 /** What each tile loses by the open doors of the hull: they empty their whole room, a small one faster. Nothing for the other tiles. */
 function draughts(live: LiveShip): ReadonlyMap<string, number> {
   const open = [...live.barriers.values()].filter((b) => b.state.open).map((b) => tilesOf(b.upgrade).filter((t) => live.tiles.has(key(...t))));

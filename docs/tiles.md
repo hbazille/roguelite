@@ -99,11 +99,11 @@ The shapes, tile counts and machines of every version are written in `art/object
 
 **Life support.** Oxygen generators, infirmaries and fire extinguishers work all the time and store nothing. The first makes the oxygen of every tile rise. The two others act on effect tiles.
 
-**Effect tiles.** Beside the tiles in the ship and in space, some components have effect tiles: the tiles around them where they act. They are not occupied, and anything can be built there.
-- The area grows with the tier: up to 1 tile away in T1, 2 in T2, 3 in T3, and **the whole ship in T4**. A fire extinguisher reaches 1 tile further **(proposal)**. The distance is counted from side to side, not diagonally.
+**Effect tiles.** Beside the tiles in the ship and in space, some components have effect tiles: the tiles around them where they act. They are not occupied, and anything can be built there. **They show in light green when the component is selected**, in the shipyard as in battle, where they follow its level.
+- The area grows with the tier: up to 2 tiles away in T1, 3 in T2, 4 in T3, and **the whole ship in T4**. A fire extinguisher reaches 1 tile further **(proposal)**. The distance is counted from side to side, not diagonally.
 - The tiles of the component itself are also affected.
 - Infirmaries heal the crew there; fire extinguishers put out fires there.
-- The number of effect tiles changes a little with the shape: 18 or 20 for an infirmary in T2, 36 or 39 in T3 **(proposal)**.
+- The number of effect tiles changes a little with the shape: 33 or 36 for an infirmary in T2, 56 or 60 in T3 **(proposal)**.
 
 **Energy.** The reactor feeds one reserve for the whole ship, which the player shares between components. It is off or on, with nothing in between. Without energy, a component stops.
 - Every component but the storage needs energy, more with its tier; the player switches each one on or off. **A ship usually cannot run everything at once**: choosing is part of the combat.
@@ -294,6 +294,7 @@ The kinds of parts, how they move and when are listed in `art/kit/motion.py`.
 - **The crew is seen from above, as the machines**: a padded suit, a leather cap with big brass goggles, thick gloves, two small brass bottles on the back. One image for each thing they do: wait, walk, repair, put out a fire, close a hole, run a machine, feed a gun, sit on the bridge. Tools and hands are always toward what they work on.
 - **Each person has a color of suit**, painted by the game. The rest never changes.
 - **No frame around someone who is chosen**: they throw their arms up with joy for a moment, and a small golden arrow floats above them. They stay chosen, whatever is asked of them, until `Esc` or a right click.
+- **Someone who is being healed has a light green ring around them, and green crosses that rise on both sides** (`crew_heal`).
 - A see-through dark shadow under them keeps them apart from the machines. It is the only shadow of the game.
 - **While someone is chosen, the pointer says what they will do** on the tile pointed at: a small brass arrow with a sign (boots, flame, torch, wrench, gear, flight stick), or a white cross on red when they cannot go there. A weapon in hand has a small red crosshair, the same as on its button.
 - Shots and drones are large and slow enough to be followed with the eyes.

@@ -1,8 +1,8 @@
 import { Container, Graphics } from "pixi.js";
-import { isAlive, type LiveShip, type Member, placeOf, type Task } from "../../sim/live";
+import { isAlive, isHealed, type LiveShip, type Member, placeOf, type Task } from "../../sim/live";
 import { objectOf, stateIn } from "../../sim/objects";
 import { ALERT, GOLD, GOOD, INK } from "../colors";
-import { ObjectView, TILE } from "../objects";
+import { ObjectView, texture, TILE } from "../objects";
 
 /** One color of suit each. */
 const SUITS = ["#35C9EE", "#F5B92E", "#EE5FA0", "#4CCB5A", "#FF7A2E", "#8E5BEF", "#E0393E", "#BEC8D9"];
@@ -13,9 +13,11 @@ const POSES: Record<Task, string> = {
 };
 /** Those that a work alone does not give. */
 const SITS = "crew_sit", FEEDS_A_GUN = "crew_gun", CHEERS = "crew_cheer";
+/** Laid over someone while an infirmary heals them. */
+const HEALS = "crew_heal";
 
 /** Everything the crew can show. To load before. */
-export const crewImages = [...new Set([...Object.values(POSES), SITS, FEEDS_A_GUN, CHEERS])];
+export const crewImages = [...new Set([...Object.values(POSES), SITS, FEEDS_A_GUN, CHEERS, HEALS])];
 
 /** How long someone is happy to be called, in seconds. */
 const JOY = .6;
@@ -32,12 +34,16 @@ class Person extends Container {
   private readonly body = new Container();
   private readonly health = new Graphics();
   private readonly mark = new Graphics().poly([-17, -14, 17, -14, 0, 8]).fill(GOLD).stroke({ width: 7, color: INK, join: "round" });
+  private readonly cure: ObjectView;
   private readonly poses = new Map<string, ObjectView>();
   private place?: { x: number; y: number };
 
   constructor(private readonly live: LiveShip, readonly member: Member, private readonly suit: string) {
     super();
-    this.addChild(this.body, this.health, this.mark);
+    const object = objectOf(live.objects, HEALS), { width, height } = texture(object.image);
+    this.cure = new ObjectView(object);
+    this.cure.pivot.set(width / 2, height / 2);
+    this.addChild(this.body, this.cure, this.health, this.mark);
   }
 
   private pose(name: string): ObjectView {
@@ -66,6 +72,8 @@ class Person extends Container {
     // A laughing face is always the right way up.
     shown.angle = joy ? -this.body.angle : 0;
     shown.update(stateIn("running", 0), joy ? now : seconds);
+    this.cure.visible = isHealed(this.live, this.member);
+    this.cure.update(stateIn("running", 0), seconds);
     this.mark.visible = isChosen;
     this.mark.y = -84 + Math.sin(now * 5) * 5;
     this.drawHealth(this.member.state.health);

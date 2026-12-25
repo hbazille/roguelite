@@ -1,6 +1,6 @@
 import { Graphics } from "pixi.js";
 import { type Edge, key, type Point, type Position } from "../../sim/ship";
-import { ALERT, DEEP, GLASS, GOLD } from "../colors";
+import { ALERT, DEEP, GLASS, GOLD, GOOD } from "../colors";
 import { TILE } from "../objects";
 import { MIDDLES } from "./shipView";
 
@@ -57,17 +57,17 @@ export class Marks {
 
   /** Shows where to act: a color that beats with `seconds`, and a large arrow above. */
   hint({ tiles = [], edge }: Hint, seconds: number) {
-    const spots = tiles.map(([x, y]) => ({ x, y })), beat = .5 + .5 * Math.sin(seconds * 6);
+    const spots = tiles.map(([x, y]) => ({ x, y })), beat = .5 + .5 * Math.sin(seconds * 3.5);
     if (spots.length) {
-      this.fill(spots, GOLD, .25 + .35 * beat);
-      this.outline(spots, GOLD, 14 + 8 * beat);
+      this.fill(spots, GOLD, .1 + .16 * beat);
+      this.outline(spots, GOLD, 9 + 3 * beat);
       const columns = spots.map((s) => s.x);
       this.arrow({ x: (Math.min(...columns) + Math.max(...columns) + 1) / 2, y: Math.min(...spots.map((s) => s.y)) }, beat);
     }
     if (!edge) return;
     const { x, y } = MIDDLES[edge.side];
-    this.edge(edge, DEEP, 26 + 8 * beat);
-    this.edge(edge, GOLD, 14 + 8 * beat);
+    this.edge(edge, DEEP, 18 + 3 * beat);
+    this.edge(edge, GOLD, 9 + 3 * beat);
     this.arrow({ x: edge.position[0] + x, y: edge.position[1] + y - (y === .5 ? .5 : .15) }, beat);
   }
 
@@ -115,10 +115,10 @@ export class Marks {
     }
   }
 
-  /** The tiles where a component acts. */
+  /** The tiles where a component acts: an edge, and hardly any color, so that the machines there stay easy to read. */
   effect(tiles: Position[]) {
     for (const [x, y] of tiles) this.below.roundRect(x * TILE + 10, y * TILE + 10, TILE - 20, TILE - 20, 18);
-    this.below.fill({ color: "#FF7DB8", alpha: .28 });
+    this.below.fill({ color: GOOD, alpha: .16 }).stroke({ width: 7, color: GOOD, alpha: .9 });
   }
 
   /** A place for a new tile. */
