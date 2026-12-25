@@ -7,8 +7,8 @@ test("the arcade mode: from the title to a defeat, then again", async ({ page })
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  // With this seed, the first enemy beats a player who does nothing in 38 seconds.
-  await page.clock.setFixedTime(1_000_000_052);
+  // With this seed, the first enemy beats a player who does nothing in 44 seconds.
+  await page.clock.setFixedTime(1_000_000_046);
   await page.goto("/");
   // The ships of the shipyard change nothing: everyone starts with the same one.
   await putShips(page, testShip);
@@ -45,7 +45,7 @@ test("each difficulty has its ship and its goods", async ({ page }) => {
   await page.clock.setFixedTime(1_000_000_003);
   for (const [level, scrap, weapons] of [["easy", "40", 4], ["hard", "5", 2]] as const) {
     await page.goto(`/#/arcade/${level}`);
-    await expect(page.getByRole("status")).toHaveText("Flying");
+    await expect(page.getByRole("status")).toHaveText("Paused");
     await expect(page.locator(".weapon")).toHaveCount(weapons);
     await expect(page.getByRole("button", { name: scrap, exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Jump away" })).toBeEnabled();

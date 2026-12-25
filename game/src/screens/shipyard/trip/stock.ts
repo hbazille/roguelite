@@ -20,7 +20,9 @@ function loseButton(what: string, title: string, sign: string, run: () => void) 
 export function countersPart(depot: Depot) {
   const rows = ITEMS.map(({ id, name, perSlot }) => {
     const count = el("b"), lose = perSlot && loseButton(name.toLowerCase(), t("Throw away {name}", { name: perSlot }), "−", () => depot.throw(id, perSlot));
-    return { id, count, lose, root: el("div", {}, sign(id), name, count, ...(lose ? [lose] : [])) };
+    const root = el("div", {}, sign(id), name, count, ...(lose ? [lose] : []));
+    root.dataset.item = id;
+    return { id, count, lose, root };
   });
   return {
     root: el("div", { className: "counters" }, ...rows.map((r) => r.root)),

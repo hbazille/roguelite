@@ -22,8 +22,8 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 1. A new tile shares at least one side with the ship. The ship, tips and nozzles included, stays inside a square yard of 26 x 26 tiles **(proposal)**.
 2. A component needs every tile of its shape to be free. Two families stick out in empty space, where there is no floor. **Weapons** stand in the ship and only their tip, one tile, is in space. **Engines** also stand in the ship and only their nozzles, at the back, are in space: one nozzle per tile, and one more nozzle at each tier. Nothing can be built in the tiles in space, nor right behind a nozzle or in front of a gun **(proposal)**. The free tiles of a square can hold anything else. It can be rotated by 90°, except engines, which always face the stern.
 3. A component is bought without any room for it: it waits beside the ship until it is placed, or kept in a free storage slot (section 5).
-4. Crew only walk on tiles without a component, and pass through doors, never through walls. A component is used from a free tile beside it. A ship that is badly laid out can leave crew stuck, or a machine out of reach: the shipyard allows it, and says so under the pointer. The small sign (a crossed-out crew member) is only for a machine that **no free tile touches**: nobody can use it, wherever they are.
-5. To fly, a ship needs at least an engine, a reactor, an oxygen generator, and its Bridge. To jump, its engines must carry all its tiles: see [weapons.md](weapons.md), section 8. It never has two Bridges. A tile no longer connected to it, side by side, loses power **(proposal)**.
+4. Crew only walk on tiles without a component, and pass through doors, never through walls. A component is used from a free tile beside it, **also through a door between them**, never through a wall. A ship that is badly laid out can leave crew stuck, or a machine out of reach: the shipyard allows it, and says so under the pointer. The small sign (a crossed-out crew member) is only for a machine that **no free tile touches**: nobody can use it, wherever they are.
+5. To fly, a ship needs at least an engine, a reactor, an oxygen generator, and its Bridge. To jump, its engines must carry all its tiles: see [weapons.md](weapons.md), section 8. **It never has two Bridges nor two reactors.** A better reactor takes the place of the old one. A tile no longer connected to it, side by side, loses power **(proposal)**.
 6. Damage is local: **each tile and each component has its own points of structure**, more with its tier, and the ship has no global hull points. A tile at zero is destroyed and leaves empty space.
 7. A component at zero is broken: it stops until it is repaired. When one of its tiles is destroyed, it stops too. **It can always be repaired**: the tile is laid again first.
 8. **A ship carries at most 8 weapons**, drone bays included.
@@ -105,7 +105,7 @@ The shapes, tile counts and machines of every version are written in `art/object
 - Infirmaries heal the crew there; fire extinguishers put out fires there.
 - The number of effect tiles changes a little with the shape: 18 or 20 for an infirmary in T2, 36 or 39 in T3 **(proposal)**.
 
-**Energy.** Reactors feed one reserve for the whole ship, which the player shares between components. A reactor is off or on, with nothing in between. Without energy, a component stops.
+**Energy.** The reactor feeds one reserve for the whole ship, which the player shares between components. It is off or on, with nothing in between. Without energy, a component stops.
 - Every component but the storage needs energy, more with its tier; the player switches each one on or off. **A ship usually cannot run everything at once**: choosing is part of the combat.
 - **A shield takes a lot of energy: 3 for each level**, so that several shields on one ship are a bad idea. A reactor has room for one **(proposal)**.
 - When the reserve falls, the components switched on last wait for more energy **(proposal)**.
@@ -114,6 +114,7 @@ The shapes, tile counts and machines of every version are written in `art/object
 - **Someone who works on a component gives it 1 more level**, even above T4. One is enough: a second one adds nothing **(proposal)**.
 - **They only work on the component that the player chose.** Beside another one, they do nothing for it.
 - On the bridge, the extra level makes the ship ready to jump sooner: 10 s instead of 15 **(proposal)**. The level of a boosted component turns green on its sign.
+- **Nobody works on a reactor nor repairs it during a battle**: they only put out its fire, and close the breaches and the holes under it.
 - They stand against the component they work on. **On a bridge, they sit in its seat**, and are hit there.
 - They lose health little by little when **the oxygen of their tile is under 50%**, and when a laser hits their tile. An infirmary heals them. Their health is a green bar above their head, red under 35%.
 - **They can put out a fire**, and lose health as long as they do it.
@@ -152,7 +153,7 @@ The game makes enemy ships by itself, with the building rules above. A ship come
 | Criterion | What it decides |
 |---|---|
 | Size | Floor, engines, number of weapons and of other machines: small, medium, large, huge |
-| Tier | Hull, walls and machines. A few machines are of the tier below |
+| Tier | Hull, walls and machines. A few machines are of the tier below. **An enemy of the list of a run sometimes has one machine of the tier above, never more**: something worth taking. Neither its shield, its reactor nor its bridge. A first ship of the player never has one |
 | Style | Its weapons and its favorite machines: missiles, missiles and drones, lasers and ions... |
 | Shape | Its silhouette: arrow, cruiser, hammerhead, fork, trident, saucer, manta, crab, falcon |
 
@@ -223,7 +224,7 @@ The body of a machine is painted in the color of its family, in every tier. It m
 | `thruster` | Orange | Fuel tanks, exhausts, fire |
 | `life` | Pink **(proposal)** | Air, plants, beds, white cross, red bottles |
 | `nerve` | Metal of the tier, violet edge and glass | Desks, screens, dishes, keyboards, storage slots |
-| Walls, doors | Bare metal of the tier | Thick plates |
+| Walls, doors | Bare metal of the tier | Thin plain plates for walls. A door is thicker, with yellow and ink warning stripes and two big lamps, green when closed, yellow when open: it must be seen at first sight |
 | Hull | Dark steel, silver, gold, then in T4 bright amethyst on an obsidian frame, because plain obsidian cannot be seen in space; bright edge, wine red stripe, cyan in T4 | Thick plates cut at 45°, windows, vents, prow, fins |
 
 Ion weapons are red like the other weapons; only their crystal is cyan, because they act on shields.
@@ -264,9 +265,10 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 
 - Night blue and violet backgrounds, panels in dark obsidian. No gradient, no shadow, no metal.
 - **A thin cream line all around each panel and each button, with sharp square corners**, neither cut nor rounded. Only the signs of the machines and small counters are round. Every line is closed or goes from one edge of the screen to the other: none stops in the middle of nothing, none ends with an ornament. Titles stand alone, and space separates what a line would. Behind the pages, a calm sky of plain stars, never linked.
-- **The ship has the screen, the panels keep to the edges**, as in *FTL*: a thin strip at the top (hull, hold, time), the crew on the left, the enemy in its own reddish frame on the right, energy and machines at the bottom. Panels never cover each other, from 1280x720 up. Only a choice that stops the game opens in the middle, over a darkened screen: the shop, the end of a battle with its rewards, and what a chapter of the tutorial is about.
+- **The ship has the screen, the panels keep to the edges**, as in *FTL*: a thin strip at the top (hold, time in the very middle), the crew on the left, the enemy in its own reddish frame on the right, energy and machines at the bottom. Panels never cover each other, from 1280x720 up. Only a choice that stops the game opens in the middle, over a darkened screen: the shop, the end of a battle with its rewards, and what a chapter of the tutorial is about.
 - A machine is a round sign: cream when it works, hollow when it is off, red when it is broken. A ring shows its structure, a number its level. **Several machines of one kind, as the engines, share one sign and one energy bar**, whatever their tiers: each click takes one step more, and once it cannot go higher, starts again from none. One cell of a bar is one energy. Details only show under the pointer.
-- Cream button for the next step, violet for what is chosen, thin cream frame for the rest. Gold is for energy, red for danger, cyan for the shield and what is pointed at. **Pink is only for the tutorial**: its instructions, and what they ask to click.
+- Cream button for the next step, violet for what is chosen, thin cream frame for the rest. Gold is for energy, red for danger, cyan for the shield and what is pointed at. **Orange is only for the tutorial**: its instructions, and what they ask to click.
+- **The pause button beats as long as time is stopped**: nobody waits for a battle that waits for them.
 - Families and tiers keep their own colors: a small mark for a family, a plain badge for a tier.
 
 ### Shield bubble

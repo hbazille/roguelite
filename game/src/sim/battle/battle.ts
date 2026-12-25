@@ -42,11 +42,11 @@ export interface Battle {
 export interface Ransom { money: number; scrap: number }
 
 /** How a battle ended: one ship has lost, has jumped away, or has paid for its life. */
-export type End = { reason: string } & ({ winner: number; spoils: Spoils } | { fled: number } | { spared: number; ransom: Ransom });
+export type End = { reason: string } & ({ winner: number; spoils?: Spoils } | { fled: number } | { spared: number; ransom: Ransom });
 
-/** What the winner finds on the other ship: it takes one of the components, or the scrap. */
+/** What the winner finds on the other ship, unless its reactor has exploded: it takes one of the components, or the scrap. */
 export interface Spoils {
-  /** Ids of the objects that are not broken. */
+  /** Ids of the objects that are not broken. Never a reactor. */
   components: string[];
   scrap: number;
   /** Found in any case. */

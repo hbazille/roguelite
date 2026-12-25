@@ -11,7 +11,11 @@ export const time: Chapter = {
     const laser = machineOf(live, "weapon_laser"), isReady = () => !whyIdle(live, laser);
     return [
       {
-        text: t("Time is stopped. Press Space to start it."), why: t("Or click the two bars at the top right."),
+        text: t("Look around: the mouse wheel zooms, and dragging moves the view. Try it!"),
+        why: t("Lost? Home, or the button at the top right, centers your ship again."), show: () => ({ look: ".top .center" }),
+      },
+      {
+        text: t("Time is stopped. Press Space to start it."), why: t("Or click the pause button, at the top, in the middle."),
         isDone: () => clock.speed > 0, show: () => PAUSE,
       },
       {

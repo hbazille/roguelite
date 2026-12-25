@@ -222,5 +222,5 @@ test("ships are saved, then chosen for a battle, then deleted", async ({ page })
   await page.goto("/#/dev/battle");
   await expect(list.locator("option")).toHaveText(["Generated ship", "Ship 1"]);
   await startRun(page, "Ship 1");
-  await expect(page.getByRole("status")).toHaveText("Flying");
+  await expect(page.getByRole("status")).toHaveText("Paused");
 });

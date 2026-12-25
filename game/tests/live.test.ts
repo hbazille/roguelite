@@ -292,7 +292,7 @@ test("a rocket breaks the floor under a machine, a laser never does", () => {
   expect([the("weapon_laser").state.structure, tileAt(...at).structure]).toEqual([0, full - 3]);
 });
 
-test("a ship has lost when no reactor is left", () => {
+test("a ship has lost once its reactor explodes", () => {
   expect(defeatOf(live)).toBeUndefined();
   hit(live, { look: "laser", damage: 20 }, tileOf(the("power_reactor")));
   expect(defeatOf(live)).toBe("Reactor destroyed");

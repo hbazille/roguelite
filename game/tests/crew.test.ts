@@ -35,15 +35,42 @@ test("the crew walks around the machines and through doors, never through walls"
 
 test("someone who works on a machine gives it one more level", () => {
   board(ship, 0);
-  const before = totalOf(live, "gives");
+  const before = totalOf(live, "oxygen");
   board();
-  go(tileOf(the("power_reactor")));
+  go(tileOf(the("life_oxygen")));
   wait(5);
-  expect(ada.state.task).toBe("works");
-  expect([levelOf(the("power_reactor")), totalOf(live, "gives")]).toEqual([2, before + 7]);
+  expect([ada.state.task, levelOf(the("life_oxygen"))]).toEqual(["works", 2]);
+  expect(totalOf(live, "oxygen")).toBeGreaterThan(before);
   go([8, 4]);
   wait(1);
-  expect(totalOf(live, "gives")).toBe(before);
+  expect(totalOf(live, "oxygen")).toBe(before);
+});
+
+test("nobody works on a reactor nor repairs it, but its fire is put out", () => {
+  const reactor = the("power_reactor"), at = tileOf(reactor);
+  reactor.state.structure = 1;
+  ada.state.position = [4, 5];
+  expect([jobAt(live, ada, at), go(at)]).toEqual([undefined, "Nobody can work on a reactor"]);
+  wait(8);
+  expect([ada.state.task, levelOf(reactor), reactor.state.structure]).toEqual(["idle", 1, 1]);
+  tileAt(...at).fire = .5;
+  expect(jobAt(live, ada, at)).toBe("fights a fire");
+});
+
+test("a door beside a machine is a way to it, a wall is not", () => {
+  const oxygen = the("life_oxygen"), { x, y } = { x: tileOf(oxygen)[0], y: tileOf(oxygen)[1] };
+  const behind = (type: "wall" | "door"): typeof ship => ({ ...ship, upgrades: [{ type, tier: 1, position: [x, y], side: "north" }] });
+  const reach = (type: "wall" | "door") => {
+    board(behind(type));
+    ada.state.position = [x, y - 1];
+    go([x, y]);
+    wait(1);
+    const { position, task } = ada.state;
+    return [position, task];
+  };
+  expect(reach("door")).toEqual([[x, y - 1], "works"]);
+  // Behind a wall, they go around.
+  expect(reach("wall")).not.toEqual([[x, y - 1], "works"]);
 });
 
 test("someone only works on the machine that they were sent to, not beside another one", () => {
@@ -152,8 +179,8 @@ test("on the bridge, someone sits in the seat, and one only", () => {
 });
 
 test("someone leans on the machine they work on", () => {
-  ada.state.position = [4, 5];
-  go(tileOf(the("power_reactor")));
+  ada.state.position = [9, 5];
+  go(tileOf(the("life_oxygen")));
   wait(2);
   expect(ada.state.task).toBe("works");
   expect(placeOf(live, ada).y).toBeGreaterThan(5.7);

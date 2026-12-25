@@ -44,6 +44,8 @@ export interface Recipe {
   /** Chosen by the seed when missing. */
   style?: string;
   shape?: string;
+  /** Odds that one of its machines, and no more, is of the tier above: something to take. Never, when missing. */
+  prize?: number;
 }
 
 export interface GeneratedShip { ship: Ship; style: string; shape: string }
@@ -57,8 +59,10 @@ export function generateShip(recipe: Recipe, objects: Objects): GeneratedShip {
   // Always drawn, so that choosing one by hand does not change the rest.
   const anyStyle = random.pick(Object.keys(STYLES)), anyShape = random.pick(Object.keys(SHAPES));
   const style = recipe.style ?? anyStyle, shape = recipe.shape ?? anyShape;
+  const hasPrize = !!recipe.prize && recipe.tier < TIERS.length && random.chance(recipe.prize);
   for (let i = 0; i < TRIES; i++) {
-    const ship = build(shape, SIZES[recipe.size]!, STYLES[style]!, recipe.tier, objects, random);
+    const prize = hasPrize ? random.pick([...Object.keys(STYLES[style]!.weapons), ...generation.prizes]) : undefined;
+    const ship = build(shape, SIZES[recipe.size]!, STYLES[style]!, recipe.tier, objects, random, prize);
     if (!ship || problems(ship, objects).length || needed(ship, objects).some((n) => !n.found)) continue;
     if (carriedBy(ship, objects) < ship.tiles.length || !ship.components.some((c) => isStorage(objectOf(objects, c.id)))) continue;
     const { tiles, components } = outOfReach(ship, objects);
@@ -70,13 +74,17 @@ export function generateShip(recipe: Recipe, objects: Objects): GeneratedShip {
 /** From this tier down to the first one: older sensors are better than none when there is little room. */
 const lowerTiers = (tier: number) => TIERS.filter((t) => t <= tier).reverse();
 
-function build(shape: string, size: Size, style: Style, tier: number, objects: Objects, random: Random): Ship | undefined {
+/** `prize`: the component whose first machine is of the tier above. */
+function build(shape: string, size: Size, style: Style, tier: number, objects: Objects, random: Random, prize?: string): Ship | undefined {
   const floor = floorOf(shape, size.tiles, random);
   if (!floor) return undefined;
   const machines = new Machines(floor, objects, random), order = Object.values(SIZES).indexOf(size);
   const addIn = (component: string, tier: number, ways: Ways) => machines.add(component, tier, ways).map((c) => objectOf(objects, c.id));
   // A few machines are of the tier below: ships are patched up.
-  const add = (component: string, ways: Ways) => addIn(component, tier > 1 && random.chance(generation.lowerTier) ? tier - 1 : tier, ways);
+  const addUsual = (component: string, ways: Ways) => addIn(component, tier > 1 && random.chance(generation.lowerTier) ? tier - 1 : tier, ways);
+  // The prize is alone: never a pair.
+  const add = (component: string, ways: Ways) =>
+    component === prize && !count(prize) ? addIn(component, tier + 1, { ...ways, pair: undefined }) : addUsual(component, ways);
   const count = (component: string) => machines.placed.filter((c) => objectOf(objects, c.id).component === component).length;
   const between = ([least, most]: Range, times = 1) => Math.max(1, Math.round(random.between(least, most) * times));
 
@@ -106,7 +114,7 @@ function build(shape: string, size: Size, style: Style, tier: number, objects: O
   // One of each: the reactor is never of a lower tier, since it feeds everything. Early, or the small ships would never have the room for them.
   if (!addIn("power_reactor", tier, { axis: .8, side: 0 }).length || !add("shield_generator", { axis: .4, side: 0 }).length) return undefined;
   // Without it, the crew would shoot blind.
-  if (!lowerTiers(tier).some((t) => addIn("nerve_sensors", t, { axis: .4, side: 0 }).length)) return undefined;
+  if (!lowerTiers(prize === "nerve_sensors" ? tier + 1 : tier).some((t) => addIn("nerve_sensors", t, { axis: .4, side: 0 }).length)) return undefined;
   if (!add("life_oxygen", { axis: 0, side: 0 }).length) return undefined;
   // Without it, nothing is kept: neither missiles, nor what is found.
   if (!add("nerve_storage", { axis: 0, side: 0 }).length) return undefined;

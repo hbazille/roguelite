@@ -8,10 +8,25 @@ export const energy: Chapter = {
   goal: t("Share the energy of your reactor between your machines."),
   remember: t("You cannot run everything at once: choosing is part of the fight."),
   steps: ({ live }) => {
-    const left = () => energyOf(live).given - energyOf(live).used, { needs = 0 } = machineOf(live, "weapon_ion").spec;
+    const { given } = energyOf(live), left = () => energyOf(live).given - energyOf(live).used, { needs = 0 } = machineOf(live, "weapon_ion").spec;
     return [
       {
-        text: t("Switch the shield on."), why: t("Golden cells are energy. A shield takes a lot of it: 3 for each level."),
+        text: t("Your reactor gives {all} energy. At the bottom left: what is left of it.", { all: given }),
+        why: t("{left}/{all}: each golden cell is one energy that no machine uses yet.", { left: left(), all: given }),
+        show: () => ({ look: '.systems .reserve, [data-component="power_reactor"]' }),
+      },
+      {
+        text: t("Above each machine, its cells: golden when it gets its energy, dark if not."),
+        why: t("The shield needs 3 and has none: it is off. The laser needs 1 and has it."),
+        show: () => ({ look: '[data-component="shield_generator"] .energy, [data-component="weapon_laser"] .energy' }),
+      },
+      {
+        text: t("Around a machine, the ring is its structure. The small number is its level."),
+        why: t("The ring gets shorter with damage, and red before the machine breaks."),
+        show: () => ({ look: ".systems .disc" }),
+      },
+      {
+        text: t("Click the shield to switch it on."), why: t("See the golden cells on the left go down: a shield takes 3 for each level."),
         isDone: () => isRunning(live, "shield_generator"), show: () => switchOf("shield_generator"),
       },
       {

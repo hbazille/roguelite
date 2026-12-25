@@ -20,9 +20,9 @@ Rules without a mark are decided. **(proposal)** marks what was added to complet
 | Uses | Energy | Energy | Energy and rockets | Energy and drones |
 | A better tier gives | More shots **(proposal)** | More power, more tiles | More rockets per salvo | More drones |
 
-Combat runs in **real time**, since weapons are timed in seconds. Pausing to give orders, as in FTL, is a **(proposal)**.
+Combat runs in **real time**, since weapons are timed in seconds. The player stops time whenever they want, and still gives orders, as in FTL. **A battle starts paused.**
 
-**A ship loses when its whole crew is dead, or when its reactor is destroyed.** With several reactors, all of them must be **(proposal)**. What the winner takes: section 12. The frame of the enemy always says it. A battle also ends when a ship jumps away: section 8. **A reactor cut off from the bridge is not destroyed**: the battle goes on.
+**A ship loses when its whole crew is dead, or when its reactor is destroyed.** It has only one, and nobody can repair it during the battle. The two victories are not worth the same: section 12. A battle also ends when a ship jumps away: section 8. **A reactor cut off from the bridge is not destroyed**: the battle goes on.
 
 Each weapon and each hacking station keeps its own target. The player shoots once at the right moment, or lets it shoot by itself each time it is ready **(proposal)**. **Lasers and ions never lack ammunition: every generated ship, like the starter ships, has at least one laser**, so that it is never left without anything to shoot. The player is advised to keep one, not forced to.
 
@@ -108,7 +108,7 @@ Drones defend the ship that carries them. Once launched, they need no orders.
 ## 7. Damage, fire and breach
 
 1. **Only rockets destroy the floor.** Lasers and fire break the components, never the tile under them.
-2. **A component can always be repaired**, even broken, even when its floor was destroyed: the crew lays the tile again, then repairs the machine. A storage still loses its content.
+2. **A component can always be repaired, except the reactor**, even broken, even when its floor was destroyed: the crew lays the tile again, then repairs the machine. A storage still loses its content.
 3. **Fire** takes structure from the component on its tile, until it is put out. Once there is nothing left to burn, it dies down in 30 s **(proposal)**. A fire extinguisher puts it out on its effect tiles: a radius that grows with the tier, then the whole ship. Someone of the crew can also put it out by hand, more slowly. It goes out by itself without air **(proposal)**.
 4. **Fire spreads** to the tiles beside it. **Walls slow it down, but in the end it goes through.** They hold longer with their tier; a closed door holds half as long as a wall, an open one does not hold at all **(proposal)**.
 5. **Each tile has its own oxygen**, which flows between tiles with no wall nor closed door between them **(proposal)**. The oxygen generators make it rise in the whole ship at a certain speed, more with their tier. Under 50%, the crew on the tile gets hurt.
@@ -176,16 +176,18 @@ Any tile can be aimed at, even without sensors: the player just does not know wh
 
 ## 12. After the battle
 
-The winner chooses **one** reward, on cards in the middle of the screen, before going to the shipyard:
+**If the reactor of the enemy exploded, nothing is left**: neither component, nor scrap, nor money. To take something, kill the crew and spare the ship.
 
-- **One component of the enemy ship, among all those that are not destroyed**: neither broken, nor on a lost tile. What the player spares in battle can be taken. It goes to the storage; **without a free slot, it waits in the reserve**, as what is bought ([tiles.md](tiles.md), section 5).
+Otherwise, the winner chooses **one** reward, on small cards in the middle of the screen, before going to the shipyard:
+
+- **One component of the enemy ship, among all those that are not destroyed**: neither broken, nor on a lost tile. Never its reactor. What the player spares in battle can be taken. It goes to the storage; **without a free slot, it waits in the reserve**, as what is bought ([tiles.md](tiles.md), section 5).
 - **Scrap**, in proportion to the tier of the enemy ship, with a small random part (a bell curve). The tier of a ship is the mean of those of its components: 20 scrap per tier, with a deviation of 15% **(proposal)**. What does not fit in the storages is lost.
 
 The winner also finds **money**, about 10 per tier **(proposal)**. After a ransom or an escape, there is nothing else to choose.
 
 The player then builds with what the storage holds, buys what is missing in the shop, and jumps to the next enemy: see [tiles.md](tiles.md), section 5.
 
-The cards help to choose for the puzzle: **each one shows the tiles that the component takes**, and what changes from the best one of the same kind aboard. A button hides them for a moment, to look at the ship behind.
+The cards help to choose for the puzzle: **each one shows the tiles that the component takes**, and what changes from the best one of the same kind aboard. A button hides them for a moment, to look at the ship behind; the one to come back is at the top.
 
 ## 13. Open questions
 

@@ -15,7 +15,7 @@ export const crew: Chapter = {
     let wounded: Member | undefined, before = 0;
     return [
       {
-        text: t("Choose someone: click them on the ship, or in the list on the left."), why: t("Esc puts them down."),
+        text: t("Choose someone: click them on the ship, or in the list on the left."), why: t("Esc or a right click puts them down."),
         isDone: () => !!helm.member, show: () => ({ click: ".member" }),
       },
       {

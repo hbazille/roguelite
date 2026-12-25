@@ -3,7 +3,7 @@ import { driveOf, dronesOf, isStanding, jumpIn, stockOf } from "../../../sim/liv
 import { t } from "../../../text";
 import { startShooting } from "../plans";
 import type { Chapter } from "./chapter";
-import { aimAt, foeOf, machineOf, switchOf, tilesUnder } from "./flying";
+import { aimAt, foeOf, machineOf, sendTo, switchOf, tilesUnder } from "./flying";
 
 /** The counter of an item, at the top. */
 const counterOf = (item: string) => `.hold [data-item="${item}"]`;
@@ -22,10 +22,19 @@ export const missiles: Chapter = {
         show: () => ({ look: counterOf("rocket") }),
       },
       {
+        text: t("A shield never stops a missile: it goes right through it."),
+        why: t("Lasers are stopped by a shield. Missiles are dodged, or shot down by drones."), show: () => ({ look: ".foe .pips" }),
+      },
+      {
         text: t("Aim the missile launcher: a tile of the enemy, then the side it comes from."),
-        why: t("A missile ignores the shield, and explodes on the first tile on its way."),
+        why: t("It explodes on the first tile on its way."),
         isDone: () => !!battle?.fighters[0].aims.has(own.index),
         show: () => aimAt(helm, "weapon_rocket", tilesUnder(launcher)),
+      },
+      {
+        text: t("Send someone to the launcher: at level {count}, {count} missiles leave at once.", { count: own.object.tier! + 1 }),
+        why: t("One more level is one more missile in each shot, but also one more used."),
+        isDone: () => own.state.manned, show: () => ({ ...sendTo(helm, tilesUnder(own)), look: '[data-component="weapon_rocket"] .disc' }),
       },
       {
         text: t("Wait for the shot: missiles tear off the floor, and their counter goes down."), why: t("The launcher is slow, but nothing hits harder."),

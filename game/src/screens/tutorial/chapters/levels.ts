@@ -23,7 +23,7 @@ export const levels: Chapter = {
       },
       {
         text: t("Watch the next shot: it gets through the shield."),
-        why: t("2 - 1 = 1 damage. It works on any machine: shield, sensors, reactor, engines..."),
+        why: t("2 - 1 = 1 damage. Someone at work helps any machine but the reactor."),
         isDone: () => foe.machines.some((m) => m.state.structure < m.spec.structure),
         show: () => laser.state.manned ? { look: ".foe .pips" } : sendTo(helm, tilesUnder(laser)),
       },

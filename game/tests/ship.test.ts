@@ -76,6 +76,10 @@ test("a ship has one bridge", () => {
   expect(reasons(put("nerve_bridge_v1_t1", 10, 7), put("nerve_bridge_v1_t1", 12, 7))).toEqual(["Only one bridge on a ship"]);
 });
 
+test("a ship has one reactor", () => {
+  expect(reasons(put("power_reactor_v1_t1", 10, 7), put("power_reactor_v2_t2", 13, 7))).toEqual(["Only one reactor on a ship"]);
+});
+
 test("to fly: a bridge, a reactor, an engine, oxygen", () => {
   const lacks = (s: Ship) => needed(s, objects).filter((n) => !n.found).map((n) => n.name);
   expect(lacks(plain)).toEqual(["Bridge", "Reactor", "Engine", "Oxygen Generator"]);

@@ -9,14 +9,14 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   const shot = (name: string) => page.screenshot({ path: `e2e/output/battle-${name}.png` });
   // The time gives the seed of the run: always the same enemies and the same chance.
-  await page.clock.setFixedTime(1_000_000_003);
+  await page.clock.setFixedTime(1_000_000_007);
   await page.goto("/#/dev");
   await putShips(page, starterShip, testShip, { ...starterShip, components: [] });
   await page.getByRole("link", { name: "Battle" }).click();
   await expect(page.getByRole("option", { name: "Ship 3 (no bridge)" })).toBeDisabled();
   await shot("choice");
   await startRun(page, "Ship 1");
-  await expect(page.getByRole("status")).toHaveText("Flying");
+  await expect(page.getByRole("status")).toHaveText("Paused");
   await expect(page.locator(".foe")).toContainText("Enemy");
   await page.waitForTimeout(300);
   await shot("start");
@@ -110,7 +110,7 @@ test("a rocket asks a tile, then the side it comes from", async ({ page }) => {
 
 test("a victory gives a reward to choose, before the shipyard", async ({ page }) => {
   test.setTimeout(60_000);
-  await page.clock.setFixedTime(1_000_000_022);
+  await page.clock.setFixedTime(1_000_000_015);
   await page.goto("/#/dev");
   // Lasers alone, so that they have all the energy.
   const others = ["weapon_ion", "weapon_rocket", "weapon_drone", "nerve_hacking", "life_infirmary", "life_extinguisher"];
@@ -122,7 +122,7 @@ test("a victory gives a reward to choose, before the shipyard", async ({ page })
   for (const gun of await guns.all()) {
     await gun.click();
     await expect(aim).toBeVisible();
-    // On the reactor, once the enemy is drawn.
+    // In the middle, where its crew works, once the enemy is drawn. Not on the reactor: nothing would be left.
     await expect(async () => {
       await page.mouse.click(x + width / 2 + 12, y + height * .55);
       await expect(aim).toBeHidden({ timeout: 300 });
@@ -168,9 +168,10 @@ test("a run with a generated ship and enemy", async ({ page }) => {
   await expect(foe).toContainText("Carrier");
   await page.screenshot({ path: "e2e/output/battle-setup.png" });
   await page.getByRole("button", { name: "Start" }).click();
-  await expect(page.getByRole("status")).toHaveText("Flying");
+  await expect(page.getByRole("status")).toHaveText("Paused");
   await expect(page.locator(".foe")).toContainText("Enemy");
-  // Time passes once the images are there.
+  // Time waits for the player.
+  await page.getByRole("button", { name: "Pause" }).click();
   await expect(page.locator(".member").first()).not.toContainText("idle");
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e/output/battle-random.png" });

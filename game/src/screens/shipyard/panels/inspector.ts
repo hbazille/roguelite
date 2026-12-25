@@ -19,7 +19,7 @@ export function inspector(editor: Editor, preview: Preview, picture: Picture, sc
   const remove = (name = t("Remove")) => toolButton("erase", name, "Del", () => editor.remove(), "danger");
 
   function commands(object: GameObject, placed?: PlacedComponent) {
-    const turn = toolButton("turn", t("Turn"), "R", () => editor.turn(1));
+    const turn = toolButton("turn", t("Turn"), "R", () => editor.turn(1), "turn");
     turn.disabled = !editor.canTurn(object);
     if (turn.disabled) turn.title = t("Faces the stern");
     const move = toolButton("move", t("Move"), "M", () => { if (placed) editor.lift(placed); });

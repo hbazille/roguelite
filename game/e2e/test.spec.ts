@@ -39,19 +39,19 @@ test("a ship that lives", async ({ page }) => {
   await page.getByRole("button", { name: "Energy of Oxygen Generator" }).click();
   await expect(energy).toHaveText(before!);
 
-  // The bridge takes a shot, then is repaired.
+  // The bridge takes a shot, then is repaired. Away from the reactor: one shot would destroy it.
   await mouse.click(...at(13, 7));
   await expect(page.locator(".inspector h2")).toHaveText("Bridge");
   const structure = page.locator(".inspector .gauge b").first(), full = await structure.textContent();
   await page.getByRole("button", { name: "Laser", exact: true }).last().click();
   await page.getByTitle("Enemy of tier 4").click();
-  await mouse.move(...at(13, 8));
+  await mouse.move(...at(13, 7));
   await shot(page, "aim");
-  await mouse.click(...at(13, 8));
+  await mouse.click(...at(13, 7));
   await expect(structure).not.toHaveText(full!);
   await shot(page, "hit");
   await page.getByRole("button", { name: "Repair", exact: true }).click();
-  await mouse.click(...at(13, 8));
+  await mouse.click(...at(13, 7));
   await expect(structure).toHaveText(full!);
 
   // A pause stops everything.

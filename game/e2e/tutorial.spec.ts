@@ -1,61 +1,10 @@
-import { expect, type Page, test } from "@playwright/test";
-
-/** What each view shows around the middle of its ship, in tiles: the ship of the player with its shield, the enemy, and the yard. */
-const VIEWS = {
-  own: { frame: ".room", middle: [12.5, 11.77], size: [7.67, 11] },
-  foe: { frame: ".scope", middle: [12.5, 12.16], size: [7.27, 9.8] },
-  yard: { frame: ".room", middle: [12.5, 12], size: [8, 11] },
-  // With a launcher out of the left side.
-  stop: { frame: ".room", middle: [12, 12], size: [9, 11] },
-} as const;
-
-/** Where the middle of a tile is on the screen. */
-async function spot(page: Page, view: keyof typeof VIEWS, x: number, y: number): Promise<[number, number]> {
-  const { frame, middle, size } = VIEWS[view], box = (await page.locator(frame).boundingBox())!;
-  const scale = Math.min(1.6 * 128, box.width / size[0], box.height / size[1]);
-  return [box.x + box.width / 2 + (x + .5 - middle[0]) * scale, box.y + box.height / 2 + (y + .5 - middle[1]) * scale];
-}
-const click = async (page: Page, view: keyof typeof VIEWS, x: number, y: number) => page.mouse.click(...await spot(page, view, x, y));
-
-/** Opens a chapter, and says when its steps are done. */
-async function open(page: Page, id: string) {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await page.goto(`/#/tutorial/${id}`);
-  const text = page.locator(".guide p"), done = page.locator(".guide .steps .on");
-  const look = (name: string) => page.screenshot({ path: `e2e/output/tutorial-${id}-${name}.png` });
-  // First, what the chapter is about, and where the instructions are.
-  const briefing = page.getByRole("dialog", { name: "Instructions" });
-  await expect(briefing).toBeVisible();
-  await page.waitForTimeout(300);
-  await look("0");
-  await briefing.getByRole("button", { name: "Start" }).click();
-  await expect(text).not.toBeEmpty();
-  await page.waitForTimeout(600);
-  await look("1");
-  return {
-    look,
-    /** The step is checked, then the next one comes. */
-    async next(step: number, timeout = 15_000) {
-      await expect(done).toHaveCount(step, { timeout });
-      if (await page.locator(".steps .now").count() === 0) await page.waitForTimeout(1500);
-      await page.waitForTimeout(300);
-      if (await page.locator(".guide").count()) await look(String(step + 1));
-    },
-    async over() {
-      await expect(page.locator(".chapter-end")).toBeVisible({ timeout: 15_000 });
-      await page.waitForTimeout(200);
-      await look("end");
-      expect(errors).toEqual([]);
-    },
-  };
-}
+import { expect, test } from "@playwright/test";
+import { click, open, spot } from "./chapter";
 
 test("from the title to the first chapter, then the next one", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Tutorial" }).click();
-  await expect(page.locator(".chapter")).toHaveCount(10);
+  await expect(page.locator(".chapter")).toHaveCount(12);
   await expect(page.locator(".chapter.next")).toContainText("Time");
   await page.screenshot({ path: "e2e/output/tutorial-list.png" });
   await page.locator(".chapter.next").click();
@@ -79,8 +28,15 @@ test("from the title to the first chapter, then the next one", async ({ page }) 
   await next(2);
   await expect(page.locator("[data-lit]")).toHaveText("Weapons");
   await page.getByRole("button", { name: "Weapons" }).click();
-  await drag(".card[data-id^=weapon_laser]", 14, 11);
+  await drag(".card[data-id^=weapon_laser]", 10, 11);
   await next(3);
+  await expect(page.locator("[data-lit]")).toHaveText("Missile Launcher");
+  await page.getByRole("button", { name: "Missile Launcher" }).click();
+  await page.locator(".card[data-id^=weapon_rocket]").click();
+  await expect(page.locator(".tool.turn")).toHaveAttribute("data-lit");
+  await page.keyboard.press("r");
+  await click(page, "yard", 14, 11);
+  await next(4);
   // Before the tool: it makes the bar higher, and the ship does not move.
   const door = await spot(page, "yard", 13, 12.52);
   await page.locator(".tool.door").click();
@@ -97,15 +53,16 @@ test("from the title to the first chapter, then the next one", async ({ page }) 
 });
 
 test("time", async ({ page }) => {
-  const { look, next, over } = await open(page, "time");
+  const { look, next, over, read } = await open(page, "time");
+  await read(1);
   await expect(page.locator(".pause")).toHaveAttribute("data-lit");
   await page.keyboard.press("Space");
-  await next(1);
   await next(2);
-  await page.keyboard.press("Space");
   await next(3);
-  await page.getByRole("button", { name: "Shoot" }).click();
+  await page.keyboard.press("Space");
   await next(4);
+  await page.getByRole("button", { name: "Shoot" }).click();
+  await next(5);
   await page.getByTitle("Twice as fast").click();
   await over();
   await look("over");
@@ -126,23 +83,27 @@ test("one more level: a laser gets through a shield", async ({ page }) => {
 });
 
 test("energy: a chapter can be played again, or skipped", async ({ page }) => {
-  const { next, over } = await open(page, "energy"), turn = (id: string) => page.locator(`[data-component=${id}] .switch`).click();
+  const { next, over, read } = await open(page, "energy"), turn = (id: string) => page.locator(`[data-component=${id}] .switch`).click();
+  await read(1);
+  await read(2);
+  await read(3);
   await expect(page.locator("[data-component=shield_generator] .switch")).toHaveAttribute("data-lit");
   await turn("shield_generator");
-  await next(1);
+  await next(4);
   await page.getByRole("button", { name: "Start again" }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.locator(".guide .on")).toHaveCount(0);
+  for (const step of [1, 2, 3]) await read(step);
   await turn("shield_generator");
-  await next(1);
+  await next(4);
   await turn("thruster_engine");
-  await next(2);
+  await next(5);
   await turn("life_infirmary");
   await turn("weapon_ion");
   await over();
   await page.getByRole("button", { name: "Play again" }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(page.locator(".guide p")).toHaveText("Switch the shield on.");
+  await expect(page.locator(".guide p")).toContainText("Your reactor gives 10 energy");
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.locator(".top h1")).toHaveText("Crew");
 });
@@ -164,32 +125,36 @@ test("crew", async ({ page }) => {
 
 test("fire and air", async ({ page }) => {
   test.setTimeout(90_000);
-  const { look, next, over } = await open(page, "hazards");
+  const { look, next, over, read } = await open(page, "hazards");
   await page.locator(".member").nth(1).click();
   await click(page, "own", 14, 11);
   await page.keyboard.press("Space");
   await next(1);
   await page.locator("[data-component=life_extinguisher] .switch").click();
   await next(2);
+  await read(3);
+  // Someone is still in hand: the lesson says so.
+  await expect(page.locator(".guide .tell")).toContainText("Let go of Bolt first");
+  await look("4-in-hand");
   await page.keyboard.press("Escape");
+  await expect(page.locator(".guide .tell")).toHaveCount(0);
   // The inner door of the room, then the one in the hull.
   await click(page, "own", 12.52, 10);
   await page.waitForTimeout(200);
-  await look("3-airlock");
+  await look("4-airlock");
   await click(page, "own", 13.48, 9);
   await page.keyboard.press("Space");
-  await next(3);
+  await next(4);
   await page.locator(".member").nth(1).click();
   await click(page, "own", 13, 9);
   await page.getByTitle("Twice as fast").click();
   await over();
 });
 
-test("attack: up to the reward", async ({ page }) => {
+test("attack: the reactor explodes, and nothing is left", async ({ page }) => {
   test.setTimeout(90_000);
-  const { look, next, over } = await open(page, "attack");
-  await page.getByRole("button", { name: "Understood" }).click();
-  await next(1);
+  const { look, next, over, read } = await open(page, "attack");
+  await read(1);
   await page.locator("[data-component=weapon_laser] .aim-at").click();
   await page.waitForTimeout(200);
   await look("2-aiming");
@@ -202,7 +167,31 @@ test("attack: up to the reward", async ({ page }) => {
   await click(page, "own", 14, 11);
   await page.getByTitle("Twice as fast").click();
   const victory = page.getByRole("alertdialog", { name: "Victory" });
-  await expect(victory).toBeVisible({ timeout: 40_000 });
+  await next(4, 40_000);
+  // The window waits until the last words are read.
+  await page.waitForTimeout(1500);
+  await expect(victory).toBeHidden();
+  await page.getByRole("button", { name: "Understood" }).click();
+  await expect(victory).toContainText("nothing is left to take");
+  await page.waitForTimeout(500);
+  await look("victory");
+  await victory.getByRole("button", { name: "Continue" }).click();
+  await over();
+});
+
+test("win its components: without its crew, up to the reward", async ({ page }) => {
+  test.setTimeout(90_000);
+  const { look, next, over, read } = await open(page, "spoils");
+  await read(1);
+  await page.locator("[data-component=weapon_laser] .aim-at").click();
+  await click(page, "foe", 13, 11);
+  await next(2);
+  await page.getByTitle("Twice as fast").click();
+  await next(3, 40_000);
+  const victory = page.getByRole("alertdialog", { name: "Victory" });
+  await expect(victory).toBeHidden();
+  await page.getByRole("button", { name: "Understood" }).click();
+  await expect(victory).toBeVisible();
   await page.waitForTimeout(500);
   await look("victory");
   await victory.locator(".rewards button").nth(1).hover();
@@ -214,22 +203,25 @@ test("attack: up to the reward", async ({ page }) => {
 
 test("missiles and drones", async ({ page }) => {
   test.setTimeout(90_000);
-  const { look, next, over } = await open(page, "missiles");
-  await page.getByRole("button", { name: "Understood" }).click();
-  await next(1);
+  const { look, next, over, read } = await open(page, "missiles");
+  await read(1);
+  await read(2);
   await page.locator("[data-component=weapon_rocket] .aim-at").click();
   await click(page, "foe", 10, 12);
   await page.waitForTimeout(200);
-  await look("2-side");
+  await look("3-side");
   await page.getByRole("button", { name: "From the left" }).click();
-  await next(2);
+  await next(3);
+  await page.locator(".member").first().click();
+  await click(page, "own", 10, 11);
   await page.getByTitle("Twice as fast").click();
-  await next(3, 40_000);
-  await page.locator("[data-component=weapon_drone_bay] .now").click();
   await next(4);
+  await next(5, 40_000);
+  await page.locator("[data-component=weapon_drone_bay] .now").click();
+  await next(6);
   await page.locator("[data-component=thruster_engine] .switch").click();
   await page.locator("[data-component=thruster_engine] .switch").click();
-  await next(5);
+  await next(7);
   await page.getByRole("button", { name: "Jump away" }).click();
   await over();
 });
@@ -247,27 +239,4 @@ test("see and hack", async ({ page }) => {
   await click(page, "foe", 13, 11);
   await page.getByTitle("Twice as fast").click();
   await over();
-});
-
-test("the journey", async ({ page }) => {
-  const { look, next, over } = await open(page, "journey");
-  await page.getByRole("button", { name: "Shop", exact: true }).click();
-  await page.waitForTimeout(300);
-  await look("1-shop");
-  await page.getByRole("button", { name: "Buy Infirmary T1" }).click();
-  await next(1);
-  await page.getByRole("button", { name: /^Buy (rocket|missile)/i }).click();
-  await page.keyboard.press("Escape");
-  await next(2);
-  await page.getByRole("button", { name: "Reserve 1" }).click();
-  await page.getByRole("button", { name: "Place Infirmary T1" }).click();
-  await click(page, "stop", 13, 9.5);
-  await next(3);
-  await page.locator(".tool.floor").click();
-  await click(page, "stop", 10, 10);
-  await click(page, "stop", 10, 9);
-  await next(4);
-  await page.getByRole("button", { name: "Jump now" }).click();
-  await over();
-  await expect(page.getByRole("link", { name: "Back to the title" })).toBeVisible();
 });

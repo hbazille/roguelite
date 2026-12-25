@@ -1,7 +1,10 @@
 import type { Hint } from "../../view/ship";
 
-/** What shows the player where to act: buttons, by a CSS selector, and places on each ship. `look`: what to read, without any click. */
-export interface Signpost { click?: string; look?: string; own?: Hint; foe?: Hint }
+/**
+ * What shows the player where to act: buttons, by a CSS selector, and places on each ship. `look`: what to read, without any click.
+ * `tell`: what keeps them from doing it, said instead of the rule.
+ */
+export interface Signpost { click?: string; look?: string; own?: Hint; foe?: Hint; tell?: string }
 
 /** One thing to do. */
 export interface Step {

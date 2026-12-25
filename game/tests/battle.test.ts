@@ -62,18 +62,19 @@ test("a hacking station acts on the other ship", () => {
   expect(target.state.hacked[0]).toBeGreaterThan(21);
 });
 
-test("the battle ends when a reactor is destroyed", () => {
+test("the battle ends when a reactor explodes, and nothing is left to take", () => {
   find(1, "power_reactor").state.structure = 0;
   wait(.1);
-  expect(battle.end).toMatchObject({ winner: 0, reason: "Reactor destroyed", spoils: { components: expect.not.arrayContaining(["power_reactor_v1_t1"]) } });
+  expect(battle.end).toEqual({ winner: 0, reason: "Reactor destroyed", spoils: undefined });
+  expect([gainsOf(battle, 0).spoils, isBeaten(battle, 1)]).toEqual([undefined, true]);
 });
 
-test("the winner chooses between all the components of the enemy that are whole", () => {
-  const { live } = battle.fighters[1], broken = find(1, "life_oxygen"), torn = find(1, "power_reactor");
+test("once its crew is dead, the winner chooses between all the components of the enemy that are whole, but its reactor", () => {
+  const { live } = battle.fighters[1], broken = find(1, "life_oxygen"), torn = find(1, "nerve_storage"), reactor = find(1, "power_reactor");
   broken.state.structure = 0;
   torn.tiles[0]!.state.structure = 0;
-  const whole = live.machines.filter((m) => m !== broken && m !== torn).map((m) => m.object.id);
-  expect(spoilsOf(live).components).toEqual([...new Set(whole)].sort());
+  const whole = live.machines.filter((m) => ![broken, torn, reactor].includes(m)).map((m) => m.object.id);
+  expect(spoilsOf(live)!.components).toEqual([...new Set(whole)].sort());
 });
 
 test("a ship jumps away after some seconds, if its engines hold until then", () => {
@@ -130,7 +131,7 @@ test("a captain that loses all its guns gives up or fights to the end, by chance
 
 test("scrap follows the tier of the lost ship, with some chance around it", () => {
   const scraps = (tier: number) => Array.from({ length: 300 }, (_, seed) =>
-    spoilsOf(launch({ ...ship, components: [put(`life_oxygen_v1_t${tier}`, 5, 5)] }, objects, {}, seed)).scrap);
+    spoilsOf(launch({ ...ship, components: [put(`life_oxygen_v1_t${tier}`, 5, 5)] }, objects, {}, seed))!.scrap);
   const mean = (list: number[]) => list.reduce((sum, n) => sum + n, 0) / list.length, low = scraps(1), high = scraps(3);
   expect(mean(low)).toBeCloseTo(20, -1);
   expect(mean(high) / mean(low)).toBeCloseTo(3, 0);

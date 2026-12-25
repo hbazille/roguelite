@@ -7,7 +7,7 @@ export { chance, pickOne } from "./chance";
 export { Clock } from "./clock";
 export { hit, landingOf, repair, sweepOf } from "./damage";
 export { crewFor, NAMES, roomFor } from "./crew";
-export { defeatOf } from "./defeat";
+export { defeatOf, isBlownUp } from "./defeat";
 export { type Drive, driveOf, jumpIn } from "./drive";
 export { dronesOf } from "./drones";
 export { energyOf, hasSwitch, isSwitchedOn, isWorking, levelOf, levelsWon, specNow, type Status, statusOf, totalOf } from "./energy";

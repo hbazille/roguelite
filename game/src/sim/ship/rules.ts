@@ -1,5 +1,5 @@
 import building from "../../data/building.json";
-import { type GameObject, idOf, isBridge, type Objects, objectOf } from "../objects";
+import { type GameObject, idOf, isBridge, isReactor, type Objects, objectOf } from "../objects";
 import { edgeKey, groupsOf, key, largestOf, type Position, tilesOf, turnedBy } from "./grid";
 import { type Cell, cellsOf, type PlacedComponent, type Ship, type Upgrade } from "./ship";
 import { specOf } from "./spec";
@@ -72,10 +72,8 @@ const RULES: Partial<Record<Text, (plan: Plan) => Broken[]>> = {
     return floor.has(key(...tile)) || taken.has(key(...tile)) ? [{ component, tile }] : [];
   }),
 
-  "Only one bridge on a ship": ({ uses }) => {
-    const bridges = uses.filter(({ object }) => isUnique(object));
-    return bridges.filter(({ component }) => component !== bridges[0]!.component).map(at);
-  },
+  "Only one bridge on a ship": (plan) => othersOf(plan, isBridge),
+  "Only one reactor on a ship": (plan) => othersOf(plan, isReactor),
 
   "No more than {count} weapons": ({ uses }) => {
     const guns = new Map(uses.filter(({ object }) => object.family === "weapon").map((use) => [use.component, use]));
@@ -100,8 +98,14 @@ const RULES: Partial<Record<Text, (plan: Plan) => Broken[]>> = {
   },
 };
 
+/** All the components of a kind but the first one. */
+function othersOf({ uses }: Plan, isIt: (object: GameObject) => boolean): Broken[] {
+  const [first, ...others] = uses.filter(({ object }) => isIt(object));
+  return others.filter(({ component }) => component !== first!.component).map(at);
+}
+
 /** A ship never has two of them. */
-export const isUnique = isBridge;
+export const isUnique = (object: GameObject) => isBridge(object) || isReactor(object);
 
 /** Everything that breaks the building rules. Empty when the ship is right. */
 export function problems(ship: Ship, objects: Objects): Problem[] {

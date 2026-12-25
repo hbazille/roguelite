@@ -1,4 +1,4 @@
-import { type Objects, objectOf } from "../objects";
+import { isReactor, type Objects, objectOf } from "../objects";
 import { around, edgeKey, groupsOf, key, largestOf, type Position, SIDES } from "./grid";
 import { cellsOf, type PlacedComponent, type Ship } from "./ship";
 
@@ -13,26 +13,27 @@ function layoutOf(ship: Ship, objects: Objects) {
   return { machines, free, upgrades: new Map(ship.upgrades.map((u) => [edgeKey(u), u.type])) };
 }
 
-/** The machines that nobody can use from these tiles: none of them is beside, without a wall nor a door between them. */
-function unusedFrom(free: Position[], { machines, upgrades }: ReturnType<typeof layoutOf>): PlacedComponent[] {
+/** The machines that nobody can use from these tiles: none is beside, without a wall between them. A reactor needs nobody. */
+function unusedFrom(free: Position[], objects: Objects, { machines, upgrades }: ReturnType<typeof layoutOf>): PlacedComponent[] {
   const from = new Set(free.map((t) => key(...t)));
-  const isUsable = (position: Position) => around(position).some((next, i) => from.has(key(...next)) && !upgrades.has(edgeKey({ position, side: SIDES[i]! })));
-  return machines.filter(({ tiles }) => !tiles.some(isUsable)).map((m) => m.component);
+  const isUsable = (position: Position) => around(position)
+    .some((next, i) => from.has(key(...next)) && upgrades.get(edgeKey({ position, side: SIDES[i]! })) !== "wall");
+  return machines.filter(({ component, tiles }) => !isReactor(objectOf(objects, component.id)) && !tiles.some(isUsable)).map((m) => m.component);
 }
 
 /** The machines that cannot be used from any tile of the ship, wherever the crew is. */
 export function withoutAccess(ship: Ship, objects: Objects): PlacedComponent[] {
   const layout = layoutOf(ship, objects);
-  return unusedFrom(layout.free, layout);
+  return unusedFrom(layout.free, objects, layout);
 }
 
 /**
  * What the crew cannot reach on foot. They walk on the tiles without a machine and pass through doors, never through walls.
- * A machine is used from a free tile beside it, with no wall nor door between them.
+ * A machine is used from a free tile beside it, even through a door, never through a wall.
  */
 export function outOfReach(ship: Ship, objects: Objects): { tiles: Position[]; components: PlacedComponent[] } {
   const layout = layoutOf(ship, objects), { free, upgrades } = layout;
   const main = largestOf(groupsOf(free, (position, _, side) => upgrades.get(edgeKey({ position, side })) !== "wall"));
   const reached = new Set(main.map((t) => key(...t)));
-  return { tiles: free.filter((t) => !reached.has(key(...t))), components: unusedFrom(main, layout) };
+  return { tiles: free.filter((t) => !reached.has(key(...t))), components: unusedFrom(main, objects, layout) };
 }

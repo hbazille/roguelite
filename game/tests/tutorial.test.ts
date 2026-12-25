@@ -4,10 +4,9 @@ import { Editor } from "../src/screens/shipyard/editor";
 import { Depot } from "../src/screens/shipyard/trip/depot";
 import { type Chapter, CHAPTERS } from "../src/screens/tutorial/chapters";
 import { Lesson, REST } from "../src/screens/tutorial/lesson";
-import { launchLesson, LESSON_IDS, placesOf, shipOf, stopOf } from "../src/screens/tutorial/plans";
-import { step, STEP } from "../src/sim/live";
+import { doorOf, launchLesson, LESSON_IDS, placesOf, shipOf, stopOf } from "../src/screens/tutorial/plans";
+import { Sight, sightOf, step, STEP, stockOf } from "../src/sim/live";
 import { stepBattle } from "../src/sim/battle";
-import { whyGrounded } from "../src/sim/run";
 import type { Position } from "../src/sim/ship";
 import fr from "../src/text/fr.json";
 import { objects } from "./objects";
@@ -85,35 +84,9 @@ test("a step is short to read, in each language", () => {
   expect(long).toEqual([]);
 });
 
-test("build", () => {
-  const chapter = start("build");
-  if (chapter.on !== "yard") throw new Error("Not in the yard");
-  const editor = new Editor(objects, shipOf("build"), () => {}), click = (at: { x: number; y: number }) => editor.apply(editor.intent(at));
-  lesson = new Lesson(chapter.steps(editor));
-  waits();
-  expect(lesson.step!.show!().click).toBe(".tool.floor");
-  editor.setTool("floor");
-  for (const tile of placesOf("build", "engine")) expect(click(middle(tile))).toBe(true);
-  until();
-  waits();
-  const place = (id: string, name: string, top: number) => {
-    editor.hold(id);
-    const [x, y] = placesOf("build", name)[0]!, height = objects.get(id)!.size![1];
-    expect(click({ x: x + .5, y: y - top + height / 2 }), id).toBe(true);
-    until();
-  };
-  place(chapter.parts[0]!, "engine", 0);
-  place(chapter.parts[1]!, "laser", 1);
-  waits();
-  editor.setTool("door");
-  expect(click({ x: 13.5, y: 13.02 })).toBe(true);
-  until();
-  expect(lesson.step).toBeUndefined();
-  expect(whyGrounded(editor.ship, objects)).toBeUndefined();
-});
-
 test("time", () => {
   start("time");
+  read();
   waits();
   helm.togglePause();
   until();
@@ -151,6 +124,7 @@ test("levels: the shield stops the laser, until someone works on it", () => {
 
 test("energy", () => {
   start("energy");
+  for (let i = 0; i < 3; i++) read();
   waits();
   turn("shield_generator", true);
   until();
@@ -196,9 +170,13 @@ test("hazards", () => {
   waits();
   turn("life_extinguisher", true);
   until();
+  read();
   waits();
   expect(helm.clock.speed, "time to read, before the doors").toBe(0);
+  // Someone in hand would take the clicks: the lesson says so first.
+  expect(lesson.step!.show!()).toEqual({ click: '.member[aria-pressed="true"]', tell: "Let go of Bolt first: press Esc, or right-click." });
   helm.cancel();
+  expect(lesson.step!.show!().own?.edge).toEqual(doorOf("hazards"));
   helm.click({ x: 13.02, y: 10.5 });
   helm.click({ x: 13.98, y: 9.5 });
   helm.togglePause();
@@ -226,12 +204,32 @@ test("attack: the battle is won in a short time, without danger", () => {
   aimAt("weapon_ion", "power_reactor");
   until();
   send(0, tileOf("weapon_laser"));
-  pass(25);
-  expect(helm.battle!.end).toMatchObject({ winner: 0 });
+  helm.togglePause();
+  until();
+  expect(helm.battle!.end, "the reactor exploded: nothing to take").toMatchObject({ winner: 0, spoils: undefined });
+  // What happened is explained before the window of the victory.
+  read();
+  expect(lesson.step).toBeUndefined();
+});
+
+test("spoils: without its crew, the ship of the enemy can be taken", () => {
+  start("spoils");
+  read();
+  waits();
+  const { crew } = helm.battle!.fighters[1].live, [last] = crew;
+  expect(sightOf(helm.live), "they are seen").toBe(Sight.All);
+  helm.aim(the("weapon_laser"));
+  helm.target(middle(last!.state.position));
+  until();
+  helm.togglePause();
+  expect(until()).toBeLessThan(25);
+  expect(helm.battle!.end).toMatchObject({ winner: 0, reason: "Crew dead", spoils: { components: expect.arrayContaining(["weapon_laser_v7_t2"]) } });
+  read();
 });
 
 test("missiles", () => {
   start("missiles");
+  read();
   read();
   waits();
   aimAt("weapon_rocket", "weapon_rocket");
@@ -239,8 +237,13 @@ test("missiles", () => {
   helm.shootFrom("east");
   until();
   waits();
+  send(0, tileOf("weapon_rocket"));
   helm.togglePause();
+  expect(until(), "before the first shot").toBeLessThan(15);
+  waits();
   until();
+  // One more level: the three missiles left together.
+  expect(stockOf(helm.live, "rocket")).toBe(0);
   waits();
   helm.order({ do: "act", machine: the("weapon_drone_bay").index });
   until();
@@ -264,28 +267,4 @@ test("spying", () => {
   waits();
   aimAt("nerve_hacking", "shield_generator");
   until();
-});
-
-test("journey", () => {
-  const chapter = start("journey");
-  if (chapter.on !== "stop") throw new Error("Not at a stop");
-  const depot = new Depot(stopOf("journey", objects), () => {}), { editor } = depot, machine = depot.run.shop![0]!.id;
-  lesson = new Lesson(chapter.steps(depot));
-  waits();
-  // Whatever else is bought first, there is enough for the machine.
-  for (let i = 0; i < 9; i++) depot.buy("rocket");
-  depot.buy(machine);
-  until();
-  until();
-  waits();
-  editor.hold(machine);
-  const [[x, y]] = placesOf("journey", "machine") as [Position];
-  expect(editor.apply(editor.intent({ x: x + .5, y: y + 1 }))).toBe(true);
-  until();
-  waits();
-  editor.setTool("floor");
-  for (const tile of placesOf("journey", "floor")) expect(editor.apply(editor.intent(middle(tile)))).toBe(true);
-  until();
-  waits();
-  expect(depot.whyNotLeave()).toBeUndefined();
 });

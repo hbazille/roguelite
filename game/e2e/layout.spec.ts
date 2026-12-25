@@ -53,7 +53,8 @@ for (const [width, height, language] of CASES) test(`every panel has its place a
   await page.goto("/#/dev");
   await putShips(page, testShip, starterShip);
   await page.goto("/#/dev/ship");
-  await expect(page.locator(".card").first()).toBeVisible();
+  // Its pictures take longer while all the tests start together.
+  await expect(page.locator(".card").first()).toBeVisible({ timeout: 20_000 });
   await check("shipyard");
   await page.goto("/#/dev/test");
   await expect(page.getByRole("status")).toHaveText(say("Flying"));
@@ -73,6 +74,7 @@ for (const [width, height, language] of CASES) test(`every panel has its place a
   await page.goto("/#/dev/battle");
   await start("Ship 2");
   await page.getByRole("button", { name: say("Jump away") }).click();
+  await page.getByRole("button", { name: say("Pause") }).click();
   await check("battle");
   await page.getByRole("button", { name: say("Continue") }).click({ timeout: 20_000 });
   await expect(page.locator(".stock")).toBeVisible();
@@ -88,14 +90,15 @@ for (const [width, height, language] of CASES) test(`every panel has its place a
 
 for (const [width, height, language] of CASES) test(`every lesson has its place at ${width}x${height} in ${language}`, async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, locale: language, viewport: { width, height } });
-  const say = (text: keyof typeof fr) => language === "fr" ? fr[text] : text;
   test.setTimeout(60_000);
   await page.goto("/#/tutorial");
   await expect(page.locator(".chapter").last()).toBeInViewport({ ratio: 1 });
   for (const id of Object.keys(tutorial.lessons)) {
     await page.goto(`/#/tutorial/${id}`);
-    const briefing = page.getByRole("dialog", { name: say("Instructions") });
+    const briefing = page.locator(".briefing");
     await expect(briefing).toBeInViewport({ ratio: 1 });
+    const box = (await briefing.boundingBox())!;
+    expect([box.x + box.width / 2 - width / 2, box.y + box.height / 2 - height / 2].every((off) => Math.abs(off) < 2), "in the middle").toBe(true);
     await page.screenshot({ path: `e2e/output/layout-briefing-${id}-${width}-${language}.png` });
     await briefing.getByRole("button").click();
     await expect(page.locator(".guide p")).not.toBeEmpty();

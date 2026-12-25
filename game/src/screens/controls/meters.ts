@@ -3,24 +3,8 @@ import { t } from "../../text";
 import { el } from "../../ui";
 import { sign } from "./signs";
 
-/** More cells than this are too thin to be counted. */
-const CELLS = 24;
 /** Cells of energy in one column. */
 const COLUMN = 7;
-
-/** A bar cut into cells. `kind` gives its color, in meters.css. */
-export function cells(kind: string) {
-  const fill = el("i"), root = el("u", { className: `cells ${kind}` }, fill);
-  return {
-    root,
-    set(value: number, max: number) {
-      const share = max > 0 ? Math.min(1, value / max) : 0;
-      root.style.setProperty("--cells", String(Math.max(1, Math.min(CELLS, max))));
-      root.classList.toggle("low", share < .35);
-      fill.style.width = `${share * 100}%`;
-    },
-  };
-}
 
 /** One cell for each energy, from the bottom, in as many columns as needed. */
 export function energyCells() {

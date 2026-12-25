@@ -22,9 +22,10 @@ interface Options {
 /** A chapter in the real screens of the game, with its lesson over the ship. */
 export async function openScene(root: HTMLElement, { catalog, chapter, again, skip, over }: Options): Promise<Cleanup> {
   const { objects } = catalog, { id, name: title } = chapter, exit = { label: t("Chapters"), href: "#/tutorial" };
-  let lesson: ReturnType<typeof coach> | undefined;
+  let lesson: ReturnType<typeof coach> | undefined, isEnded = () => false;
   const teach = (steps: Step[], point: (at: Signpost) => void, isStopped?: () => boolean) => {
-    lesson = coach({ steps, isStopped, point, again, skip, over });
+    // The window of a battle that has ended closes the chapter itself, once the lesson is read.
+    lesson = coach({ steps, isStopped, point, again, skip, over: () => { if (!isEnded()) over(); } });
     return lesson.root;
   };
 
@@ -38,9 +39,12 @@ export async function openScene(root: HTMLElement, { catalog, chapter, again, sk
       guide: (editor, depot) => teach(chapter.steps(depot!), (at) => editor.pointTo(at.own)),
     });
     const { live, battle } = launchLesson(id, objects);
+    isEnded = () => !!battle?.end;
     return openFlight(root, {
       catalog, live, title, exit,
-      fight: battle && { battle, finish: () => isBeaten(battle, 0) ? again() : over(), scrapThatFits: () => Infinity },
+      fight: battle && {
+        battle, finish: () => isBeaten(battle, 0) ? again() : over(), scrapThatFits: () => Infinity, waits: () => !!lesson?.isReading(),
+      },
       guide(helm) {
         // Nothing happens before the player has read what to do.
         helm.clock.speed = 0;

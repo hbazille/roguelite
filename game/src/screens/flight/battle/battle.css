@@ -1,10 +1,8 @@
 /* Right: the enemy, in its own frame */
-.plates .foe { grid-area: 2 / 3; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; width: clamp(300px, 29vw, 560px); margin: 16px 18px 16px 0; padding: 0; background: var(--foe); }
+.plates .foe { grid-area: 2 / 3; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; width: clamp(300px, 29vw, 560px); margin: 16px 18px 16px 0; padding: 0; background: var(--foe); }
 .plates .foe.aiming { outline: 3px solid var(--alert); }
-.foe header { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 7px 14px; }
+.foe header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 7px 14px; }
 .foe h2 { font-size: 16px; }
-.foe .goal { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0 10px 10px; padding: 3px 6px; border: 1px solid var(--alert); font-size: 13px; font-weight: 600; line-height: 17px; }
-.plates .foe .goal .icon { width: 15px; height: 15px; color: var(--alert); }
 .foe .sight { position: relative; min-height: 0; }
 .foe .scope { position: absolute; inset: 0; overflow: hidden; }
 .scope canvas { position: absolute; display: block; touch-action: none; }
@@ -35,29 +33,37 @@
 
 /* What the enemy offers, and the end, in the middle */
 .flight > .ending { grid-area: 2 / 1 / 3 / -1; place-self: center; z-index: 1; display: grid; justify-items: center; gap: 8px; padding: 22px 44px; }
-.flight > dialog.ending { padding: 26px 40px 32px; }
+.flight > dialog.ending { padding: 18px 32px 20px; }
 .flight > dialog.ending:not([open]) { display: none; }
 .ending h2:focus { outline: none; }
-.ending strong { display: block; margin-top: 10px; color: var(--paper); font-size: 18px; text-align: center; }
-.ending h2 { font-size: 28px; }
+.ending strong { display: block; margin-top: 4px; color: var(--paper); font-size: 17px; text-align: center; }
+.ending h2 { font-size: 26px; }
 .ending .answers { display: flex; gap: 10px; margin: 6px 0; }
 .flight .ending :is(.trial, .plain) { margin: 0; padding: 8px 20px; }
 .flight .ending > .trial { margin-top: 6px; }
+.flight .ending .peek { position: absolute; top: 16px; right: 16px; padding: 6px 14px; }
 .flight .ending .peek[hidden] { display: none; }
 
-/* Out of the way: only the button to come back is left, and the ship is clear */
-.flight > dialog.ending.away { margin: auto auto 20px; padding: 10px; }
+/* Out of the way: only the button to come back is left, under the top strip, where nothing of the ship is hidden */
+.flight > dialog.ending.away { margin: 54px auto auto; padding: 0; border: 0; }
+.plates:has(> .guide) > dialog.ending.away { margin-top: calc(var(--guide) + 72px); }
+.flight .ending.away .peek { position: static; padding: 8px 20px; background: var(--paper); color: var(--deep); font-weight: 700; }
 .ending.away > :not(.peek) { display: none; }
 .plates > .ending.away::backdrop { background: none; }
 
 /* The rewards are dealt one after the other, and the one pointed at stands out */
-.rewards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; max-width: calc(100vw - 140px); max-height: calc(100vh - 230px); padding: 10px 6px 4px; overflow-y: auto; }
+.rewards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: calc(100vw - 120px); max-height: calc(100vh - 170px); padding: 8px 6px 4px; overflow-y: auto; }
 .rewards:empty { display: none; }
-.rewards .about { width: 206px; border: var(--stroke) solid var(--thread); color: inherit; text-align: left; cursor: pointer; animation: deal .35s backwards; }
+.rewards .about { grid-template-rows: auto auto 1fr auto; gap: 5px; width: 148px; padding: 8px; border: var(--stroke) solid var(--thread); color: inherit; text-align: left; cursor: pointer; animation: deal .35s backwards; }
 .plates .rewards .about { transition: translate .15s, border-color .15s, background .15s; }
 .rewards .about:nth-child(2) { animation-delay: .1s; } .rewards .about:nth-child(3) { animation-delay: .2s; } .rewards .about:nth-child(n + 4) { animation-delay: .3s; }
-.rewards .about:is(:hover, :focus-visible) { border-color: var(--paper); background: var(--card); translate: 0 -8px; }
-.rewards .shown .icon { width: 84px; height: 84px; }
-.rewards p { color: var(--soft); font-size: 13px; line-height: 17px; }
+.rewards .about:is(:hover, :focus-visible) { border-color: var(--paper); background: var(--card); translate: 0 -5px; }
+.rewards .shown { height: 60px; }
+.rewards .shown .icon { width: 42px; height: 42px; }
+.rewards .shape { grid-auto-rows: 8px; grid-auto-columns: 8px; }
+.rewards header b { font-size: 14px; line-height: 16px; }
+.rewards dl { gap: 0 6px; font-size: 12px; line-height: 15px; }
+.rewards .yours { gap: 6px; min-height: 28px; padding-top: 5px; font-size: 12px; }
+.rewards p { color: var(--soft); font-size: 12px; line-height: 15px; }
 @keyframes deal { from { opacity: 0; transform: translateY(40px); } }
 @media (prefers-reduced-motion: reduce) { .rewards .about { animation: none; } }

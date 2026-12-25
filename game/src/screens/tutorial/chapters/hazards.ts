@@ -2,7 +2,7 @@ import { hit, isStanding } from "../../../sim/live";
 import { type Edge, edgeKey, type Position } from "../../../sim/ship";
 import { t } from "../../../text";
 import type { Chapter } from "./chapter";
-import { isRunning, sendTo, switchOf } from "./flying";
+import { freeHand, isRunning, sendTo, switchOf } from "./flying";
 import { doorOf, placesOf } from "../plans";
 
 export const hazards: Chapter = {
@@ -12,6 +12,8 @@ export const hazards: Chapter = {
   steps: (helm) => {
     const { live, clock } = helm, edge = doorOf("hazards"), airlock = doorOf("hazards", "airlock"), [hole] = placesOf("hazards", "hole") as [Position];
     const isOpen = (door: Edge) => live.barriers.get(edgeKey(door))!.state.open;
+    // The one to click now: the inner one is closed first, or the whole ship would lose its air.
+    const nextDoor = () => isOpen(edge) ? edge : isOpen(airlock) ? undefined : airlock;
     const burning = () => [...live.tiles.values()].filter((tile) => tile.state.fire > 0).map((tile) => tile.position);
     const ignite = (name: string) => {
       for (const tile of placesOf("hazards", name)) hit(live, { look: "laser", beam: true, damage: 1, fire: 1, ignoresShield: true }, tile);
@@ -27,6 +29,10 @@ export const hazards: Chapter = {
         show: () => isRunning(live, "life_extinguisher") ? {} : switchOf("life_extinguisher"),
       },
       {
+        text: t("Walls and closed doors keep fire and vacuum in one room."),
+        why: t("Fire ends up going through them, but late. An open door stops nothing."), show: () => ({ own: { edge } }),
+      },
+      {
         text: t("Close the inner door of the burning room, then open the one in the hull."),
         why: t("Without air, a fire goes out. The closed door keeps the air of the ship."),
         // Two doors in the right order: the player has the time to read.
@@ -35,11 +41,11 @@ export const hazards: Chapter = {
           clock.speed = 0;
         },
         isDone: () => !burning().length,
-        show: () => isOpen(edge) ? { own: { edge } } : isOpen(airlock) ? {} : { own: { edge: airlock } },
+        show: () => nextDoor() ? freeHand(helm) ?? { own: { edge: nextDoor()! } } : {},
       },
       {
-        text: t("A tile is lost: send someone to lay it again."),
-        why: t("Without air, the crew gets hurt. The oxygen generator then fills the room."),
+        text: t("A missile tore off a tile: the air leaves. Send someone to lay it again."),
+        why: t("Fire only burns machines, never the floor. Only missiles tear it off."),
         begin: () => hit(live, { look: "rocket", damage: live.tiles.get(hole.join())!.max, breaksFloor: true, ignoresShield: true }, hole),
         isDone: () => isStanding(live, hole), show: () => sendTo(helm, [hole]),
       },

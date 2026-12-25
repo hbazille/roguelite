@@ -36,6 +36,20 @@ test.concurrent.for(recipes)("$size $shape T$tier ($style) can fly", (recipe) =>
   expect(ship.tiles.every(({ position: [x, y] }) => floor.has([sum - x, y].join()))).toBe(true);
 });
 
+test("a prize is one machine of the tier above, and one only; without it, there is none", () => {
+  const better = (prize?: number) => Array.from({ length: 30 }, (_, seed) => {
+    const tier = 1 + seed % 4, { ship } = generateShip({ seed, size: sizes[seed % sizes.length]!, tier, prize }, objects);
+    expect([problems(ship, objects), openWalls(ship)]).toEqual([[], []]);
+    return ship.components.map((c) => objectOf(objects, c.id)).filter((o) => o.tier! > tier).map((o) => o.tier! - tier);
+  });
+  expect(better().flat()).toEqual([]);
+  const prizes = better(1);
+  expect(prizes.every((list) => list.length <= 1 && list.every((above) => above === 1))).toBe(true);
+  // Never above the best tier.
+  expect(prizes.filter((list) => list.length).length).toBeGreaterThan(15);
+  expect(prizes.filter((_, seed) => seed % 4 === 3).flat()).toEqual([]);
+});
+
 test("every style has a laser, which never lacks ammunition", () => {
   expect(styles.filter((style) => !STYLES[style]!.weapons.weapon_laser)).toEqual([]);
 });

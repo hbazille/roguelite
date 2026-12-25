@@ -580,11 +580,11 @@ class Kit:
                 + path(polygon(outline(shape, 9, 5)), self.M1, IN))
 
     def door_posts(self, lamp):
-        """The two solid posts of a door, 128 x 32, with a lamp each. The 20 px at each end go under the pillars of the walls."""
-        s = rect(1.7, 5, 24, 22, 3, self.M1, OUT) + rect(102.3, 5, 24, 22, 3, self.M1, OUT)
-        for x in (19, 90):
-            s += rect(x, 2, 19, 28, 4, self.M1, OUT) + rect(x + 3.5, 5.5, 12, 5.5, 2, self.M3, 0)
-            s += self.lamp(x + 9.5, 18, 4.8, lamp)
+        """The two solid posts of a door, 128 x 48, with a big lamp each. The 20 px at each end go under the pillars of the walls."""
+        s = rect(1.7, 13, 24, 22, 3, self.M1, OUT) + rect(102.3, 13, 24, 22, 3, self.M1, OUT)
+        for x in (15, 94):
+            s += rect(x, 2, 19, 44, 5, self.M1, OUT) + rect(x + 3.5, 6, 12, 5, 2, self.M3, 0)
+            s += self.lamp(x + 9.5, 26, 6.6, lamp)
         return s
 
     def joystick(self, x, y, scale=1):
@@ -729,11 +729,11 @@ class Kit:
             s += rect(a, b, c, d, 2.5, self.K2, 1.5) + (rect(a + 2.4, b + 3, 2, d - 6, 1, self.K3, 0) if w > h else rect(a + 3, b + 2.2, c - 6, 2, 1, self.K3, 0))
         return s
 
-    def hazard(self, x, y, w, h):
-        """Warning stripes, cream and ink."""
+    def hazard(self, x, y, w, h, color=CREAM):
+        """Warning stripes, in ink on a color."""
         count = max(2, round(w / h))
         step = w / count
-        s = rect(x, y, w, h, 1, CREAM, 0)
+        s = rect(x, y, w, h, 1, color, 0)
         s += "".join(path(polygon([(x + i * step, y + h), (x + (i + .5) * step, y), (x + (i + 1) * step, y), (x + (i + .5) * step, y + h)]), INK, 0, "none") for i in range(count))
         return s + rect(x, y, w, h, 1.5, "none", IN)
 

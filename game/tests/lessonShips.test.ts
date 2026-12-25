@@ -15,18 +15,19 @@ test.for(LESSON_IDS)("the ships of %s follow the building rules", (id) => {
   }
 });
 
-test.for(["levels", "attack", "missiles", "spying"] as const)("%s: the ship survives a player who takes a long time to read", (id) => {
+test.for(["levels", "attack", "spoils", "missiles", "spying"] as const)("%s: the ship survives a player who takes a long time to read", (id) => {
   const battle = launchLesson(id, objects).battle!;
   pass(battle, 180);
   expect(battle.end).toBeUndefined();
 });
 
-test("missiles: even on the reactor, they do not end the battle before the lesson", () => {
+test.for([false, true])("missiles: even on the reactor, they do not end the battle before the lesson (someone at work: %s)", (isManned) => {
   const reactor = launchLesson("missiles", objects).battle!.fighters[1].live.machines.find((m) => m.spec.gives)!;
   for (const { position } of reactor.tiles) for (const toward of ["north", "east", "south", "west"] as const) {
     const { live, battle } = launchLesson("missiles", objects), { index } = live.machines.find((m) => m.object.component === "weapon_rocket")!;
     giveIn(battle!, 0, { do: "aim", machine: index, at: { position, toward } });
     giveIn(battle!, 0, { do: "auto", machine: index, on: true });
+    if (isManned) giveIn(battle!, 0, { do: "walk", member: 0, to: live.machines[index]!.tiles[0]!.position });
     startShooting(battle!);
     pass(battle!, 60);
     expect(stockOf(live, "rocket"), "all shot").toBe(0);

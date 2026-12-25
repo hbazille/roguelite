@@ -46,6 +46,8 @@ export class Helm {
     this.clock = new Clock(() => battle ? stepBattle(battle) : step(live));
     this.machineAt = machinesAt(live);
     this.aiming = new Aiming(battle?.fighters[1].live);
+    // The player looks at the enemy and gives the first orders before anything moves.
+    if (battle) this.clock.speed = 0;
   }
 
   /** The machine on a tile, or whose tip is there. */
@@ -70,6 +72,12 @@ export class Helm {
     this.tool = undefined;
     this.aiming.drop();
     this.member = member;
+  }
+
+  /** Takes someone in hand, or puts them down when they already are. */
+  toggle(member: Member) {
+    if (this.member === member) this.member = undefined;
+    else this.choose(member);
   }
 
   /** Starts to choose a target, or gives up. */

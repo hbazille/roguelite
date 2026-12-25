@@ -54,6 +54,8 @@ export const isShared = (object: GameObject) => object.component === "shared";
 /** Its levels are stored items, not charges. */
 export const isStorage = (object: GameObject) => object.component === "nerve_storage";
 export const isBridge = (object: GameObject) => object.component === "nerve_bridge";
+/** The heart of a ship: it has one, nobody works on it, and the ship is lost with it. */
+export const isReactor = (object: GameObject) => object.component === "power_reactor";
 export const isInfirmary = (object: GameObject) => object.component === "life_infirmary";
 export const isExtinguisher = (object: GameObject) => object.component === "life_extinguisher";
 export const isShield = (object: GameObject) => object.component === "shield_generator";

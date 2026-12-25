@@ -1,5 +1,6 @@
 import { isWorking, type LiveShip, type Machine } from "../../../sim/live";
 import type { Position } from "../../../sim/ship";
+import { t } from "../../../text";
 import type { Helm } from "../../flight/helm";
 import type { Signpost } from "../lesson";
 
@@ -22,6 +23,10 @@ export const switchOf = (component: string): Signpost => ({ click: `[data-compon
 export const PAUSE: Signpost = { click: ".pause" };
 /** The card of a machine that acts, with the bar of its cycle. */
 export const cardOf = (component: string) => `[data-component="${component}"] .gun`;
+
+/** Someone in hand takes every click on the ship: how to put them down, before anything else is clicked. Nothing when the hand is free. */
+export const freeHand = ({ member }: Helm): Signpost | undefined => member &&
+  { click: '.member[aria-pressed="true"]', tell: t("Let go of {name} first: press Esc, or right-click.", { name: member.name }) };
 
 /** Someone to choose, then where to send them, then time to start when it is stopped: they only walk and work while it passes. */
 export function sendTo({ live, clock, member }: Helm, tiles: Position[]): Signpost {

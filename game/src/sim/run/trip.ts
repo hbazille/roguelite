@@ -1,5 +1,5 @@
 import rules from "../../data/run.json";
-import { type Battle, gainsOf, startBattle } from "../battle";
+import { type Battle, gainsOf, isBeaten, startBattle } from "../battle";
 import { generateShip, type Recipe } from "../generator";
 import { type Cargo, cargoOf, crewFor, fill, isAlive, launch, wreckOf } from "../live";
 import { type Objects, objectOf } from "../objects";
@@ -39,7 +39,7 @@ export function startRun(ship: Ship, objects: Objects, seed: number, { met = 0, 
 export function nextBattle(run: Run): Battle {
   const { objects, seed, ship, hold, crew, met } = run;
   // A chosen seed gives the first enemy, the next ones follow from it.
-  const foe = generateShip({ ...foeOf(run), seed: (run.foe?.seed ?? seed) + met }, objects).ship;
+  const prize = run.foe ? undefined : rules.prizeOdds, foe = generateShip({ prize, ...foeOf(run), seed: (run.foe?.seed ?? seed) + met }, objects).ship;
   return startBattle(launch(ship, objects, hold, seed + met, crew), launch(foe, objects, rules.foe, seed + met + 1, crewFor(foe)));
 }
 
@@ -54,7 +54,7 @@ export function afterBattle(run: Run, battle: Battle): Run {
   const rich = fill(cargoOf(live), "money", (spoils ?? ransom)?.money ?? 0, slots);
   const next: Run = {
     ...run, ship, hold: ransom ? fill(rich, "scrap", ransom.scrap, slots) : rich, crew: names(true), dead: [...run.dead, ...names(false)],
-    met: run.met + 1, wins: run.wins + (spoils ? 1 : 0), spoils,
+    met: run.met + 1, wins: run.wins + (isBeaten(battle, 1) ? 1 : 0), spoils,
   };
   return loose.reduce<Run>((now, { id }) => setAside(now, id), { ...next, shop: openShop(next, foeOf(next).tier) });
 }

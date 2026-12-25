@@ -1,3 +1,4 @@
+import { isReactor } from "../objects";
 import { around, edgeKey, key, type Position, SIDES } from "../ship";
 import { isAlive } from "./health";
 import type { LiveShip, Machine, Member } from "./live";
@@ -12,8 +13,11 @@ const barrierBetween = (live: LiveShip, position: Position, side: number) => {
   return barrier && isHeld(live, barrier) ? barrier : undefined;
 };
 
-/** The tile and those beside it that can be touched: with no wall nor door between. */
-export const atHand = (live: LiveShip, position: Position): Position[] => [position, ...around(position).filter((_, i) => !barrierBetween(live, position, i))];
+/** The tile and those beside it that can be touched. Nothing through a wall; through a door, only a machine: nobody can stand on its tile. */
+export const atHand = (live: LiveShip, position: Position): Position[] => [position, ...around(position).filter((next, i) => {
+  const barrier = barrierBetween(live, position, i);
+  return !barrier || barrier.upgrade.type === "door" && live.machineOn.has(key(...next));
+})];
 
 /** The shortest way on foot to a tile that suits, without the first one. Through doors, never through walls. */
 function wayTo(live: LiveShip, from: Position, suits: (tile: Position) => boolean): Position[] | undefined {
@@ -44,6 +48,7 @@ export function routeTo(live: LiveShip, member: Member, to: Position): Position[
   };
   // A fire, a breach or a hole is on one tile of the machine: beside this one first.
   const isUrgent = tile.state.fire > 0 || tile.state.breached || tile.state.structure <= 0;
+  if (machine && isReactor(machine.object) && !isUrgent) return t("Nobody can work on a reactor");
   const path = (isUrgent || !machine ? reach([to]) : undefined) ?? (machine && reach(machine.tiles.map((t) => t.position)));
   if (!path) return t("{name} cannot get there", { name });
   return step ? [step, ...path] : path;

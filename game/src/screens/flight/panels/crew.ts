@@ -26,11 +26,11 @@ function defenses({ live }: Helm) {
   };
 }
 
-/** Left side: the crew. A click chooses someone, then a click on the ship sends them there. */
+/** Left side: the crew. A click chooses someone, then a click on the ship sends them there. One more click on their name puts them down. */
 function people(helm: Helm) {
   const rows = helm.live.crew.map((member) => {
     const bar = el("i"), task = el("small");
-    const root = el("button", { className: "member", onclick: () => helm.choose(member) }, el("b", {}, member.name), task, el("u", {}, bar));
+    const root = el("button", { className: "member", onclick: () => helm.toggle(member) }, el("b", {}, member.name), task, el("u", {}, bar));
     return { member, bar, task, root };
   });
   return {

@@ -1,3 +1,4 @@
+import { isBeaten } from "../../../sim/battle";
 import { t } from "../../../text";
 import type { Chapter } from "./chapter";
 import { aimAt, aimedBy, foeOf, machineOf, sendTo, tilesUnder } from "./flying";
@@ -15,7 +16,7 @@ export const attack: Chapter = {
       {
         text: t("You win if its reactor is destroyed, or if its whole crew is dead."),
         why: t("You lose in the same way: these are the two reactors. The rest can be repaired."),
-        show: () => ({ look: ".goal", foe: { tiles: tilesUnder(reactor) }, own: { tiles: tilesUnder(machineOf(helm.live, "power_reactor")) } }),
+        show: () => ({ foe: { tiles: tilesUnder(reactor) }, own: { tiles: tilesUnder(machineOf(helm.live, "power_reactor")) } }),
       },
       {
         text: t("Aim at the reactor: click the red target of the laser, then the reactor."), why: t("It then shoots by itself, as soon as it is ready."),
@@ -27,8 +28,12 @@ export const attack: Chapter = {
       },
       {
         text: t("Send someone to the laser, then destroy the reactor: victory!"), why: t("One more level is one more damage. ×2 makes time faster."),
-        // The end of the battle closes the chapter, once the reward is chosen.
-        isDone: () => false, show: () => laser.state.manned ? { look: ".goal" } : sendTo(helm, tilesUnder(laser)),
+        isDone: () => isBeaten(helm.battle!, 1), show: () => laser.state.manned ? {} : sendTo(helm, tilesUnder(laser)),
+      },
+      {
+        // The window of the victory waits for it, then closes the chapter.
+        text: t("You win! But the reactor exploded: nothing is left to take on the wreck."),
+        why: t("To win a component or scrap, kill its crew instead: see the next chapter."),
       },
     ];
   },

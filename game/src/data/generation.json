@@ -31,5 +31,6 @@
     "nerve_hacking": {"at": 0.35, "out": 0.5},
     "nerve_storage": {"at": 0.8, "out": 0.6, "most": [2, 2, 3, 4]}
   },
-  "lowerTier": 0.2
+  "lowerTier": 0.2,
+  "prizes": ["life_oxygen", "nerve_sensors", "nerve_storage"]
 }

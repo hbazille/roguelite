@@ -1,7 +1,7 @@
 /* Flat obsidian plates with sharp corners and cream lines. Cream for what matters most, violet for what is chosen, gold for energy only. */
 :root {
   --night: #17142B; --deep: #0F0C1D; --well: #1D1836; --card: #272047; --line: #4D4378; --violet: #6E4FC9; --foe: #27122B;
-  --paper: #F6F0E2; --soft: #ACA4C9; --gold: #F5B92E; --copper: #C96C3C; --glass: #7FE9FF; --alert: #FF5A4F; --good: #6FE39A; --lure: #FF4FC8;
+  --paper: #F6F0E2; --soft: #ACA4C9; --gold: #F5B92E; --copper: #C96C3C; --glass: #7FE9FF; --alert: #FF5A4F; --good: #6FE39A; --lure: #FF8A2A;
   /* Every line: its width, its cream */
   --stroke: 2px; --thread: #F6F0E266; --faint: #F6F0E21F;
   /* A few stars, for the pages without a drawing behind them */

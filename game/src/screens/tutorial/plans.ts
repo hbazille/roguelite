@@ -18,8 +18,10 @@ interface Plan {
   /** Components that are off at the start. */
   off?: string[];
   hold?: Cargo;
-  /** How many people are aboard, when it is fewer than usual. */
+  /** How many people are aboard, when it is fewer than usual. Nobody on an enemy, but its survivor. */
   crew?: number;
+  /** The last one aboard an enemy: where they stand, and the health they have left. */
+  survivor?: { position: Position; health: number };
   /** Where all its weapons shoot, by themselves. */
   aim?: Aim;
   /** They only start when a step asks for it, by startShooting(). */
@@ -37,6 +39,8 @@ interface Lesson {
   /** Its door in the hull. */
   airlock?: Edge;
   shop?: Offer[];
+  /** What waits beside the ship. */
+  reserve?: Cargo;
 }
 
 const { own: OWN, foe: FOE, lessons: LESSONS } = tutorial as unknown as { own: Ship; foe: Ship; lessons: Record<LessonId, Lesson> };
@@ -73,11 +77,13 @@ function start(ship: Ship, { off = [], hold = {} }: Plan, objects: Objects, crew
   return live;
 }
 
-/** The ship of a lesson, alive, with its enemy when it has one: nobody is aboard, and it only does what the lesson asks. */
+/** The ship of a lesson, alive, with its enemy when it has one, which only does what the lesson asks. */
 export function launchLesson(id: LessonId, objects: Objects): { live: LiveShip; battle?: Battle } {
   const { own, foe } = LESSONS[id], ship = shipOf(id), other = foeOf(id), live = start(ship, own, objects, crewFor(ship).slice(0, own.crew));
   if (!foe || !other) return { live };
-  const enemy = start(other, foe, objects, []), battle = startBattle(live, enemy, [false, false]), { aim, waits, worn } = foe;
+  const { survivor } = foe, enemy = start(other, foe, objects, crewFor(other).slice(0, survivor ? 1 : 0));
+  if (survivor) Object.assign(enemy.crew[0]!.state, survivor);
+  const battle = startBattle(live, enemy, [false, false]), { aim, waits, worn } = foe;
   const reactor = enemy.machines.find((m) => m.spec.gives);
   if (worn && reactor) hit(enemy, { look: "laser", damage: worn, ignoresShield: true }, reactor.tiles[0]!.position);
   // The lesson starts after it: nobody has to see it.
@@ -94,6 +100,6 @@ export function startShooting(battle: Battle) {
 
 /** A stop of a run, with its own shop. */
 export function stopOf(id: LessonId, objects: Objects): Run {
-  const { own: { hold = {} }, shop } = LESSONS[id];
-  return { ...startRun(shipOf(id), objects, SEED), hold, shop };
+  const { own: { hold = {} }, shop, reserve } = LESSONS[id];
+  return { ...startRun(shipOf(id), objects, SEED), hold, shop, reserve };
 }

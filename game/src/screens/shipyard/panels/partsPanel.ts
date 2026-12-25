@@ -30,7 +30,9 @@ export function partsPanel(editor: Editor, { parts, colors, picture, carry }: Op
   });
   const names = components.map((id) => {
     const { family, name } = kindOf(id);
-    return { id, family, button: el("button", { className: "kind", onclick: () => show(id) }, name) };
+    const button = el("button", { className: "kind", onclick: () => show(id) }, name);
+    button.dataset.kind = id;
+    return { id, family, button };
   });
   const hull = tierPicker((tier) => t("Hull of tier {tier}", { tier }), () => editor.ship.hull, (tier) => editor.setHull(tier));
   const tiers = partTier(editor), kinds = el("div", { className: "kinds" }, ...names.map((k) => k.button)), cards = el("div", { className: "cards" });

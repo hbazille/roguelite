@@ -19,6 +19,8 @@ export interface Fight {
   scrapThatFits: () => number;
   /** How far the player went, for a defeat. */
   score?: string;
+  /** Something must be read before the end shows itself: a lesson. */
+  waits?: () => boolean;
 }
 
 function resultOf(end: End): [title: string, reason: string, next: string] {
@@ -26,12 +28,16 @@ function resultOf(end: End): [title: string, reason: string, next: string] {
     : [t("Escaped"), t("Your ship jumped away: nothing to take"), t("Continue")];
   if ("spared" in end) return [t("Paid"), t("The enemy leaves {money} money and {scrap} scrap", end.ransom), t("Continue")];
   const why = end.reason.toLowerCase();
-  return end.winner ? [t("Defeat"), t("Your ship: {why}", { why }), t("Start again")]
+  if (end.winner) return [t("Defeat"), t("Your ship: {why}", { why }), t("Start again")];
+  return !end.spoils ? [t("Victory"), t("The enemy reactor exploded: nothing is left to take"), t("Continue")]
     : [t("Victory"), t("The enemy: {why}. {money} money found", { why, money: end.spoils.money }), t("Continue")];
 }
 
+/** Size of the pictures of the rewards, compared with those of the shop: they all stand in one row. */
+const SMALL = .5;
+
 /** Over everything, once the battle is over: how it ended, then the reward to choose after a victory, or the way out after a defeat. */
-export function ending({ battle, finish, scrapThatFits, score }: Fight, picture: Picture, exit: Link) {
+export function ending({ battle, finish, scrapThatFits, score, waits = () => false }: Fight, picture: Picture, exit: Link) {
   // It takes the focus: a key pressed for the battle must not choose a reward.
   const title = el("h2", { tabIndex: -1, autofocus: true }), reason = el("p"), choices = el("div", { className: "rewards" });
   // The window opens over the ship: it makes way for it, and comes back.
@@ -60,8 +66,9 @@ export function ending({ battle, finish, scrapThatFits, score }: Fight, picture:
     const owned = wreckOf(live).ship.components.map(({ id }) => objectOf(live.objects, id));
     /** The best one of the same kind aboard. */
     const ownOf = ({ component }: GameObject) => owned.filter((own) => own.component === component).sort((a, b) => b.tier! - a.tier!)[0];
+    const small: Picture = (object, scale) => picture(object, scale * SMALL);
     const cardOf = (object: GameObject) => {
-      const card = el("button", { className: "about", onclick: () => finish({ component: object.id }) }, ...comparedWith(ownOf(object), object, picture));
+      const card = el("button", { className: "about", onclick: () => finish({ component: object.id }) }, ...comparedWith(ownOf(object), object, small));
       card.setAttribute("aria-label", t("Take {name}", { name: named(object) }));
       return card;
     };
@@ -74,18 +81,18 @@ export function ending({ battle, finish, scrapThatFits, score }: Fight, picture:
     root,
     update() {
       const { end } = battle;
-      if (!end || root.open) return;
-      const [name, why, next] = resultOf(end), isWon = "winner" in end && end.winner === 0, isLost = "winner" in end && !isWon;
+      if (!end || root.open || waits()) return;
+      const [name, why, next] = resultOf(end), spoils = "winner" in end && end.winner === 0 && end.spoils, isLost = "winner" in end && end.winner !== 0;
       [title.textContent, reason.textContent] = [name, why];
       root.setAttribute("aria-label", name);
-      if (isWon) reason.append(el("strong", {}, t("Choose your reward")));
+      if (spoils) reason.append(el("strong", {}, t("Choose your reward")));
       else root.append(el("button", { className: "trial", onclick: () => finish() }, next));
       if (isLost) {
         if (score) reason.append(el("strong", {}, score));
         root.append(el("a", { className: "plain", href: exit.href }, `← ${exit.label}`));
       }
       root.showModal();
-      if (isWon) showRewards(end.spoils);
+      if (spoils) showRewards(spoils);
     },
   };
 }

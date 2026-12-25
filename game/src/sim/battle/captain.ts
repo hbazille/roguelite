@@ -36,7 +36,7 @@ function keepArmed(live: LiveShip) {
 
 /** Those who have nothing to do go where they are needed: a fire, a breach, a hole, a broken machine, then a machine to work on. */
 function sendCrew(battle: Battle, by: number) {
-  const { live } = battle.fighters[by]!, tiles = [...live.tiles.values()], machines = live.machines.filter((m) => m.spec.needs || m.spec.gives);
+  const { live } = battle.fighters[by]!, tiles = [...live.tiles.values()], machines = live.machines.filter((m) => m.spec.needs);
   const going = new Set(live.crew.map((m) => m.state.station)), order = (m: Machine) => combat.startOrder.indexOf(m.object.component);
   const troubles = [
     ...tiles.filter((t) => t.state.fire > 0), ...tiles.filter((t) => t.state.breached), ...tiles.filter((t) => t.state.structure <= 0),
