@@ -1,6 +1,7 @@
 import combat from "../../data/combat.json";
 import { berthsOf } from "./drones";
-import { isWorking, specNow, statusOf } from "./energy";
+import { TIERS } from "../objects";
+import { isWorking, levelOf, specNow, statusOf } from "./energy";
 import { stockOf, take } from "./hold";
 import type { LiveShip, Machine } from "./live";
 import { t, translate } from "../../text";
@@ -29,11 +30,11 @@ export function act(live: LiveShip, machine: Machine): string | undefined {
   if (refused) return refused;
   state.charge = 0;
   state.acting = combat.actionSeconds;
-  const { shot, shots = 1, ammo } = specNow(machine);
+  const { shot, shots = 1, ammo } = specNow(machine), tier = Math.min(TIERS.length, levelOf(machine));
   if (spec.hacks) live.events.push({ type: "hack", machine });
   if (spec.guard) while (berthsOf(machine) && take(live, spec.ammo!, 1)) state.launched++;
   // The last ones left are fired, even if they are too few.
-  if (shot) for (let i = 0; i < shots && (!ammo || take(live, ammo, 1)); i++) live.events.push({ type: "shot", machine, shot });
+  if (shot) for (let i = 0; i < shots && (!ammo || take(live, ammo, 1)); i++) live.events.push({ type: "shot", machine, shot, tier });
   return undefined;
 }
 

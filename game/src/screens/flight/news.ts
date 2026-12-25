@@ -13,6 +13,8 @@ export function newsOf(event: LiveEvent): string | undefined {
     case "breach": return t("Breach: the air is leaking");
     case "damaged": return t("{name} damaged: repair it", { name: event.machine.object.name });
     case "broken": return t("{name} broken", { name: event.machine.object.name });
+    case "set aside": return t("{name}: no floor left, in the reserve", { name: event.machine.object.name });
+    case "resisted": return t("A rocket got through the drones");
     case "lost": return t("A tile is lost");
     default: return undefined;
   }

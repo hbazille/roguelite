@@ -63,6 +63,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 | Tiers, id of an object in a tier | `TIERS`, `idOf(name, tier)` |
 | What kind of object it is | `isShared`, `isStorage`, `isBridge`, `isShield`, `isExtinguisher`, `isInfirmary`, `actionOf` in `sim/objects`: a component name is compared in one place only |
 | What a machine is doing | `Mode` and `stateIn(mode, level)` |
+| The machine that stands on a tile, in a living ship | `machineAt()` in `sim/live`: a machine without any floor left is no longer there |
 | Where someone of the crew is, what they would do on a tile | `placeOf()`, `memberAt()`, `jobAt()` in `sim/live`; the seat of a machine: `seatOf()` in `sim/ship` |
 | Change, check, read a ship | `sim/ship/build.ts`, an entry of `RULES` in `rules.ts`, `readShip()` |
 | Rules of a component at its tier: structure, energy, shot... | `specOf(object)`, from `components.json`. A weapon is a sum of properties, never code of its own |

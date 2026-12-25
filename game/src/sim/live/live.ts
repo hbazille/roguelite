@@ -12,7 +12,7 @@ export interface LiveShip {
   readonly tiles: ReadonlyMap<string, Tile>;
   /** In the order of the plan: the index of a machine is its name in the orders. */
   readonly machines: readonly Machine[];
-  /** The machine that stands on each tile, by key(x, y). */
+  /** The machine of each tile in the plan, by key(x, y). To know what is there now: machineAt(). */
   readonly machineOn: ReadonlyMap<string, Machine>;
   /** Its walls and doors, by edgeKey(). */
   readonly barriers: ReadonlyMap<string, Barrier>;
@@ -71,6 +71,8 @@ export interface Machine {
   readonly tiles: readonly Tile[];
   readonly state: {
     structure: number;
+    /** It lost all its floor: it is in the reserve, out of the battle until its end. */
+    aside: boolean;
     /** It gets the energy it needs. */
     powered: boolean;
     /** One entry per level turned off by an ion shot: the seconds before it comes back. */
@@ -119,7 +121,8 @@ export interface Member {
 export type Task = "idle" | "walks" | "fights a fire" | "closes a breach" | "lays the floor" | "repairs" | "works" | "dead";
 
 export type LiveEvent =
-  | { type: "shot"; machine: Machine; shot: Shot }
+  /** `tier`: of its image, the level that the weapon had. */
+  | { type: "shot"; machine: Machine; shot: Shot; tier: number }
   | { type: "hack"; machine: Machine }
   /** `damage`: what passed the shield. `dealt`: what the machine or the floor lost, nothing for a laser on bare floor. */
   | { type: "impact"; position: Position; shot: Shot; damage: number; dealt: number }
@@ -127,6 +130,8 @@ export type LiveEvent =
   | { type: "blocked"; position: Position; toward: Side; shot: Shot }
   /** A drone stopped a shot before it landed there. */
   | { type: "shot down"; position: Position; shot: Shot }
+  /** Drones shot at it, but not enough of them. `part`: what they destroyed of it, from 0 to 1. */
+  | { type: "resisted"; position: Position; shot: Shot; part: number }
   /** The ship avoided a shot that was going there. */
   | { type: "dodged"; position: Position; shot: Shot }
   | { type: "fire" | "breach"; tile: Tile }
@@ -137,6 +142,8 @@ export type LiveEvent =
   | { type: "dead"; member: Member }
   /** `damaged`: it was whole, and stops. `broken`: nothing is left of its structure. */
   | { type: "damaged" | "broken"; machine: Machine }
+  /** It lost all its floor, and went to the reserve. */
+  | { type: "set aside"; machine: Machine }
   | { type: "lost" | "rebuilt"; tile: Tile };
 
 /** Reads what happened, once. */

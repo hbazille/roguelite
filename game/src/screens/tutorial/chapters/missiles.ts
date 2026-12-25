@@ -17,7 +17,7 @@ export const missiles: Chapter = {
     const bay = machineOf(live, "weapon_drone_bay"), isTorn = () => [...foe.tiles.values()].some((tile) => !isStanding(foe, tile.position));
     return [
       {
-        text: t("You have {count} missiles, at the top. Each shot uses some.", { count: stockOf(live, "rocket") }),
+        text: t("You have one missile left, at the top. Each shot uses one, never more."),
         why: t("They wait in your storage, one per slot. Without any, the launcher is useless."),
         show: () => ({ look: counterOf("rocket") }),
       },
@@ -32,17 +32,18 @@ export const missiles: Chapter = {
         show: () => aimAt(helm, "weapon_rocket", tilesUnder(launcher)),
       },
       {
-        text: t("Send someone to the launcher: at level {count}, {count} missiles leave at once.", { count: own.object.tier! + 1 }),
-        why: t("One more level is one more missile in each shot, but also one more used."),
+        text: t("Send someone to the launcher: at level {level}, it fires a better missile.", { level: own.object.tier! + 1 }),
+        why: t("Same level as the hull: half a tile breaks. One level more: the whole tile."),
         isDone: () => own.state.manned, show: () => ({ ...sendTo(helm, tilesUnder(own)), look: '[data-component="weapon_rocket"] .disc' }),
       },
       {
-        text: t("Wait for the shot: missiles tear off the floor, and their counter goes down."), why: t("The launcher is slow, but nothing hits harder."),
+        text: t("Wait for the shot: a single missile leaves, and tears off a whole tile."),
+        why: t("A better launcher fires a stronger missile, but always a single one."),
         // If they all missed, there is nothing more to wait for.
         isDone: () => isTorn() || !stockOf(live, "rocket") && !battle?.flights.length, show: () => ({ look: counterOf("rocket") }),
       },
       {
-        text: t("The enemy has missiles too: launch a drone."), why: t("It leaves your storage for good: see the counter of the drones."),
+        text: t("The enemy has missiles too: launch a drone."), why: t("One shot stops a missile of its level. A better missile takes several."),
         begin: () => startShooting(battle!),
         isDone: () => dronesOf(live).all > 0,
         show: () => bay.state.charge < bay.spec.reload! ? { look: counterOf("drone") }

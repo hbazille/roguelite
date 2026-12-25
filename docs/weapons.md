@@ -18,7 +18,7 @@ Rules without a mark are decided. **(proposal)** marks what was added to complet
 | Turns components off | Yes, 1 level per shot | No | No | No |
 | Can cause | - | Fire | Breach | - |
 | Uses | Energy | Energy | Energy and rockets | Energy and drones |
-| A better tier gives | More shots **(proposal)** | More power, more tiles | More rockets per salvo | More drones |
+| A better tier gives | More shots **(proposal)** | More power, more tiles | A stronger rocket, never more of them | More drones |
 
 Combat runs in **real time**, since weapons are timed in seconds. The player stops time whenever they want, and still gives orders, as in FTL. **A battle starts paused.**
 
@@ -26,14 +26,14 @@ Combat runs in **real time**, since weapons are timed in seconds. The player sto
 
 Each weapon and each hacking station keeps its own target. The player shoots once at the right moment, or lets it shoot by itself each time it is ready **(proposal)**. **Lasers and ions never lack ammunition: every generated ship, like the starter ships, has at least one laser**, so that it is never left without anything to shoot. The player is advised to keep one, not forced to.
 
-**A laser is a beam**: one line from the gun to the edge of the view, then from the edge of the view of the other ship to the impact. It lasts 1.2 s, and does its damage at the end. Ion shots and rockets fly: 1 s for an ion shot, 2 s for a rocket, and those of one salvo follow each other **(proposal)**. **A laser that the shield stops ends on the shield**, not on the ship. **An ion shot lands before a laser that leaves with it**: shot together, the ion opens the shield for the laser. On Auto, ion cannons are a little faster than lasers **(proposal)**: some lasers meet the shield again. The beam is thin, and a little thicker at each tier.
+**A laser is a beam**: one line from the gun to the edge of the view, then from the edge of the view of the other ship to the impact. It lasts 1.2 s, and does its damage at the end. Ion shots and rockets fly: 1 s for an ion shot, 2 s for a rocket, and ion shots that leave together follow each other **(proposal)**. **A laser that the shield stops ends on the shield**, not on the ship. **An ion shot lands before a laser that leaves with it**: shot together, the ion opens the shield for the laser. On Auto, an ion cannon shoots again just after the shield came back **(proposal)**: about 9 lasers of 10 get through a shield of the same tier. The beam is thin, and a little thicker at each tier.
 
 ## 2. Shield
 
 The shield covers the whole ship and has **1 to 4 levels**, equal to the tier of the generator **(proposal)**.
 
 - **Each active level takes 1 power from a laser, and loses nothing**: a laser never lowers a shield.
-- **Only ion shots turn levels off.** They come back by themselves after 3.75 seconds **(proposal)**.
+- **Only ion shots turn levels off.** They come back by themselves after 4.5 seconds **(proposal)**.
 - Rockets pass through.
 - A damaged, disabled or unpowered generator gives no shield.
 - Several generators add their levels, 4 at most **(proposal)**.
@@ -46,9 +46,9 @@ Fast fire that opens a short window for the other weapons.
 | | T1 | T2 | T3 | T4 |
 |---|---|---|---|---|
 | Shots at once **(proposal)** | 1 | 2 | 3 | 4 |
-| Time between actions **(proposal)** | 6.5 s | 6.5 s | 6.5 s | 6.5 s |
+| Time between actions **(proposal)** | 5 s | 5 s | 5 s | 5 s |
 
-1. The player targets any tile. Each shot turns off **1 level of the shield**, for 3.75 seconds.
+1. The player targets any tile. Each shot turns off **1 level of the shield**, for 4.5 seconds.
 2. **Without a shield, it ionizes the target tile**: the component there loses 1 level, for the same time. A T3 component works as a T2, a T1 stops. It keeps its share of energy **(proposal)**.
 3. It never damages tiles or crew.
 
@@ -78,17 +78,26 @@ Reliable damage against the outline of the ship, limited by its ammunition.
 
 | **(proposal)** | T1 | T2 | T3 | T4 |
 |---|---|---|---|---|
-| Rockets per salvo | 1 | 2 | 3 | 4 |
-| Damage of each | 3 | 3 | 3 | 3 |
-| Time between salvos | 18 s | 18 s | 18 s | 18 s |
+| Damage to a component | 3 | 4 | 5 | 6 |
+| Time between shots | 18 s | 18 s | 18 s | 18 s |
+
+**A launcher always fires one rocket, and uses one, whatever its tier.** A better launcher fires a more advanced rocket, with its own image. What it does to a tile depends on its tier and on the tier of the hull, which is the one of the whole floor:
+
+| Rocket, compared to the hull | Part of the tile destroyed |
+|---|---|
+| At least 1 tier above | **100%**: the tile is torn off at once |
+| Same tier | **50%** |
+| Below | Half as much for each tier: 25%, 12.5%... **(proposal)** |
+
+Someone at the launcher gives it 1 more level, so a rocket 1 tier better.
 
 1. The player targets **any tile, then the side the rocket comes from**: a first click marks the tile. The enemy ship then gets dark, and four large arrows around it ask for the side. The one pointed at turns red and shows the tile that would really be hit; a click on it, or anywhere on that side, confirms. Nothing is chosen in advance. The rocket flies **in a straight line from the edge of the ship**.
-2. **It explodes on the first tile on its way.** To reach the inside, rockets first dig through what is in front. **Each rocket goes through the hole of the last one and hits the next tile**, in one salvo as from one salvo to the next, and even beyond the chosen tile.
+2. **It explodes on the first tile on its way.** To reach the inside, rockets first dig through what is in front. **Each rocket goes through the hole of the last one and hits the next tile**, even beyond the chosen tile.
 3. It ignores the shield.
-4. **It destroys the floor, and nothing else does**: its damage goes to the component and also, in full, to the tile under it.
+4. **It destroys the floor, and nothing else does**: it damages the component and, apart, the tile under it (table above). **A machine that lost a part of its floor stops**, until the crew lays it again and repairs the machine. **Once all its floor is gone, it goes to the reserve at once**: it is out of the battle, and is placed again after it ([tiles.md](tiles.md), section 5).
 5. It has a chance to **open a breach** where it explodes: 30% **(proposal)**.
-6. The ship can dodge it (section 8). If it does not, a drone can shoot it down before it lands.
-7. Rockets are kept in the storage slots of the ship, one per rocket fired. Without rockets in stock, the launcher does not fire.
+6. The ship can dodge it (section 8). If it does not, drones can shoot it down before it lands (section 6).
+7. Rockets are kept in the storage slots of the ship, one per shot. Without rockets in stock, the launcher does not fire.
 
 ## 6. Drone
 
@@ -100,16 +109,25 @@ Drones defend the ship that carries them. Once launched, they need no orders.
 | Time before the next target, per drone **(proposal)** | 6 s | 6 s | 6 s | 6 s |
 
 1. **Launching uses drones from the storage, one per level of the bay.** The bay needs 6 s to get ready **(proposal)**. When its level rises, it can launch one more.
-2. Each drone that is ready destroys one incoming rocket, then needs a moment before the next one.
+2. Each drone that is ready shoots at the incoming rocket, one after the other until it is destroyed, then needs a moment before the next one. **A drone has the level of its bay**, and what it does depends on the tier of the rocket:
+
+   | Rocket, compared to the drone | Destroyed by one shot | Shots needed |
+   |---|---|---|
+   | Same tier, or below | 100% | 1 |
+   | 1 tier above | **50%** | 2 |
+   | 2 tiers above | 25% | 4 |
+   | 3 tiers above | 12.5% | 8 |
+
+   A rocket that is not destroyed does all its damage, and the shots are spent **(proposal)**.
 3. If the drone bay is unpowered, damaged, ionized or hacked, its drones wait. **If it is switched off or broken, they are lost**, and they are not recovered after the battle **(proposal)**.
 
-*Example: 1 drone against a salvo of 2 rockets lets one through.*
+*Example: 1 T1 drone against a T2 rocket does not stop it, 2 T1 drones do. 1 drone against 2 launchers that shoot together lets one rocket through.*
 
 ## 7. Damage, fire and breach
 
 1. **Only rockets destroy the floor.** Lasers and fire break the components, never the tile under them.
 2. **A damaged component stops until it is fully repaired**, whatever hit it: laser, rocket or fire. The reactor alone goes on. While it is stopped, its energy goes to those that wait. Its fire must be put out before it is repaired **(proposal)**.
-3. **A component can always be repaired, except the reactor**, even broken, even when its floor was destroyed: the crew lays the tile again, then repairs the machine. A storage still loses its content.
+3. **A component can always be repaired, except the reactor**, even broken, as long as it keeps a tile of its floor. **The crew always mends the floor under it first**, lost or only damaged, then the machine: beside it, they reach all its tiles. A storage still loses its content.
 4. **Fire** takes structure from the component on its tile, until it is put out. Once there is nothing left to burn, it dies down in 30 s **(proposal)**. A fire extinguisher puts it out on its effect tiles: a radius that grows with the tier, then the whole ship. Someone of the crew can also put it out by hand, more slowly. It goes out by itself without air **(proposal)**.
 5. **Fire spreads** to the tiles beside it. **Walls slow it down, but in the end it goes through.** They hold longer with their tier; a closed door holds half as long as a wall, an open one does not hold at all **(proposal)**.
 6. **Each tile has its own oxygen**, which flows between tiles with no wall nor closed door between them **(proposal)**. The oxygen generators make it rise in the whole ship at a certain speed, more with their tier. Under 50%, the crew on the tile gets hurt.
@@ -166,13 +184,13 @@ Any tile can be aimed at, even without sensors: the player just does not know wh
 | Ion, then laser | The laser fires at full power while the shield is down |
 | Ion on the shield generator | Once the shield is down, the generator loses levels too |
 | Two ions, offset | The shield can stay down almost all the time |
-| Two launchers, or a better one | More rockets at once than drones can stop |
+| Two launchers or more, or a better one | More rockets than drones can stop, or stronger ones |
 | Hacking, then fire | Open doors let the fire and the emptiness in |
 | Hacking or ion on the bridge | The ship no longer dodges: time for rockets |
 | Rockets, then lasers on the crew | Without floor nor air, nobody repairs |
 | Rocket + laser | Rockets take the floor away, lasers break the machines inside |
 
-**To watch when balancing:** two offset ion cannons can cancel a shield permanently. If this is too strong, the shield can become immune for a short time after coming back. **Lasers alone never get through a shield that has as many levels as their power**: this is why no generated ship has lasers alone ([tiles.md](tiles.md), section 6).
+**To watch when balancing:** The effect of an ion shot must stay a little shorter than the time between two shots. If it is longer, the next shot finds the shield already down and does not make it last: fewer lasers get through. The time of the laser must not be a multiple of the time of the ion cannon either, or the same laser would always meet the shield. Two offset ion cannons can cancel a shield permanently. If this is too strong, the shield can become immune for a short time after coming back. **Lasers alone never get through a shield that has as many levels as their power**: this is why no generated ship has lasers alone ([tiles.md](tiles.md), section 6).
 
 ## 12. After the battle
 

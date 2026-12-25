@@ -24,7 +24,7 @@ export const storage: Chapter = {
       },
       {
         text: t("Components go to the reserve instead: it takes no slot, and has no limit."),
-        why: t("Bought, won or removed, they wait there, and follow you at each jump."), show: () => ({ look: ".open-reserve" }),
+        why: t("Bought, won, removed, or left without floor: they wait there, jump after jump."), show: () => ({ look: ".open-reserve" }),
       },
       {
         text: t("Open the reserve: a second storage waits. Place it on the marked tiles."),

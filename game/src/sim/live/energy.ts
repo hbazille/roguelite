@@ -4,7 +4,7 @@ import { isReactor } from "../objects";
 import { t } from "../../text";
 
 /** What stops a machine, the most serious first, or `running`. */
-export type Status = "no floor" | "broken" | "cut off" | "damaged" | "off" | "no energy" | "hacked" | "ionized" | "running";
+export type Status = "in reserve" | "no floor" | "broken" | "cut off" | "damaged" | "off" | "no energy" | "hacked" | "ionized" | "running";
 
 /** It lost some structure: it stops until it is whole again. A reactor, that nobody can repair, runs until it is destroyed. */
 export const isDamaged = ({ object, spec, state }: Machine) => state.structure < spec.structure && !isReactor(object);
@@ -25,6 +25,7 @@ export const isSwitchedOn = (live: LiveShip, machine: Machine) => !hasSwitch(mac
 
 export function statusOf(live: LiveShip, machine: Machine): Status {
   const { spec, state, tiles } = machine;
+  if (state.aside) return "in reserve";
   if (tiles.some((t) => t.state.structure <= 0)) return "no floor";
   if (state.structure <= 0) return "broken";
   if (!tiles.every((t) => t.state.linked)) return "cut off";
@@ -38,7 +39,7 @@ export function statusOf(live: LiveShip, machine: Machine): Status {
 export const isWorking = (live: LiveShip, machine: Machine) => statusOf(live, machine) === "running";
 
 /** It only waits to be switched on, for energy, or for the end of an attack. The others need the crew first. */
-export const isUsable = (live: LiveShip, machine: Machine) => !["no floor", "broken", "cut off", "damaged"].includes(statusOf(live, machine));
+export const isUsable = (live: LiveShip, machine: Machine) => !["in reserve", "no floor", "broken", "cut off", "damaged"].includes(statusOf(live, machine));
 
 /** Sum of a property over the machines that work. */
 export const totalOf = (live: LiveShip, property: "gives" | "carries" | "oxygen" | "hacks" | "firewall") =>

@@ -1,5 +1,5 @@
-import { jobAt, type LiveShip, type Member, type Task } from "../../sim/live";
-import { key, type Position, seatOf } from "../../sim/ship";
+import { jobAt, type LiveShip, machineAt, type Member, type Task } from "../../sim/live";
+import { type Position, seatOf } from "../../sim/ship";
 import { imageUrl } from "../../view/objects";
 
 /** The image that says what someone will do. */
@@ -15,7 +15,7 @@ export const AIM = pointer("aim", 16, 16);
 
 /** What the chosen person would do on a tile. */
 export function pointerFor(live: LiveShip, member: Member, at: Position): string {
-  const task = jobAt(live, member, at), machine = live.machineOn.get(key(...at));
+  const task = jobAt(live, member, at), machine = machineAt(live, at);
   const isSeat = task === "works" && machine && seatOf(machine.object, machine.placed);
   return pointer(isSeat ? "pilot" : SIGNS[task ?? "dead"]);
 }

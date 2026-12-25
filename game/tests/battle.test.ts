@@ -42,6 +42,24 @@ test("on its own, an ion cannon opens the shield for the laser that shoots with 
   expect(find(1, "power_reactor").state.structure).toBe(find(1, "power_reactor").spec.structure - 1);
 });
 
+test("on Auto, an ion cannon lets almost all the lasers of its tier through", () => {
+  start(starterShip as Ship, starterShip as Ship);
+  const target = find(1, "power_reactor").tiles[0]!.position;
+  for (const component of ["weapon_ion", "weapon_laser"]) {
+    giveIn(battle, 0, { do: "aim", machine: find(0, component).index, at: { position: target, toward: "south" } });
+    giveIn(battle, 0, { do: "auto", machine: find(0, component).index, on: true });
+  }
+  const lasers: string[] = [];
+  for (let i = 0; i < 700; i++) {
+    wait(.1);
+    for (const event of battle.fighters[1].events.splice(0)) {
+      if ((event.type === "blocked" || event.type === "impact") && event.shot.beam) lasers.push(event.type);
+    }
+  }
+  expect(lasers.length).toBeGreaterThanOrEqual(6);
+  expect(lasers.filter((type) => type === "blocked").length).toBeLessThanOrEqual(1);
+});
+
 test("a weapon whose target is gone waits for another one", () => {
   const { index, state } = find(0, "weapon_laser");
   giveIn(battle, 0, { do: "aim", machine: index, at: { position: [4, 4], toward: "south" } });

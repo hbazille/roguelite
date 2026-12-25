@@ -28,7 +28,7 @@ export function wordsFor(get: () => LiveShip) {
   const tileAt = (...position: Position) => get().tiles.get(key(...position))!.state;
   /** Takes a tile away, whatever stands on it. */
   const destroy = (...position: Position) => {
-    while (tileAt(...position).structure > 0) hit(get(), { look: "rocket", damage: 20, ignoresShield: true, breaksFloor: true }, position);
+    while (tileAt(...position).structure > 0) hit(get(), { look: "rocket", damage: 20, ignoresShield: true, breaksFloor: 9 }, position);
   };
   return { the, status, order, act, wait, tileOf, tileAt, destroy };
 }

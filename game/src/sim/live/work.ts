@@ -1,10 +1,11 @@
 import rules from "../../data/crew.json";
 import { isReactor } from "../objects";
-import { key, type Position, seatOf } from "../ship";
+import { around, key, type Position, seatOf } from "../ship";
 import { repair } from "./damage";
 import { isDamaged } from "./energy";
 import { hurtMember, isAlive } from "./health";
 import type { LiveShip, Machine, Member, Task, Tile } from "./live";
+import { isStanding, machineAt } from "./tiles";
 import { atHand, routeTo } from "./walk";
 
 /** A tile, with what stands on it. */
@@ -14,6 +15,8 @@ interface Job {
   task: Task;
   /** `station`: the machine that this person was sent to, by index. */
   isNeeded: (spot: Spot, station?: number) => boolean;
+  /** Someone beside a machine does it under the whole machine, not only on the tiles at hand. */
+  isUnder?: boolean;
   /** For one step. */
   run: (live: LiveShip, member: Member, spot: Spot, seconds: number) => void;
 }
@@ -24,6 +27,10 @@ function spend({ state }: Member, seconds: number, needed: number, done: () => v
   if (state.work < needed) return;
   state.work = 0;
   done();
+}
+
+function mendFloor(_live: LiveShip, _member: Member, { tile }: Spot, seconds: number) {
+  tile.state.structure = Math.min(tile.max, tile.state.structure + rules.mendPerSecond * seconds);
 }
 
 /** Everything that someone can do, the most urgent first. To add a work of the crew, add an entry here. */
@@ -40,8 +47,13 @@ const JOBS: Job[] = [
     run: (_, member, { tile }, seconds) => spend(member, seconds, rules.breachSeconds, () => { tile.state.breached = false; }),
   },
   {
-    task: "lays the floor", isNeeded: ({ tile }) => tile.state.structure <= 0,
+    task: "lays the floor", isUnder: true, isNeeded: ({ tile }) => tile.state.structure <= 0,
     run: (live, member, { tile }, seconds) => spend(member, seconds, rules.floorSeconds, () => repair(live, tile.position, 1)),
+  },
+  {
+    // The floor first, then the machine on it.
+    task: "repairs", isUnder: true, isNeeded: ({ tile, machine }) => !!machine && isDamaged(machine) && tile.state.structure < tile.max,
+    run: mendFloor,
   },
   {
     task: "repairs",
@@ -62,20 +74,24 @@ const JOBS: Job[] = [
   },
   {
     task: "repairs", isNeeded: ({ tile }) => tile.state.structure < tile.max,
-    run(_live, _member, { tile }, seconds) { tile.state.structure = Math.min(tile.max, tile.state.structure + rules.mendPerSecond * seconds); },
+    run: mendFloor,
   },
 ];
 
 function spotAt(live: LiveShip, position: Position): Spot | undefined {
-  const name = key(...position), tile = live.tiles.get(name);
-  return tile && { tile, machine: live.machineOn.get(name) };
+  const tile = live.tiles.get(key(...position));
+  return tile && { tile, machine: machineAt(live, position) };
 }
+
+/** All the floor of the machines on these tiles, but the holes that nothing beside can hold yet. */
+const floorUnder = (live: LiveShip, spots: Spot[]): Spot[] => [...new Set(spots.flatMap((s) => s.machine ?? []))].flatMap((machine) =>
+  machine.tiles.filter((tile) => [tile.position, ...around(tile.position)].some((t) => isStanding(live, t))).map((tile) => ({ tile, machine })));
 
 /** Does the most urgent thing at hand, from where someone stands. Returns what it is. */
 export function work(live: LiveShip, member: Member, seconds: number): Task {
-  const { state } = member, spots = atHand(live, state.position).flatMap((t) => spotAt(live, t) ?? []);
+  const { state } = member, near = atHand(live, state.position).flatMap((t) => spotAt(live, t) ?? []), wide = [...near, ...floorUnder(live, near)];
   for (const job of JOBS) {
-    const spot = spots.find((s) => job.isNeeded(s, state.station));
+    const spot = (job.isUnder ? wide : near).find((s) => job.isNeeded(s, state.station));
     if (!spot) continue;
     state.at = spot.tile.position;
     job.run(live, member, spot, seconds);
@@ -88,5 +104,6 @@ export function work(live: LiveShip, member: Member, seconds: number): Task {
 export function jobAt(live: LiveShip, member: Member, to: Position): Task | undefined {
   const spot = spotAt(live, to);
   if (!spot || typeof routeTo(live, member, to) === "string") return undefined;
-  return JOBS.find((job) => job.isNeeded(spot, spot.machine?.index))?.task ?? "walks";
+  const wide = [spot, ...floorUnder(live, [spot])];
+  return JOBS.find((job) => (job.isUnder ? wide : [spot]).some((s) => job.isNeeded(s, spot.machine?.index)))?.task ?? "walks";
 }

@@ -5,18 +5,15 @@ import { boardCrew } from "./crew";
 import { switchMachine } from "./energy";
 import { type Cargo, store } from "./hold";
 import type { Barrier, LiveShip, Machine, Tile } from "./live";
-import { isOuter } from "./tiles";
 
 /**
  * Brings a ship to life, whole, with as many machines switched on as its energy allows.
  * `cargo` fills the storages; what does not fit is left behind. `crew`: their names.
  */
 export function launch(ship: Ship, objects: Objects, cargo: Cargo = {}, seed = 1, crew: readonly string[] = []): LiveShip {
-  const plan = new Set(ship.tiles.map((t) => key(...t.position)));
-  const tiles = new Map(ship.tiles.map(({ position }): [string, Tile] => {
-    const max = combat.tile + (isOuter(position, (t) => plan.has(key(...t))) ? combat.hull[ship.hull - 1]! : 0);
-    return [key(...position), { position, max, state: { structure: max, linked: true, fire: 0, air: 1, breached: false } }];
-  }));
+  const max = combat.floor[ship.hull - 1]!;
+  const tiles = new Map(ship.tiles.map(({ position }): [string, Tile] =>
+    [key(...position), { position, max, state: { structure: max, linked: true, fire: 0, air: 1, breached: false } }]));
 
   const machineOn = new Map<string, Machine>();
   const machines = ship.components.map((placed, index): Machine => {
@@ -25,8 +22,8 @@ export function launch(ship: Ship, objects: Objects, cargo: Cargo = {}, seed = 1
       index, placed, object, spec,
       tiles: names.flatMap((name) => tiles.get(name) ?? []),
       state: {
-        structure: spec.structure, powered: false, ionized: [], busy: [], hacked: [], launched: 0, manned: false, charge: 0, acting: 0, auto: false,
-        slots: [],
+        structure: spec.structure, aside: false, powered: false, ionized: [], busy: [], hacked: [], launched: 0, manned: false, charge: 0, acting: 0,
+        auto: false, slots: [],
       },
     };
     for (const name of names) if (tiles.has(name)) machineOn.set(name, machine);

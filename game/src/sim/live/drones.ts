@@ -1,5 +1,5 @@
 import combat from "../../data/combat.json";
-import { isWorking, specNow } from "./energy";
+import { isWorking, levelOf, specNow } from "./energy";
 import type { LiveShip, Machine } from "./live";
 
 /** Drones that a bay commands: those it launched, as many as its level allows. */
@@ -14,11 +14,18 @@ export function dronesOf(live: LiveShip): { ready: number; all: number } {
   return { ready: count((bay) => Math.max(0, guardsOf(bay) - bay.state.busy.length)), all: count(guardsOf) };
 }
 
-/** A drone that is ready shoots a target down. Returns false when there is none. */
-export function shootDown(live: LiveShip): boolean {
-  const bay = baysOf(live).find((m) => guardsOf(m) > m.state.busy.length);
-  if (!bay) return false;
-  bay.state.busy.push(bay.spec.guard!.seconds);
-  bay.state.acting = combat.actionSeconds;
-  return true;
+/**
+ * The drones that are ready shoot at a target of this tier, one after the other, until it is destroyed. A drone has the level of its bay: one shot is
+ * enough for a target of its tier, two for one tier above, and twice as many for each tier more. Returns the part of the target that is left.
+ */
+export function shootDown(live: LiveShip, tier: number): number {
+  let left = 1;
+  for (const bay of baysOf(live).sort((a, b) => levelOf(b) - levelOf(a))) {
+    while (left > 0 && guardsOf(bay) > bay.state.busy.length) {
+      left = Math.max(0, left - combat.droneShare * 2 ** (levelOf(bay) - tier));
+      bay.state.busy.push(bay.spec.guard!.seconds);
+      bay.state.acting = combat.actionSeconds;
+    }
+  }
+  return left;
 }

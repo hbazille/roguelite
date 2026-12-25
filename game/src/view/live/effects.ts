@@ -36,7 +36,7 @@ export class Effects extends Container {
 
   show(event: LiveEvent, seconds: number) {
     switch (event.type) {
-      case "shot": return this.leave(event.machine, event.shot, seconds);
+      case "shot": return this.leave(event.machine, event.shot, event.tier, seconds);
       case "impact":
         this.blast(event.position, event.shot.ion ? "impact_ion" : BLAST, 2, seconds);
         // Nothing to say when a laser only burns bare floor.
@@ -50,6 +50,7 @@ export class Effects extends Container {
       case "shot down":
         this.blast(event.position, BLAST, 1, seconds);
         return this.write(event.position, t("Shot down"), GLASS, seconds);
+      case "resisted": return this.write(event.position, t("Drones −{count}%", { count: Math.round(event.part * 100) }), GLASS, seconds);
       case "dead": return this.write(event.member.state.position, t("Dead"), ALERT, seconds);
       case "dodged": return this.write(event.position, t("Dodged"), GLASS, seconds);
       case "hacked": return event.machine.tiles[0] && this.write(event.machine.tiles[0].position, t("Hacked"), "#C79BFF", seconds);
@@ -82,15 +83,15 @@ export class Effects extends Container {
   }
 
   /** From the tip of the gun, straight out. Several shots of one gun follow each other. */
-  private leave(machine: Machine, shot: Shot, seconds: number) {
+  private leave(machine: Machine, shot: Shot, tier: number, seconds: number) {
     const { placed, object } = machine, tip = cellsOf(object, placed).find((c) => c.type === "space");
     if (!tip) return;
     const [dx, dy] = turnedBy([0, -1], placed.rotation), x = (tip.x + .5) * TILE, y = (tip.y + .5) * TILE;
     if (shot.beam) {
       const from = { x: tip.x + .5, y: tip.y + .5 }, to = { x: from.x + dx * ENDLESS, y: from.y + dy * ENDLESS }, line = new Graphics();
-      return this.add({ view: line, from: seconds, lasts: BEAM, draw: (_, t) => drawBeam(line.clear(), from, to, object.tier ?? 1, t) });
+      return this.add({ view: line, from: seconds, lasts: BEAM, draw: (_, t) => drawBeam(line.clear(), from, to, tier, t) });
     }
-    const view = new ShotView(this.objects, shot, object.tier ?? 1);
+    const view = new ShotView(this.objects, shot, tier);
     const before = this.running.filter((e) => e.view.label === placed.id && e.from >= seconds).length;
     view.angle = placed.rotation;
     view.label = placed.id;

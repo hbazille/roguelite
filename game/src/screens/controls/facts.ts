@@ -1,3 +1,4 @@
+import combat from "../../data/combat.json";
 import { type GameObject, isStorage } from "../../sim/objects";
 import { specOf } from "../../sim/ship";
 import { t, translate } from "../../text";
@@ -24,11 +25,13 @@ export function factsOf(object: GameObject): Fact[] {
   if (object.levels) facts.push([isStorage(object) ? t("Slots") : t("Charges"), String(object.levels)]);
   if (shot && shots > 1) facts.push([t("Shots"), String(shots)]);
   if (shot?.damage) facts.push([t("Damage"), String(shot.damage)]);
+  if (shot?.breaksFloor) facts.push([t("Floor of tier {tier}", { tier: shot.breaksFloor }), `−${percent(combat.floorShare)}`]);
   if (shot?.tiles) facts.push([t("Hits"), tiles(shot.tiles)]);
   if (shot?.ion) facts.push([t("Turns off"), t("{count} level", { count: shot.ion })]);
   if (shot?.fire) facts.push([t("Fire"), percent(shot.fire)]);
   if (shot?.breach) facts.push([t("Breach"), percent(shot.breach)]);
-  if (guard) facts.push([t("Drones"), String(guard.drones)], [t("Each stops"), t("1 rocket / {seconds} s", { seconds: guard.seconds })]);
+  if (guard) facts.push([t("Drones"), String(guard.drones)]);
+  if (guard) facts.push([t("Each stops"), t("1 rocket T{tier} / {seconds} s", { tier: object.tier ?? 1, seconds: guard.seconds })]);
   if (spec.reload) facts.push([t("Reload"), `${spec.reload} s`]);
   if (spec.carries) facts.push([t("Carries"), tiles(spec.carries)]);
   if (spec.hacks) facts.push([t("Hacking"), String(spec.hacks)]);

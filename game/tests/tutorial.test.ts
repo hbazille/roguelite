@@ -246,8 +246,8 @@ test("missiles", () => {
   expect(until(), "before the first shot").toBeLessThan(15);
   waits();
   until();
-  // One more level: the three missiles left together.
   expect(stockOf(helm.live, "rocket")).toBe(0);
+  expect([...helm.battle!.fighters[1].live.tiles.values()].filter((t) => !t.state.structure), "one tile torn off").toHaveLength(1);
   waits();
   helm.order({ do: "act", machine: the("weapon_drone_bay").index });
   until();

@@ -21,7 +21,7 @@ test("every component has rules, and a list is one value per tier", () => {
   expect(Object.keys(components).sort()).toEqual([...known].sort());
   const lists = (value: unknown): unknown[][] => Array.isArray(value) ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(lists) : [];
   for (const list of lists(components)) expect(list).toHaveLength(TIERS.length);
-  expect(combat.hull).toHaveLength(TIERS.length);
+  expect(combat.floor).toHaveLength(TIERS.length);
 });
 
 test("a better machine is stronger, and takes more energy", () => {

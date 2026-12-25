@@ -1,5 +1,5 @@
 import { Container, Graphics } from "pixi.js";
-import { holdOf, type LiveEvent, type LiveShip, type Machine, remainsOf, shieldOf, shownStates, Sight, statusOf } from "../../sim/live";
+import { holdOf, type LiveEvent, type LiveShip, type Machine, machineAt, remainsOf, shieldOf, shownStates, Sight, statusOf } from "../../sim/live";
 import { objectOf, stateIn } from "../../sim/objects";
 import { cellsOf, key, type Position, type Side } from "../../sim/ship";
 import { ALERT, DEEP, INK } from "../colors";
@@ -109,7 +109,7 @@ export class LiveShipView extends Container {
   private drawPlaces() {
     this.places.clear();
     if (this.sight !== Sight.Places) return;
-    for (const machine of this.live.machines) if (statusOf(this.live, machine) !== "no floor") {
+    for (const machine of this.live.machines) if (!machine.state.aside) {
       for (const { x, y } of cellsOf(machine.object, machine.placed)) this.places.roundRect(x * TILE + 8, y * TILE + 8, TILE - 16, TILE - 16, 20);
     }
     this.places.fill(UNKNOWN).stroke({ width: 7, color: INK });
@@ -117,9 +117,9 @@ export class LiveShipView extends Container {
 
   /** The more a tile, or the machine on it, is damaged, the redder. Fire blackens the walls. */
   private drawWear() {
-    const spots = [...this.live.tiles].flatMap(([name, tile]) => {
+    const spots = [...this.live.tiles.values()].flatMap((tile) => {
       if (tile.state.structure <= 0) return [];
-      const machine = this.live.machineOn.get(name);
+      const machine = machineAt(this.live, tile.position);
       const left = Math.min(tile.state.structure / tile.max, machine ? machine.state.structure / machine.spec.structure : 1);
       return left < 1 ? [{ position: tile.position, lost: Math.ceil((1 - left) * 10) / 10 }] : [];
     });

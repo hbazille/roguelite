@@ -44,7 +44,8 @@ export function nextBattle(run: Run): Battle {
 }
 
 /**
- * What is left once a battle is over: the crew closes breaches and repairs machines, but a lost tile stays lost, and its machine goes to the reserve.
+ * What is left once a battle is over: the crew closes breaches and repairs machines, but a lost tile stays lost. A machine without any
+ * floor left is in the reserve.
  * Then the shop opens.
  */
 export function afterBattle(run: Run, battle: Battle): Run {

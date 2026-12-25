@@ -51,7 +51,10 @@ export class Helm {
   }
 
   /** The machine on a tile, or whose tip is there. */
-  machineOn = (position: Position) => this.machineAt.get(key(...position));
+  machineOn = (position: Position) => {
+    const machine = this.machineAt.get(key(...position));
+    return machine?.state.aside ? undefined : machine;
+  };
 
   get machine() {
     return this.selected && this.machineOn(this.selected);

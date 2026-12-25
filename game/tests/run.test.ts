@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "vitest";
 import { generateShip } from "../src/sim/generator";
-import { driveOf, launch } from "../src/sim/live";
+import { driveOf, hit, launch } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
 import {
   afterBattle, build, buy, castOff, claim, DIFFICULTIES, FOES, leave, nextBattle, type Offer, type Run, startRun, stockAfter, takenIn, whyGrounded,
@@ -87,23 +87,28 @@ test("the storages of a ship fill one after the other", () => {
   expect(takenIn(ship, objects, { rocket: 6 }, second)).toBe(0);
 });
 
-test("after a battle, lost tiles stay lost and their machines go to the reserve", () => {
+test("after a battle, lost tiles stay lost, and the machines without any floor are in the reserve", () => {
   const battle = nextBattle(run), { live } = battle.fighters[0];
   // The row of machines is cut: what is below no longer holds to the bridge.
-  for (let x = 4; x < 12; x++) live.tiles.get(`${x},7`)!.state.structure = 0;
+  for (let x = 4; x < 12; x++) hit(live, { look: "rocket", damage: 20, breaksFloor: 9, ignoresShield: true }, [x, 7]);
   live.crew[0]!.state.health = 0;
   battle.end = { winner: 0, reason: "Crew dead", spoils };
   const next = afterBattle(run, battle), behind = castOff(next.ship, objects);
   const lost = ship.components.filter((c) => !next.ship.components.includes(c)).map((c) => c.id), { reserve } = next;
   expect(next).toMatchObject({ met: 1, wins: 1, spoils, hold: { scrap: 30, money: 12 }, dead: ["Ada"] });
-  expect(lost).toHaveLength(3);
-  expect(Object.values(reserve).reduce((sum, count) => sum + count, 0)).toBe(3);
+  expect(lost).toEqual(["shield_generator_v1_t2", "weapon_rocket_v2_t1"]);
+  expect(Object.values(reserve).reduce((sum, count) => sum + count, 0)).toBe(2);
   for (const id of lost) expect(reserve[id]).toBeGreaterThan(0);
   expect(next.crew).toHaveLength(run.crew.length - 1);
-  expect([next.ship.tiles.length, next.ship.components.length]).toEqual([40, ship.components.length - 3]);
+  expect([next.ship.tiles.length, next.ship.components.length]).toEqual([40, ship.components.length - 2]);
   expect([behind.tiles, behind.ship.tiles.length]).toEqual([16, 24]);
   expect(behind.components.map((c) => c.id)).toContain("thruster_engine_v1_t2");
   expect(whyNotLeave(next, next.ship)).toMatch(/^No /);
+  // The reactor still holds by one tile: it stays there, and follows, but nobody jumps before it has its floor again.
+  expect(behind.ship.components.map((c) => c.id)).toContain("power_reactor_v1_t1");
+  const ready = { ...run, ship: { ...ship, tiles: ship.tiles.filter((tile) => tile.position.join() !== "4,7") } };
+  expect(whyNotLeave(ready, ready.ship)).toBe("Needs floor under it");
+  expect(whyNotLeave(ready, addTile(ready.ship, [4, 7]))).toBeUndefined();
   // The engine is recovered, and put on what is left.
   expect(build(next, removeComponent(next.ship, next.ship.components.at(-1)!)).reserve.thruster_engine_v1_t2).toBe(1);
 });

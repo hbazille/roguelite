@@ -8,13 +8,13 @@ import { slotsOn } from "./hold";
 import type { Run } from "./run";
 import { t } from "../../text";
 
-/** The part of a ship that jumps: what holds to the bridge. What is left behind: components and tiles. */
+/** The part of a ship that jumps: what holds to the bridge, even by a single tile. What is left behind: components and tiles. */
 export function castOff(ship: Ship, objects: Objects): { ship: Ship; components: PlacedComponent[]; tiles: number } {
   const cells = (c: PlacedComponent) => cellsOf(objectOf(objects, c.id), c).filter((cell) => cell.type === "ship").map((cell) => key(cell.x, cell.y));
   const bridge = ship.components.find((c) => isBridge(objectOf(objects, c.id))), steered = new Set(bridge ? cells(bridge) : []);
   const groups = groupsOf(ship.tiles.map((t) => t.position));
   const main = new Set((groups.find((g) => g.some((t) => steered.has(key(...t)))) ?? largestOf(groups)).map((t) => key(...t)));
-  const holds = (position: Position) => main.has(key(...position)), stays = (c: PlacedComponent) => cells(c).every((cell) => main.has(cell));
+  const holds = (position: Position) => main.has(key(...position)), stays = (c: PlacedComponent) => cells(c).some((cell) => main.has(cell));
   return {
     ship: { ...keepTiles(ship, holds), components: ship.components.filter(stays) },
     components: ship.components.filter((c) => !stays(c)), tiles: ship.tiles.length - main.size,

@@ -40,7 +40,8 @@ function sendCrew(battle: Battle, by: number) {
   const going = new Set(live.crew.map((m) => m.state.station)), order = (m: Machine) => combat.startOrder.indexOf(m.object.component);
   const troubles = [
     ...tiles.filter((t) => t.state.fire > 0), ...tiles.filter((t) => t.state.breached), ...tiles.filter((t) => t.state.structure <= 0),
-    ...live.machines.filter((m) => isDamaged(m) && !going.has(m.index)).sort((a, b) => order(a) - order(b)).flatMap((m) => m.tiles.slice(0, 1)),
+    ...live.machines.filter((m) => isDamaged(m) && !m.state.aside && !going.has(m.index)).sort((a, b) => order(a) - order(b))
+      .flatMap((m) => m.tiles.slice(0, 1)),
   ].map((t) => t.position);
   const posts = machines.filter((m) => !going.has(m.index) && isWorking(live, m)).sort((a, b) => order(a) - order(b)).map((m) => m.tiles[0]!.position);
   for (const { index, state } of live.crew.filter((m) => isAlive(m))) {

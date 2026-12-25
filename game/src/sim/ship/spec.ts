@@ -47,14 +47,14 @@ export interface Shot {
   /** Levels turned off for a moment: those of the shield, or without a shield those of the machine on the tile. */
   ion?: number;
   ignoresShield?: boolean;
-  /** Damages the floor as much as the machine on it. Without it, the floor takes nothing. */
-  breaksFloor?: boolean;
+  /** Its tier against the floor, whose tier is the one of the hull: see floorTaken() in sim/live. Without it, the floor takes nothing. */
+  breaksFloor?: number;
   /** Flies straight in from the edge of the ship, and stops at the first tile on its way. */
   fromEdge?: boolean;
   /** A ship with strong engines can avoid it. */
   canBeDodged?: boolean;
-  /** Drones can stop it. */
-  canBeShotDown?: boolean;
+  /** Drones can stop it: its tier against them, see shootDown() in sim/live. */
+  canBeShotDown?: number;
   /** Health taken from the crew on the tile, per point of damage. */
   hurtsCrew?: number;
   /** Odds to start a fire, or to open a breach, from 0 to 1. */

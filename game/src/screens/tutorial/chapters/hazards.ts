@@ -45,8 +45,8 @@ export const hazards: Chapter = {
       },
       {
         text: t("A missile tore off a tile: the air leaves. Send someone to lay it again."),
-        why: t("Fire only burns machines, never the floor. Only missiles tear it off."),
-        begin: () => hit(live, { look: "rocket", damage: live.tiles.get(hole.join())!.max, breaksFloor: true, ignoresShield: true }, hole),
+        why: t("Only missiles do this. A machine that loses all its tiles goes to the reserve."),
+        begin: () => hit(live, { look: "rocket", damage: 6, breaksFloor: live.ship.hull + 1, ignoresShield: true }, hole),
         isDone: () => isStanding(live, hole), show: () => sendTo(helm, [hole]),
       },
     ];

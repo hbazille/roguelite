@@ -43,6 +43,24 @@ test("the crew repairs it, then it starts again by itself, but not before it is 
   expect([shield.state.structure, status("shield_generator")]).toEqual([shield.spec.structure, "running"]);
 });
 
+test("the crew mends the floor under a machine before the machine, even the part that is out of hand", () => {
+  const shield = the("shield_generator"), [near, far] = [...shield.tiles].sort((a, b) => a.position[1] - b.position[1] || a.position[0] - b.position[0]);
+  ada.state.position = [near!.position[0], near!.position[1] - 1];
+  hit(live, { look: "rocket", damage: 3, breaksFloor: 9, ignoresShield: true }, far!.position);
+  expect(jobAt(live, ada, near!.position)).toBe("lays the floor");
+  send(near!.position);
+  const order: string[] = [];
+  for (let i = 0; i < 60; i++) {
+    wait(1);
+    const { structure } = tileAt(...far!.position), isWhole = shield.state.structure === shield.spec.structure;
+    const now = !structure ? "hole" : structure < far!.max ? "floor" : isWhole ? "done" : "machine";
+    if (now !== "done" && now !== "machine") expect(shield.state.structure, now).toBe(0);
+    if (order.at(-1) !== now) order.push(now);
+  }
+  expect(order).toEqual(["hole", "floor", "machine", "done"]);
+  expect([ada.state.task, status("shield_generator")]).toEqual(["works", "running"]);
+});
+
 test("a machine that burns stops, and its fire is put out before it is repaired", () => {
   const oxygen = the("life_oxygen"), at = tileOf(oxygen);
   tileAt(...at).fire = 1;

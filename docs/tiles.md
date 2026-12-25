@@ -41,7 +41,7 @@ Both exist in T1, T2, T3 and T4 (legendary). A higher tier resists more damage. 
 
 **The hull** is drawn automatically around the ship, on every side of a tile that faces space: a thick dark steel body with a bright edge, that sticks out 28 px in space. It gives the ship its silhouette **(proposal)**: a tapered front, armored flanks, a stern with its pipes. Each piece depends only on the tiles next to it, so a new tile changes nothing further away. Its shape gives no bonus and takes no place: a tile or a gun can always be built there. **A straight channel is cut in it for each gun and each door**, 72 px wide, with nothing across its end, so that what is shot flies straight out. The hull is no deeper than the side of this channel (28 px): both line up, even in a slope. It is drawn under the components. **There is no hull in front of the nozzles of an engine**: it stops on each side, and only the thin edge of the floor remains.
 
-**The player upgrades the hull of the whole ship at once**, from T1 to T4. It keeps its shape and only changes color: dark steel, silver, gold, amethyst. A better hull gives more structure to the outer tiles **(proposal)**.
+**The player upgrades the hull of the whole ship at once**, from T1 to T4. It keeps its shape and only changes color: dark steel, silver, gold, amethyst. **Its tier is also the one of the whole floor**: it says how many rockets a tile holds ([weapons.md](weapons.md), section 5).
 
 | Upgrade | Where | Effect |
 |---|---|---|
@@ -125,10 +125,11 @@ The player builds in the shipyard, with the scrap and the reserve of the ship on
 
 - **Scrap buys tiles, and a better hull** for the whole ship. Walls and doors cost a little scrap too **(proposal)**. The price of each thing is written under its button. All of them are in `game/src/data/run.json`.
 - What was just built can be taken back for the same price. A tile that was there before gives nothing back **(proposal)**.
-- **The reserve has every component that is not on the ship**: bought, won, removed, or fallen with its floor. It takes no room in the storage, has no limit, **and follows the ship at each jump**. A button at the top, with their number, opens it to place them.
+- **The reserve has every component that is not on the ship**: bought, won, removed, or left without any floor. It takes no room in the storage, has no limit, **and follows the ship at each jump**. A button at the top, with their number, opens it to place them.
 - **Storage and reserve are two things**: missiles and drones in the storage, by slots; components in the reserve, without limit. A storage cannot be removed when what it holds has no other slot; missiles and drones can be thrown away.
 - **Lost tiles stay lost**: they are bought again. Everything else is repaired for free **(proposal)**.
-- **A component that lost floor under it leaves the ship, and goes to the reserve**, to be placed again after the battle.
+- **A component that lost all its floor is in the reserve**, since the moment of the battle when it happened.
+- **One that still holds by a tile stays there**, and the ship cannot jump before its floor is laid again, or before it is moved or put in the reserve.
 - **Components only cut off from the ship are still where they stood**: the player moves them, puts them in the reserve, or buys the missing tiles. What does not hold to the bridge at the jump is left behind.
 - The dead do not come back, the others are healed **(proposal)**.
 - **The shop sells missiles, drones, components and crew, for money.** It is there at each stop. It has a limited stock, and what is not bought is gone after the jump **(proposal)**: 12 missiles at 3, 4 drones at 5, 2 people at 30, and 3 components of different kinds at 25 per tier, in the tier of the next enemy. Money comes from the enemies: found after a victory, or paid for their life ([weapons.md](weapons.md), sections 8 and 12).
@@ -240,6 +241,7 @@ Ion weapons are red like the other weapons; only their crystal is cyan, because 
 - The metal of the tier is on the edges, bands, bolts, rings and coils of painted machines, and on the whole body of storages, walls and doors. It never appears in another tier.
 - Each object file draws its own four tiers. A higher tier has other parts, not only another metal.
 - **Objects grow with the tier**: at least one more tile each time (section 4), and each new tile holds a new part of the machine or more places. Never draw a closed or unusable place to show a low tier: make the object smaller. Walls and doors keep their size, because they must line up.
+- **Each tier of launcher fires its own missile** (`shot_rocket`), known by its outline alone: a short firework, a slender missile, one with two boosters, a captured star with wings.
 - **The gun of a weapon also gets longer and thicker**, because it does more damage. The number of guns stays the same, because it does not fire more shots. Drone bays are the exception: one hangar door per drone, from 1 to 4. Engines too: one nozzle per tile in space, from 1 to 4.
 - The paint color and the main part stay the same in every tier, so that the object remains recognizable.
 - How legendary objects are found (quests, bosses, rare offers) is not decided.

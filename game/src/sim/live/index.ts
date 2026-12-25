@@ -23,5 +23,5 @@ export { isBlocked, shieldOf } from "./shield";
 export { lacksOf, shownStates } from "./show";
 export { Sight, sightOf } from "./sight";
 export { give, type Order, STEP, step } from "./step";
-export { isHeld, isStanding, remainsOf, wreckOf } from "./tiles";
+export { isHeld, isStanding, machineAt, remainsOf, wreckOf } from "./tiles";
 export { jobAt } from "./work";

@@ -29,12 +29,12 @@ function collect(battle: Battle, by: number) {
   for (const event of takeEvents(live)) {
     events.push(event);
     if (event.type !== "shot" && event.type !== "hack") continue;
-    const { index, object } = event.machine, at = aims.get(index), before = salvos.get(index) ?? 0;
+    const { index } = event.machine, at = aims.get(index), before = salvos.get(index) ?? 0;
     if (!at) continue;
     if ("position" in at) {
       if (event.type !== "shot") continue;
       const left = (event.shot.beam ? BEAM : event.shot.flight ?? combat.flightSeconds) + before * SALVO;
-      battle.flights.push({ by, shot: event.shot, tier: object.tier ?? 1, aim: at, left });
+      battle.flights.push({ by, shot: event.shot, tier: event.tier, aim: at, left });
       salvos.set(index, before + 1);
     } else if (event.type === "hack") hack(foe, totalOf(live, "hacks"), at);
   }
