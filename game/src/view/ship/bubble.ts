@@ -5,6 +5,8 @@ import { TILE } from "../objects";
 const COLOR = "#4FC3FF", RIM = "#B8ECFF";
 /** Room between the outermost tile and the edge of the bubble, in pixels. */
 const MARGIN = TILE * .8;
+/** Half of its line when it is the most marked, in pixels. */
+const EDGE = 17;
 
 /** Clear in the middle, so that the ship stays readable, and thicker toward the edge. Drawn once. */
 let glow: Texture | undefined;
@@ -24,6 +26,8 @@ function glowTexture() {
 export class ShieldBubble extends Container {
   private halo = new Sprite({ texture: glowTexture(), anchor: .5 });
   private rim = new Graphics();
+  /** The place it takes, its edge included, in pixels. */
+  area = { x: 0, y: 0, width: 0, height: 0 };
   private rx = 0;
   private ry = 0;
   private level = 0;
@@ -41,6 +45,8 @@ export class ShieldBubble extends Container {
     this.rx = w * k * TILE + MARGIN;
     this.ry = h * k * TILE + MARGIN;
     this.position.set(cx * TILE, cy * TILE);
+    const [aside, above] = [this.rx + EDGE, this.ry + EDGE];
+    this.area = { x: cx * TILE - aside, y: cy * TILE - above, width: aside * 2, height: above * 2 };
     this.halo.width = this.rx * 2;
     this.halo.height = this.ry * 2;
     this.addChild(this.halo, this.rim);

@@ -1,6 +1,6 @@
 # Space backgrounds
 
-Backgrounds of the game, one kind per zone, made with a local image generator (ComfyUI, Flux.2 Klein 4B base). Trial: nothing here is used by the game yet.
+Backgrounds of the game, one kind per zone, made with a local image generator (ComfyUI, Flux.2 Klein 4B base). Trial: the game does not show them yet.
 
 | File | Content |
 |---|---|
@@ -9,6 +9,7 @@ Backgrounds of the game, one kind per zone, made with a local image generator (C
 | `prompts/negative.txt` | What must not appear |
 | `workflow.json` | ComfyUI workflow, API format |
 | `generate.py`, `generate.bat` | Make the images |
+| `publish.py`, `publish.bat` | Send the images to the game |
 | `output/` | Images made, not in git |
 
 Start ComfyUI, then:
@@ -20,6 +21,16 @@ art\backgrounds\generate.bat --size 1280x720                  # quick drafts
 ```
 
 About 2 min 30 for a 2560x1440 image on an RTX 5070 Ti laptop.
+
+## Sending to the game
+
+Delete from `output/` the images that you do not keep, then:
+
+```powershell
+art\backgrounds\publish.bat
+```
+
+They go to `game/public/backgrounds/<zone>/` as WebP, listed in `backgrounds.json`. These files are in git: do not edit them by hand. A zone with no image in `output/` stays as it is in the game, unless its prompt is deleted.
 
 ## Readability
 

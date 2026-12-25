@@ -10,7 +10,7 @@ const SEEN: Record<Sight, string> = {
   [Sight.Outside]: "hull only", [Sight.Places]: "places", [Sight.Machines]: "machines", [Sight.Inside]: "walls", [Sight.All]: "everything",
 };
 
-/** The enemy in its own frame: its hull and shield, the ship in `scope`, and what the player knows of it. `aim`: over the ship, while a target is chosen. */
+/** The enemy in its own frame: its hull and shield, the ship in `scope`, and what the player knows of it. `aim`: at its foot, to choose a target. */
 export function foePanel(battle: Battle, aiming: Aiming, aim: HTMLElement) {
   const [{ live: own }, { live }] = battle.fighters, all = [...live.tiles.values()], sees = (sight: Sight) => sightOf(own) >= sight;
   const hull = cells("hull"), shield = pips("Shield"), leaves = el("strong");
@@ -19,8 +19,8 @@ export function foePanel(battle: Battle, aiming: Aiming, aim: HTMLElement) {
   const discs = kindsOf(live.machines.filter((m) => !isStorage(m.object))).map((kind) => disc(live, kind, () => sees(Sight.All)));
   const machines = el("div", { className: "discs" }, ...discs.map((d) => d.root)), scope = el("div", { className: "scope" });
   const root = el("section", { className: "plate foe" },
-    el("header", {}, el("h2", {}, "Enemy"), hull.root, shield.root), el("div", { className: "sight" }, scope, leaves, aim),
-    machines, el("footer", {}, seen.root, drones.root, hacking.root, air.root));
+    el("header", {}, el("h2", {}, "Enemy"), hull.root, shield.root), el("div", { className: "sight" }, scope, leaves),
+    machines, el("footer", {}, seen.root, drones.root, hacking.root, air.root), aim);
   return {
     scope, root,
     update() {

@@ -29,6 +29,3 @@ function take(editor: Editor, e: PointerEvent, id: string, carry: Carry) {
     if (end === "pointerup" && far(now)) carry(now, true);
   }, { signal });
 }
-
-/** The same scale for all, as large as the largest allows. */
-export const scaleFor = (objects: GameObject[]) => Math.min(40, 72 / Math.max(...objects.flatMap((o) => o.size!)));

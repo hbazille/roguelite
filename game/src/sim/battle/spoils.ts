@@ -7,16 +7,18 @@ import type { Battle, Ransom, Spoils } from "./battle";
 const tierOf = ({ machines }: LiveShip) => machines.reduce((sum, m) => sum + (m.object.tier ?? 1), 0) / Math.max(1, machines.length);
 
 /** Scrap and money that follow the tier of a ship, with some chance around it. */
-function worthOf(live: LiveShip, { scrapPerTier, moneyPerTier, spread }: typeof combat.spoils): Ransom {
+function worthOf(live: LiveShip, { scrapPerTier, moneyPerTier, spread }: typeof combat.ransom): Ransom {
   const random = new Random(live.state.seed), tier = tierOf(live);
   const draw = (perTier: number) => Math.max(1, Math.round(random.around(perTier * tier, perTier * tier * spread)));
   return { scrap: draw(scrapPerTier), money: draw(moneyPerTier) };
 }
 
-/** What is left on a ship that has lost. */
+/** What the winner can take on a ship that has lost: its scrap, or one of a few whole components, drawn by chance. */
 export function spoilsOf(live: LiveShip): Spoils {
   const whole = live.machines.filter((m) => m.state.structure > 0 && m.tiles.every((t) => isStanding(live, t.position)));
-  return { components: [...new Set(whole.map((m) => m.object.id))].sort(), ...worthOf(live, combat.spoils) };
+  const left = [...new Set(whole.map((m) => m.object.id))].sort(), random = new Random(live.state.seed), components: string[] = [];
+  while (left.length && components.length < combat.spoils.choices) components.push(...left.splice(random.whole(0, left.length - 1), 1));
+  return { components, ...worthOf(live, combat.spoils) };
 }
 
 /** What a ship offers for its life. */

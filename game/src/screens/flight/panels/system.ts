@@ -1,10 +1,7 @@
 import { isSwitchedOn, type Machine, specNow, statusOf, stepUp } from "../../../sim/live";
 import { el, press } from "../../../ui";
-import { cells, disc } from "../../controls/meters";
+import { disc, energyCells } from "../../controls/meters";
 import type { Helm } from "../helm";
-
-/** Pixels of the bar for one energy, and of the highest bar. */
-const CELL = 7, HIGHEST = 49;
 
 /**
  * One sign at the bottom, for a machine or for all those of one kind: the energy they take, and their switch. A click raises the energy by one step,
@@ -13,7 +10,7 @@ const CELL = 7, HIGHEST = 49;
 export function system(helm: Helm, machines: Machine[]) {
   const { live } = helm, [first] = machines as [Machine], { object, spec } = first;
   const sum = (of: (machine: Machine) => number) => machines.reduce((all, m) => all + of(m), 0);
-  const needs = sum((m) => m.spec.needs ?? 0), bar = cells("energy", true), gives = el("b"), word = el("small"), sign = disc(live, machines);
+  const needs = sum((m) => m.spec.needs ?? 0), bar = energyCells(), gives = el("b"), word = el("small"), sign = disc(live, machines);
   const turn = (machine: Machine, on: boolean) => helm.order({ do: "switch", machine: machine.index, on });
   const click = () => {
     const wanted = stepUp(live, machines), running = machines.filter((m) => isSwitchedOn(live, m));
@@ -24,7 +21,6 @@ export function system(helm: Helm, machines: Machine[]) {
   };
   const toggle = el("button", { className: "switch", onclick: click }, sign.root, word);
   toggle.setAttribute("aria-label", `Energy of ${object.name}`);
-  bar.root.style.height = `${Math.min(HIGHEST, needs * CELL)}px`;
   const root = el("li", { className: "system" }, spec.gives ? gives : bar.root, toggle);
   root.onpointerenter = () => { helm.pointed = machines; };
   root.onpointerleave = () => { helm.pointed = []; };

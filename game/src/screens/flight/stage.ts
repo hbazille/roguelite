@@ -1,7 +1,9 @@
 import { memberAt, Sight, sightOf } from "../../sim/live";
+import type { GameObject } from "../../sim/objects";
 import { cellsOf, type Point, tileUnder } from "../../sim/ship";
 import { eachFrame } from "../../view/canvas";
 import { ALERT, FOE, GLASS, GOLD } from "../../view/colors";
+import { pictureOf } from "../../view/objects";
 import { drawSky } from "../../view/sky";
 import { drawAiming, drawAims } from "./aiming";
 import { type Deck, openDeck } from "./deck";
@@ -79,6 +81,7 @@ export async function openStage({ space, room, scope }: Places, helm: Helm, refr
   });
 
   return {
+    picture: (object: GameObject, scale: number) => pictureOf(deck.app, object, scale),
     fit() {
       deck.fit();
       foe?.fit();

@@ -1,10 +1,10 @@
-import { Container, Rectangle } from "pixi.js";
-import { type GameObject, isShared, isStorage, stateIn } from "../../sim/objects";
+import { Container } from "pixi.js";
+import { type GameObject, isShared } from "../../sim/objects";
 import { around, BOARD, cellsOf, effectOf, hasTile, key, outOfReach, type PlacedComponent, type Point, type Position, tilesAround } from "../../sim/ship";
 import { Camera } from "../../view/camera";
 import { closeCanvas, eachFrame, openCanvas } from "../../view/canvas";
 import { ALERT, GLASS, GOLD } from "../../view/colors";
-import { loadImages, ObjectView, OnTiles, TILE } from "../../view/objects";
+import { loadImages, ObjectView, pictureOf, TILE } from "../../view/objects";
 import { Marks, openShip, type ShipView, turned, upgradeSprite } from "../../view/ship";
 import { drawSky } from "../../view/sky";
 import type { Editor } from "./editor";
@@ -276,16 +276,7 @@ export async function openBoard(host: HTMLElement, editor: Editor, { preview, co
       if (over) follow(e);
       if (over && drop) editor.apply(editor.intent(cursor!));
     },
-    /** A still picture of an object on its tiles. `scale`: pixels for a tile. Its images must be loaded. */
-    picture(object: GameObject, scale: number): HTMLCanvasElement {
-      const item = new OnTiles(object);
-      item.view.update(stateIn("running", isStorage(object) ? 0 : object.levels ?? 0), 0);
-      const frame = new Rectangle(0, 0, item.area.width, item.area.height), resolution = scale / TILE * devicePixelRatio;
-      const picture = app.renderer.extract.canvas({ target: item, frame, resolution }) as HTMLCanvasElement;
-      item.destroy({ children: true });
-      picture.style.width = `${item.area.width / TILE * scale}px`;
-      return picture;
-    },
+    picture: (object: GameObject, scale: number) => pictureOf(app, object, scale),
     close() {
       closed = true;
       events.abort();

@@ -3,8 +3,8 @@ import { generateShip } from "../src/sim/generator";
 import { slotsFor } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
 import {
-  afterBattle, build, buy, castOff, claim, FOES, holdAfter, leave, nextBattle, type Offer, type Run, scrapComponent, startRun, throwAway, whyGrounded,
-  stow, whyNotBuild, whyNotBuy, whyNotLeave,
+  afterBattle, build, buy, castOff, claim, FOES, holdAfter, leave, nextBattle, type Offer, type Run, scrapComponent, scrapThatFits, startRun, stow,
+  throwAway, whyGrounded, whyNotBuild, whyNotBuy, whyNotLeave,
 } from "../src/sim/run";
 import { addComponent, addTile, removeComponent, setHull, setUpgrade, type Ship } from "../src/sim/ship";
 import { put, ship as plain } from "./livingShip";
@@ -58,9 +58,11 @@ test("components come from the storage, and go back to it", () => {
   expect(scrapComponent(run, ship.components.find((c) => c.id.includes("storage"))!)).toBe(run);
 });
 
-test("the winner takes one component if it has a free slot, or scrap; it can throw things away", () => {
+test("the winner takes one component, which waits on the dock without a free slot, or scrap", () => {
   const full = { ...run, hold: { rocket: 4 }, spoils };
-  expect(claim(full, { component: "life_oxygen_v1_t1" })).toBe(full);
+  const waits = claim(full, { component: "life_oxygen_v1_t1" });
+  expect(waits).toMatchObject({ hold: { rocket: 4 }, dock: { life_oxygen_v1_t1: 1 } });
+  expect(waits.spoils).toBeUndefined();
   const freed = claim(throwAway(full, "rocket", 1), { component: "life_oxygen_v1_t1" });
   expect(freed.hold).toEqual({ rocket: 3, life_oxygen_v1_t1: 1 });
   expect(freed.spoils).toBeUndefined();
@@ -68,6 +70,7 @@ test("the winner takes one component if it has a free slot, or scrap; it can thr
   expect(claim({ ...run, spoils }, { component: "weapon_laser_v1_t1" }).spoils).toBe(spoils);
   // 35 scrap and 20 more: only 40 fit in four slots.
   expect(claim({ ...run, hold: { scrap: 35 }, spoils }, "scrap").hold.scrap).toBe(40);
+  expect(scrapThatFits({ ...run, hold: { scrap: 35 }, spoils })).toBe(5);
 });
 
 test("after a battle, lost tiles stay lost and machines can be recovered", () => {

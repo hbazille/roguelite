@@ -68,6 +68,19 @@
 .tool[aria-pressed="true"] { background: var(--violet); }
 .tool:is(.erase, .attack)[aria-pressed="true"] { background: var(--alert); color: var(--deep); }
 
+/* A window in the middle, over everything */
+.plates > dialog.plate { position: fixed; inset: 0; width: fit-content; height: fit-content; margin: auto; padding: 0; overflow: visible; color: inherit; }
+.plates dialog::backdrop { background: #0F0C1DBF; }
+
+/* A large card: all that is said about a component */
+.about { display: grid; grid-template-rows: auto auto 1fr auto; gap: 9px; padding: 12px; background: var(--well); }
+.about .shown { display: grid; place-items: center; height: 124px; }
+.about header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plates .about .tier { min-width: 0; padding: 0 6px; font-size: 12px; line-height: 17px; }
+.about dl { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 1px 10px; margin: 0; font-size: 13px; line-height: 17px; }
+.about dt { color: var(--soft); }
+.about dd { margin: 0; font-weight: 600; text-align: right; }
+
 /* What is selected */
 .inspector h2 { font-size: 17px; }
 .inspector .line { display: flex; align-items: center; gap: 10px; }

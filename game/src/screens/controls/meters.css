@@ -1,10 +1,11 @@
 /* What the ship has, at a glance: bars of cells, signs with a value, machines as discs */
 .cells { --fill: var(--soft); display: block; height: 9px; background: var(--card); mask: repeating-linear-gradient(90deg, #000 0 calc(100% / var(--cells) - 2px), #0000 0 calc(100% / var(--cells))); }
-.cells.upright { display: flex; align-items: end; width: 10px; height: 100%; mask: repeating-linear-gradient(0deg, #000 0 calc(100% / var(--cells) - 2px), #0000 0 calc(100% / var(--cells))); }
-.cells i { display: block; width: 100%; height: 100%; background: var(--fill); transition: width .2s, height .2s; }
+.cells i { display: block; width: 100%; height: 100%; background: var(--fill); transition: width .2s; }
 .cells.hull { --fill: var(--good); }
-.cells.energy { --fill: var(--gold); }
 .cells.hull.low { --fill: var(--alert); }
+.energy { display: grid; grid-auto-rows: 5px; grid-auto-columns: 9px; gap: 2px; }
+.energy i { background: var(--card); }
+.energy .on { background: var(--gold); }
 
 .chip, .pips { display: inline-flex; align-items: center; gap: 5px; height: 24px; color: var(--soft); font-size: 14px; line-height: 1; white-space: nowrap; }
 .plates :is(.chip, .pips) .icon { width: 17px; height: 17px; }

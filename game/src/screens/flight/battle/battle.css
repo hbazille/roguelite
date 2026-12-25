@@ -12,7 +12,7 @@
 .plates .foe .disc .icon { width: 15px; height: 15px; }
 .foe footer { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 6px 14px 8px; }
 
-/* Over the enemy: how to choose the target */
+/* Under the enemy, over what is known of it: how to choose the target */
 .foe .aim { position: absolute; left: 8px; right: 8px; bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 12px; border-radius: 2px; background: var(--alert); color: var(--deep); font-size: 14px; font-weight: 600; line-height: 17px; }
 .foe .aim button { padding: 4px 10px; border: 0; border-radius: 2px; background: var(--deep); color: var(--paper); font-weight: 600; }
 
@@ -24,7 +24,23 @@
 
 /* What the enemy offers, and the end, in the middle */
 .flight > .ending { grid-area: 2 / 1 / 3 / -1; place-self: center; z-index: 1; display: grid; justify-items: center; gap: 8px; padding: 22px 44px; }
+.flight > dialog.ending { padding: 26px 40px 32px; }
+.flight > dialog.ending:not([open]) { display: none; }
+.ending h2:focus { outline: none; }
+.ending strong { display: block; margin-top: 10px; color: var(--paper); font-size: 18px; text-align: center; }
 .ending h2 { font-size: 28px; }
 .ending .answers { display: flex; gap: 10px; margin: 6px 0; }
-.flight .ending button { margin: 0; padding: 8px 20px; }
+.flight .ending :is(.trial, .plain) { margin: 0; padding: 8px 20px; }
 .flight .ending > .trial { margin-top: 6px; }
+
+/* The rewards are dealt one after the other, and the one pointed at stands out */
+.rewards { display: flex; justify-content: center; gap: 16px; margin-top: 8px; }
+.rewards:empty { display: none; }
+.rewards .about { width: 206px; border: 1px solid var(--thread); border-radius: 2px; color: inherit; text-align: left; cursor: pointer; animation: deal .35s backwards; }
+.plates .rewards .about { transition: translate .15s, border-color .15s, background .15s; }
+.rewards .about:nth-child(2) { animation-delay: .1s; } .rewards .about:nth-child(3) { animation-delay: .2s; } .rewards .about:nth-child(n + 4) { animation-delay: .3s; }
+.rewards .about:is(:hover, :focus-visible) { border-color: var(--paper); background: var(--card); translate: 0 -8px; }
+.rewards .shown .icon { width: 84px; height: 84px; }
+.rewards p { color: var(--soft); font-size: 13px; line-height: 17px; }
+@keyframes deal { from { opacity: 0; transform: translateY(40px); } }
+@media (prefers-reduced-motion: reduce) { .rewards .about { animation: none; } }

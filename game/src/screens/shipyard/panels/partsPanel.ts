@@ -4,7 +4,8 @@ import type { Catalog } from "../../../view/objects";
 import { type Picture, tierPicker } from "../../controls/controls";
 import { painter } from "../../controls/painter";
 import type { Editor } from "../editor";
-import { type Carry, partCard, scaleFor } from "./partCard";
+import { scaleFor } from "../../controls/objectCard";
+import { type Carry, partCard } from "./partCard";
 import { partTier } from "./partTier";
 
 interface Options {

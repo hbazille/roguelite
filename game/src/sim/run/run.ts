@@ -12,7 +12,7 @@ export interface Run {
   /** As the last battle left it: machines can be cut off, or without floor. */
   readonly ship: Ship;
   readonly hold: Cargo;
-  /** Components bought here, that need no room in the storage: they are lost at the jump if they are not used. */
+  /** Components bought here, or taken when the storage was full: they need no room, and are lost at the jump if they are not used. */
   readonly dock?: Cargo;
   /** Names of those who are alive. */
   readonly crew: readonly string[];

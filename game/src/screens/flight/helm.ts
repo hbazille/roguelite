@@ -60,16 +60,16 @@ export class Helm {
   /** What happened to the ship since the last call. */
   news = (): LiveEvent[] => this.battle ? this.battle.fighters[0].events.splice(0) : takeEvents(this.live);
 
-  /** Takes someone of the crew in hand, or leaves them. */
+  /** Takes someone of the crew in hand. They stay there until cancel(), whatever they are asked. */
   choose(member: Member) {
     this.tool = undefined;
     this.aiming.drop();
-    this.member = this.member === member ? undefined : member;
+    this.member = member;
   }
 
   /** Starts to choose a target, or gives up. */
   aim(machine: Machine) {
-    this.tool = this.member = undefined;
+    this.tool = undefined;
     this.aiming.take(machine);
   }
 
@@ -100,15 +100,15 @@ export class Helm {
     else this.selected = isStanding(this.live, position) || this.machineOn(position) ? position : undefined;
   }
 
-  /** Once they know where to go, the player has nobody in hand anymore. A click in space leaves them too. */
+  /** A click in space asks nothing. */
   private send(member: Member, to: Position) {
-    if (!this.live.tiles.has(key(...to)) || this.order({ do: "walk", member: member.index, to })) this.member = undefined;
+    if (this.live.tiles.has(key(...to))) this.order({ do: "walk", member: member.index, to });
   }
 
   /** Puts down what is in hand, then the selection. */
   cancel = () => {
-    if (this.member) this.member = undefined;
-    else if (this.aiming.weapon) this.aiming.back();
+    if (this.aiming.weapon) this.aiming.back();
+    else if (this.member) this.member = undefined;
     else if (this.tool) this.tool = undefined;
     else this.selected = undefined;
   };

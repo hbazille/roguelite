@@ -66,6 +66,9 @@ export class LiveShipView extends Container {
     this.addChild(this.hull, this.places, this.wear, this.over, this.people, this.drones, this.moments);
   }
 
+  /** Its place with its shield around it, in pixels. */
+  get area() { return this.ship.area; }
+
   /** What just happened. `seconds`: the time of the ship. */
   show(events: LiveEvent[], seconds: number) {
     for (const event of events) this.moments.show(event, seconds);

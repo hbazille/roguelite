@@ -60,7 +60,7 @@ test("without a weapon in hand, a click on the enemy says what to do", () => {
   expect(helm.log[0]).toBe("To attack, click the red target of a weapon first");
 });
 
-test("someone is put down once they know where to go, or by a click in space", () => {
+test("someone stays in hand until they are put down, whatever is clicked", () => {
   const ada = helm.live.crew[0]!, click = () => {
     const [x, y] = ada.state.position;
     helm.click(middle(x, y));
@@ -69,17 +69,17 @@ test("someone is put down once they know where to go, or by a click in space", (
   click();
   expect(helm.member).toBe(ada);
   helm.click(middle(6, 4));
-  expect([helm.member, ada.state.path.length > 0]).toEqual([undefined, true]);
-  click();
+  expect([helm.member, ada.state.path.length > 0]).toEqual([ada, true]);
   helm.click(middle(0, 0));
-  expect([helm.member, helm.log]).toEqual([undefined, []]);
-  // Refused: they wait for another place.
-  click();
+  expect([helm.member, helm.log]).toEqual([ada, []]);
   helm.click(middle(4, 9));
   expect([helm.member, helm.log[0]]).toEqual([ada, "Ada cannot get there"]);
+  click();
+  expect(helm.member).toBe(ada);
+  // A weapon that takes its target does not put them down. The first cancel is for the weapon.
+  take("weapon_rocket");
   helm.cancel();
-  expect(helm.member).toBeUndefined();
-  click();
-  click();
+  expect([helm.aiming.weapon, helm.member]).toEqual([undefined, ada]);
+  helm.cancel();
   expect(helm.member).toBeUndefined();
 });

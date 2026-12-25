@@ -128,7 +128,7 @@ The player builds in the shipyard, with the storage of the ship only, and buys i
 - **Components cut off from the ship, or without floor under them, are recovered**: they are still where they stood, and the player moves them, stores them, or buys the missing tiles. What does not hold to the bridge at the jump is left behind.
 - The dead do not come back, the others are healed **(proposal)**.
 - **The shop sells missiles, drones, components and crew, for money.** It is there at each stop. It has a limited stock, and what is not bought is gone after the jump **(proposal)**: 12 missiles at 3, 4 drones at 5, 2 people at 30, and 3 components of different kinds at 25 per tier, in the tier of the next enemy. Money comes from the enemies: found after a victory, or paid for their life ([weapons.md](weapons.md), sections 8 and 12).
-- **A component that is bought needs no storage.** It waits on the dock, beside the ship: the player places it, or stores it in a free slot. **What is still on the dock at the jump is lost.** Missiles and drones need a free slot, people a place in the crew.
+- **A component that is bought needs no storage**, nor one taken on an enemy when the storage is full. It waits on the dock, beside the ship: the player places it, or stores it in a free slot. **What is still on the dock at the jump is lost.** Missiles and drones need a free slot, people a place in the crew.
 - A run starts with a ship saved in the shipyard, or with a generated one (section 6), medium and of tier 1 unless chosen otherwise.
 - The jump follows the rules to fly (section 2), then comes the next enemy, stronger and stronger.
 
@@ -251,8 +251,8 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 
 - Night blue and violet backgrounds, panels in dark obsidian. No gradient, no shadow, no metal, corners almost square.
 - **A thin cream line around each panel, with a four-pointed star in its corners.** The strips at the top and at the bottom only have a line. Behind the pages, faint constellations.
-- **The ship has the screen, the panels keep to the edges**, as in *FTL*: a thin strip at the top (hull, hold, time), the crew on the left, the enemy in its own reddish frame on the right, energy and machines at the bottom. Panels never cover each other, from 1280x720 up. Only the shop opens in the middle, over a darkened shipyard.
-- A machine is a round sign: cream when it works, hollow when it is off, red when it is broken. A ring shows its structure, a number its level. The signs hang on a thin line, as the stars of a constellation. **Several machines of one kind, as the engines, share one sign and one energy bar**, whatever their tiers: each click takes one step more, and once it cannot go higher, starts again from none. Details only show under the pointer.
+- **The ship has the screen, the panels keep to the edges**, as in *FTL*: a thin strip at the top (hull, hold, time), the crew on the left, the enemy in its own reddish frame on the right, energy and machines at the bottom. Panels never cover each other, from 1280x720 up. Only a choice that stops the game opens in the middle, over a darkened screen: the shop, and the end of a battle with its rewards.
+- A machine is a round sign: cream when it works, hollow when it is off, red when it is broken. A ring shows its structure, a number its level. The signs hang on a thin line, as the stars of a constellation. **Several machines of one kind, as the engines, share one sign and one energy bar**, whatever their tiers: each click takes one step more, and once it cannot go higher, starts again from none. One cell of a bar is one energy. Details only show under the pointer.
 - Cream button for the next step, violet for what is chosen, thin cream frame for the rest. Gold is for energy, red for danger, cyan for the shield and what is pointed at.
 - Families and tiers keep their own colors: a small star for a family, a plain badge for a tier.
 
@@ -278,7 +278,7 @@ The kinds of parts, how they move and when are listed in `art/kit/motion.py`.
 
 - **The crew is seen from above, as the machines**: a padded suit, a leather cap with big brass goggles, thick gloves, two small brass bottles on the back. One image for each thing they do: wait, walk, repair, put out a fire, close a hole, run a machine, feed a gun, sit on the bridge. Tools and hands are always toward what they work on.
 - **Each person has a color of suit**, painted by the game. The rest never changes.
-- **No frame around someone who is chosen**: they throw their arms up with joy for a moment, and a small golden arrow floats above them.
+- **No frame around someone who is chosen**: they throw their arms up with joy for a moment, and a small golden arrow floats above them. They stay chosen, whatever is asked of them, until `Esc` or a right click.
 - A see-through dark shadow under them keeps them apart from the machines. It is the only shadow of the game.
 - **While someone is chosen, the pointer says what they will do** on the tile pointed at: a small brass arrow with a sign (boots, flame, torch, wrench, gear, flight stick), or a white cross on red when they cannot go there. A weapon in hand has a small red crosshair, the same as on its button.
 - Shots and drones are large and slow enough to be followed with the eyes.

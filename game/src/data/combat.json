@@ -12,7 +12,7 @@
   "jumpSeconds": 15,
   "pilotPace": 1.5,
   "giveUp": {"after": 45, "crew": 0.34, "odds": 0.5},
-  "spoils": {"scrapPerTier": 20, "moneyPerTier": 10, "spread": 0.15},
+  "spoils": {"choices": 3, "scrapPerTier": 20, "moneyPerTier": 10, "spread": 0.15},
   "ransom": {"scrapPerTier": 10, "moneyPerTier": 25, "spread": 0.15},
   "hackSeconds": 22.5,
   "actionSeconds": 0.9,

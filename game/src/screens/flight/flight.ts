@@ -2,14 +2,13 @@
 import "../controls/plates.css";
 import "../controls/meters.css";
 import "./flight.css";
-import type { Battle } from "../../sim/battle";
 import type { LiveShip } from "../../sim/live";
 import { el } from "../../ui";
 import type { Catalog } from "../../view/objects";
-import type { Link } from "../controls/controls";
+import type { Link, Picture } from "../controls/controls";
 import type { Cleanup } from "../screen";
 import { aimDock } from "./aiming";
-import { battlePanels } from "./battle";
+import { battlePanels, type Fight } from "./battle";
 import { Helm } from "./helm";
 import { crewPanel } from "./panels/crew";
 import { inspector } from "./panels/inspector";
@@ -21,8 +20,8 @@ import { openStage } from "./stage";
 interface Options {
   catalog: Catalog;
   live: LiveShip;
-  /** With an enemy: `live` is then the first ship of the battle. `finish`: what comes after it. */
-  fight?: { battle: Battle; finish: () => void };
+  /** With an enemy: `live` is then the first ship of the battle. */
+  fight?: Fight;
   title: string | HTMLElement;
   exit: Link;
   /** Starts again with a new ship. */
@@ -40,9 +39,10 @@ const REFRESH = .1;
 export async function openFlight(root: HTMLElement, options: Options): Promise<Cleanup> {
   const { catalog, live, fight, title, exit, restart, tools, canFill = false } = options;
   const helm = new Helm(live, fight?.battle), space = el("div", { className: "stage" });
-  const aim = aimDock(helm.aiming, helm.cancel), enemy = fight && battlePanels(helm, fight.battle, aim.root, fight.finish), more = tools?.(helm);
+  const picture: Picture = (object, scale) => stage.picture(object, scale);
+  const aim = aimDock(helm.aiming, helm.cancel), enemy = fight && battlePanels(helm, fight, aim.root, picture), more = tools?.(helm);
   const about = inspector(helm), log = logPanel(helm), crew = crewPanel(helm), systems = systemsPanel(helm, catalog.families);
-  const top = topBar(helm, { title, exit, center: () => fit(), restart, canFill, more: enemy?.escape });
+  const top = topBar(helm, { title, exit, center: () => stage.fit(), restart, canFill, more: enemy?.escape });
   const room = el("div", { className: "room" }, about.root, log.root), aside = [enemy?.foe, more?.root].filter((panel) => panel !== undefined);
   // The panels come first: the ships stand in what they leave free.
   root.append(el("main", { className: "plates flight" }, space, top.root, crew.root, room, ...aside, systems.root, ...(enemy?.notices ?? [])));
@@ -52,7 +52,7 @@ export async function openFlight(root: HTMLElement, options: Options): Promise<C
   }
   update();
   let shown = 0;
-  const { fit, close } = await openStage({ space, room, scope: enemy?.scope }, helm, (seconds) => {
+  const stage = await openStage({ space, room, scope: enemy?.scope }, helm, (seconds) => {
     if (seconds - shown < REFRESH) return;
     shown = seconds;
     update();
@@ -60,8 +60,9 @@ export async function openFlight(root: HTMLElement, options: Options): Promise<C
 
   const events = new AbortController();
   addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const run = { " ": helm.togglePause, home: fit, r: restart, escape: helm.cancel }[e.key.toLowerCase()];
+    // The keys belong to the window that is open over the battle.
+    if (document.querySelector("dialog:modal") || e.ctrlKey || e.metaKey || e.altKey) return;
+    const run = { " ": helm.togglePause, home: stage.fit, r: restart, escape: helm.cancel }[e.key.toLowerCase()];
     if (!run) return;
     e.preventDefault();
     run();
@@ -69,6 +70,6 @@ export async function openFlight(root: HTMLElement, options: Options): Promise<C
 
   return () => {
     events.abort();
-    close();
+    stage.close();
   };
 }

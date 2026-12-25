@@ -2,15 +2,12 @@ import { ITEMS, roomFor } from "../../../sim/live";
 import { objectOf } from "../../../sim/objects";
 import type { Offer } from "../../../sim/run";
 import { el, replace } from "../../../ui";
-import { type Picture, tierBadge } from "../../controls/controls";
-import { factsOf, list, named } from "../../controls/facts";
+import type { Picture } from "../../controls/controls";
+import { named } from "../../controls/facts";
+import { aboutObject } from "../../controls/objectCard";
 import { painter } from "../../controls/painter";
 import { sign } from "../../controls/signs";
-import { scaleFor } from "../panels/partCard";
 import type { Depot } from "./depot";
-
-/** Size of the pictures, compared with those of the cards. */
-const LARGE = 1.6;
 
 /**
  * The shop, in the middle of the screen: ammunition, components and crew, for money. `button` opens it.
@@ -41,8 +38,7 @@ export function shopPanel(depot: Depot, picture: Picture) {
 
   function machineCard(offer: Offer) {
     const object = objectOf(objects, offer.id);
-    return el("article", {}, el("div", { className: "shown" }, picture(object, scaleFor([object]) * LARGE)),
-      el("header", {}, el("b", {}, object.name), tierBadge(object.tier)), list(factsOf(object)), buyButton(offer, named(object)));
+    return el("article", { className: "about" }, ...aboutObject(object, picture), buyButton(offer, named(object)));
   }
 
   function row(offer: Offer) {

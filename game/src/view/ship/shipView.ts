@@ -72,6 +72,9 @@ export class ShipView extends Container {
     this.addChild(this.shield);
   }
 
+  /** The place of the ship with its shield around it, even when it is off, in pixels. */
+  get area() { return this.shield.area; }
+
   /** Colors the components: white leaves them as they are. */
   tintBy(colorOf: (component: PlacedComponent) => string) {
     for (const { component, view } of this.components) view.tint = colorOf(component);

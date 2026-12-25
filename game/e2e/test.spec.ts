@@ -18,12 +18,16 @@ test("a ship that lives", async ({ page }) => {
   const status = page.getByRole("status"), energy = page.locator(".reserve b"), { keyboard, mouse } = page;
   await expect(status).toHaveText("Flying");
   await shot(page, "start");
-  const { at, size } = await boxTiles(page, 5 * 1.16 + 3, 6 * 1.16 + 3);
+  // The bubble of its shield, with a quarter of a tile around.
+  const { at, size } = await boxTiles(page, 9.44, 13.68);
 
   // Someone of the crew goes to work on the bridge; the hold gets full.
   await page.locator(".member").first().click();
   await mouse.click(...at(13, 7));
-  await keyboard.press("Escape");
+  // They stay in hand until Escape or a right click.
+  await expect(page.locator(".member").first()).toHaveAttribute("aria-pressed", "true");
+  await mouse.click(...at(13, 7), { button: "right" });
+  await expect(page.locator(".member").first()).toHaveAttribute("aria-pressed", "false");
   await page.locator(".hold button").first().click();
   await expect(page.locator(".log")).toContainText("The storage is full");
 

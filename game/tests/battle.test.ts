@@ -57,6 +57,20 @@ test("the battle ends when a reactor is destroyed", () => {
   expect(battle.end).toMatchObject({ winner: 0, reason: "Reactor destroyed", spoils: { components: expect.not.arrayContaining(["power_reactor_v1_t1"]) } });
 });
 
+test("the winner chooses between a few components of the enemy, never a broken one, always the same for one seed", () => {
+  const { live } = battle.fighters[1], broken = find(1, "life_oxygen"), found = new Set<string>();
+  broken.state.structure = 0;
+  for (let seed = 0; seed < 50; seed++) {
+    live.state.seed = seed;
+    const { components } = spoilsOf(live);
+    expect(new Set(components).size).toBe(3);
+    expect(spoilsOf(live).components).toEqual(components);
+    for (const id of components) found.add(id);
+  }
+  expect(found).not.toContain(broken.object.id);
+  expect(found.size).toBeGreaterThan(3);
+});
+
 test("a ship jumps away after some seconds, if its engines hold until then", () => {
   const fast: Ship = { ...ship, components: [...ship.components, put("thruster_engine_v1_t2", 4, 8)] };
   const jump = () => giveIn(battle, 0, { do: "jump", on: true });

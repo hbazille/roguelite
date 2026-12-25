@@ -38,7 +38,8 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   // The ship jumps away, and stops in the shipyard, where only the storage is free.
   await page.getByRole("button", { name: "Jump away" }).click();
   await expect(page.locator(".escape")).toContainText("Jump in");
-  await expect(page.getByRole("alert")).toContainText("Escaped", { timeout: 12_000 });
+  const ending = page.getByRole("alertdialog", { name: "Escaped" });
+  await expect(ending).toBeVisible({ timeout: 12_000 });
   await shot("escaped");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator(".stock")).toContainText("of 12 slots");
@@ -90,6 +91,41 @@ test("a rocket asks a tile, then the side it comes from", async ({ page }) => {
   await page.mouse.click(x + 20, y + 250);
   await expect(aim).toBeHidden();
   await expect(launcher.getByText("Auto")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a victory gives a reward to choose, before the shipyard", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.clock.setFixedTime(1_000_000_022);
+  await page.goto("/#/dev");
+  // Lasers alone, so that they have all the energy.
+  const others = ["weapon_ion", "weapon_rocket", "weapon_drone", "nerve_hacking", "life_infirmary", "life_extinguisher"];
+  await putShips(page, { ...testShip, components: testShip.components.filter((c) => !others.some((o) => c.id.startsWith(o))) });
+  await page.getByRole("link", { name: "Battle" }).click();
+  await startRun(page, "Ship 1");
+  const guns = page.locator(".weapon:not(.off) [aria-label^=Aim]"), aim = page.locator(".aim");
+  const { x, y, width, height } = (await page.locator(".scope").boundingBox())!;
+  for (const gun of await guns.all()) {
+    await gun.click();
+    await expect(aim).toBeVisible();
+    // On the reactor, once the enemy is drawn.
+    await expect(async () => {
+      await page.mouse.click(x + width / 2 + 12, y + height * .55);
+      await expect(aim).toBeHidden({ timeout: 300 });
+    }).toPass();
+  }
+  await page.getByTitle("Twice as fast").click();
+  const victory = page.getByRole("alertdialog", { name: "Victory" });
+  await expect(victory).toBeVisible({ timeout: 40_000 });
+  await expect(victory.getByRole("button")).toHaveCount(4);
+  // Neither a key of the battle nor Escape chooses for the player.
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "e2e/output/battle-reward.png" });
+  await expect(victory).toBeVisible();
+  const card = victory.getByRole("button", { name: / T\d$/ }).first(), name = (await card.getAttribute("aria-label"))!.replace("Take ", "");
+  await card.click();
+  await expect(page.locator(".stock")).toContainText(name);
 });
 
 test("a run with a generated ship and enemy", async ({ page }) => {

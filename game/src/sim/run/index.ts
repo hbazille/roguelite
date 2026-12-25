@@ -4,7 +4,7 @@
  */
 export type { Offer, Run } from "./run";
 export { afterBattle, FOES, nextBattle, FIRST_SHIP, startRun } from "./trip";
-export { claim } from "./spoils";
+export { claim, type Reward, scrapThatFits } from "./spoils";
 export { build, holdAfter, PRICES, stockAfter, whyNotBuild } from "./build";
 export { scrapComponent, slotsOn, stow, throwAway } from "./hold";
 export { buy, whyNotBuy } from "./shop";

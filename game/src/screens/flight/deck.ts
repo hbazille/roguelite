@@ -4,7 +4,7 @@ import { isStanding, type LiveShip, type Machine, Sight } from "../../sim/live";
 import { cellsOf, key, type Point, type Position } from "../../sim/ship";
 import { Camera, coverOf } from "../../view/camera";
 import { closeCanvas, openCanvas } from "../../view/canvas";
-import { Incoming, openLiveShip } from "../../view/live";
+import { Incoming, type LiveShipView, openLiveShip } from "../../view/live";
 import { TILE } from "../../view/objects";
 import { Marks } from "../../view/ship";
 import { machinesAt } from "./pointing";
@@ -17,22 +17,17 @@ interface Options {
   click: (point: Point) => void;
 }
 
-/** Room left around the ship on each side, for its guns and its shield: in tiles, and in part of its size. */
-const MARGIN = 1.5, SHARE = .08;
+/** Room left around the shield, in pixels of the world. */
+const MARGIN = TILE * .25;
 
-/** The place of a ship on its view, in pixels. */
-function areaOf({ ship }: LiveShip) {
-  const xs = ship.tiles.map((t) => t.position[0]), ys = ship.tiles.map((t) => t.position[1]), left = Math.min(...xs), top = Math.min(...ys);
-  const [width, height] = [Math.max(...xs) + 1 - left, Math.max(...ys) + 1 - top];
-  const [aside, above] = [MARGIN + width * SHARE, MARGIN + height * SHARE];
-  return { x: (left - aside) * TILE, y: (top - above) * TILE, width: (width + aside * 2) * TILE, height: (height + above * 2) * TILE };
-}
+/** The whole ship and its shield, with some room around. */
+const around = ({ x, y, width, height }: LiveShipView["area"]) => ({ x: x - MARGIN, y: y - MARGIN, width: width + MARGIN * 2, height: height + MARGIN * 2 });
 
 /** A living ship in its own view, with its camera, its marks and the shots that arrive on it. */
 export async function openDeck(host: HTMLElement, live: LiveShip, { frame, background, click }: Options) {
   const [app, view] = await Promise.all([openCanvas(host, background), openLiveShip(live)]);
   const { canvas } = app, world = new Container(), marks = new Marks(), incoming = new Incoming(live.objects), machines = machinesAt(live);
-  const events = new AbortController(), { signal } = events, area = areaOf(live);
+  const events = new AbortController(), { signal } = events, area = around(view.area);
   let cursor: Point | undefined;
   world.addChild(view, marks.below, marks.above, incoming);
   app.stage.addChild(world);

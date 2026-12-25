@@ -1,4 +1,4 @@
-/** The shipyard during a run: the player builds with the storage of the ship, takes the spoils and buys in the shop. */
+/** The shipyard during a run: the player builds with the storage of the ship, and buys in the shop. */
 import type { Picture } from "../../controls/controls";
 import type { Carry } from "../panels/partCard";
 import type { Depot } from "./depot";

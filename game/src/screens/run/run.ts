@@ -1,5 +1,5 @@
 import { isBeaten } from "../../sim/battle";
-import { afterBattle, nextBattle, type Run } from "../../sim/run";
+import { afterBattle, claim, nextBattle, type Reward, type Run, scrapThatFits } from "../../sim/run";
 import type { Catalog } from "../../view/objects";
 import type { Link } from "../controls/controls";
 import { openFlight } from "../flight/flight";
@@ -14,14 +14,15 @@ interface Options {
   over: () => void;
 }
 
-/** A whole run: battle, then the shipyard with what was found, then a jump to the next battle, until the ship is lost. */
+/** A whole run: battle, a reward to choose, then the shipyard, then a jump to the next battle, until the ship is lost. */
 export async function openRun(root: HTMLElement, { catalog, run: first, exit, over }: Options): Promise<Cleanup> {
   const series = openSeries(root);
 
   function fight(run: Run) {
     const battle = nextBattle(run);
-    const finish = () => isBeaten(battle, 0) ? over() : void build(afterBattle(run, battle));
-    const fight = { battle, finish }, { live } = battle.fighters[0];
+    const after = () => afterBattle(run, battle), { live } = battle.fighters[0];
+    const finish = (reward?: Reward) => isBeaten(battle, 0) ? over() : void build(reward ? claim(after(), reward) : after());
+    const fight = { battle, finish, scrapThatFits: () => scrapThatFits(after()) };
     return series.show(() => openFlight(root, { catalog, live, fight, title: `Jump ${run.met + 1}`, exit }));
   }
   const build = (run: Run) =>

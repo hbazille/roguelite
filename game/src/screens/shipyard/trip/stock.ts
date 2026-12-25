@@ -3,8 +3,9 @@ import { objectOf } from "../../../sim/objects";
 import { el, press, replace } from "../../../ui";
 import type { Picture } from "../../controls/controls";
 import { named } from "../../controls/facts";
+import { scaleFor } from "../../controls/objectCard";
 import { painter } from "../../controls/painter";
-import { type Carry, partCard, scaleFor } from "../panels/partCard";
+import { type Carry, partCard } from "../panels/partCard";
 import type { Depot } from "./depot";
 
 function loseButton(what: string, title: string, sign: string, run: () => void) {
@@ -38,9 +39,9 @@ export const sparesPart = (depot: Depot, shown: Shown) => cardsPart(depot, shown
   title: "Components", stock: () => depot.hold, button: (id, name) => loseButton(name, "Throw away", "×", () => depot.throw(id, 1)),
 });
 
-/** What was bought and waits to be placed, without taking any room. */
+/** What was bought, or taken when the storage was full: it waits to be placed, without taking any room. */
 export const dockPart = (depot: Depot, shown: Shown) => cardsPart(depot, shown, {
-  title: "Bought", note: "Place them now: what is left here is lost at the jump", stock: () => depot.dock,
+  title: "On the dock", note: "Place them now: what is left here is lost at the jump", stock: () => depot.dock,
   button(id, name) {
     const button = el("button", { className: "plain stow", title: "Keep it in a free slot of the storage", onclick: () => depot.stow(id) }, "Store");
     button.setAttribute("aria-label", `Store ${name}`);

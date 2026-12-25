@@ -6,13 +6,12 @@ import { el } from "../../../ui";
 import { type Picture, tierPicker } from "../../controls/controls";
 import type { Carry } from "../panels/partCard";
 import type { Depot } from "./depot";
-import { spoilsPart } from "./spoils";
 import { countersPart, dockPart, sparesPart } from "./stock";
 
-/** Left side during a run: what was found on the enemy, what the storage holds, and what can be built with its scrap. */
+/** Left side during a run: what waits on the dock, what the storage holds, and what can be built with its scrap. */
 export function storagePanel(depot: Depot, shown: { picture: Picture; carry: Carry }) {
   const { editor } = depot, slots = el("small"), prices = el("p"), left = el("p", { className: "left" }), hull = hullPicker(depot);
-  const parts = [spoilsPart(depot, shown.picture), dockPart(depot, shown), countersPart(depot), sparesPart(depot, shown)];
+  const parts = [dockPart(depot, shown), countersPart(depot), sparesPart(depot, shown)];
   return {
     root: el("aside", { className: "plate parts-panel stock" },
       el("header", {}, el("h2", {}, "Storage"), slots), el("div", { className: "scroll" }, ...parts.map((p) => p.root)),

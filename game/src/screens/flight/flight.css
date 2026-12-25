@@ -36,8 +36,7 @@
 
 /* Bottom: the machines, as the stars of a constellation */
 .systems { grid-area: 3 / 1 / 4 / -1; display: flex; align-items: end; gap: 10px 20px; padding: 9px 16px; border-top: 1px solid var(--thread); background: var(--deep); }
-.systems .reserve { flex: none; display: grid; grid-template-rows: 50px auto; justify-items: center; gap: 4px; width: 44px; color: var(--gold); font-size: 13px; line-height: 14px; font-variant-numeric: tabular-nums; }
-.systems .reserve .cells { width: 20px; }
+.systems .reserve { flex: none; display: grid; justify-items: center; gap: 6px; min-width: 44px; color: var(--gold); font-size: 13px; line-height: 14px; font-variant-numeric: tabular-nums; }
 .systems ul { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
 .systems .line { flex: 0 1 auto; min-width: 212px; gap: 8px; align-items: end; }
 .system { display: grid; justify-items: center; gap: 5px; }
@@ -58,7 +57,7 @@
 /* Both lists share the width: the one that has the most gives the most */
 .weapons { flex: 1 1 auto; gap: 6px; }
 .weapon { grid-template-columns: 10px 36px 1fr; align-items: center; justify-items: stretch; gap: 7px; padding: 5px 6px; border: 1px solid var(--thread); border-radius: 2px; }
-.weapon > .cells { align-self: end; }
+.weapon > .energy { align-self: end; }
 .weapon.ready { border-color: var(--paper); }
 .weapon .gun { display: grid; gap: 4px; }
 .weapon.off .gun { opacity: .5; }
