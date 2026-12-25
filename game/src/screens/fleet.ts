@@ -16,7 +16,8 @@ interface Saved {
 }
 
 /** The one that everyone has. */
-const starter = (): Saved => ({ name: t("Starter ship"), ship: starterShip as Ship });
+export const STARTER_SHIP = starterShip as Ship;
+const starter = (): Saved => ({ name: t("Starter ship"), ship: STARTER_SHIP });
 
 const isSame = (a: Ship, b: Ship) => JSON.stringify(a) === JSON.stringify(b);
 

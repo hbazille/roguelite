@@ -34,6 +34,10 @@ A 2D steampunk cartoon space roguelite in which you build your ship tile by tile
 - On the map, stars gradually disappear, which reduces the possible jumps.
 
 ## 6. Structure of a run
+Two modes, chosen on the title:
+- **Arcade** (name: **(proposal)**), playable now: the starter ship, then battle after battle, each enemy stronger, until the ship is lost. No story and no end.
+- **Story**, to come: the rest of this section.
+
 - 5 sectors of increasing difficulty, with bosses.
 - Each sector brings higher-tier components (T1 to T3). T4 is legendary.
 - At each jump, new tiles and components are offered for sale. What is not bought is lost: nothing can be reserved.

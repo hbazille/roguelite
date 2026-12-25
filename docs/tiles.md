@@ -130,7 +130,7 @@ The player builds in the shipyard, with the storage of the ship only, and buys i
 - The dead do not come back, the others are healed **(proposal)**.
 - **The shop sells missiles, drones, components and crew, for money.** It is there at each stop. It has a limited stock, and what is not bought is gone after the jump **(proposal)**: 12 missiles at 3, 4 drones at 5, 2 people at 30, and 3 components of different kinds at 25 per tier, in the tier of the next enemy. Money comes from the enemies: found after a victory, or paid for their life ([weapons.md](weapons.md), sections 8 and 12).
 - **The reserve is apart from the storage, and takes no room in it.** It receives what is bought, what lost its floor, and what is taken on an enemy when the storage is full. A button at the top, with the number of components, opens it: the player places them, or stores them in a free slot. **What is still in the reserve at the jump is lost**: the game asks first. Missiles and drones need a free slot, people a place in the crew.
-- A run starts with a ship saved in the shipyard, or with a generated one (section 6), medium and of tier 1 unless chosen otherwise.
+- In the arcade mode, a run starts with the starter ship. To try the game, the Battle module of the development menu starts one with any saved or generated ship (section 6).
 - The jump follows the rules to fly (section 2), then comes the next enemy, a little stronger each time: first small ships of tier 1, then better sizes and tiers. **An enemy follows the same rules as the player**: a run gets harder by the ships it meets, never by changed rules, even if its start is hard. The list is in `game/src/data/run.json`.
 
 ## 6. Generated ships

@@ -1,6 +1,5 @@
-import starterShip from "../../data/starterShip.json";
 import testShip from "../../data/testShip.json";
-import { Fleet } from "../../screens/fleet";
+import { Fleet, STARTER_SHIP } from "../../screens/fleet";
 import type { Screen } from "../../screens/screen";
 import { openShipyard } from "../../screens/shipyard/shipyard";
 import { isShared } from "../../sim/objects";
@@ -35,7 +34,7 @@ export const ship: Screen = async (root) => {
       generator: (show) => generatorPanel(objects, show),
       commands: () => [
         { name: t("New ship"), run: () => add(t("Ship {count}", { count: fleet.ships.length + 1 }), { tiles: [], components: [], upgrades: [], hull: 1 }) },
-        { name: t("New from the starter ship"), run: () => add(t("Starter ship"), starterShip as Ship) },
+        { name: t("New from the starter ship"), run: () => add(t("Starter ship"), STARTER_SHIP) },
         { name: t("New from the test ship"), run: () => add(t("Test ship"), testShip as Ship) },
         { name: t("Rename"), run: () => {
           const name = prompt(t("Name of the ship"), fleet.chosen.name)?.trim();

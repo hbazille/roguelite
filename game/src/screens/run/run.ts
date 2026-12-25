@@ -1,5 +1,6 @@
 import { isBeaten } from "../../sim/battle";
-import { afterBattle, claim, nextBattle, type Reward, type Run, scrapThatFits } from "../../sim/run";
+import { afterBattle, claim, nextBattle, type Reward, type Run, scrapThatFits, type Start, startRun } from "../../sim/run";
+import type { Ship } from "../../sim/ship";
 import type { Catalog } from "../../view/objects";
 import type { Link } from "../controls/controls";
 import { openFlight } from "../flight/flight";
@@ -9,26 +10,30 @@ import { t } from "../../text";
 
 interface Options {
   catalog: Catalog;
-  run: Run;
+  /** The ship of the first battle. */
+  ship: Ship;
+  /** Its enemies, when they are not those of the list, from the first one. */
+  start?: Start;
   exit: Link;
-  /** Called once the ship is lost. */
-  over: () => void;
+  /** Once the ship is lost. Without it, a new run starts with the same ship. */
+  over?: () => void;
 }
 
 /** A whole run: battle, a reward to choose, then the shipyard, then a jump to the next battle, until the ship is lost. */
-export async function openRun(root: HTMLElement, { catalog, run: first, exit, over }: Options): Promise<Cleanup> {
-  const series = openSeries(root);
+export async function openRun(root: HTMLElement, { catalog, ship, start, exit, over }: Options): Promise<Cleanup> {
+  const series = openSeries(root), begin = () => fight(startRun(ship, catalog.objects, Date.now() % 1e9, start)), lost = over ?? begin;
 
   function fight(run: Run) {
     const battle = nextBattle(run);
     const after = () => afterBattle(run, battle), { live } = battle.fighters[0];
-    const finish = (reward?: Reward) => isBeaten(battle, 0) ? over() : void build(reward ? claim(after(), reward) : after());
-    const fight = { battle, finish, scrapThatFits: () => scrapThatFits(after()) };
-    return series.show(() => openFlight(root, { catalog, live, fight, title: t("Jump {count}", { count: run.met + 1 }), exit }));
+    const finish = (reward?: Reward) => isBeaten(battle, 0) ? lost() : void build(reward ? claim(after(), reward) : after());
+    const place = { count: run.met + 1 }, title = t("Jump {count}", place), score = t("Jump {count}. Enemies beaten: {wins}", { ...place, wins: run.wins });
+    const fight = { battle, finish, scrapThatFits: () => scrapThatFits(after()), score };
+    return series.show(() => openFlight(root, { catalog, live, fight, title, exit }));
   }
   const build = (run: Run) =>
     series.show(() => openShipyard(root, { catalog, ship: run.ship, exit, trip: { run, depart: (next) => void fight(next) } }));
 
-  await fight(first);
+  await begin();
   return series.close;
 }

@@ -17,7 +17,7 @@ export const FIRST_SHIP: { size: string; tier: number } = rules.firstShip;
 /** The enemy of a stop, from 0: the one chosen for the whole run, or the one of its place in the list. */
 const foeOf = ({ foe, met }: Pick<Run, "foe" | "met">) => foe ?? FOES[Math.min(met, FOES.length - 1)]!;
 
-interface Start {
+export interface Start {
   /** To start further in the list of enemies. */
   met?: number;
   /** Every enemy is made with these criteria, instead of those of the list. */

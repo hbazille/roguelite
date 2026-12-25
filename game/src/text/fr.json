@@ -1,7 +1,9 @@
 {
   "Last Hope": "Last Hope",
   "The stars are going out. Build your ship, tile by tile.": "Les étoiles s'éteignent. Construis ton vaisseau, tuile par tuile.",
-  "New game": "Nouvelle partie",
+  "Arcade": "Arcade",
+  "Battle after battle, as far as you can": "Combat après combat, le plus loin possible",
+  "Story": "Histoire",
   "Not ready yet": "Pas encore prêt",
   "Title": "Titre",
   "This screen could not open": "Cet écran n'a pas pu s'ouvrir",
@@ -340,6 +342,7 @@
   "{count} scrap": "{count} de ferraille",
   "Take {name}": "Prendre {name}",
   "Jump {count}": "Saut {count}",
+  "Jump {count}. Enemies beaten: {wins}": "Saut {count}. Ennemis vaincus : {wins}",
 
   "Shipyard": "Chantier",
   "YARD": "CHANTIER",
@@ -436,7 +439,7 @@
   "Ship test": "Essai d'un vaisseau",
   "One of your ships, alive: energy, actions, damage, fire and air.": "Un de tes vaisseaux, vivant : énergie, actions, dégâts, feu et air.",
   "Battle": "Combat",
-  "A draft of the game: one of your ships, from battle to battle.": "Un brouillon du jeu : un de tes vaisseaux, de combat en combat.",
+  "The arcade mode with any ship, against any enemy.": "Le mode arcade avec n'importe quel vaisseau, contre n'importe quel ennemi.",
 
   "Size": "Taille",
   "Tier": "Niveau",

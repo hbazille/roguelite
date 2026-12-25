@@ -3,7 +3,7 @@ import { objectOf } from "../../../sim/objects";
 import type { Reward } from "../../../sim/run";
 import { t } from "../../../text";
 import { el, replace } from "../../../ui";
-import type { Picture } from "../../controls/controls";
+import type { Link, Picture } from "../../controls/controls";
 import { named } from "../../controls/facts";
 import { aboutObject } from "../../controls/objectCard";
 import { painter } from "../../controls/painter";
@@ -16,6 +16,8 @@ export interface Fight {
   finish: (reward?: Reward) => void;
   /** How much of the scrap of the enemy has room in the storage. */
   scrapThatFits: () => number;
+  /** How far the player went, for a defeat. */
+  score?: string;
 }
 
 function resultOf(end: End): [title: string, reason: string, next: string] {
@@ -27,8 +29,8 @@ function resultOf(end: End): [title: string, reason: string, next: string] {
     : [t("Victory"), t("The enemy: {why}. {money} money found", { why, money: end.spoils.money }), t("Continue")];
 }
 
-/** Over everything, once the battle is over: how it ended, then the reward to choose after a victory. */
-export function ending({ battle, finish, scrapThatFits }: Fight, picture: Picture) {
+/** Over everything, once the battle is over: how it ended, then the reward to choose after a victory, or the way out after a defeat. */
+export function ending({ battle, finish, scrapThatFits, score }: Fight, picture: Picture, exit: Link) {
   // It takes the focus: a key pressed for the battle must not choose a reward.
   const title = el("h2", { tabIndex: -1, autofocus: true }), reason = el("p"), choices = el("div", { className: "rewards" });
   const root = el("dialog", { className: "plate ending" }, title, reason, choices), paint = painter(root);
@@ -59,11 +61,15 @@ export function ending({ battle, finish, scrapThatFits }: Fight, picture: Pictur
     update() {
       const { end } = battle;
       if (!end || root.open) return;
-      const [name, why, next] = resultOf(end), isWon = "winner" in end && end.winner === 0;
+      const [name, why, next] = resultOf(end), isWon = "winner" in end && end.winner === 0, isLost = "winner" in end && !isWon;
       [title.textContent, reason.textContent] = [name, why];
       root.setAttribute("aria-label", name);
       if (isWon) reason.append(el("strong", {}, t("Choose your reward")));
       else root.append(el("button", { className: "trial", onclick: () => finish() }, next));
+      if (isLost) {
+        if (score) reason.append(el("strong", {}, score));
+        root.append(el("a", { className: "plain", href: exit.href }, `← ${exit.label}`));
+      }
       root.showModal();
       if (isWon) showRewards(end.spoils);
     },

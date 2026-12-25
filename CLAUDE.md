@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Last Hope (working title): a 2D steampunk cartoon space roguelite where you build your ship tile by tile. Team: Felix and Hugo. The game is made with TypeScript and PixiJS, without any graphic editor: everything is code. It is at its start: a title screen, a tutorial and development modules.
+Last Hope (working title): a 2D steampunk cartoon space roguelite where you build your ship tile by tile. Team: Felix and Hugo. The game is made with TypeScript and PixiJS, without any graphic editor: everything is code. It is at its start: a title screen, a tutorial, an arcade mode and development modules.
 
 ## Where things are
 
@@ -72,6 +72,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 | A component that leaves the ship or waits for it, without the storage | `setAside()` in `sim/run/hold.ts`: the reserve |
 | A window over the shipyard | `dialogWindow()` in `screens/shipyard/trip/` |
 | A run: spoils, prices, what can be built, the next enemy | `sim/run`: each function gives a new `Run`. `whyNotBuild()`, `whyNotBuy()`, `whyNotLeave()` say why it is refused |
+| A mode where battles follow each other | `openRun()` in `screens/run/`: the ship, its enemies, where to go back |
 | Screens that follow each other | `openSeries()` in `screens/screen.ts` |
 | Draw an object, a ship | `ObjectView`, `openShip()`, `openLiveShip()` |
 | Canvas, animation, colors | `openCanvas()`, `eachFrame()`, `view/colors.ts` (same values as `style.css` **[test]**) |

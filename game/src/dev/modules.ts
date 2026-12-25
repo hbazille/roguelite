@@ -18,6 +18,6 @@ export const DEV_MODULES: DevModule[] = [
     load: async () => (await import("./ship/ship")).ship },
   { id: "test", name: t("Ship test"), about: t("One of your ships, alive: energy, actions, damage, fire and air."),
     load: async () => (await import("./shipTest/shipTest")).shipTest },
-  { id: "battle", name: t("Battle"), about: t("A draft of the game: one of your ships, from battle to battle."),
+  { id: "battle", name: t("Battle"), about: t("The arcade mode with any ship, against any enemy."),
     load: async () => (await import("./battle/battle")).battle },
 ];

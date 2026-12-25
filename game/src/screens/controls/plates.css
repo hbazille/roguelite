@@ -53,7 +53,7 @@
 .plates button.trial { border: 0; }
 .plates .trial:hover:not(:disabled) { background: #FFFFFF; }
 /* Any other button with words */
-.plates .plain { padding: 7px 18px; border: 1px solid var(--thread); border-radius: 2px; background: none; font-weight: 600; }
+.plates .plain { padding: 7px 18px; border: 1px solid var(--thread); border-radius: 2px; background: none; font-weight: 600; text-decoration: none; }
 .plates .plain:hover:not(:disabled) { border-color: var(--paper); background: var(--hover); }
 .plates .plain[aria-pressed="true"] { border-color: var(--violet); background: var(--violet); }
 .plates .plain:disabled { opacity: .45; cursor: default; }

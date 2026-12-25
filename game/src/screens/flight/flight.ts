@@ -42,7 +42,7 @@ export async function openFlight(root: HTMLElement, options: Options): Promise<C
   const { catalog, live, fight, title, exit, restart, tools, guide, canFill = false } = options;
   const helm = new Helm(live, fight?.battle), space = el("div", { className: "stage" });
   const picture: Picture = (object, scale) => stage.picture(object, scale);
-  const aim = aimDock(helm.aiming, helm.cancel), enemy = fight && battlePanels(helm, fight, aim.root, picture), more = tools?.(helm);
+  const aim = aimDock(helm.aiming, helm.cancel), enemy = fight && battlePanels(helm, fight, { aim: aim.root, picture, exit }), more = tools?.(helm);
   const about = inspector(helm), log = logPanel(helm), crew = crewPanel(helm), systems = systemsPanel(helm, catalog.families);
   const top = topBar(helm, { title, exit, center: () => stage.fit(), restart, canFill, more: enemy?.escape });
   const room = el("div", { className: "room" }, about.root, log.root), lesson = guide ? [guide(helm)] : [];
