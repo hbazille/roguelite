@@ -20,7 +20,7 @@ export const hazards: Chapter = {
     };
     return [
       {
-        text: t("Fire! Send someone to the flames, then press Space to start time."), why: t("A fire burns the machines, and spreads."),
+        text: t("Fire! Send someone to the flames, then press Space to start time."), why: t("A fire damages the machines, which stops them, and it spreads."),
         begin: () => ignite("fire"), isDone: () => !burning().length, show: () => sendTo(helm, burning()),
       },
       {

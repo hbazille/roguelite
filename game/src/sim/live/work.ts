@@ -2,6 +2,7 @@ import rules from "../../data/crew.json";
 import { isReactor } from "../objects";
 import { key, type Position, seatOf } from "../ship";
 import { repair } from "./damage";
+import { isDamaged } from "./energy";
 import { hurtMember, isAlive } from "./health";
 import type { LiveShip, Machine, Member, Task, Tile } from "./live";
 import { atHand, routeTo } from "./walk";
@@ -16,9 +17,6 @@ interface Job {
   /** For one step. */
   run: (live: LiveShip, member: Member, spot: Spot, seconds: number) => void;
 }
-
-/** Nobody runs nor repairs a reactor. They can still put out its fire. */
-const isServed = (machine?: Machine): machine is Machine => !!machine && !isReactor(machine.object);
 
 /** Spends time on something that is done at once, at the end. */
 function spend({ state }: Member, seconds: number, needed: number, done: () => void) {
@@ -47,13 +45,15 @@ const JOBS: Job[] = [
   },
   {
     task: "repairs",
-    isNeeded: ({ machine }) => isServed(machine) && machine.state.structure < machine.spec.structure && machine.tiles.every((t) => t.state.structure > 0),
+    // Not while it burns, nor without its floor.
+    isNeeded: ({ machine }) => !!machine && isDamaged(machine) && machine.tiles.every((t) => t.state.structure > 0 && !t.state.fire),
     run(_live, _member, { machine }, seconds) {
       machine!.state.structure = Math.min(machine!.spec.structure, machine!.state.structure + rules.mendPerSecond * seconds);
     },
   },
   {
-    task: "works", isNeeded: ({ machine }, station) => isServed(machine) && machine.index === station,
+    // Nobody runs nor repairs a reactor. They can still put out its fire.
+    task: "works", isNeeded: ({ machine }, station) => !!machine && !isReactor(machine.object) && machine.index === station,
     run(_live, { state }, { machine }) {
       // One seat for each machine: the others stand beside it.
       state.seated = !machine!.state.manned && !!seatOf(machine!.object, machine!.placed);

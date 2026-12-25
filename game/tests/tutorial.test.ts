@@ -149,8 +149,12 @@ test("crew", () => {
   send("weapon_laser");
   helm.togglePause();
   until();
+  // It is hit, and time stops.
+  expect(helm.clock.speed).toBe(0);
+  lesson.understood();
   waits();
   send("shield_generator");
+  helm.togglePause();
   until();
   waits();
   turn("life_infirmary", true);

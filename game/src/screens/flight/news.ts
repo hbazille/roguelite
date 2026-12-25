@@ -11,6 +11,7 @@ export function newsOf(event: LiveEvent): string | undefined {
     case "hacked": return t("{name} hacked", { name: event.machine.object.name });
     case "fire": return t("Fire on board");
     case "breach": return t("Breach: the air is leaking");
+    case "damaged": return t("{name} damaged: repair it", { name: event.machine.object.name });
     case "broken": return t("{name} broken", { name: event.machine.object.name });
     case "lost": return t("A tile is lost");
     default: return undefined;

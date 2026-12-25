@@ -12,5 +12,3 @@ export const GOLD = "#F5B92E";
 export const GLASS = "#7FE9FF";
 export const ALERT = "#FF5A4F";
 export const GOOD = "#6FE39A";
-/** What a lesson asks to click. Nothing else has this color. */
-export const LURE = "#FF8A2A";

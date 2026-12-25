@@ -7,6 +7,11 @@ test("from the title to the first chapter, then the next one", async ({ page }) 
   await expect(page.locator(".chapter")).toHaveCount(12);
   await expect(page.locator(".chapter.next")).toContainText("Time");
   await page.screenshot({ path: "e2e/output/tutorial-list.png" });
+  // The window of a browser on a small laptop: the whole list, without scrolling.
+  await page.setViewportSize({ width: 1024, height: 560 });
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: "e2e/output/tutorial-list-small.png" });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.locator(".chapter.next").click();
   await expect(page.locator(".top h1")).toHaveText("Time");
 
@@ -110,14 +115,16 @@ test("energy: a chapter can be played again, or skipped", async ({ page }) => {
 
 test("crew", async ({ page }) => {
   test.setTimeout(90_000);
-  const { next, over } = await open(page, "crew");
+  const { next, over, read } = await open(page, "crew");
   await page.locator(".member").first().click();
   await next(1);
   await click(page, "own", 14, 11);
   await page.keyboard.press("Space");
   await next(2);
+  await read(3);
   await click(page, "own", 13, 9);
-  await next(3);
+  await page.keyboard.press("Space");
+  await next(4);
   await page.locator("[data-component=life_infirmary] .switch").click();
   await click(page, "own", 13, 14);
   await over();

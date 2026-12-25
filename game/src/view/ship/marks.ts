@@ -1,6 +1,6 @@
 import { Graphics } from "pixi.js";
 import { type Edge, key, type Point, type Position } from "../../sim/ship";
-import { ALERT, DEEP, GLASS, LURE } from "../colors";
+import { ALERT, DEEP, GLASS, GOLD } from "../colors";
 import { TILE } from "../objects";
 import { MIDDLES } from "./shipView";
 
@@ -59,22 +59,22 @@ export class Marks {
   hint({ tiles = [], edge }: Hint, seconds: number) {
     const spots = tiles.map(([x, y]) => ({ x, y })), beat = .5 + .5 * Math.sin(seconds * 6);
     if (spots.length) {
-      this.fill(spots, LURE, .25 + .35 * beat);
-      this.outline(spots, LURE, 14 + 8 * beat);
+      this.fill(spots, GOLD, .25 + .35 * beat);
+      this.outline(spots, GOLD, 14 + 8 * beat);
       const columns = spots.map((s) => s.x);
       this.arrow({ x: (Math.min(...columns) + Math.max(...columns) + 1) / 2, y: Math.min(...spots.map((s) => s.y)) }, beat);
     }
     if (!edge) return;
     const { x, y } = MIDDLES[edge.side];
     this.edge(edge, DEEP, 26 + 8 * beat);
-    this.edge(edge, LURE, 14 + 8 * beat);
+    this.edge(edge, GOLD, 14 + 8 * beat);
     this.arrow({ x: edge.position[0] + x, y: edge.position[1] + y - (y === .5 ? .5 : .15) }, beat);
   }
 
   /** An arrow that points down to a place, and jumps with `beat`, from 0 to 1. */
   private arrow({ x, y }: Point, beat: number) {
     const tip = y - .12 - .22 * beat;
-    this.above.poly(ARROW.flatMap(([aside, up]) => [(x + aside) * TILE, (tip - up) * TILE])).fill(LURE).stroke({ width: 10, color: DEEP, join: "round" });
+    this.above.poly(ARROW.flatMap(([aside, up]) => [(x + aside) * TILE, (tip - up) * TILE])).fill(GOLD).stroke({ width: 10, color: DEEP, join: "round" });
   }
 
   /** Darkens everything, before what matters is drawn. */

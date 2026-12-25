@@ -18,6 +18,7 @@
 .plates .disc.low { --ring: var(--alert); }
 .plates .disc.running { --inside: var(--paper); color: var(--deep); }
 .plates .disc:is(.broken, .no-floor, .cut-off) { --inside: var(--alert); color: var(--deep); }
+.plates .disc.damaged { --ring: var(--alert); color: var(--alert); }
 .plates .disc.no-energy { color: var(--gold); }
 .plates .disc.ionized { --inside: var(--glass); color: var(--deep); }
 .plates .disc.hacked { --inside: #C79BFF; color: var(--deep); }

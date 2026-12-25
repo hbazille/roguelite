@@ -4,7 +4,7 @@ import { type Battle, giveIn } from "./battle";
 import { ransomOf } from "./spoils";
 import { canHurt } from "./targets";
 
-/** No weapon left in one piece that can damage, or too many dead. */
+/** All its weapons that can damage are broken, or too many dead. One that is only damaged will shoot again. */
 function isLosing(live: LiveShip) {
   const guns = live.machines.filter((m) => canHurt(live, m) && !["broken", "no floor", "cut off"].includes(statusOf(live, m)));
   return !guns.length || live.crew.filter((m) => isAlive(m)).length <= live.crew.length * combat.giveUp.crew;

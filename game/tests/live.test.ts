@@ -244,9 +244,10 @@ test("a machine that breaks protects its tile, and can be repaired", () => {
   hit(live, { look: "rocket", damage: 3, ignoresShield: true }, place);
   expect([laser.state.structure, tileAt(...place).structure]).toEqual([0, full]);
   expect(status("weapon_laser")).toBe("broken");
-  expect(takeEvents(live).map((e) => e.type)).toEqual(["impact", "impact", "broken"]);
+  expect(takeEvents(live).map((e) => e.type)).toEqual(["impact", "damaged", "impact", "broken"]);
   repair(live, place, 3);
-  expect([laser.state.structure, tileAt(...place).structure]).toEqual([3, full]);
+  expect([laser.state.structure, tileAt(...place).structure, status("weapon_laser")]).toEqual([3, full, "damaged"]);
+  repair(live, place);
   expect(status("weapon_laser")).toBe("running");
 });
 

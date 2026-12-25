@@ -35,7 +35,7 @@ The shield covers the whole ship and has **1 to 4 levels**, equal to the tier of
 - **The shield and the laser cancel each other out, level by level**: each active level takes 1 power from the laser, and is turned off for a moment.
 - Ion shots turn levels off too. All come back by themselves after 3.75 seconds **(proposal)**.
 - Rockets pass through.
-- A destroyed, disabled or unpowered generator gives no shield.
+- A damaged, disabled or unpowered generator gives no shield.
 - Several generators add their levels, 4 at most **(proposal)**.
 - How it looks: see the shield bubble in [tiles.md](tiles.md), section 7.
 
@@ -101,21 +101,22 @@ Drones defend the ship that carries them. Once launched, they need no orders.
 
 1. **Launching uses drones from the storage, one per level of the bay.** The bay needs 6 s to get ready **(proposal)**. When its level rises, it can launch one more.
 2. Each drone that is ready destroys one incoming rocket, then needs a moment before the next one.
-3. If the drone bay is unpowered, ionized or hacked, its drones wait. **If it is switched off or broken, they are lost**, and they are not recovered after the battle **(proposal)**.
+3. If the drone bay is unpowered, damaged, ionized or hacked, its drones wait. **If it is switched off or broken, they are lost**, and they are not recovered after the battle **(proposal)**.
 
 *Example: 1 drone against a salvo of 2 rockets lets one through.*
 
 ## 7. Damage, fire and breach
 
 1. **Only rockets destroy the floor.** Lasers and fire break the components, never the tile under them.
-2. **A component can always be repaired, except the reactor**, even broken, even when its floor was destroyed: the crew lays the tile again, then repairs the machine. A storage still loses its content.
-3. **Fire** takes structure from the component on its tile, until it is put out. Once there is nothing left to burn, it dies down in 30 s **(proposal)**. A fire extinguisher puts it out on its effect tiles: a radius that grows with the tier, then the whole ship. Someone of the crew can also put it out by hand, more slowly. It goes out by itself without air **(proposal)**.
-4. **Fire spreads** to the tiles beside it. **Walls slow it down, but in the end it goes through.** They hold longer with their tier; a closed door holds half as long as a wall, an open one does not hold at all **(proposal)**.
-5. **Each tile has its own oxygen**, which flows between tiles with no wall nor closed door between them **(proposal)**. The oxygen generators make it rise in the whole ship at a certain speed, more with their tier. Under 50%, the crew on the tile gets hurt.
-6. **Breach**: the air of the tile leaks out until it is repaired. The more breaches, the faster the oxygen goes down.
-7. **A room open to space is even worse.** It happens when a tile is destroyed: every room with a side on the hole, without a wall nor a closed door, loses its air. Closing a door saves the others.
-8. **An open door of the hull empties its whole room**, by choice this time: it is how to blow out a fire without an extinguisher ([tiles.md](tiles.md), section 3). The air then comes back slowly, or at once from the next room when an inner door opens.
-9. Repairing a tile closes its breach, puts out its fire and mends the walls around it **(proposal)**.
+2. **A damaged component stops until it is fully repaired**, whatever hit it: laser, rocket or fire. The reactor alone goes on. While it is stopped, its energy goes to those that wait. Its fire must be put out before it is repaired **(proposal)**.
+3. **A component can always be repaired, except the reactor**, even broken, even when its floor was destroyed: the crew lays the tile again, then repairs the machine. A storage still loses its content.
+4. **Fire** takes structure from the component on its tile, until it is put out. Once there is nothing left to burn, it dies down in 30 s **(proposal)**. A fire extinguisher puts it out on its effect tiles: a radius that grows with the tier, then the whole ship. Someone of the crew can also put it out by hand, more slowly. It goes out by itself without air **(proposal)**.
+5. **Fire spreads** to the tiles beside it. **Walls slow it down, but in the end it goes through.** They hold longer with their tier; a closed door holds half as long as a wall, an open one does not hold at all **(proposal)**.
+6. **Each tile has its own oxygen**, which flows between tiles with no wall nor closed door between them **(proposal)**. The oxygen generators make it rise in the whole ship at a certain speed, more with their tier. Under 50%, the crew on the tile gets hurt.
+7. **Breach**: the air of the tile leaks out until it is repaired. The more breaches, the faster the oxygen goes down.
+8. **A room open to space is even worse.** It happens when a tile is destroyed: every room with a side on the hole, without a wall nor a closed door, loses its air. Closing a door saves the others.
+9. **An open door of the hull empties its whole room**, by choice this time: it is how to blow out a fire without an extinguisher ([tiles.md](tiles.md), section 3). The air then comes back slowly, or at once from the next room when an inner door opens.
+10. Repairing a tile closes its breach, puts out its fire and mends the walls around it **(proposal)**.
 
 ## 8. Jump and evasion
 
@@ -124,7 +125,7 @@ Drones defend the ship that carries them. Once launched, they need no orders.
 3. Without a working bridge, there is no jump and no evasion.
 4. **A ship can flee a battle by jumping.** It gets ready for 15 s, or 10 s with someone on the bridge, while the battle goes on, and stops if it can no longer jump **(proposal)**. Nobody wins, and there is nothing to take.
 5. **An enemy that is losing may offer money and scrap for its life**, once, and the battle waits for the answer. If the player accepts, it leaves and pays. If not, it tries to jump away: when it succeeds, there is nothing to take. Breaking its engines or its bridge keeps it there.
-6. It is losing when no weapon that damages is left in one piece, or when a third of its crew is left, after 45 s of battle. Then it gives up one time out of two, and fights to the end otherwise. An enemy that can no longer shoot at all always gives up **(proposal)**.
+6. It is losing when all its weapons that damage are broken, or when a third of its crew is left, after 45 s of battle. Then it gives up one time out of two, and fights to the end otherwise. An enemy that can no longer shoot at all always gives up **(proposal)**.
 7. The ransom is about 25 money and 10 scrap per tier **(proposal)**: more money than a victory, but less scrap, and no component.
 
 *Example: a ship of 30 tiles with two T1 engines carries 60 tiles. It jumps, and dodges 1 rocket out of 10. An engine lost, and it no longer dodges.*

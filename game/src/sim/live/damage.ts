@@ -4,7 +4,7 @@ import { chance } from "./chance";
 import { driveOf } from "./drive";
 import { shootDown } from "./drones";
 import { hurtCrew } from "./health";
-import { levelOf, shareEnergy } from "./energy";
+import { isDamaged, levelOf, shareEnergy } from "./energy";
 import type { LiveShip, Tile } from "./live";
 import { shieldOf } from "./shield";
 import { isStanding, updateLinks } from "./tiles";
@@ -98,8 +98,12 @@ export function hurt(live: LiveShip, tile: Tile, damage: number, floorToo = fals
 
   const absorbed = Math.min(damage, machine?.state.structure ?? 0);
   if (machine && absorbed > 0) {
+    const wasWhole = !isDamaged(machine);
     if (absorbed === machine.state.structure) breakMachine();
-    else machine.state.structure -= absorbed;
+    else {
+      machine.state.structure -= absorbed;
+      if (wasWhole && isDamaged(machine)) live.events.push({ type: "damaged", machine });
+    }
   }
   if (!floorToo) return absorbed;
   tile.state.structure = Math.max(0, tile.state.structure - damage);

@@ -10,7 +10,7 @@ export { crewFor, NAMES, roomFor } from "./crew";
 export { defeatOf, isBlownUp } from "./defeat";
 export { type Drive, driveOf, jumpIn } from "./drive";
 export { dronesOf } from "./drones";
-export { energyOf, hasSwitch, isSwitchedOn, isWorking, levelOf, levelsWon, specNow, type Status, statusOf, totalOf } from "./energy";
+export { energyOf, hasSwitch, isDamaged, isSwitchedOn, isWorking, levelOf, levelsWon, specNow, type Status, statusOf, totalOf } from "./energy";
 export { hack, hackReach, type HackTarget } from "./hacking";
 export { stepUp } from "./gauge";
 export { airOf, holdOf } from "./hazards";

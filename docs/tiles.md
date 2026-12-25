@@ -25,7 +25,7 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 4. Crew only walk on tiles without a component, and pass through doors, never through walls. A component is used from a free tile beside it, **also through a door between them**, never through a wall. A ship that is badly laid out can leave crew stuck, or a machine out of reach: the shipyard allows it, and says so under the pointer. The small sign (a crossed-out crew member) is only for a machine that **no free tile touches**: nobody can use it, wherever they are.
 5. To fly, a ship needs at least an engine, a reactor, an oxygen generator, and its Bridge. To jump, its engines must carry all its tiles: see [weapons.md](weapons.md), section 8. **It never has two Bridges nor two reactors.** A better reactor takes the place of the old one. A tile no longer connected to it, side by side, loses power **(proposal)**.
 6. Damage is local: **each tile and each component has its own points of structure**, more with its tier, and the ship has no global hull points. A tile at zero is destroyed and leaves empty space.
-7. A component at zero is broken: it stops until it is repaired. When one of its tiles is destroyed, it stops too. **It can always be repaired**: the tile is laid again first.
+7. **A damaged component stops, even for one point lost, until the crew has fully repaired it.** It then starts again by itself. Only the reactor, that nobody can repair, runs until it is destroyed. At zero, a component is broken: it takes longer to repair, a storage loses its content, and the winner cannot take it. When one of its tiles is destroyed, it stops too. **It can always be repaired**: the tile is laid again first.
 8. **A ship carries at most 8 weapons**, drone bays included.
 
 **What makes the layout matter**
@@ -256,7 +256,7 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 | Family | Paint color and shape |
 | Tier | Metal |
 | Energy used | Small round lamps, one per unit, lit or dark |
-| No power | Glass dark, colors faded |
+| No power | Glass dark, parts still. **The colors never fade**: a machine must be read at first sight |
 | On fire, breached, ionized | See-through image laid over the tile: flames, hole showing space, cyan lightning |
 
 ### Pages and panels
@@ -266,8 +266,8 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 - Night blue and violet backgrounds, panels in dark obsidian. No gradient, no shadow, no metal.
 - **A thin cream line all around each panel and each button, with sharp square corners**, neither cut nor rounded. Only the signs of the machines and small counters are round. Every line is closed or goes from one edge of the screen to the other: none stops in the middle of nothing, none ends with an ornament. Titles stand alone, and space separates what a line would. Behind the pages, a calm sky of plain stars, never linked.
 - **The ship has the screen, the panels keep to the edges**, as in *FTL*: a thin strip at the top (hold, time in the very middle), the crew on the left, the enemy in its own reddish frame on the right, energy and machines at the bottom. Panels never cover each other, from 1280x720 up. Only a choice that stops the game opens in the middle, over a darkened screen: the shop, the end of a battle with its rewards, and what a chapter of the tutorial is about.
-- A machine is a round sign: cream when it works, hollow when it is off, red when it is broken. A ring shows its structure, a number its level. **Several machines of one kind, as the engines, share one sign and one energy bar**, whatever their tiers: each click takes one step more, and once it cannot go higher, starts again from none. One cell of a bar is one energy. Details only show under the pointer.
-- Cream button for the next step, violet for what is chosen, thin cream frame for the rest. Gold is for energy, red for danger, cyan for the shield and what is pointed at. **Orange is only for the tutorial**: its instructions, and what they ask to click.
+- A machine is a round sign: cream when it works, hollow when it is off, red when it is broken, with a red sign and a red ring when it is damaged. A ring shows its structure, a number its level. **Several machines of one kind, as the engines, share one sign and one energy bar**, whatever their tiers: each click takes one step more, and once it cannot go higher, starts again from none. One cell of a bar is one energy. Details only show under the pointer.
+- Cream button for the next step, violet for what is chosen, thin cream frame for the rest. Gold is for energy and for the tutorial, red for danger, cyan for the shield and what is pointed at. What a lesson asks to click beats, with an arrow.
 - **The pause button beats as long as time is stopped**: nobody waits for a battle that waits for them.
 - Families and tiers keep their own colors: a small mark for a family, a plain badge for a tier.
 
@@ -318,7 +318,7 @@ Both must be read at first sight, and neither may hide the other.
 2. Can a component be upgraded from T1 to T2, or only replaced? An upgrade needs more tiles.
 3. Does the price of a new tile rise with the size of the ship?
 4. Do walls and closed doors stop effect tiles? Does rest need a component?
-5. Does a damaged component work less well before it is broken? Do shots damage walls and doors too?
+5. Do shots damage walls and doors too?
 6. How does the player find legendary components?
 7. Should some geometries change the rules, and not only the shape?
 8. Can the parts of a component that are in space (tip of a weapon, exhaust) be hit, and do they have their own structure?

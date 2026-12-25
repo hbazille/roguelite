@@ -50,8 +50,10 @@ test("a ship that lives", async ({ page }) => {
   await mouse.click(...at(13, 7));
   await expect(structure).not.toHaveText(full!);
   await shot(page, "hit");
+  await expect(status).toHaveText("No bridge");
   await page.getByRole("button", { name: "Repair", exact: true }).click();
-  await mouse.click(...at(13, 7));
+  // The shot burns four tiles in a line: a bridge on fire would stop again.
+  for (const y of [10, 9, 8, 7]) await mouse.click(...at(13, y));
   await expect(structure).toHaveText(full!);
 
   // A pause stops everything.

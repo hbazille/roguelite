@@ -1,4 +1,4 @@
-import { energyOf, isSwitchedOn, statusOf } from "./energy";
+import { energyOf, isSwitchedOn, isUsable } from "./energy";
 import type { LiveShip, Machine } from "./live";
 
 /**
@@ -8,7 +8,7 @@ import type { LiveShip, Machine } from "./live";
 export function stepUp(live: LiveShip, machines: readonly Machine[]): Machine[] {
   // A reactor takes nothing: each one counts for one, without limit.
   const costOf = (some: readonly Machine[]) => some.reduce((sum, { spec }) => sum + (spec.needs ?? 1), 0), { given, used } = energyOf(live);
-  const usable = machines.filter((m) => !["no floor", "broken", "cut off"].includes(statusOf(live, m)));
+  const usable = machines.filter((m) => isUsable(live, m));
   const now = costOf(usable.filter((m) => isSwitchedOn(live, m) && (m.state.powered || !m.spec.needs)));
   const most = machines.some((m) => m.spec.needs) ? given - used + now : Infinity;
   // Every way to choose some of them. At the same cost, someone at work must count: their machine comes first.

@@ -1,12 +1,12 @@
 import combat from "../../data/combat.json";
-import { hackReach, type HackTarget, isStanding, levelOf, type LiveShip, type Machine, pickOne, Sight, sightOf, stockOf, sweepOf, totalOf } from "../live";
+import { cargoOf, hackReach, type HackTarget, isStanding, levelOf, type LiveShip, type Machine, pickOne, Sight, sightOf, sweepOf, totalOf } from "../live";
 import { type Position, SIDES } from "../ship";
 import type { Aim } from "./battle";
 
 // What a captain aims at, with what its sensors show.
 
-/** A weapon that can still damage a ship, once repaired and with energy. */
-export const canHurt = (live: LiveShip, { spec }: Machine) => !!spec.shot?.damage && (!spec.ammo || stockOf(live, spec.ammo) > 0);
+/** A weapon that can still damage a ship, once everything is repaired and with energy. */
+export const canHurt = (live: LiveShip, { spec }: Machine) => !!spec.shot?.damage && (!spec.ammo || !!cargoOf(live)[spec.ammo]);
 
 /** Its target is still something to shoot at. A hacker chooses again after each action, and so does a gun that hit bare floor for nothing. */
 export function isWorth(foe: LiveShip, at: Aim | HackTarget | undefined, { spec, state }: Machine) {

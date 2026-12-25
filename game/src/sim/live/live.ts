@@ -132,7 +132,8 @@ export type LiveEvent =
   | { type: "door"; barrier: Barrier }
   | { type: "hacked"; machine: Machine }
   | { type: "dead"; member: Member }
-  | { type: "broken"; machine: Machine }
+  /** `damaged`: it was whole, and stops. `broken`: nothing is left of its structure. */
+  | { type: "damaged" | "broken"; machine: Machine }
   | { type: "lost" | "rebuilt"; tile: Tile };
 
 /** Reads what happened, once. */

@@ -68,7 +68,6 @@
 .weapon > .energy { align-self: end; }
 .weapon.ready { border-color: var(--paper); }
 .weapon .gun { display: grid; gap: 4px; }
-.weapon.off .gun { opacity: .5; }
 .weapon .gun b { overflow: hidden; font-size: 13px; font-weight: 600; line-height: 15px; white-space: nowrap; }
 .weapon .gun u { height: 5px; background: var(--card); }
 .weapon .gun u i { display: block; height: 100%; background: var(--soft); }

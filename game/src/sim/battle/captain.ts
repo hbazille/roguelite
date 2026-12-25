@@ -1,5 +1,5 @@
 import combat from "../../data/combat.json";
-import { give, isAlive, isSwitchedOn, isWorking, type LiveShip, type Machine, statusOf, STEP } from "../live";
+import { give, isAlive, isDamaged, isSwitchedOn, isWorking, type LiveShip, type Machine, statusOf, STEP } from "../live";
 import { type Battle, giveIn, needsAim } from "./battle";
 import { aimAt, canHurt, hackTarget, isWorth } from "./targets";
 import { flee } from "./truce";
@@ -34,13 +34,13 @@ function keepArmed(live: LiveShip) {
   give(live, { do: "switch", machine: off.index, on: true });
 }
 
-/** Those who have nothing to do go where they are needed: a fire, a breach, a hole, a broken machine, then a machine to work on. */
+/** Those who have nothing to do go where they are needed: a fire, a breach, a hole, a damaged machine, then a machine to work on. */
 function sendCrew(battle: Battle, by: number) {
   const { live } = battle.fighters[by]!, tiles = [...live.tiles.values()], machines = live.machines.filter((m) => m.spec.needs);
   const going = new Set(live.crew.map((m) => m.state.station)), order = (m: Machine) => combat.startOrder.indexOf(m.object.component);
   const troubles = [
     ...tiles.filter((t) => t.state.fire > 0), ...tiles.filter((t) => t.state.breached), ...tiles.filter((t) => t.state.structure <= 0),
-    ...machines.filter((m) => m.state.structure <= 0 && !going.has(m.index)).flatMap((m) => m.tiles.slice(0, 1)),
+    ...live.machines.filter((m) => isDamaged(m) && !going.has(m.index)).sort((a, b) => order(a) - order(b)).flatMap((m) => m.tiles.slice(0, 1)),
   ].map((t) => t.position);
   const posts = machines.filter((m) => !going.has(m.index) && isWorking(live, m)).sort((a, b) => order(a) - order(b)).map((m) => m.tiles[0]!.position);
   for (const { index, state } of live.crew.filter((m) => isAlive(m))) {

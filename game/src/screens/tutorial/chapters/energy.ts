@@ -22,7 +22,7 @@ export const energy: Chapter = {
       },
       {
         text: t("Around a machine, the ring is its structure. The small number is its level."),
-        why: t("The ring gets shorter with damage, and red before the machine breaks."),
+        why: t("A damaged machine stops: its sign turns red, until your crew repairs it."),
         show: () => ({ look: ".systems .disc" }),
       },
       {

@@ -1,5 +1,5 @@
 import { ColorMatrixFilter, Container, Graphics } from "pixi.js";
-import { holdOf, type LiveEvent, type LiveShip, type Machine, remainsOf, shieldOf, shownStates, Sight, type Status, statusOf } from "../../sim/live";
+import { holdOf, type LiveEvent, type LiveShip, type Machine, remainsOf, shieldOf, shownStates, Sight, statusOf } from "../../sim/live";
 import { objectOf, stateIn } from "../../sim/objects";
 import { cellsOf, key, type Position } from "../../sim/ship";
 import { ALERT, DEEP, INK } from "../colors";
@@ -13,8 +13,8 @@ import { droneImages, Squadron } from "./squadron";
 const OVERLAYS = ["breached", "fire", "ionized"] as const;
 type Overlay = typeof OVERLAYS[number];
 
-/** How a machine is colored when it does not run. */
-const TINTS: Partial<Record<Status, string>> = { broken: "#57464E", "cut off": "#8F88A3", off: "#C9C4D6", "no energy": "#C9C4D6", hacked: "#B07CFF" };
+/** A machine that the enemy holds. The others keep their colors, even stopped: they must be read at first sight. */
+const HACKED = "#B07CFF";
 const PLAIN = "#FFFFFF";
 /** The floor, when the sensors do not see inside. */
 const FOG = "#6B6584";
@@ -94,7 +94,7 @@ export class LiveShipView extends Container {
   }
 
   private colorOf(machine: Machine) {
-    return this.sight < Sight.All ? PLAIN : TINTS[statusOf(this.live, machine)] ?? PLAIN;
+    return this.sight >= Sight.All && statusOf(this.live, machine) === "hacked" ? HACKED : PLAIN;
   }
 
   /** The ship is drawn again: with a hole for each lost tile, and its doors as they are now. */
