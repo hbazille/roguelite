@@ -154,6 +154,7 @@ test("hazards", () => {
   waits();
   helm.cancel();
   helm.click({ x: 13.02, y: 10.5 });
+  helm.click({ x: 13.98, y: 9.5 });
   until();
   waits();
   helm.choose(helm.live.crew[1]!);

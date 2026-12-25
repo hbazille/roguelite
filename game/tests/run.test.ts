@@ -1,10 +1,10 @@
 import { beforeEach, expect, test } from "vitest";
 import { generateShip } from "../src/sim/generator";
-import { slotsFor } from "../src/sim/live";
+import { driveOf, launch, slotsFor } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
 import {
-  afterBattle, build, buy, castOff, claim, FOES, holdAfter, leave, nextBattle, type Offer, type Run, scrapComponent, scrapThatFits, startRun, stow,
-  throwAway, whyGrounded, whyNotBuild, whyNotBuy, whyNotLeave,
+  afterBattle, build, buy, castOff, claim, DIFFICULTIES, FOES, holdAfter, leave, nextBattle, type Offer, type Run, scrapComponent, scrapThatFits, startRun,
+  stow, throwAway, whyGrounded, whyNotBuild, whyNotBuy, whyNotLeave,
 } from "../src/sim/run";
 import { addComponent, addTile, removeComponent, setHull, setUpgrade, type Ship } from "../src/sim/ship";
 import { put, ship as plain } from "./livingShip";
@@ -19,6 +19,16 @@ const spoils = { components: ["life_oxygen_v1_t1"], scrap: 20, money: 12 };
 test("a run starts with what the machines use, as far as the storage allows", () => {
   expect(startRun(ship, objects, 1).hold).toEqual({ money: 30, scrap: 10, rocket: 3 });
   expect(startRun({ ...ship, components: ship.components.filter((c) => !c.id.includes("rocket")) }, objects, 1).hold).toEqual({ money: 30, scrap: 10 });
+});
+
+test("an easier run starts with a larger ship and more goods, and every first ship can jump at once", () => {
+  const holds = DIFFICULTIES.map((d) => startRun(d.ship, objects, 1, { goods: d.goods }).hold);
+  for (const list of [DIFFICULTIES.map((d) => d.ship.tiles.length), holds.map((h) => h.money!), holds.map((h) => h.scrap!)]) {
+    expect(list).toEqual([...new Set(list)].sort((a, b) => b - a));
+  }
+  // Everything fits in the storage.
+  expect(holds.map(({ money, scrap }) => ({ money, scrap }))).toEqual(DIFFICULTIES.map((d) => d.goods));
+  for (const { ship } of DIFFICULTIES) expect(driveOf(launch(ship, objects)).grounded).toBeUndefined();
 });
 
 test("chosen criteria make every enemy, the list is left aside", () => {

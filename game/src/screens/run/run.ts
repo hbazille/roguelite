@@ -12,7 +12,7 @@ interface Options {
   catalog: Catalog;
   /** The ship of the first battle. */
   ship: Ship;
-  /** Its enemies, when they are not those of the list, from the first one. */
+  /** Its enemies and its goods, when they are not the usual ones. */
   start?: Start;
   exit: Link;
   /** Once the ship is lost. Without it, a new run starts with the same ship. */

@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from "vitest";
-import { airOf, give, hit, launch, type LiveShip, repair } from "../src/sim/live";
+import { airOf, give, hit, launch, type LiveShip, repair, wreckOf } from "../src/sim/live";
 import { edgeKey, type Position, type Ship } from "../src/sim/ship";
 import { put, ship, split, wordsFor } from "./livingShip";
 import { objects } from "./objects";
@@ -93,6 +93,33 @@ test("a room open to space loses its air faster than by a breach, unless a door 
   ] };
   expect(after(corner, () => destroy(4, 9))).toBeCloseTo(1);
   expect(after(corner, () => { destroy(4, 9); give(live, { do: "door", door: edgeKey(corner.upgrades[0]!) }); })).toBeLessThan(.9);
+});
+
+test("an open door of the hull empties the room and blows out its fire, then the air comes back", () => {
+  const plan = split("wall"), upgrades = [...plan.upgrades, { type: "door" as const, tier: 1, position: [4, 9] as Position, side: "west" as const }];
+  live = launch({ ...plan, upgrades }, objects);
+  const door = edgeKey(upgrades.at(-1)!), turn = () => expect(give(live, { do: "door", door })).toBeUndefined();
+  // Closed, it is a hull like another.
+  wait(5);
+  expect(airOf(live)).toBeCloseTo(1);
+  tileAt(4, 9).fire = 1;
+  tileAt(6, 6).fire = 1;
+  turn();
+  wait(8);
+  expect(burning()).toEqual([0, 0]);
+  expect(tileAt(6, 6).air).toBe(0);
+  // The other side of the wall breathes.
+  expect(tileAt(11, 9).air).toBeCloseTo(1);
+  turn();
+  wait(30);
+  expect(tileAt(6, 6).air).toBeGreaterThan(.3);
+});
+
+test("a door of the hull stays on the ship after a battle, unless its tile is lost", () => {
+  const doors = [[4, 9], [4, 4]].map((position) => ({ type: "door" as const, tier: 1, position: position as Position, side: "west" as const }));
+  live = launch({ ...ship, upgrades: doors }, objects);
+  destroy(4, 4);
+  expect(wreckOf(live).ship.upgrades).toEqual([doors[0]]);
 });
 
 test("chance starts fires and breaches at the odds of the shot", () => {

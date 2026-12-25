@@ -32,6 +32,8 @@ interface Lesson {
   /** What the steps talk about, by name. */
   places?: Record<string, Position[]>;
   door?: Edge;
+  /** Its door in the hull. */
+  airlock?: Edge;
   shop?: Offer[];
 }
 
@@ -57,9 +59,9 @@ export function placesOf(id: LessonId, name: string): Position[] {
 }
 
 /** The side where a lesson has its door. */
-export function doorOf(id: LessonId): Edge {
-  const { door } = LESSONS[id];
-  if (!door) throw new Error(`No door in the lesson ${id}`);
+export function doorOf(id: LessonId, which: "door" | "airlock" = "door"): Edge {
+  const door = LESSONS[id][which];
+  if (!door) throw new Error(`No ${which} in the lesson ${id}`);
   return door;
 }
 

@@ -1,31 +1,31 @@
 import { expect, test } from "vitest";
-import starterShip from "../src/data/starterShip.json";
 import testShip from "../src/data/testShip.json";
 import boxShip from "./boxShip.json";
 import { objectOf, stateIn, TIERS } from "../src/sim/objects";
+import { DIFFICULTIES } from "../src/sim/run";
 import {
-  addComponent, addTile, BOARD, cellsOf, effectOf, groupsOf, hullAround, hullOf, needed, newProblems, outOfReach, type PlacedComponent, type Position,
-  postsOf, problems, readShip, removeTile, type Rotation, setHull, setUpgrade, shieldLevel, type Ship, tilesAround, type Upgrade,
+  addComponent, addTile, BOARD, cellsOf, effectOf, groupsOf, hullAround, hullOf, isAirlock, needed, newProblems, outOfReach, type PlacedComponent,
+  type Position, postsOf, problems, readShip, removeTile, type Rotation, setHull, setUpgrade, shieldLevel, type Ship, tilesAround, type Upgrade,
 } from "../src/sim/ship";
 import { objects } from "./objects";
 import { openWalls } from "./rooms";
 
-const ship = testShip as Ship;
+const ship = testShip as Ship, starters = DIFFICULTIES.map((d) => d.ship);
 const names = (pieces: { id: string }[]) => pieces.map((p) => p.id).sort();
 
 test("the ships of the game follow the building rules", () => {
-  for (const s of [ship, starterShip as Ship, boxShip as Ship]) {
+  for (const s of [ship, ...starters, boxShip as Ship]) {
     expect(problems(s, objects)).toEqual([]);
     expect(needed(s, objects).filter((n) => !n.found)).toEqual([]);
   }
 });
 
 test("the crew goes everywhere in the ships of the game", () => {
-  for (const s of [ship, starterShip as Ship]) expect(outOfReach(s, objects)).toEqual({ tiles: [], components: [] });
+  for (const s of [ship, ...starters]) expect(outOfReach(s, objects)).toEqual({ tiles: [], components: [] });
 });
 
 test("the rooms of the ships of the game are closed: every wall and door is between two rooms", () => {
-  for (const s of [ship, starterShip as Ship]) expect(openWalls(s)).toEqual([]);
+  for (const s of [ship, ...starters]) expect(openWalls(s)).toEqual([]);
 });
 
 test("a ship is read from its file, unless this version of the game does not know it", () => {
@@ -96,13 +96,30 @@ test("walls and doors stand between two tiles, never inside a machine", () => {
   const rules = (before: Ship, x: number, y: number, side: "north" | "south") =>
     newProblems(before, setUpgrade(before, { type: "wall", tier: 1, position: [x, y], side }), objects).map((p) => p.rule);
   expect(rules(plain, 12, 8, "north")).toEqual([]);
-  expect(rules(plain, 12, 6, "north")).toEqual(["Needs a tile on both sides"]);
+  expect(rules(plain, 12, 6, "north")).toEqual(["A wall needs a tile on both sides"]);
   expect(rules(addComponent(plain, put("nerve_bridge_v1_t1", 12, 7)), 12, 8, "north")).toEqual(["Inside a machine"]);
   // The south of a tile is the north of the next one: the door takes the place of the wall.
   const walled = setUpgrade(plain, { type: "wall", tier: 1, position: [12, 8], side: "north" });
   expect(setUpgrade(walled, { type: "door", tier: 2, position: [12, 7], side: "south" }).upgrades).toHaveLength(1);
   // And its tile takes it away.
   expect(removeTile(walled, [12, 7]).upgrades).toEqual([]);
+});
+
+test("a door can be in the hull, where nothing sticks out", () => {
+  const door = (x: number, y: number): Upgrade => ({ type: "door", tier: 1, position: [x, y], side: "north" });
+  const rules = (before: Ship, upgrade: Upgrade) => newProblems(before, setUpgrade(before, upgrade), objects).map((p) => p.rule);
+  expect(rules(plain, door(12, 6))).toEqual([]);
+  expect(rules(plain, door(12, 5))).toEqual(["A door needs a tile beside it"]);
+  const armed = addComponent(plain, put("weapon_laser_v2_t1", 12, 5));
+  expect(rules(armed, door(12, 6))).toContain("Inside a machine");
+  // The gun is on its side: its tip is above another tile.
+  const locked = setUpgrade(plain, door(12, 6));
+  expect(newProblems(locked, addComponent(locked, put("weapon_laser_v2_t1", 12, 5)), objects).map((p) => p.rule)).toContain("Needs empty space");
+  expect([isAirlock(locked, locked.upgrades[0]!), isAirlock(locked, door(12, 8))]).toEqual([true, false]);
+  expect(hullOf(locked, objects).filter((p) => p.id.startsWith("hull_port"))).toEqual([{ id: "hull_port_t1", x: 12.5, y: 6, turn: 0 }]);
+  // It stays when another tile goes, and goes with its own.
+  expect(removeTile(locked, [13, 6]).upgrades).toHaveLength(1);
+  expect(removeTile(locked, [12, 6]).upgrades).toEqual([]);
 });
 
 test("walls have a pillar where they end, turn or meet a door", () => {

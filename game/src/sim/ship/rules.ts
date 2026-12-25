@@ -53,7 +53,14 @@ const RULES: Partial<Record<Text, (plan: Plan) => Broken[]>> = {
 
   "Needs floor under it": ({ floor, uses }) => uses.filter(({ cell }) => cell.type === "ship" && !floor.has(key(cell.x, cell.y))).map(at),
 
-  "Needs empty space": ({ floor, uses }) => uses.filter(({ cell }) => cell.type === "space" && floor.has(key(cell.x, cell.y))).map(at),
+  "Needs empty space": ({ ship, floor, uses, taken }) => [
+    ...uses.filter(({ cell }) => cell.type === "space" && floor.has(key(cell.x, cell.y))).map(at),
+    // A door in the hull opens on nothing: neither a gun nor a nozzle.
+    ...ship.upgrades.flatMap((upgrade) => {
+      const outside = tilesOf(upgrade).filter((t) => !floor.has(key(...t)) && taken.has(key(...t)));
+      return outside.length === 1 ? [{ upgrade, tile: outside[0]! }] : [];
+    }),
+  ],
 
   "Engines always face the stern": ({ uses }) => uses.filter(({ component, object }) => object.family === "thruster" && component.rotation !== 0).map(at),
 
@@ -75,10 +82,12 @@ const RULES: Partial<Record<Text, (plan: Plan) => Broken[]>> = {
     return [...guns.values()].slice(MAX_WEAPONS).map(at);
   },
 
-  "Needs a tile on both sides": ({ ship, floor }) => ship.upgrades.flatMap((upgrade) => {
-    const [a, b] = tilesOf(upgrade);
-    return floor.has(key(...a)) && floor.has(key(...b)) ? [] : [{ upgrade, tile: upgrade.position }];
-  }),
+  // Around the ship, the hull is already a wall.
+  "A wall needs a tile on both sides": ({ ship, floor }) => ship.upgrades
+    .filter((u) => u.type === "wall" && !tilesOf(u).every((t) => floor.has(key(...t)))).map((upgrade) => ({ upgrade, tile: upgrade.position })),
+
+  "A door needs a tile beside it": ({ ship, floor }) => ship.upgrades
+    .filter((u) => u.type === "door" && !tilesOf(u).some((t) => floor.has(key(...t)))).map((upgrade) => ({ upgrade, tile: upgrade.position })),
 
   "Inside a machine": ({ ship, taken }) => ship.upgrades.flatMap((upgrade) => {
     const [a, b] = tilesOf(upgrade).map((t) => taken.get(key(...t)));

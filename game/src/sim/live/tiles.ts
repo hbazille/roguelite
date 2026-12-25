@@ -1,5 +1,5 @@
 import { isBridge } from "../objects";
-import { around, edgeKey, groupsOf, key, largestOf, type PlacedComponent, type Position, type Ship, type Side, tilesOf } from "../ship";
+import { around, edgeKey, groupsOf, keepTiles, key, largestOf, type PlacedComponent, type Position, type Ship, type Side, tilesOf } from "../ship";
 import type { Barrier, LiveShip } from "./live";
 
 /** It still has its floor. */
@@ -48,9 +48,6 @@ export function wreckOf({ ship, tiles, machines }: LiveShip): { ship: Ship; loos
   const loose = machines.filter((m) => !m.tiles.every((t) => stands(t.position))).map((m) => m.placed);
   return {
     loose,
-    ship: {
-      ...ship, tiles: ship.tiles.filter((t) => stands(t.position)), components: ship.components.filter((c) => !loose.includes(c)),
-      upgrades: ship.upgrades.filter((u) => tilesOf(u).every(stands)),
-    },
+    ship: { ...keepTiles(ship, stands), components: ship.components.filter((c) => !loose.includes(c)) },
   };
 }

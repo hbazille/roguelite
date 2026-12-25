@@ -70,6 +70,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 | What a ship keeps | `store`, `take`, `stockOf`, `slotsOf` in `sim/live`: never touch the slots by hand |
 | Two ships that fight | `sim/battle`: `startBattle()`, then only `stepBattle()`, `giveIn()` |
 | A component that leaves the ship or waits for it, without the storage | `setAside()` in `sim/run/hold.ts`: the reserve |
+| A window over the title | `titleDialog()` in `screens/dialog.ts` |
 | A window over the shipyard | `dialogWindow()` in `screens/shipyard/trip/` |
 | A run: spoils, prices, what can be built, the next enemy | `sim/run`: each function gives a new `Run`. `whyNotBuild()`, `whyNotBuy()`, `whyNotLeave()` say why it is refused |
 | A mode where battles follow each other | `openRun()` in `screens/run/`: the ship, its enemies, where to go back |

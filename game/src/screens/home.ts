@@ -9,21 +9,21 @@ import { loadCatalog } from "../view/objects";
 import { openShip } from "../view/ship";
 import { drawSky } from "../view/sky";
 import { optionsDialog } from "./options";
+import { playDialogs } from "./play";
 import type { Screen } from "./screen";
 
 export const home: Screen = async (root) => {
-  const sky = el("div", { className: "sky" }), options = optionsDialog();
+  const sky = el("div", { className: "sky" }), options = optionsDialog(), { modes, levels } = playDialogs();
   root.append(sky, el("main", { className: "home" },
     el("div", { className: "panel" },
       el("h1", {}, t("Last Hope")),
       el("p", {}, t("The stars are going out. Build your ship, tile by tile.")),
       el("nav", {},
-        el("a", { className: "button", href: "#/arcade" }, t("Arcade"), el("small", {}, t("Battle after battle, as far as you can"))),
-        el("button", { className: "button", disabled: true }, t("Story"), el("small", {}, t("Not ready yet"))),
+        el("button", { className: "button", onclick: () => modes.showModal() }, t("Play")),
         el("a", { className: "button", href: "#/tutorial" }, t("Tutorial")),
         el("a", { className: "button", href: "#/dev" }, t("Development")),
         el("button", { className: "button", onclick: () => options.showModal() }, t("Options")))),
-    options));
+    modes, levels, options));
 
   const app = await openCanvas(sky);
   app.stage.addChild(drawSky());

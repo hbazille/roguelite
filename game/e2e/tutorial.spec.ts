@@ -122,7 +122,7 @@ test("crew", async ({ page }) => {
 
 test("fire and air", async ({ page }) => {
   test.setTimeout(90_000);
-  const { next, over } = await open(page, "hazards");
+  const { look, next, over } = await open(page, "hazards");
   await page.keyboard.press("Space");
   await next(1);
   await page.locator(".member").nth(1).click();
@@ -132,7 +132,11 @@ test("fire and air", async ({ page }) => {
   await page.locator("[data-component=life_extinguisher] .switch").click();
   await next(3);
   await page.keyboard.press("Escape");
+  // The inner door of the room, then the one in the hull.
   await click(page, "own", 12.52, 10);
+  await page.waitForTimeout(200);
+  await look("4-airlock");
+  await click(page, "own", 13.48, 9);
   await next(4);
   await page.locator(".member").nth(1).click();
   await click(page, "own", 13, 9);

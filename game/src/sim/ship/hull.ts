@@ -1,5 +1,5 @@
 import { idOf, type Objects, objectOf } from "../objects";
-import { around, DIRECTIONS, key, type Position, turnedBy } from "./grid";
+import { around, DIRECTIONS, edgeKey, key, type Position, SIDES, tilesOf, turnedBy } from "./grid";
 import { cellsOf, type Ship } from "./ship";
 
 /** One image of the plain hull. `x`, `y` is its center, in tiles. The top of the image faces space before the turn. */
@@ -20,8 +20,11 @@ const FLANK = ["hull_flank", "hull_window", "hull_flank", "hull_vent"];
 const LOOKS = [["hull_front", "hull_window"], FLANK, ["hull_back"], FLANK];
 const modulo = (a: number, b: number) => ((a % b) + b) % b;
 
-/** The hull around a ship, from bottom to top, in the color of its tier. There is none in front of the nozzles of an engine, and a trench for each gun.
- * `holes`: where tiles were lost. The sides that face them are bare. */
+/**
+ * The hull around a ship, from bottom to top, in the color of its tier. There is none in front of the nozzles of an engine, and a trench for each gun
+ * and each door.
+ * `holes`: where tiles were lost. The sides that face them are bare.
+ */
 export function hullOf(ship: Ship, objects: Objects, holes: Position[] = []): HullPiece[] {
   const outside = new Map(holes.map((t) => [key(...t), "hole"])), guns = new Map<string, number>();
   for (const component of ship.components) {
@@ -37,15 +40,21 @@ export function hullOf(ship: Ship, objects: Objects, holes: Position[] = []): Hu
       if (!outside.has(key(x + dx, y + dy))) outside.set(key(x + dx, y + dy), "aim");
     }
   }
-  return hullAround(ship.tiles.map((t) => t.position), outside, guns).map((piece) => ({ ...piece, id: idOf(piece.id, ship.hull) }));
+  const floor = new Set(ship.tiles.map((t) => key(...t.position))), doors = ship.upgrades.filter((u) => u.type === "door");
+  for (const tile of doors.flatMap(tilesOf)) if (!floor.has(key(...tile)) && !outside.has(key(...tile))) outside.set(key(...tile), "aim");
+  const pieces = hullAround(ship.tiles.map((t) => t.position), outside, guns, new Set(doors.map(edgeKey)));
+  return pieces.map((piece) => ({ ...piece, id: idOf(piece.id, ship.hull) }));
 }
 
 /**
  * Each piece only depends on the tiles next to it: a new tile changes nothing further away. The hull takes no tile, and gives way to what is built.
- * `outside`: family of the component on each used tile in space, `hole` for a lost tile, or `aim` for a tile right in front of a gun.
- * `guns`: where the gun points on its tile in space, in quarter turns.
+ * `outside`: family of the component on each used tile in space, `hole` for a lost tile, or `aim` for a tile to leave open, in front of a gun
+ * or a door.
+ * `guns`: where the gun points on its tile in space, in quarter turns. `doors`: the sides with a door.
  */
-export function hullAround(tiles: Position[], outside: ReadonlyMap<string, string>, guns: ReadonlyMap<string, number> = new Map()): HullPiece[] {
+export function hullAround(
+  tiles: Position[], outside: ReadonlyMap<string, string>, guns: ReadonlyMap<string, number> = new Map(), doors: ReadonlySet<string> = new Set(),
+): HullPiece[] {
   const floor = new Set(tiles.map((t) => key(...t)));
   const sides: HullPiece[] = [], hollows: HullPiece[] = [], corners: HullPiece[] = [], tops: HullPiece[] = [];
   const isFloor = (x: number, y: number) => floor.has(key(x, y)), used = (x: number, y: number) => outside.get(key(x, y));
@@ -83,7 +92,8 @@ export function hullAround(tiles: Position[], outside: ReadonlyMap<string, strin
     if (nose) tops.push({ id: "hull_nose", ...side });
     else if (!filled.has(key(x + dx, y + dy))) {
       const plain = looks[modulo(turn % 2 ? y : x, looks.length)]!;
-      sides.push({ id: neighbor === "weapon" ? "hull_port" : open ? "hull_lip" : neighbor ? "hull" : plain, ...side });
+      const isCut = neighbor === "weapon" || !open && doors.has(edgeKey({ position: [x, y], side: SIDES[turn]! }));
+      sides.push({ id: isCut ? "hull_port" : open ? "hull_lip" : neighbor ? "hull" : plain, ...side });
     }
     for (const end of [-1, 1]) {
       const cx = x + (1 + dx - end * dy) / 2, cy = y + (1 + dy + end * dx) / 2, group = open ? posts : ends;

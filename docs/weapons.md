@@ -24,7 +24,7 @@ Combat runs in **real time**, since weapons are timed in seconds. Pausing to giv
 
 **A ship loses when its whole crew is dead, or when its reactor is destroyed.** With several reactors, all of them must be **(proposal)**. What the winner takes: section 12. A battle also ends when a ship jumps away: section 8. **A reactor cut off from the bridge is not destroyed**: the battle goes on.
 
-Each weapon and each hacking station keeps its own target. The player shoots once at the right moment, or lets it shoot by itself each time it is ready **(proposal)**. **Lasers and ions never lack ammunition: every generated ship, like the starter ship, has at least one laser**, so that it is never left without anything to shoot. The player is advised to keep one, not forced to.
+Each weapon and each hacking station keeps its own target. The player shoots once at the right moment, or lets it shoot by itself each time it is ready **(proposal)**. **Lasers and ions never lack ammunition: every generated ship, like the starter ships, has at least one laser**, so that it is never left without anything to shoot. The player is advised to keep one, not forced to.
 
 **A laser is a beam**: one line from the gun to the edge of the view, then from the edge of the view of the other ship to the impact. It lasts 1.2 s, and does its damage at the end. Ion shots and rockets fly: 1 s for an ion shot, 2 s for a rocket, and those of one salvo follow each other **(proposal)**. **An ion shot lands before a laser that leaves with it**: both on Auto, the ion opens the shield for the laser. The beam is thin, and a little thicker at each tier.
 
@@ -114,7 +114,8 @@ Drones defend the ship that carries them. Once launched, they need no orders.
 5. **Each tile has its own oxygen**, which flows between tiles with no wall nor closed door between them **(proposal)**. The oxygen generators make it rise in the whole ship at a certain speed, more with their tier. Under 50%, the crew on the tile gets hurt.
 6. **Breach**: the air of the tile leaks out until it is repaired. The more breaches, the faster the oxygen goes down.
 7. **A room open to space is even worse.** It happens when a tile is destroyed: every room with a side on the hole, without a wall nor a closed door, loses its air. Closing a door saves the others.
-8. Repairing a tile closes its breach, puts out its fire and mends the walls around it **(proposal)**.
+8. **An open door of the hull empties its whole room**, by choice this time: it is how to blow out a fire without an extinguisher ([tiles.md](tiles.md), section 3). The air then comes back slowly, or at once from the next room when an inner door opens.
+9. Repairing a tile closes its breach, puts out its fire and mends the walls around it **(proposal)**.
 
 ## 8. Jump and evasion
 
@@ -135,7 +136,7 @@ A hacking station takes control of the other ship, step by step. What counts is 
 | Difference | What it can do |
 |---|---|
 | 0 or less | Nothing |
-| 1 | Open and close the doors |
+| 1 | Open and close the doors, those of the hull too |
 | 2 | Also take 1 level from a component |
 | 3, 4... | 2 levels, 3 levels..., on one component or several |
 

@@ -4,6 +4,7 @@ import { generateShip, type Recipe } from "../generator";
 import { type Cargo, cargoOf, crewFor, fill, isAlive, launch, wreckOf } from "../live";
 import { type Objects, objectOf } from "../objects";
 import { type Ship, specOf } from "../ship";
+import { NORMAL } from "./difficulty";
 import { setAside, slotsOn } from "./hold";
 import type { Run } from "./run";
 import { openShop } from "./shop";
@@ -22,12 +23,14 @@ export interface Start {
   met?: number;
   /** Every enemy is made with these criteria, instead of those of the list. */
   foe?: Recipe;
+  /** Money and scrap, when they are not those of the normal difficulty. */
+  goods?: Cargo;
 }
 
 /** A new run, with money, scrap, and the ammunition that its machines use. */
-export function startRun(ship: Ship, objects: Objects, seed: number, { met = 0, foe }: Start = {}): Run {
+export function startRun(ship: Ship, objects: Objects, seed: number, { met = 0, foe, goods = NORMAL.goods }: Start = {}): Run {
   const used = new Set<string>(ship.components.flatMap((c) => specOf(objectOf(objects, c.id)).ammo ?? [])), slots = slotsOn(ship, objects);
-  const items = [...Object.entries(rules.start), ...Object.entries(rules.startAmmo).filter(([id]) => used.has(id))];
+  const items = [...Object.entries(goods), ...Object.entries(rules.startAmmo).filter(([id]) => used.has(id))];
   const hold = items.reduce<Cargo>((now, [id, count]) => fill(now, id, count, slots), {});
   return { objects, seed, ship, hold, crew: crewFor(ship), dead: [], met, wins: 0, foe };
 }

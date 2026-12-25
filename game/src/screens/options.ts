@@ -1,22 +1,13 @@
 import { LANGUAGES, language, setLanguage, t } from "../text";
 import { choice, el } from "../ui";
 import { resetFleet } from "./fleet";
+import { titleDialog } from "./dialog";
 import "./options.css";
 
 /** The options of the game, over the title. Open it with showModal(). */
-export function optionsDialog(): HTMLDialogElement {
-  const root = el("dialog", { className: "panel options" });
-  const languages = choice(LANGUAGES, language, setLanguage);
-  root.setAttribute("aria-label", t("Options"));
-  root.append(
-    el("h2", {}, t("Options")),
-    el("section", {}, el("h3", {}, t("Language")), languages),
-    el("section", {}, el("h3", {}, t("Ships")), resetPart()),
-    el("button", { className: "button", onclick: () => root.close() }, t("Close")));
-  // A click beside it closes it, as Escape does.
-  root.onclick = (e) => { if (e.target === root) root.close(); };
-  return root;
-}
+export const optionsDialog = () => titleDialog(t("Options"), el("div", { className: "options" },
+  el("section", {}, el("h3", {}, t("Language")), choice(LANGUAGES, language, setLanguage)),
+  el("section", {}, el("h3", {}, t("Ships")), resetPart())));
 
 /** Deletes the ships of the player, once they said yes. */
 function resetPart(): HTMLElement {

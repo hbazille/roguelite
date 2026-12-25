@@ -10,7 +10,7 @@ export interface Ship {
   hull: number;
 }
 
-/** A wall or a door, on a side of a tile. Between two tiles, it is stored once only. */
+/** A wall or a door, on a side of a tile. Between two tiles, it is stored once only. A door can also be in the hull, between a tile and space. */
 export interface Upgrade extends Edge {
   type: "wall" | "door";
   tier: number;

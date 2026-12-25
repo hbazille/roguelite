@@ -1,7 +1,7 @@
 import { slotsFor } from "../live";
 import { isBridge, type Objects, objectOf } from "../objects";
 import {
-  carriedBy, cellsOf, groupsOf, key, largestOf, needed, type PlacedComponent, type Position, problems, type Ship, specOf, tilesOf,
+  carriedBy, cellsOf, groupsOf, keepTiles, key, largestOf, needed, type PlacedComponent, type Position, problems, type Ship, specOf,
 } from "../ship";
 import { build, holdAfter, whyNotBuild } from "./build";
 import { slotsOn } from "./hold";
@@ -16,10 +16,7 @@ export function castOff(ship: Ship, objects: Objects): { ship: Ship; components:
   const main = new Set((groups.find((g) => g.some((t) => steered.has(key(...t)))) ?? largestOf(groups)).map((t) => key(...t)));
   const holds = (position: Position) => main.has(key(...position)), stays = (c: PlacedComponent) => cells(c).every((cell) => main.has(cell));
   return {
-    ship: {
-      ...ship, tiles: ship.tiles.filter((t) => holds(t.position)), components: ship.components.filter(stays),
-      upgrades: ship.upgrades.filter((u) => tilesOf(u).every(holds)),
-    },
+    ship: { ...keepTiles(ship, holds), components: ship.components.filter(stays) },
     components: ship.components.filter((c) => !stays(c)), tiles: ship.tiles.length - main.size,
   };
 }

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import cargo from "../src/data/cargo.json";
 import generation from "../src/data/generation.json";
+import { DIFFICULTIES } from "../src/sim/run";
 import { SHAPES } from "../src/sim/generator";
 import { actionOf, type CatalogFile, isShared } from "../src/sim/objects";
 import { language, t, translate } from "../src/text";
@@ -15,7 +16,7 @@ const verbs = parts.flatMap((o) => actionOf(o) ?? []).map((verb) => verb[0]!.toU
 const names = new Set([
   ...parts.map((o) => o.name), ...verbs, ...Object.values(families).map((f) => f.name), ...Object.values(cargo).map((i) => i.name), "rocket", "drone",
   ...Object.values(generation.sizes).map((s) => s.name), ...Object.values(generation.styles).flatMap((s) => [s.name, s.about]),
-  ...Object.values(SHAPES).map((s) => s.name),
+  ...Object.values(SHAPES).map((s) => s.name), ...DIFFICULTIES.flatMap((d) => [d.name, d.about]),
 ]);
 
 test("the tests speak English, and a sentence takes its values", () => {

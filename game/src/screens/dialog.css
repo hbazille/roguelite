@@ -1,0 +1,7 @@
+.over-title { width: min(440px, calc(100vw - 32px)); color: inherit; overflow: visible; }
+/* The frame takes the clicks: only what is beside it closes it */
+.over-title { padding: 32px 36px; }
+.over-title::backdrop { background: #0F0C1DBF; }
+.over-title h2 { font-size: 30px; font-weight: 600; }
+.over-title nav { display: grid; gap: 12px; margin-top: 24px; }
+.over-title > .button { margin-top: 28px; text-align: center; }

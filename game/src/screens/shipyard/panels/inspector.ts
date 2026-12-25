@@ -1,5 +1,5 @@
 import { actionOf, type GameObject, type Mode } from "../../../sim/objects";
-import type { PlacedComponent } from "../../../sim/ship";
+import { isAirlock, type PlacedComponent } from "../../../sim/ship";
 import { t } from "../../../text";
 import { el, press, replace } from "../../../ui";
 import { type Picture, tierBadge, toolButton } from "../../controls/controls";
@@ -64,8 +64,9 @@ export function inspector(editor: Editor, preview: Preview, picture: Picture, sc
       } else if (selected && "upgrade" in selected) void paint(key, [], () => {
         const { type, tier, open } = selected.upgrade, isDoor = type === "door", state = !isDoor ? t("Always closed") : open ? t("Held open") : t("Closed");
         const door = isDoor ? [toolButton("door", open ? t("Close") : t("Open"), "O", () => editor.toggleDoor())] : [];
+        const about = isAirlock(editor.ship, selected.upgrade) ? [el("small", {}, t("In the hull: open, it lets the air out and blows out fires"))] : [];
         replace(head, [el("div", { className: "acts" }, ...door, remove())]);
-        replace(body, [el("h2", {}, isDoor ? t("Door") : t("Wall")), el("div", { className: "line" }, tierBadge(tier), el("small", {}, state))]);
+        replace(body, [el("h2", {}, isDoor ? t("Door") : t("Wall")), el("div", { className: "line" }, tierBadge(tier), el("small", {}, state)), ...about]);
       });
     },
   };

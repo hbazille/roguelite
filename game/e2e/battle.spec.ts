@@ -42,7 +42,7 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   await expect(ending).toBeVisible({ timeout: 12_000 });
   await shot("escaped");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.locator(".stock")).toContainText("of 12 slots");
+  await expect(page.locator(".stock")).toContainText("of 16 slots");
   await page.waitForTimeout(300);
   await shot("yard");
   await expect(page.getByTitle("Hull of tier 2")).toBeDisabled();
@@ -69,7 +69,7 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   await expect(reserve).toBeHidden();
   await expect(page.locator(".inspector")).toContainText("In hand");
   await page.keyboard.press("Escape");
-  await page.mouse.click(660, 430);
+  await page.mouse.click(770, 410);
   await expect(page.locator(".inspector")).toContainText("Reactor");
   await shot("bought");
 

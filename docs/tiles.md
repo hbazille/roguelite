@@ -39,14 +39,16 @@ Rules without a mark are decided. **(proposal)** marks what is not decided by th
 
 Both exist in T1, T2, T3 and T4 (legendary). A higher tier resists more damage. By default, tiles are open to each other and the outside of the ship is a plain hull.
 
-**The hull** is drawn automatically around the ship, on every side of a tile that faces space: a thick dark steel body with a bright edge, that sticks out 28 px in space. It gives the ship its silhouette **(proposal)**: a tapered front, armored flanks, a stern with its pipes. Each piece depends only on the tiles next to it, so a new tile changes nothing further away. Its shape gives no bonus and takes no place: a tile or a gun can always be built there. **A straight channel is cut in it for each gun**, 72 px wide, with nothing across its end, so that what is shot flies straight out. The hull is no deeper than the side of this channel (28 px): both line up, even in a slope. It is drawn under the components. **There is no hull in front of the nozzles of an engine**: it stops on each side, and only the thin edge of the floor remains.
+**The hull** is drawn automatically around the ship, on every side of a tile that faces space: a thick dark steel body with a bright edge, that sticks out 28 px in space. It gives the ship its silhouette **(proposal)**: a tapered front, armored flanks, a stern with its pipes. Each piece depends only on the tiles next to it, so a new tile changes nothing further away. Its shape gives no bonus and takes no place: a tile or a gun can always be built there. **A straight channel is cut in it for each gun and each door**, 72 px wide, with nothing across its end, so that what is shot flies straight out. The hull is no deeper than the side of this channel (28 px): both line up, even in a slope. It is drawn under the components. **There is no hull in front of the nozzles of an engine**: it stops on each side, and only the thin edge of the floor remains.
 
 **The player upgrades the hull of the whole ship at once**, from T1 to T4. It keeps its shape and only changes color: dark steel, silver, gold, amethyst. A better hull gives more structure to the outer tiles **(proposal)**.
 
 | Upgrade | Where | Effect |
 |---|---|---|
 | Wall | Between two tiles | Blocks air leaks, boarders and crew; slows fire down |
-| Door | Between two tiles | While closed, blocks air leaks and boarders, and slows fire down less than a wall; crew can pass |
+| Door | Between two tiles, or in the hull | While closed, blocks air leaks and boarders, and slows fire down less than a wall; crew can pass |
+
+**A door in the hull opens on space.** While it is open, the air of its whole room goes out, faster in a small room: the fire there goes out, and the crew gets hurt. Close the inner doors first, to keep the air of the rest of the ship. Nobody walks through it. There must be nothing right outside, neither a gun nor a nozzle. Its price and its tiers are those of any door **(proposal)**. The enemies have none **(proposal)**.
 
 **Pillars** (`wall_post`) stand where walls and doors end, turn, cross or change tier, and on each side of a door. The game adds them, in the best metal of what they join.
 
@@ -130,7 +132,16 @@ The player builds in the shipyard, with the storage of the ship only, and buys i
 - The dead do not come back, the others are healed **(proposal)**.
 - **The shop sells missiles, drones, components and crew, for money.** It is there at each stop. It has a limited stock, and what is not bought is gone after the jump **(proposal)**: 12 missiles at 3, 4 drones at 5, 2 people at 30, and 3 components of different kinds at 25 per tier, in the tier of the next enemy. Money comes from the enemies: found after a victory, or paid for their life ([weapons.md](weapons.md), sections 8 and 12).
 - **The reserve is apart from the storage, and takes no room in it.** It receives what is bought, what lost its floor, and what is taken on an enemy when the storage is full. A button at the top, with the number of components, opens it: the player places them, or stores them in a free slot. **What is still in the reserve at the jump is lost**: the game asks first. Missiles and drones need a free slot, people a place in the crew.
-- In the arcade mode, a run starts with the starter ship. To try the game, the Battle module of the development menu starts one with any saved or generated ship (section 6).
+- **The arcade mode has three difficulties. Only the start changes**, the ship and its goods; the enemies are the same, small at first. What each one gives is a **(proposal)**:
+
+  | Difficulty | Ship | Weapons | Besides | Goods |
+  |---|---|---|---|---|
+  | Easy | Large | Two lasers, two missile launchers | Extinguisher | Much money and scrap |
+  | Normal | Medium | Laser, ion cannon, missile launcher | Infirmary | Some |
+  | Hard | Small | Laser, ion cannon | Nothing | Almost none |
+
+  All are of tier 1, with a few machines of tier 2, have doors in their hull, and can jump at once.
+- To try the game, the Battle module of the development menu starts one with any saved or generated ship (section 6).
 - The jump follows the rules to fly (section 2), then comes the next enemy, a little stronger each time: first small ships of tier 1, then better sizes and tiers. **An enemy follows the same rules as the player**: a run gets harder by the ships it meets, never by changed rules, even if its start is hard. The list is in `game/src/data/run.json`.
 
 ## 6. Generated ships
@@ -146,7 +157,7 @@ The game makes enemy ships by itself, with the building rules above. A ship come
 
 - **It must look like a ship**: the floor is the same on both sides, with a bow, a stern and clean slopes. Engines are balanced, weapons go by pairs when there is room, the bridge is at the front, the reactor on the axis. Nothing of the ship is in front of a gun or behind a nozzle.
 - **The crew is never stuck**: every free tile leads to all the others, through doors, and every machine has a free tile beside it, in its own room.
-- **Every ship can hurt a ship with a shield: it has a missile launcher, or at least one ion cannon with a laser.** The starter ship too.
+- **Every ship can hurt a ship with a shield: it has a missile launcher, or at least one ion cannon with a laser.** The starter ships too.
 - **Every ship has at least one laser**, which needs no ammunition, a shield, sensors and a storage, and most of them have several storages. Every ship can jump.
 - **One machine of each kind, a single shield and a single reactor included.** Only weapons and storages can be several, and the engines, since the ship needs enough of them to jump.
 - **Ships stay lean**: the size alone sets the number of machines, whatever the tier. A small ship has 2 or 3 weapons, a medium one also, a large one 3 to 5, a huge one 4 to 7. A style with more kinds of weapons than that has one of each.

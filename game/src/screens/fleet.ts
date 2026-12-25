@@ -1,5 +1,5 @@
-import starterShip from "../data/starterShip.json";
 import type { Objects } from "../sim/objects";
+import { NORMAL } from "../sim/run";
 import { readShip, type Ship } from "../sim/ship";
 import { t } from "../text";
 
@@ -16,7 +16,7 @@ interface Saved {
 }
 
 /** The one that everyone has. */
-export const STARTER_SHIP = starterShip as Ship;
+export const STARTER_SHIP = NORMAL.ship;
 const starter = (): Saved => ({ name: t("Starter ship"), ship: STARTER_SHIP });
 
 const isSame = (a: Ship, b: Ship) => JSON.stringify(a) === JSON.stringify(b);

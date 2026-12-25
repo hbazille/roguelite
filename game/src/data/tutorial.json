@@ -85,12 +85,14 @@
         "upgrades": [
           {"type": "wall", "tier": 1, "position": [13, 9], "side": "west"},
           {"type": "door", "tier": 1, "position": [13, 10], "side": "west", "open": true},
-          {"type": "wall", "tier": 1, "position": [13, 11], "side": "north"}
+          {"type": "wall", "tier": 1, "position": [13, 11], "side": "north"},
+          {"type": "door", "tier": 1, "position": [13, 9], "side": "east"}
         ],
         "off": ["life_extinguisher"]
       },
-      "places": {"fire": [[14, 11]], "fires": [[12, 14], [14, 14]], "hole": [[13, 9]]},
-      "door": {"position": [13, 10], "side": "west"}
+      "places": {"fire": [[14, 11]], "fires": [[12, 14], [14, 14]], "room": [[13, 9], [13, 10]], "hole": [[13, 9]]},
+      "door": {"position": [13, 10], "side": "west"},
+      "airlock": {"position": [13, 9], "side": "east"}
     },
     "attack": {
       "own": {

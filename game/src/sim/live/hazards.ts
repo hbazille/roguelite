@@ -1,11 +1,11 @@
 import combat from "../../data/combat.json";
 import { isExtinguisher } from "../objects";
-import { around, key, type Position, SIDES } from "../ship";
+import { around, groupsOf, key, type Position, SIDES, tilesOf } from "../ship";
 import { chance } from "./chance";
 import { hurt } from "./damage";
 import { isWorking, specNow, totalOf } from "./energy";
 import type { Barrier, LiveShip, Machine, Tile } from "./live";
-import { barrierAt } from "./tiles";
+import { barrierAt, isStanding } from "./tiles";
 
 /** Fires damage the machines, never the floor, and spread. An extinguisher or the lack of air puts them out on its effect tiles. */
 export function burn(live: LiveShip, seconds: number) {
@@ -45,11 +45,26 @@ export function reaches(machine: Machine, [x, y]: Position) {
   return range === "ship" || machine.tiles.some(({ position: [a, b] }) => Math.abs(a - x) + Math.abs(b - y) <= range);
 }
 
-/** Oxygen generators fill every tile and the ship uses it slowly. It leaves by breaches and holes, and flows between tiles until a wall or a closed door. */
+/** What each tile loses by the open doors of the hull: they empty their whole room, a small one faster. Nothing for the other tiles. */
+function draughts(live: LiveShip): ReadonlyMap<string, number> {
+  const open = [...live.barriers.values()].filter((b) => b.state.open).map((b) => tilesOf(b.upgrade).filter((t) => live.tiles.has(key(...t))));
+  const doors = new Set(open.filter((tiles) => tiles.length === 1).map(([tile]) => key(...tile!)));
+  if (!doors.size) return new Map();
+  const floor = [...live.tiles.values()].map((t) => t.position).filter((t) => isStanding(live, t));
+  return new Map(groupsOf(floor, (from, _, side) => !barrierAt(live, from, side)).flatMap((room) => {
+    const count = room.filter((t) => doors.has(key(...t))).length;
+    return count ? room.map((t): [string, number] => [key(...t), count * combat.air.airlock / room.length]) : [];
+  }));
+}
+
+/**
+ * Oxygen generators fill every tile and the ship uses it slowly. It leaves by breaches, holes and open doors of the hull,
+ * and flows between tiles until a wall or a closed door.
+ */
 export function breathe(live: LiveShip, seconds: number) {
-  const { gain, use, flow, leak, hole } = combat.air, change = gain * totalOf(live, "oxygen") - use;
+  const { gain, use, flow, leak, hole } = combat.air, change = gain * totalOf(live, "oxygen") - use, lost = draughts(live);
   const next = [...live.tiles.values()].filter((t) => t.state.structure > 0).map((tile) => {
-    let speed = (tile.state.linked ? change : -use) - (tile.state.breached ? leak : 0);
+    let speed = (tile.state.linked ? change : -use) - (tile.state.breached ? leak : 0) - (lost.get(key(...tile.position)) ?? 0);
     around(tile.position).forEach((place, i) => {
       const beside = live.tiles.get(key(...place));
       if (!beside || barrierAt(live, tile.position, SIDES[i]!)) return;

@@ -1,6 +1,10 @@
 {
   "firstShip": {"size": "medium", "tier": 1},
-  "start": {"money": 30, "scrap": 10},
+  "difficulties": {
+    "easy": {"name": "Easy", "about": "A large ship, well supplied", "goods": {"money": 60, "scrap": 40}},
+    "normal": {"name": "Normal", "about": "A medium ship, with enough to begin", "goods": {"money": 30, "scrap": 10}},
+    "hard": {"name": "Hard", "about": "A small ship, with almost nothing", "goods": {"money": 10, "scrap": 5}}
+  },
   "startAmmo": {"rocket": 12, "drone": 4},
   "foe": {"rocket": 20, "drone": 8},
   "prices": {"tile": 5, "wall": 1, "door": 2, "hull": [0, 30, 60, 90]},
