@@ -1,16 +1,18 @@
 import combat from "../../data/combat.json";
 import { type Objects, objectOf } from "../objects";
 import { cellsOf, edgeKey, key, type Ship, specOf } from "../ship";
-import { boardCrew } from "./crew";
+import { boardCrew, type Post } from "./crew";
 import { switchMachine } from "./energy";
 import { type Cargo, store } from "./hold";
 import type { Barrier, LiveShip, Machine, Tile } from "./live";
 
 /**
  * Brings a ship to life, whole, with as many machines switched on as its energy allows.
- * `cargo` fills the storages; what does not fit is left behind. `crew`: their names.
+ * `cargo` fills the storages; what does not fit is left behind. `crew`: their names. `posts`: where some of them already were.
  */
-export function launch(ship: Ship, objects: Objects, cargo: Cargo = {}, seed = 1, crew: readonly string[] = []): LiveShip {
+export function launch(
+  ship: Ship, objects: Objects, cargo: Cargo = {}, seed = 1, crew: readonly string[] = [], posts: Readonly<Record<string, Post>> = {},
+): LiveShip {
   const max = combat.floor[ship.hull - 1]!;
   const tiles = new Map(ship.tiles.map(({ position }): [string, Tile] =>
     [key(...position), { position, max, state: { structure: max, linked: true, fire: 0, air: 1, breached: false } }]));
@@ -36,7 +38,7 @@ export function launch(ship: Ship, objects: Objects, cargo: Cargo = {}, seed = 1
   };
   for (const machine of startOrder(machines)) switchMachine(live, machine, true);
   for (const [item, count] of Object.entries(cargo)) store(live, item, count);
-  return { ...live, crew: boardCrew(live, crew) };
+  return { ...live, crew: boardCrew(live, crew, posts) };
 }
 
 /** Reactors first, for all that they give, then one machine of each kind, then the others. */

@@ -36,6 +36,15 @@ test.concurrent.for(recipes)("$size $shape T$tier ($style) can fly", (recipe) =>
   expect(ship.tiles.every(({ position: [x, y] }) => floor.has([sum - x, y].join()))).toBe(true);
 });
 
+test("a seed whose silhouette has no room for its engines gives another silhouette", () => {
+  // They were found among the enemies of the runs: each one stopped its run.
+  for (const seed of [4710, 477, 365, 3753, 6371]) {
+    const { ship, shape } = generateShip({ seed, size: "medium", tier: 3, prize: .35 }, objects);
+    expect([problems(ship, objects), outOfReach(ship, objects)]).toEqual([[], { tiles: [], components: [] }]);
+    expect(shape).not.toBe("saucer");
+  }
+});
+
 test("a prize is one machine of the tier above, and one only; without it, there is none", () => {
   const better = (prize?: number) => Array.from({ length: 30 }, (_, seed) => {
     const tier = 1 + seed % 4, { ship } = generateShip({ seed, size: sizes[seed % sizes.length]!, tier, prize }, objects);

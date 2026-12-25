@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "vitest";
 import { generateShip } from "../src/sim/generator";
-import { cargoOf, driveOf, hit, launch } from "../src/sim/live";
+import { cargoOf, driveOf, give, hit, launch, type Member, step } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
 import {
   abandon, afterBattle, build, buy, castOff, claim, DIFFICULTIES, FOES, leave, nextBattle, type Offer, RESERVE_SIZE, type Run, startRun, stockAfter,
@@ -157,6 +157,29 @@ test("after a battle, lost tiles stay lost, and the machines without any floor a
   expect(whyNotLeave(ready, addTile(ready.ship, [4, 7]))).toBeUndefined();
   // The engine is recovered, and put on what is left.
   expect(build(next, removeComponent(next.ship, next.ship.components.at(-1)!)).reserve.thruster_engine_v1_t2).toBe(1);
+});
+
+test("the crew starts a battle where the last one ended, and goes back to work", () => {
+  const battle = nextBattle(run), { live } = battle.fighters[0], [ada, bolt] = live.crew as [Member, Member];
+  const machine = (name: string) => live.machines.find((m) => m.object.component === name)!, laser = machine("weapon_laser");
+  expect(give(live, { do: "walk", member: 0, to: laser.tiles[0]!.position })).toBeUndefined();
+  // Bolt is still on the way: where they go is what counts.
+  for (let i = 0; i < 600; i++) step(live);
+  expect(give(live, { do: "walk", member: 1, to: [4, 4] })).toBeUndefined();
+  step(live);
+  expect(bolt.state.position).not.toEqual([4, 4]);
+  battle.end = { fled: 0, reason: "Jumped away" };
+  const next = afterBattle(run, battle), crewOf = (now: Run) => nextBattle(now).fighters[0].live.crew.map((m) => m.state);
+  expect(crewOf(next).slice(0, 2)).toMatchObject([{ position: ada.state.position, station: laser.index }, { position: [4, 4], path: [] }]);
+  expect(crewOf(next)[1]!.station).toBeUndefined();
+  // The laser is taken away, then put elsewhere: Ada follows it. Without it, they stay where they were.
+  const without = removeComponent(ship, laser.placed), moved = addComponent(without, put(laser.placed.id, 10, 5, 90));
+  const [follows] = crewOf({ ...next, ship: moved }), [stays] = crewOf({ ...next, ship: without });
+  expect(moved.components[follows!.station!]!.position).toEqual([10, 5]);
+  expect([stays!.position, stays!.station]).toEqual([ada.state.position, undefined]);
+  // Someone new takes a machine that nobody works on.
+  const recruit = crewOf({ ...next, crew: ["Ada", "Zeph"] })[1];
+  expect(recruit!.station).not.toBe(laser.index);
 });
 
 test("a ship that lacks nothing jumps, without its spoils, to the next battle", () => {

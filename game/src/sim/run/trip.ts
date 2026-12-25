@@ -1,7 +1,7 @@
 import rules from "../../data/run.json";
 import { type Battle, gainsOf, isBeaten, startBattle } from "../battle";
 import { generateShip, type Recipe } from "../generator";
-import { type Cargo, cargoOf, crewFor, fill, isAlive, launch, wreckOf } from "../live";
+import { type Cargo, cargoOf, crewFor, fill, isAlive, launch, postsOf, wreckOf } from "../live";
 import type { Objects } from "../objects";
 import type { Ship } from "../ship";
 import { NORMAL } from "./difficulty";
@@ -30,15 +30,16 @@ export interface Start {
 /** A new run, with money, scrap, and the ammunition that its machines use. */
 export function startRun(ship: Ship, objects: Objects, seed: number, { met = 0, foe, goods = NORMAL.goods }: Start = {}): Run {
   const hold = { ...goods, ...supplyOf(ship, objects, rules.startAmmo) };
-  return { objects, seed, ship, hold, reserve: {}, crew: crewFor(ship), dead: [], met, wins: 0, foe };
+  return { objects, seed, ship, hold, reserve: {}, crew: crewFor(ship), posts: {}, dead: [], met, wins: 0, foe };
 }
 
 /** The ship of the player in front of the next enemy. */
 export function nextBattle(run: Run): Battle {
-  const { objects, seed, ship, hold, crew, met } = run;
+  const { objects, seed, ship, hold, crew, posts, met } = run;
   // A chosen seed gives the first enemy, the next ones follow from it.
   const prize = run.foe ? undefined : rules.prizeOdds, foe = generateShip({ prize, ...foeOf(run), seed: (run.foe?.seed ?? seed) + met }, objects).ship;
-  return startBattle(launch(ship, objects, hold, seed + met, crew), launch(foe, objects, supplyOf(foe, objects, rules.foe), seed + met + 1, crewFor(foe)));
+  const own = launch(ship, objects, hold, seed + met, crew, posts);
+  return startBattle(own, launch(foe, objects, supplyOf(foe, objects, rules.foe), seed + met + 1, crewFor(foe)));
 }
 
 /**
@@ -52,7 +53,7 @@ export function afterBattle(run: Run, battle: Battle): Run {
   const names = (alive: boolean) => live.crew.filter((m) => isAlive(m) === alive).map((m) => m.name);
   const rich = fill(cargoOf(live), "money", (spoils ?? ransom)?.money ?? 0, slots);
   const next: Run = {
-    ...run, ship, hold: ransom ? fill(rich, "scrap", ransom.scrap, slots) : rich, crew: names(true), dead: [...run.dead, ...names(false)],
+    ...run, ship, hold: ransom ? fill(rich, "scrap", ransom.scrap, slots) : rich, crew: names(true), posts: postsOf(live), dead: [...run.dead, ...names(false)],
     met: run.met + 1, wins: run.wins + (isBeaten(battle, 1) ? 1 : 0), spoils,
   };
   return loose.reduce<Run>((now, { id }) => setAside(now, id), { ...next, shop: openShop(next, foeOf(next).tier) });

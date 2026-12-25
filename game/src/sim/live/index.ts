@@ -6,7 +6,7 @@ export { BEAM, hasAction, SALVO, whyIdle } from "./action";
 export { chance, pickOne } from "./chance";
 export { Clock } from "./clock";
 export { floorShareOf, hit, ignite, landingOf, repair, sweepOf } from "./damage";
-export { crewFor, isHealed, NAMES, roomFor } from "./crew";
+export { crewFor, isHealed, NAMES, type Post, postsOf, roomFor } from "./crew";
 export { defeatOf, isBlownUp } from "./defeat";
 export { type Drive, driveOf, jumpIn } from "./drive";
 export { droneShareOf, dronesOf } from "./drones";

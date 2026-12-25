@@ -9,7 +9,7 @@ const lasersAlone = { ...testShip, components: testShip.components.filter((c) =>
 
 /** Every gun shoots at the crew of the enemy, until the victory. */
 async function win(page: Page) {
-  const guns = page.locator(".weapon:not(.off) [aria-label^=Aim]"), aim = page.locator(".aim");
+  const guns = page.locator(".weapon:not(.off) [aria-label^=Aim]"), aim = page.locator(".foe.aiming");
   const { x, y, width, height } = (await page.locator(".scope").boundingBox())!;
   for (const gun of await guns.all()) {
     await gun.click();
@@ -49,10 +49,10 @@ test("a run: battle, escape, shipyard, jump, next battle", async ({ page }) => {
   await gun.getByText("Auto").click();
   await expect(page.locator(".log")).toContainText("Choose a target first");
   await gun.locator("[aria-label^=Aim]").click();
-  await expect(page.locator(".aim")).toBeVisible();
+  await expect(page.locator(".foe.aiming")).toBeVisible();
 
-  await clickEnemy(page, () => page.locator(".aim").isHidden());
-  await expect(page.locator(".aim")).toBeHidden();
+  await clickEnemy(page, () => page.locator(".foe.aiming").isHidden());
+  await expect(page.locator(".foe.aiming")).toBeHidden();
   await expect(gun.getByText("Auto")).toHaveAttribute("aria-pressed", "true");
   await page.getByTitle("Twice as fast").click();
   await page.waitForTimeout(5200);
@@ -110,16 +110,30 @@ test("a rocket asks a tile, then the side it comes from", async ({ page }) => {
   await putShips(page, testShip);
   await page.getByRole("link", { name: "Battle" }).click();
   await startRun(page, "Ship 1");
-  const launcher = page.locator(".weapon", { hasText: "Missile" }).first(), aim = page.locator(".aim");
+  const launcher = page.locator(".weapon", { hasText: "Missile" }).first(), aim = page.locator(".foe.aiming"), arrows = page.locator(".from");
   await launcher.locator("[aria-label^=Aim]").click();
-  await expect(aim).toContainText("choose a tile");
-  await clickEnemy(page, async () => (await aim.textContent())!.includes("comes from"));
-  await expect(aim).toContainText("comes from");
+  await expect(aim).toBeVisible();
+  await clickEnemy(page, () => arrows.first().isVisible());
   // Four arrows around the enemy: nothing is chosen yet.
   const side = page.getByRole("button", { name: "From the left" });
-  await expect(page.locator(".from")).toHaveCount(4);
+  await expect(arrows).toHaveCount(4);
   await expect(page.locator(".from[aria-pressed=true]")).toHaveCount(0);
   await page.screenshot({ path: "e2e/output/battle-sides.png" });
+  // The zoom of the player stays, even when the view changes its size. The arrows follow the ship: the space between them gives the zoom.
+  const width = async () => (await page.locator(".from.west").boundingBox())!.x - (await page.locator(".from.east").boundingBox())!.x, before = await width();
+  const { x, y, width: wide, height } = (await page.locator(".scope").boundingBox())!;
+  await page.mouse.move(x + wide / 2, y + height / 2);
+  await page.mouse.wheel(0, 300);
+  await page.waitForTimeout(200);
+  const zoomed = await width();
+  expect(zoomed).toBeLessThan(before - 40);
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.waitForTimeout(300);
+  expect(await width()).toBeCloseTo(zoomed, 0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("button", { name: "Center the ship" }).click();
+  await page.waitForTimeout(200);
+  expect(await width()).toBeCloseTo(before, 0);
   await side.hover();
   await expect(side).toHaveAttribute("aria-pressed", "true");
   await page.screenshot({ path: "e2e/output/battle-side.png" });
@@ -180,8 +194,9 @@ test("a full reserve: nothing more is removed, and a reward takes the place of a
   await page.locator("[data-component=shield_generator] .switch").click();
   await expect(async () => {
     if (await away.isDisabled()) await page.locator("[data-component=thruster_engine] .switch").click();
-    await expect(away).toBeEnabled({ timeout: 300 });
-  }).toPass({ timeout: 10_000 });
+    // One click too many would switch them off: the panel has the time to follow.
+    await expect(away).toBeEnabled({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
   await away.click();
   await page.getByRole("button", { name: "Continue" }).click({ timeout: 20_000 });
   const open = page.locator(".open-reserve"), about = page.locator(".inspector h2"), reserve = page.getByRole("dialog", { name: "Reserve" });

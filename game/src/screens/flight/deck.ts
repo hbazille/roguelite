@@ -41,10 +41,10 @@ export async function openDeck(host: HTMLElement, live: LiveShip, { frame, backg
   canvas.addEventListener("pointerleave", () => { cursor = undefined; }, { signal });
 
   const fit = () => camera.fit(area, coverOf(host, frame));
-  // Also called once at the start.
+  // Also called once at the start. A panel that grows during the battle must not undo the zoom of the player.
   const watch = new ResizeObserver(() => {
     app.resize();
-    fit();
+    if (!camera.isChosen) fit();
   });
   watch.observe(frame);
 

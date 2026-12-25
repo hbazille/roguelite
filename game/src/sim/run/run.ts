@@ -1,6 +1,6 @@
 import type { Spoils } from "../battle";
 import type { Recipe } from "../generator";
-import type { Cargo } from "../live";
+import type { Cargo, Post } from "../live";
 import type { Objects } from "../objects";
 import type { Ship } from "../ship";
 
@@ -16,6 +16,8 @@ export interface Run {
   readonly reserve: Cargo;
   /** Names of those who are alive. */
   readonly crew: readonly string[];
+  /** Where they were at the end of the last battle, by name: they start the next one there. */
+  readonly posts: Readonly<Record<string, Post>>;
   /** Names of the dead: they never come back. */
   readonly dead: readonly string[];
   /** Enemies already met, and beaten. */

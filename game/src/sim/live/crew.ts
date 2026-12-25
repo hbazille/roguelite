@@ -1,11 +1,11 @@
 import combat from "../../data/combat.json";
 import rules from "../../data/crew.json";
-import { isInfirmary } from "../objects";
-import { around, key, type Ship } from "../ship";
+import { isInfirmary, objectOf } from "../objects";
+import { around, key, type PlacedComponent, type Position, type Ship } from "../ship";
 import { isWorking } from "./energy";
 import { reaches } from "./hazards";
 import { hurtMember, isAlive, isInFire, tileUnderCrew } from "./health";
-import type { LiveShip, Member, Task } from "./live";
+import type { LiveShip, Machine, Member, Task } from "./live";
 import { isStanding } from "./tiles";
 import { isWalkable, walk } from "./walk";
 import { work } from "./work";
@@ -21,23 +21,48 @@ export const crewFor = (ship: Ship): string[] => rules.names.slice(0, needed(shi
 /** How many people a ship can take: always a little more than it needs, for those recruited on the way. */
 export const roomFor = (ship: Ship) => needed(ship) + rules.spare;
 
-/** Puts the crew on the ship, each one beside a machine, the most useful first. */
-export function boardCrew(live: LiveShip, names: readonly string[]): Member[] {
-  const order = [...live.machines].filter((m) => combat.startOrder.includes(m.object.component))
-    .sort((a, b) => combat.startOrder.indexOf(a.object.component) - combat.startOrder.indexOf(b.object.component));
+/** Where someone was at the end of a battle, and the machine that they worked on. */
+export interface Post { readonly position: Position; readonly station?: PlacedComponent }
+
+/** The posts of those who are alive, by name. Someone on their way is already where they go. */
+export const postsOf = (live: LiveShip): Record<string, Post> => Object.fromEntries(live.crew.filter(isAlive).map(({ name, state }) =>
+  [name, { position: state.path.at(-1) ?? state.position, station: state.station === undefined ? undefined : live.machines[state.station]!.placed }]));
+
+/** Puts the crew on the ship: each one back to their post, the others beside a machine, the most useful first. */
+export function boardCrew(live: LiveShip, names: readonly string[], posts: Readonly<Record<string, Post>> = {}): Member[] {
   const floor = [...live.tiles.values()].map((t) => t.position).filter((t) => isWalkable(live, t)), crew: Member[] = [];
-  const aboard = { ...live, crew };
-  for (const [index, name] of names.entries()) {
-    const position = floor[index % floor.length];
-    if (!position) break;
-    const member: Member = { index, name, state: { health: rules.health, position, path: [], moved: 0, work: 0, task: "idle", seated: false } };
+  if (!floor.length) return crew;
+  const aboard = { ...live, crew }, all = names.map((name, index): Member =>
+    ({ index, name, state: { health: rules.health, position: floor[index % floor.length]!, path: [], moved: 0, work: 0, task: "idle", seated: false } }));
+  // The posts first: nobody else must take them.
+  for (const member of all) if (posts[member.name] && takePost(aboard, member, posts[member.name]!)) crew.push(member);
+  const manned = new Set(crew.map((m) => m.state.station)), rankOf = (m: Machine) => combat.startOrder.indexOf(m.object.component);
+  const order = live.machines.filter((m) => rankOf(m) >= 0 && !manned.has(m.index)).sort((a, b) => rankOf(a) - rankOf(b));
+  for (const member of all) if (!crew.includes(member)) {
     crew.push(member);
-    while (order.length && walk(aboard, member, order.shift()!.tiles[0]!.position)) { /* This one is out of reach: the next one. */ }
-    const { state } = member;
-    state.position = state.path.at(-1) ?? position;
-    state.path = [];
+    while (order.length && !sendAtOnce(aboard, member, order.shift()!)) { /* This one is out of reach: the next one. */ }
   }
-  return crew;
+  return crew.sort((a, b) => a.index - b.index);
+}
+
+/** Someone goes back where they were, and to their machine, even when the player moved or replaced it. False when nothing is left of their post. */
+function takePost(live: LiveShip, member: Member, { position, station }: Post): boolean {
+  const isFree = isWalkable(live, position) && !live.crew.some((m) => m.state.position.join() === position.join());
+  if (isFree) member.state.position = position;
+  if (!station) return isFree;
+  const isTaken = (machine: Machine) => live.crew.some((m) => m.state.station === machine.index);
+  const kind = objectOf(live.objects, station.id).component, alike = live.machines.filter((m) => m.object.component === kind && !isTaken(m));
+  const machine = alike.find((m) => m.placed.position.join() === station.position.join()) ?? alike[0];
+  return !!machine && sendAtOnce(live, member, machine) || isFree;
+}
+
+/** Beside a machine, without the walk. False when it is out of reach. */
+function sendAtOnce(live: LiveShip, member: Member, machine: Machine): boolean {
+  if (walk(live, member, machine.tiles[0]!.position)) return false;
+  const { state } = member;
+  state.position = state.path.at(-1) ?? state.position;
+  state.path = [];
+  return true;
 }
 
 /** The life of the crew: it breathes, heals, walks, then does what is the most urgent where it stands. */

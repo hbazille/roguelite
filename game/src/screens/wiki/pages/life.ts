@@ -25,6 +25,7 @@ export const LIFE: ShipPage[] = [
           t("Someone who works on a machine gives it 1 more level. They only work on the one that you chose."),
           t("They walk on the tiles without a machine, and go through doors, never through walls."),
           t("They use a machine from a free tile beside it, even through a door."),
+          t("After a jump, everyone is still where you left them, at the same work."),
           t("A ship has one person for {tiles} tiles, {least} at least and {most} at most. It has room for {spare} more, from the shop.",
             { tiles: crew.tilesPerMember, least: crew.least, most: crew.most, spare: crew.spare }),
         ],

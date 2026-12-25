@@ -32,7 +32,7 @@ They go to `game/public/backgrounds/<zone>/` as WebP, listed in `backgrounds.jso
 
 ## Charter (proposal)
 
-- **Painted**, with matter and depth, dimmer and softer than the ships, which have thick ink.
+- **Cut paper collage**, not realistic: solid colored sheets stacked in planes, without ink outline.
 - **One sky color per sector**, warm and lively at the start, cold and empty at the center: stars become rare.
 - **One subject per image**, toward an edge. The middle stays calm: it is the place of the ships.
 - **No cyan, bright red, green or gold**: they have a meaning in the game.

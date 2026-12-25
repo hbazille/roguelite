@@ -50,17 +50,22 @@ export interface Recipe {
 
 export interface GeneratedShip { ship: Ship; style: string; shape: string }
 
-/** Drawings to try before giving up. A few are enough. */
+/** Drawings to try with one silhouette. A few are enough, most of the time. */
 const TRIES = 200;
+/** Drawings to try before giving up. */
+const MOST = TRIES * 5;
 
 /** A whole ship, ready to jump, with a storage, that follows the building rules, where the crew can go everywhere. */
 export function generateShip(recipe: Recipe, objects: Objects): GeneratedShip {
   const random = new Random(recipe.seed);
   // Always drawn, so that choosing one by hand does not change the rest.
   const anyStyle = random.pick(Object.keys(STYLES)), anyShape = random.pick(Object.keys(SHAPES));
-  const style = recipe.style ?? anyStyle, shape = recipe.shape ?? anyShape;
+  const style = recipe.style ?? anyStyle;
+  let shape = recipe.shape ?? anyShape;
   const hasPrize = !!recipe.prize && recipe.tier < TIERS.length && random.chance(recipe.prize);
-  for (let i = 0; i < TRIES; i++) {
+  for (let i = 0; i < MOST; i++) {
+    // Some silhouettes have hardly any place for the engines of a style: when nobody chose this one, others are tried.
+    if (i >= TRIES && !recipe.shape) shape = random.pick(Object.keys(SHAPES));
     const prize = hasPrize ? random.pick([...Object.keys(STYLES[style]!.weapons), ...generation.prizes]) : undefined;
     const ship = build(shape, SIZES[recipe.size]!, STYLES[style]!, recipe.tier, objects, random, prize);
     if (!ship || problems(ship, objects).length || needed(ship, objects).some((n) => !n.found)) continue;

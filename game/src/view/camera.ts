@@ -30,6 +30,8 @@ export class Camera {
   private content?: Area;
   /** The last press moved the view: it was not a click. */
   moved = false;
+  /** The player chose this view, with the wheel or a drag: it must stay, until the next fit(). */
+  isChosen = false;
 
   constructor(private world: Container, private canvas: HTMLCanvasElement, private options: Options = {}) {
     const { signal } = this.events;
@@ -50,7 +52,7 @@ export class Camera {
       world.x += e.clientX - drag.x;
       world.y += e.clientY - drag.y;
       this.drag = { x: e.clientX, y: e.clientY, moved: true };
-      this.moved = true;
+      this.moved = this.isChosen = true;
     }, { signal });
     canvas.addEventListener("pointerup", (e) => {
       if (this.drag && !this.drag.moved && e.button === 0) options.click?.(this.toWorld(e.offsetX, e.offsetY));
@@ -71,6 +73,7 @@ export class Camera {
   fit({ x, y, width, height }: Area, cover = { left: 0, right: 0, top: 0, bottom: 0 }) {
     const w = this.canvas.clientWidth - cover.left - cover.right, h = this.canvas.clientHeight - cover.top - cover.bottom;
     const scale = this.limit(Math.min(w / width, h / height));
+    this.isChosen = false;
     this.world.scale.set(scale);
     this.world.position.set(cover.left + w / 2 - (x + width / 2) * scale, cover.top + h / 2 - (y + height / 2) * scale);
   }
@@ -107,6 +110,7 @@ export class Camera {
 
   private zoom(factor: number, x: number, y: number) {
     const point = this.toWorld(x, y), scale = this.limit(this.world.scale.x * factor);
+    this.isChosen = true;
     this.world.scale.set(scale);
     this.world.position.set(x - point.x * scale, y - point.y * scale);
   }

@@ -7,7 +7,6 @@ import { el } from "../../ui";
 import type { Catalog } from "../../view/objects";
 import type { Link, Picture } from "../controls/controls";
 import type { Cleanup } from "../screen";
-import { aimDock } from "./aiming";
 import { battlePanels, type Fight } from "./battle";
 import { Helm } from "./helm";
 import { crewPanel } from "./panels/crew";
@@ -37,12 +36,12 @@ interface Options {
 /** Seconds between two updates of the panels. The ship itself moves at each frame. */
 const REFRESH = .1;
 
-/** The screen where the player commands a ship that lives: the ship in the middle, the enemy in its frame on the right. */
+/** The screen where the player commands a ship that lives: the ship alone, or on the left when an enemy is on the right. */
 export async function openFlight(root: HTMLElement, options: Options): Promise<Cleanup> {
   const { catalog, live, fight, title, exit, restart, tools, guide, canFill = false } = options;
   const helm = new Helm(live, fight?.battle), space = el("div", { className: "stage" });
   const picture: Picture = (object, scale) => stage.picture(object, scale);
-  const aim = aimDock(helm.aiming, helm.cancel), enemy = fight && battlePanels(helm, fight, { aim: aim.root, picture, exit }), more = tools?.(helm);
+  const enemy = fight && battlePanels(helm, fight, picture, exit), more = tools?.(helm);
   const about = inspector(helm), log = logPanel(helm), crew = crewPanel(helm), systems = systemsPanel(helm, catalog.families);
   const top = topBar(helm, { title, exit, center: () => stage.fit(), restart, canFill, more: enemy?.escape });
   const room = el("div", { className: "room" }, about.root, log.root), lesson = guide ? [guide(helm)] : [];
@@ -51,7 +50,7 @@ export async function openFlight(root: HTMLElement, options: Options): Promise<C
   root.append(el("main", { className: "plates flight" }, space, top.root, crew.root, ...lesson, room, ...aside, systems.root, ...(enemy?.notices ?? [])));
 
   function update() {
-    for (const part of [top, crew, about, log, systems, more, aim, enemy]) part?.update();
+    for (const part of [top, crew, about, log, systems, more, enemy]) part?.update();
   }
   update();
   let shown = 0;

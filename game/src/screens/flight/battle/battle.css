@@ -1,20 +1,18 @@
-/* Right: the enemy, in its own frame */
-.plates .foe { grid-area: 2 / 3; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; width: clamp(300px, 29vw, 560px); margin: 16px 18px 16px 0; padding: 0; background: var(--foe); }
-.plates .foe.aiming { outline: 3px solid var(--alert); }
-.foe header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 7px 14px; }
+/* Right: the enemy. The ship of the player has more, since its crew and its machines are told beside it */
+.plates .foe { grid-area: 2 / 3; display: grid; grid-template-rows: minmax(0, 1fr) auto; width: 40vw; padding: 0; border-width: 0 0 0 var(--stroke); background: var(--foe); }
+.plates .foe.aiming { outline: 3px solid var(--alert); outline-offset: -3px; }
 .foe h2 { font-size: 16px; }
 .foe .sight { position: relative; min-height: 0; }
 .foe .scope { position: absolute; inset: 0; overflow: hidden; }
 .scope canvas { position: absolute; display: block; touch-action: none; }
-.foe strong { position: absolute; top: 4px; left: 0; right: 0; color: var(--alert); text-align: center; pointer-events: none; }
-.foe .discs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px 12px 4px; }
+/* In a corner, over the view: a ship has nothing there */
+.foe header { position: absolute; top: 10px; left: 14px; display: grid; gap: 8px; pointer-events: none; }
+.foe header > * { pointer-events: auto; }
+.foe strong { position: absolute; top: 8px; left: 0; right: 0; color: var(--alert); text-align: center; pointer-events: none; }
+.foe .discs { display: flex; flex-wrap: wrap; gap: 6px; margin-right: auto; }
 .plates .foe .disc { width: 28px; height: 28px; background: radial-gradient(circle, var(--inside) 0 10.5px, var(--deep) 11px 11.5px, #0000 12px), conic-gradient(var(--ring) var(--left), var(--line) 0); }
 .plates .foe .disc .icon { width: 15px; height: 15px; }
-.foe footer { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 6px 14px 8px; }
-
-/* Under the enemy, over what is known of it: how to choose the target */
-.foe .aim { position: absolute; left: 8px; right: 8px; bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 12px; background: var(--alert); color: var(--deep); font-size: 14px; font-weight: 600; line-height: 17px; }
-.foe .aim button { padding: 4px 10px; border: 0; background: var(--deep); color: var(--paper); font-weight: 600; }
+.foe footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 44px; padding: 7px 14px; }
 
 /* Around the enemy: the side a rocket comes from. They beat until one is pointed at */
 .from-sides .from { position: absolute; display: grid; place-items: center; width: 42px; height: 42px; margin: -21px 0 0 -21px; padding: 0; border: 2px solid var(--deep); border-radius: 50%; background: var(--paper); color: var(--deep); animation: beat 1s infinite; }
