@@ -61,18 +61,6 @@ test("the crew mends the floor under a machine before the machine, even the part
   expect([ada.state.task, status("shield_generator")]).toEqual(["works", "running"]);
 });
 
-test("a machine that burns stops, and its fire is put out before it is repaired", () => {
-  const oxygen = the("life_oxygen"), at = tileOf(oxygen);
-  tileAt(...at).fire = 1;
-  wait(.1);
-  expect(status("life_oxygen")).toBe("damaged");
-  expect(jobAt(live, ada, at)).toBe("fights a fire");
-  // A fire on another of its tiles: nothing to repair yet.
-  tileAt(...at).fire = 0;
-  tileAt(...oxygen.tiles.at(-1)!.position).fire = 1;
-  expect(jobAt(live, ada, at)).not.toBe("repairs");
-});
-
 test("a damaged reactor still gives all its energy", () => {
   const { given } = energyOf(live);
   strike("power_reactor");

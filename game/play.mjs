@@ -30,7 +30,8 @@ const quitting = {
 const server = await createServer({ plugins: [quitting], server: { port: PORT, strictPort: true } });
 await server.listen();
 if (EDGE) {
-  edge = spawn(EDGE, [`--app=${ADDRESS}`, "--start-fullscreen", `--user-data-dir=${PROFILE}`, "--no-first-run", "--disable-background-mode"]);
+  // Not --start-fullscreen: the bar of Edge would come down when the mouse touches the top.
+  edge = spawn(EDGE, [`--app=${ADDRESS}`, "--kiosk", `--user-data-dir=${PROFILE}`, "--no-first-run", "--disable-background-mode"]);
   edge.on("exit", () => process.exit());
   console.log("The game runs in its own window. Close it, or this one, to stop.");
 } else console.log(`Edge is missing: open ${ADDRESS} in a browser.`);

@@ -1,4 +1,4 @@
-import { hit, isStanding } from "../../../sim/live";
+import { hit, ignite, isStanding } from "../../../sim/live";
 import { type Edge, edgeKey, type Position } from "../../../sim/ship";
 import { t } from "../../../text";
 import type { Chapter } from "./chapter";
@@ -15,17 +15,18 @@ export const hazards: Chapter = {
     // The one to click now: the inner one is closed first, or the whole ship would lose its air.
     const nextDoor = () => isOpen(edge) ? edge : isOpen(airlock) ? undefined : airlock;
     const burning = () => [...live.tiles.values()].filter((tile) => tile.state.fire > 0).map((tile) => tile.position);
-    const ignite = (name: string) => {
-      for (const tile of placesOf("hazards", name)) hit(live, { look: "laser", beam: true, damage: 1, fire: 1, ignoresShield: true }, tile);
-    };
+    // Without a shot, which would also damage the machine.
+    const burn = (name: string) => placesOf("hazards", name).forEach((tile) => ignite(live, tile));
     return [
       {
-        text: t("Fire! Send someone to the flames, then press Space to start time."), why: t("A fire damages the machines, which stops them, and it spreads."),
-        begin: () => ignite("fire"), isDone: () => !burning().length, show: () => sendTo(helm, burning()),
+        text: t("Fire! Send someone to the flames, then press Space to start time."),
+        why: t("It spreads, and only hurts people. A burning machine is put out all at once."),
+        begin: () => burn("fire"), isDone: () => !burning().length, show: () => sendTo(helm, burning()),
       },
       {
-        text: t("Two more fires: switch the extinguisher on."), why: t("It puts out the fires around it. A better one reaches further."),
-        begin: () => ignite("fires"), isDone: () => !burning().length,
+        text: t("Two more fires: switch the extinguisher on. It puts out those around it."),
+        why: t("It hurts nobody. A fire also ends by itself, after a minute."),
+        begin: () => burn("fires"), isDone: () => !burning().length,
         show: () => isRunning(live, "life_extinguisher") ? {} : switchOf("life_extinguisher"),
       },
       {
@@ -37,7 +38,7 @@ export const hazards: Chapter = {
         why: t("Without air, a fire goes out. The closed door keeps the air of the ship."),
         // Two doors in the right order: the player has the time to read.
         begin() {
-          ignite("room");
+          burn("room");
           clock.speed = 0;
         },
         isDone: () => !burning().length,

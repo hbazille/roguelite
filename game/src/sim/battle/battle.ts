@@ -1,4 +1,4 @@
-import { give, type HackTarget, type LiveEvent, type LiveShip, type Machine, type Order } from "../live";
+import { type Cargo, give, type HackTarget, type LiveEvent, type LiveShip, type Machine, type Order } from "../live";
 import type { Position, Shot, Side } from "../ship";
 import { t } from "../../text";
 
@@ -49,6 +49,8 @@ export interface Spoils {
   /** Ids of the objects that are not broken. Never a reactor. */
   components: string[];
   scrap: number;
+  /** Missiles and drones that come with the scrap. */
+  ammo: Cargo;
   /** Found in any case. */
   money: number;
 }

@@ -9,7 +9,7 @@ test("a ship that lives", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  // The time gives the seed: a fire must not take the reactor by chance.
+  // The time gives the seed: always the same chance.
   await page.clock.setFixedTime(1_000_000_003);
   await page.goto("/#/dev");
   await putShips(page, boxShip, testShip);
@@ -52,7 +52,7 @@ test("a ship that lives", async ({ page }) => {
   await shot(page, "hit");
   await expect(status).toHaveText("No bridge");
   await page.getByRole("button", { name: "Repair", exact: true }).click();
-  // The shot burns four tiles in a line: a bridge on fire would stop again.
+  // The shot hits four tiles in a line.
   for (const y of [10, 9, 8, 7]) await mouse.click(...at(13, y));
   await expect(structure).toHaveText(full!);
 

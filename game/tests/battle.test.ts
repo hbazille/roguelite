@@ -95,6 +95,11 @@ test("once its crew is dead, the winner chooses between all the components of th
   expect(spoilsOf(live)!.components).toEqual([...new Set(whole)].sort());
 });
 
+test("the winner saves half of the missiles and drones that the enemy still has", () => {
+  const ammoOf = (hold: Record<string, number>) => spoilsOf(launch(ship, objects, hold))!.ammo;
+  expect([ammoOf({ rocket: 3, drone: 1 }), ammoOf({})]).toEqual([{ rocket: 2, drone: 1 }, {}]);
+});
+
 test("a ship jumps away after some seconds, if its engines hold until then", () => {
   const fast: Ship = { ...ship, components: [...ship.components, put("thruster_engine_v1_t2", 4, 8)] };
   const jump = () => giveIn(battle, 0, { do: "jump", on: true });

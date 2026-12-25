@@ -41,14 +41,17 @@ export function routeTo(live: LiveShip, member: Member, to: Position): Position[
   if (!tile) return t("Not on the ship");
   const taken = new Set(live.crew.filter((m) => m !== member && isAlive(m)).map((m) => key(...(m.state.path.at(-1) ?? m.state.position))));
   // Halfway to a tile, it finishes its step first.
-  const [step] = state.moved > 0 ? state.path : [], isBeside = machine || !isStanding(live, to);
+  const [step] = state.moved > 0 ? state.path : [], isBeside = machine || !isStanding(live, to), isBurning = tile.state.fire > 0;
   const reach = (goals: Position[]) => {
     const names = new Set(goals.map((t) => key(...t))), isGoal = (place: Position) => names.has(key(...place));
-    return wayTo(live, step ?? state.position, (place) => !taken.has(key(...place)) && (isBeside ? atHand(live, place).slice(1).some(isGoal) : isGoal(place)));
+    return wayTo(live, step ?? state.position, (place) => !taken.has(key(...place)) &&
+      // Nobody walks into the flames: they stop beside them.
+      (isBeside ? atHand(live, place).slice(1).some(isGoal) : isBurning ? atHand(live, place).some(isGoal) : isGoal(place)));
   };
-  // A fire, a breach or a hole is on one tile of the machine: beside this one first.
-  const isUrgent = tile.state.fire > 0 || tile.state.breached || tile.state.structure <= 0;
-  if (machine && isReactor(machine.object) && !isUrgent) return t("Nobody can work on a reactor");
+  // A breach or a hole is on one tile of the machine: beside this one first.
+  const isUrgent = tile.state.breached || tile.state.structure <= 0;
+  const canHelp = isUrgent || machine?.tiles.some((t) => t.state.fire > 0);
+  if (machine && isReactor(machine.object) && !canHelp) return t("Nobody can work on a reactor");
   const path = (isUrgent || !machine ? reach([to]) : undefined) ?? (machine && reach(machine.tiles.map((t) => t.position)));
   if (!path) return t("{name} cannot get there", { name });
   return step ? [step, ...path] : path;

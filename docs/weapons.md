@@ -67,8 +67,8 @@ The main source of damage. A shield weakens it, or stops it.
 1. The player targets any tile. When a shot hits several tiles, they are in a straight line starting from the target, toward the side where there are the most components: nobody has to choose it **(proposal)**.
 2. **Damage = power - active shield levels**, with a minimum of 0. At 0, the beam stops at the shield. The shield keeps its levels (section 2).
 3. This damage applies on each tile hit: to the component there, and to the crew, 15% of its health per point **(proposal)**.
-4. **A laser never destroys the floor.** It breaks components and starts fires; on bare floor, it only hurts the crew and may start a fire.
-5. On each tile it reaches through the shield, it has a chance to **start a fire**: 20% **(proposal)**.
+4. **A laser never destroys the floor.** It breaks components and may start fires; on bare floor, it only hurts the crew and may start a fire.
+5. On each tile it reaches through the shield, it has a chance to **start a fire**: 15% **(proposal)**.
 
 *Example: a T2 laser against 1 level of shield hits as a T1 laser, and the shield still has its level.*
 
@@ -125,11 +125,11 @@ Drones defend the ship that carries them. Once launched, they need no orders.
 
 ## 7. Damage, fire and breach
 
-1. **Only rockets destroy the floor.** Lasers and fire break the components, never the tile under them.
-2. **A damaged component stops until it is fully repaired**, whatever hit it: laser, rocket or fire. The reactor alone goes on. While it is stopped, its energy goes to those that wait. Its fire must be put out before it is repaired **(proposal)**.
+1. **Only rockets destroy the floor.** Lasers break the components, never the tile under them. Fire breaks nothing.
+2. **A damaged component stops until it is fully repaired**, whatever hit it: laser or rocket. The reactor alone goes on. While it is stopped, its energy goes to those that wait.
 3. **A component can always be repaired, except the reactor**, even broken, as long as it keeps a tile of its floor. **The crew always mends the floor under it first**, lost or only damaged, then the machine: beside it, they reach all its tiles. A storage still loses its content.
-4. **Fire** takes structure from the component on its tile, until it is put out. Once there is nothing left to burn, it dies down in 30 s **(proposal)**. A fire extinguisher puts it out on its effect tiles: a radius that grows with the tier, then the whole ship. Someone of the crew can also put it out by hand, more slowly. It goes out by itself without air **(proposal)**.
-5. **Fire spreads** to the tiles beside it. **Walls slow it down, but in the end it goes through.** They hold longer with their tier; a closed door holds half as long as a wall, an open one does not hold at all **(proposal)**.
+4. **Fire burns on any tile, even under a component, and only hurts the crew**: whoever stands in it, or puts it out by hand. It damages neither the components nor the floor. On each tile, it goes out by itself after 60 s. A fire extinguisher puts it out on its effect tiles: a radius that grows with the tier, then the whole ship. Someone of the crew can also put it out by hand, more slowly: **from beside a component, they put out the whole component at once**, in the time of one tile. Without air, it goes out in a few seconds **(proposal)**.
+5. **Fire spreads** to the tiles beside it, slowly enough to always end **(proposal)**. **Walls slow it down, but in the end it goes through.** They hold longer with their tier; a closed door holds half as long as a wall, an open one does not hold at all **(proposal)**.
 6. **Each tile has its own oxygen**, which flows between tiles with no wall nor closed door between them **(proposal)**. The oxygen generators make it rise in the whole ship at a certain speed, more with their tier. Under 50%, the crew on the tile gets hurt.
 7. **Breach**: the air of the tile leaks out until it is repaired. The more breaches, the faster the oxygen goes down.
 8. **A room open to space is even worse.** It happens when a tile is destroyed: every room with a side on the hole, without a wall nor a closed door, loses its air. Closing a door saves the others.
@@ -185,7 +185,7 @@ Any tile can be aimed at, even without sensors: the player just does not know wh
 | Ion on the shield generator | Once the shield is down, the generator loses levels too |
 | Two ions, offset | The shield can stay down almost all the time |
 | Two launchers or more, or a better one | More rockets than drones can stop, or stronger ones |
-| Hacking, then fire | Open doors let the fire and the emptiness in |
+| Hacking, then a breach | Open doors let the emptiness in, and the fire |
 | Hacking or ion on the bridge | The ship no longer dodges: time for rockets |
 | Rockets, then lasers on the crew | Without floor nor air, nobody repairs |
 | Rocket + laser | Rockets take the floor away, lasers break the machines inside |
@@ -199,7 +199,7 @@ Any tile can be aimed at, even without sensors: the player just does not know wh
 Otherwise, the winner chooses **one** reward, on small cards in the middle of the screen, before going to the shipyard:
 
 - **One component of the enemy ship, among all those that are not destroyed**: neither broken, nor on a lost tile. Never its reactor. What the player spares in battle can be taken. It goes to the reserve, as what is bought ([tiles.md](tiles.md), section 5).
-- **Scrap**, in proportion to the tier of the enemy ship, with a small random part (a bell curve). The tier of a ship is the mean of those of its components: 20 scrap per tier, with a deviation of 15% **(proposal)**.
+- **Scrap**, in proportion to the tier of the enemy ship, with a small random part (a bell curve), **and half of the missiles and drones left in its storages**, rounded up **(proposal)**. The card says how many: those without a free slot are left behind. The tier of a ship is the mean of those of its components: 20 scrap per tier, with a deviation of 15% **(proposal)**.
 
 The winner also finds **money**, about 10 per tier **(proposal)**. After a ransom or an escape, there is nothing else to choose.
 

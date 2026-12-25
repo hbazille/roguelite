@@ -7,6 +7,6 @@ export { DIFFICULTIES, type Difficulty, NORMAL } from "./difficulty";
 export { afterBattle, FOES, nextBattle, FIRST_SHIP, type Start, startRun } from "./trip";
 export { claim, type Reward } from "./spoils";
 export { build, PRICES, stockAfter, whyNotBuild } from "./build";
-export { slotsOn, takenIn, throwAway } from "./hold";
+export { slotsOn, stockUp, takenIn, throwAway } from "./hold";
 export { buy, whyNotBuy } from "./shop";
 export { canRunDry, castOff, leave, whyGrounded, whyNotLeave } from "./jump";

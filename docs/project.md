@@ -50,7 +50,7 @@ Two modes, chosen on the title:
 - Only space and money limit construction. Any component fits next to any other.
 - Walls and doors (T1 to T4) separate areas, a better hull protects the outside of the ship.
 - The crew works on machines, repairs and fights fires. Without it, the ship is lost.
-- After a battle, the winner takes a component of the other ship, or scrap, which buys tiles and a better hull. It takes nothing if the reactor of the other ship exploded. Then it builds, and jumps to the next battle. A ship in trouble can flee by a jump.
+- After a battle, the winner takes a component of the other ship, or scrap, which buys tiles and a better hull, with some of its missiles and drones. It takes nothing if the reactor of the other ship exploded. Then it builds, and jumps to the next battle. A ship in trouble can flee by a jump.
 - Tiles can be damaged, with possible states (breached, on fire, disconnected, contaminated) and random defects.
 - The environment affects the ship.
 - Crew chosen by the player, with different advantages.

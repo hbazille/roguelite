@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "vitest";
 import { generateShip } from "../src/sim/generator";
-import { driveOf, hit, launch } from "../src/sim/live";
+import { cargoOf, driveOf, hit, launch } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
 import {
   afterBattle, build, buy, castOff, claim, DIFFICULTIES, FOES, leave, nextBattle, type Offer, type Run, startRun, stockAfter, takenIn, whyGrounded,
@@ -14,7 +14,7 @@ import { objects } from "./objects";
 const ship: Ship = { ...plain, components: [...plain.components, put("thruster_engine_v1_t2", 4, 8)] };
 let run: Run;
 beforeEach(() => { run = { ...startRun(ship, objects, 1), hold: { scrap: 30 } }; });
-const spoils = { components: ["life_oxygen_v1_t1"], scrap: 20, money: 12 };
+const spoils = { components: ["life_oxygen_v1_t1"], scrap: 20, money: 12, ammo: {} };
 
 test("a run starts with what the machines use, as far as the storage allows", () => {
   expect(startRun(ship, objects, 1).hold).toEqual({ money: 30, scrap: 10, rocket: 4 });
@@ -78,6 +78,26 @@ test("the winner takes one component, which goes to the reserve, or scrap: neith
   expect(claim(won, "scrap")).toBe(won);
   expect(claim(full, { component: "weapon_laser_v1_t1" })).toBe(full);
   expect(claim(full, "scrap").hold).toEqual({ rocket: 4, scrap: 55 });
+});
+
+test("missiles and drones come with the scrap, as many as the storage can hold, never with a component", () => {
+  const found = { ...run, spoils: { ...spoils, ammo: { rocket: 2, drone: 3 } } };
+  expect(claim(found, "scrap").hold).toEqual({ scrap: 50, rocket: 2, drone: 2 });
+  expect(claim({ ...found, hold: { rocket: 4 } }, "scrap").hold).toEqual({ scrap: 20, rocket: 4, drone: 0 });
+  expect(claim(found, { component: "life_oxygen_v1_t1" }).hold).toEqual({ scrap: 30 });
+});
+
+test("an enemy has ammunition for each kind of machine that uses some, and only for them", () => {
+  const seen = new Set<string>();
+  for (let seed = 0; seed < 40; seed++) {
+    const { live } = nextBattle({ ...run, seed, met: seed % FOES.length }).fighters[1], hold = cargoOf(live);
+    const isAboard = (name: string) => live.machines.some((m) => m.object.component === name);
+    for (const [name, item] of [["weapon_rocket", "rocket"], ["weapon_drone_bay", "drone"]] as const) {
+      expect((hold[item] ?? 0) > 0, `${item} of the enemy ${seed}`).toBe(isAboard(name));
+      if (isAboard(name)) seen.add(item);
+    }
+  }
+  expect(seen.size).toBe(2);
 });
 
 test("the storages of a ship fill one after the other", () => {

@@ -72,13 +72,18 @@ function ionize(live: LiveShip, levels: number, position: Position) {
   }
 }
 
+/** Sets a tile on fire. */
+export function ignite(live: LiveShip, position: Position) {
+  const tile = live.tiles.get(key(...position));
+  if (!tile || tile.state.structure <= 0) return;
+  tile.state.fire = 1;
+  live.events.push({ type: "fire", tile });
+}
+
 /** By chance, a shot starts a fire or opens a breach where it lands. */
 function startHazards(live: LiveShip, tile: Tile, shot: Shot) {
   if (tile.state.structure <= 0) return;
-  if (shot.fire && !tile.state.fire && chance(live, shot.fire)) {
-    tile.state.fire = 1;
-    live.events.push({ type: "fire", tile });
-  }
+  if (shot.fire && !tile.state.fire && chance(live, shot.fire)) ignite(live, tile.position);
   if (shot.breach && !tile.state.breached && chance(live, shot.breach)) {
     tile.state.breached = true;
     live.events.push({ type: "breach", tile });

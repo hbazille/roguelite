@@ -46,14 +46,17 @@ test("someone who works on a machine gives it one more level", () => {
   expect(totalOf(live, "oxygen")).toBe(before);
 });
 
-test("nobody works on a reactor nor repairs it, but its fire is put out", () => {
+test("nobody works on a reactor nor repairs it, but its breach is closed and its fire put out", () => {
   const reactor = the("power_reactor"), at = tileOf(reactor);
   reactor.state.structure = 1;
   ada.state.position = [4, 5];
   expect([jobAt(live, ada, at), go(at)]).toEqual([undefined, "Nobody can work on a reactor"]);
   wait(8);
   expect([ada.state.task, levelOf(reactor), reactor.state.structure]).toEqual(["idle", 1, 1]);
-  tileAt(...at).fire = .5;
+  tileAt(...at).breached = true;
+  expect(jobAt(live, ada, at)).toBe("closes a breach");
+  // Whatever tile is clicked, the whole reactor is put out.
+  reactor.tiles.at(-1)!.state.fire = 1;
   expect(jobAt(live, ada, at)).toBe("fights a fire");
 });
 
@@ -127,7 +130,33 @@ test("someone puts out a fire, and gets hurt", () => {
   expect(ada.state.task).toBe("fights a fire");
   wait(3.8);
   expect(tileAt(4, 8).fire).toBe(0);
-  expect(ada.state.health).toBeCloseTo(87, 0);
+  expect(ada.state.health).toBeCloseTo(86, 0);
+});
+
+test("someone puts out a whole machine at once, in the time of one tile", () => {
+  const oxygen = the("life_oxygen");
+  for (const { state } of oxygen.tiles) state.fire = 1;
+  expect(go(tileOf(oxygen))).toBeUndefined();
+  while (ada.state.task !== "fights a fire") wait(.1);
+  const { health } = ada.state;
+  wait(4.5);
+  expect(oxygen.tiles.length).toBeGreaterThan(1);
+  expect(oxygen.tiles.map((t) => t.state.fire)).toEqual(oxygen.tiles.map(() => 0));
+  // Hurt as by one fire.
+  expect(health - ada.state.health).toBeLessThan(16);
+});
+
+test("flames hurt whoever stands in them, once, and nobody walks into them", () => {
+  ada.state.position = [4, 9];
+  tileAt(4, 9).fire = 1;
+  wait(1);
+  expect(ada.state.health).toBeCloseTo(100 - 3.3, 0);
+  tileAt(4, 9).fire = 0;
+  tileAt(8, 9).fire = 1;
+  expect(go([8, 9])).toBeUndefined();
+  expect(ada.state.path.at(-1)).not.toEqual([8, 9]);
+  wait(12);
+  expect(tileAt(8, 9).fire).toBe(0);
 });
 
 test("the crew closes breaches, lays the floor again and repairs machines", () => {
@@ -195,8 +224,8 @@ test("what someone would do on a tile is known before they go", () => {
   expect(jobAt(live, ada, at)).toBe("repairs");
   tileAt(...at).breached = true;
   expect(jobAt(live, ada, at)).toBe("closes a breach");
-  tileAt(...at).fire = 1;
-  expect(jobAt(live, ada, at)).toBe("fights a fire");
+  tileAt(6, 4).fire = 1;
+  expect(jobAt(live, ada, [6, 4])).toBe("fights a fire");
 });
 
 test("missiles and drones take one slot each, scrap and money none", () => {

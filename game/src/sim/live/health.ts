@@ -1,4 +1,4 @@
-import { type Position, seatOf } from "../ship";
+import { key, type Position, seatOf } from "../ship";
 import type { LiveShip, Member } from "./live";
 
 export const isAlive = ({ state }: Member) => state.health > 0;
@@ -19,6 +19,9 @@ export function seatUnder(live: LiveShip, { state }: Member) {
 
 /** The tile where someone is: the one of their seat, or the one they stand on. */
 export const tileUnderCrew = (live: LiveShip, member: Member): Position => seatUnder(live, member)?.tile ?? member.state.position;
+
+/** Their own tile is on fire. */
+export const isInFire = (live: LiveShip, member: Member) => live.tiles.get(key(...tileUnderCrew(live, member)))!.state.fire > 0;
 
 /** Everyone on a tile. */
 export function hurtCrew(live: LiveShip, [x, y]: Position, points: number) {

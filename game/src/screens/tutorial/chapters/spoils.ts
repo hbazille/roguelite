@@ -28,7 +28,7 @@ export const spoils: Chapter = {
       },
       {
         text: t("Its crew is dead, and its ship is whole: choose your reward."),
-        why: t("Scrap to build, or one component. Those of a better tier are worth the effort."),
+        why: t("Scrap, with a part of its missiles and drones, or one of its components."),
       },
     ];
   },

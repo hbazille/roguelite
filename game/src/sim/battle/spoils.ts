@@ -1,5 +1,5 @@
 import combat from "../../data/combat.json";
-import { isBlownUp, isStanding, type LiveShip } from "../live";
+import { type Cargo, cargoOf, isBlownUp, isStanding, type LiveShip, slotsFor } from "../live";
 import { isReactor } from "../objects";
 import { Random } from "../random";
 import type { Battle, Ransom, Spoils } from "./battle";
@@ -14,14 +14,19 @@ function worthOf(live: LiveShip, { scrapPerTier, moneyPerTier, spread }: typeof 
   return { scrap: draw(scrapPerTier), money: draw(moneyPerTier) };
 }
 
+/** What can be saved of the missiles and drones that it still had. */
+const ammoOf = (live: LiveShip): Cargo => Object.fromEntries(Object.entries(cargoOf(live))
+  .flatMap(([id, count]) => slotsFor({ [id]: count }) ? [[id, Math.ceil(count * combat.spoils.ammo)]] : []));
+
 /**
- * What the winner can take on a ship that has lost: its scrap, or one of its components, among all those that are whole. Its reactor stays there.
+ * What the winner can take on a ship that has lost: its scrap with a part of the missiles and drones left in its storages,
+ * or one of its components, among all those that are whole. Its reactor stays there.
  * Nothing at all once this reactor has exploded.
  */
 export function spoilsOf(live: LiveShip): Spoils | undefined {
   if (isBlownUp(live)) return undefined;
   const whole = live.machines.filter((m) => !isReactor(m.object) && m.state.structure > 0 && m.tiles.every((t) => isStanding(live, t.position)));
-  return { components: [...new Set(whole.map((m) => m.object.id))].sort(), ...worthOf(live, combat.spoils) };
+  return { components: [...new Set(whole.map((m) => m.object.id))].sort(), ammo: ammoOf(live), ...worthOf(live, combat.spoils) };
 }
 
 /** What a ship offers for its life. */

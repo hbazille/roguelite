@@ -1,11 +1,11 @@
-import { wreckOf } from "../../../sim/live";
+import { cargoOf, ITEMS, wreckOf } from "../../../sim/live";
 import type { Battle, End, Spoils } from "../../../sim/battle";
 import { type GameObject, objectOf } from "../../../sim/objects";
-import type { Reward } from "../../../sim/run";
+import { type Reward, slotsOn, stockUp } from "../../../sim/run";
 import { t } from "../../../text";
 import { el, replace } from "../../../ui";
 import type { Link, Picture } from "../../controls/controls";
-import { named } from "../../controls/facts";
+import { type Fact, list, named } from "../../controls/facts";
 import { comparedWith } from "../../controls/objectCard";
 import { painter } from "../../controls/painter";
 import { sign } from "../../controls/signs";
@@ -51,16 +51,21 @@ export function ending({ battle, finish, score, waits = () => false }: Fight, pi
     peek.textContent = isShip ? t("Back to the rewards") : t("See my ship");
   }
 
-  function scrapCard(scrap: number) {
+  function scrapCard({ scrap, ammo }: Spoils) {
+    const { live } = battle.fighters[0], hold = cargoOf(live), full = stockUp(hold, ammo, slotsOn(wreckOf(live).ship, live.objects));
+    const items = ITEMS.flatMap(({ id, name }): Fact[] => {
+      const count = ammo[id] ?? 0, room = (full[id] ?? 0) - (hold[id] ?? 0);
+      return count ? [[name, room < count ? t("{count}, room for {room}", { count, room }) : String(count)]] : [];
+    });
     const card = el("button", { className: "about", onclick: () => finish("scrap") },
       el("div", { className: "shown" }, sign("scrap")), el("header", {}, el("b", {}, t("{count} scrap", { count: scrap }))),
-      el("p", {}, t("To build tiles and a better hull")));
+      el("p", {}, t("To build tiles and a better hull")), ...(items.length ? [list(items)] : []));
     card.setAttribute("aria-label", t("Take {name}", { name: t("{count} scrap", { count: scrap }) }));
     return card;
   }
 
-  function showRewards({ components, scrap }: Spoils) {
-    const { live } = battle.fighters[0], rewards = components.map((id) => objectOf(live.objects, id));
+  function showRewards(spoils: Spoils) {
+    const { live } = battle.fighters[0], rewards = spoils.components.map((id) => objectOf(live.objects, id));
     const owned = wreckOf(live).ship.components.map(({ id }) => objectOf(live.objects, id));
     /** The best one of the same kind aboard. */
     const ownOf = ({ component }: GameObject) => owned.filter((own) => own.component === component).sort((a, b) => b.tier! - a.tier!)[0];
@@ -70,7 +75,7 @@ export function ending({ battle, finish, score, waits = () => false }: Fight, pi
       card.setAttribute("aria-label", t("Take {name}", { name: named(object) }));
       return card;
     };
-    void paint("rewards", rewards, () => replace(choices, [scrapCard(scrap), ...rewards.map(cardOf)]));
+    void paint("rewards", rewards, () => replace(choices, [scrapCard(spoils), ...rewards.map(cardOf)]));
     see(false);
     peek.hidden = false;
   }

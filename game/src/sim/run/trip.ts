@@ -2,10 +2,10 @@ import rules from "../../data/run.json";
 import { type Battle, gainsOf, isBeaten, startBattle } from "../battle";
 import { generateShip, type Recipe } from "../generator";
 import { type Cargo, cargoOf, crewFor, fill, isAlive, launch, wreckOf } from "../live";
-import { type Objects, objectOf } from "../objects";
-import { type Ship, specOf } from "../ship";
+import type { Objects } from "../objects";
+import type { Ship } from "../ship";
 import { NORMAL } from "./difficulty";
-import { setAside, slotsOn } from "./hold";
+import { setAside, slotsOn, supplyOf } from "./hold";
 import type { Run } from "./run";
 import { openShop } from "./shop";
 
@@ -29,9 +29,7 @@ export interface Start {
 
 /** A new run, with money, scrap, and the ammunition that its machines use. */
 export function startRun(ship: Ship, objects: Objects, seed: number, { met = 0, foe, goods = NORMAL.goods }: Start = {}): Run {
-  const used = new Set<string>(ship.components.flatMap((c) => specOf(objectOf(objects, c.id)).ammo ?? [])), slots = slotsOn(ship, objects);
-  const items = [...Object.entries(goods), ...Object.entries(rules.startAmmo).filter(([id]) => used.has(id))];
-  const hold = items.reduce<Cargo>((now, [id, count]) => fill(now, id, count, slots), {});
+  const hold = { ...goods, ...supplyOf(ship, objects, rules.startAmmo) };
   return { objects, seed, ship, hold, reserve: {}, crew: crewFor(ship), dead: [], met, wins: 0, foe };
 }
 
@@ -40,7 +38,7 @@ export function nextBattle(run: Run): Battle {
   const { objects, seed, ship, hold, crew, met } = run;
   // A chosen seed gives the first enemy, the next ones follow from it.
   const prize = run.foe ? undefined : rules.prizeOdds, foe = generateShip({ prize, ...foeOf(run), seed: (run.foe?.seed ?? seed) + met }, objects).ship;
-  return startBattle(launch(ship, objects, hold, seed + met, crew), launch(foe, objects, rules.foe, seed + met + 1, crewFor(foe)));
+  return startBattle(launch(ship, objects, hold, seed + met, crew), launch(foe, objects, supplyOf(foe, objects, rules.foe), seed + met + 1, crewFor(foe)));
 }
 
 /**

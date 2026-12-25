@@ -3,7 +3,7 @@ import { isReactor } from "../objects";
 import { around, key, type Position, seatOf } from "../ship";
 import { repair } from "./damage";
 import { isDamaged } from "./energy";
-import { hurtMember, isAlive } from "./health";
+import { hurtMember, isAlive, isInFire } from "./health";
 import type { LiveShip, Machine, Member, Task, Tile } from "./live";
 import { isStanding, machineAt } from "./tiles";
 import { atHand, routeTo } from "./walk";
@@ -36,10 +36,12 @@ function mendFloor(_live: LiveShip, _member: Member, { tile }: Spot, seconds: nu
 /** Everything that someone can do, the most urgent first. To add a work of the crew, add an entry here. */
 const JOBS: Job[] = [
   {
-    task: "fights a fire", isNeeded: ({ tile }) => tile.state.fire > 0,
-    run(live, member, { tile }, seconds) {
-      tile.state.fire = Math.max(0, tile.state.fire - seconds / rules.fire.seconds);
-      hurtMember(live, member, rules.fire.hurt * seconds);
+    // A whole machine at once, in the time of one tile.
+    task: "fights a fire", isUnder: true, isNeeded: ({ tile }) => tile.state.fire > 0,
+    run(live, member, { tile, machine }, seconds) {
+      for (const { state } of machine?.tiles ?? [tile]) state.fire = Math.max(0, state.fire - seconds / rules.fire.seconds);
+      // In the flames, they are already hurt.
+      if (!isInFire(live, member)) hurtMember(live, member, rules.fire.hurt * seconds);
     },
   },
   {
@@ -57,8 +59,8 @@ const JOBS: Job[] = [
   },
   {
     task: "repairs",
-    // Not while it burns, nor without its floor.
-    isNeeded: ({ machine }) => !!machine && isDamaged(machine) && machine.tiles.every((t) => t.state.structure > 0 && !t.state.fire),
+    // Not without its floor.
+    isNeeded: ({ machine }) => !!machine && isDamaged(machine) && machine.tiles.every((t) => t.state.structure > 0),
     run(_live, _member, { machine }, seconds) {
       machine!.state.structure = Math.min(machine!.spec.structure, machine!.state.structure + rules.mendPerSecond * seconds);
     },

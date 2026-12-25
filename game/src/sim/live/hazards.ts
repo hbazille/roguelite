@@ -2,12 +2,11 @@ import combat from "../../data/combat.json";
 import { isExtinguisher } from "../objects";
 import { around, groupsOf, key, type Position, SIDES, tilesOf } from "../ship";
 import { chance } from "./chance";
-import { hurt } from "./damage";
 import { isWorking, specNow, totalOf } from "./energy";
 import type { Barrier, LiveShip, Machine, Tile } from "./live";
 import { barrierAt, isStanding } from "./tiles";
 
-/** Fires damage the machines, never the floor, and spread. An extinguisher or the lack of air puts them out on its effect tiles. */
+/** Fires only hurt the crew. They spread and last a long time, then go out by themselves; sooner with an extinguisher or without air. */
 export function burn(live: LiveShip, seconds: number) {
   const fires = [...live.tiles.values()].filter((t) => t.state.fire > 0);
   if (!fires.length) return;
@@ -15,10 +14,8 @@ export function burn(live: LiveShip, seconds: number) {
   for (const tile of fires) {
     const near = extinguishers.filter((m) => reaches(m, tile.position));
     for (const machine of near) machine.state.acting = combat.actionSeconds;
-    const { airlessSeconds, extinguishSeconds, leastAir } = combat.fire, isAirless = tile.state.air < leastAir;
-    tile.state.fire = Math.max(0, tile.state.fire - (near.length / extinguishSeconds + (isAirless ? 1 / airlessSeconds : 0)) * seconds);
-    // With nothing left to burn, it dies down.
-    if (!hurt(live, tile, combat.fire.damage * seconds)) tile.state.fire = Math.max(0, tile.state.fire - seconds / combat.fire.bareSeconds);
+    const { lasts, airlessSeconds, extinguishSeconds, leastAir } = combat.fire, isAirless = tile.state.air < leastAir;
+    tile.state.fire = Math.max(0, tile.state.fire - (1 / lasts + near.length / extinguishSeconds + (isAirless ? 1 / airlessSeconds : 0)) * seconds);
     if (tile.state.fire > 0) spread(live, tile, seconds);
   }
 }

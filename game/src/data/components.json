@@ -2,7 +2,7 @@
   "weapon_ion": {"structure": [4, 6, 8, 10], "needs": [1, 2, 3, 4], "reload": 5, "shots": [1, 2, 3, 4],
     "shot": {"look": "ion", "ion": 1, "flight": 1}},
   "weapon_laser": {"structure": [4, 6, 8, 10], "needs": [1, 2, 3, 4], "reload": 8.5,
-    "shot": {"look": "laser", "beam": true, "damage": [1, 2, 3, 4], "tiles": [1, 2, 3, 4], "fire": 0.2, "hurtsCrew": 15}},
+    "shot": {"look": "laser", "beam": true, "damage": [1, 2, 3, 4], "tiles": [1, 2, 3, 4], "fire": 0.15, "hurtsCrew": 15}},
   "weapon_rocket": {"structure": [4, 6, 8, 10], "needs": [1, 2, 3, 4], "reload": 18, "ammo": "rocket",
     "shot": {"look": "rocket", "damage": [3, 4, 5, 6], "breaksFloor": [1, 2, 3, 4], "ignoresShield": true, "fromEdge": true, "canBeDodged": true, "canBeShotDown": [1, 2, 3, 4], "breach": 0.3}},
   "weapon_drone_bay": {"structure": [4, 6, 8, 10], "needs": [1, 2, 3, 4], "reload": 6, "ammo": "drone", "guard": {"drones": [1, 2, 3, 4], "seconds": 6}},

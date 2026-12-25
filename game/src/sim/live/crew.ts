@@ -4,7 +4,7 @@ import { isInfirmary } from "../objects";
 import { around, key, type Ship } from "../ship";
 import { isWorking } from "./energy";
 import { reaches } from "./hazards";
-import { hurtMember, isAlive, tileUnderCrew } from "./health";
+import { hurtMember, isAlive, isInFire, tileUnderCrew } from "./health";
 import type { LiveShip, Member, Task } from "./live";
 import { isStanding } from "./tiles";
 import { isWalkable, walk } from "./walk";
@@ -65,6 +65,7 @@ function keepAlive(live: LiveShip, member: Member, seconds: number) {
     Object.assign(state, { position: refuge, path: [], moved: 0 });
   }
   const { air } = live.tiles.get(key(...tileUnderCrew(live, member)))!.state;
+  if (isInFire(live, member)) hurtMember(live, member, rules.fire.hurt * seconds);
   if (air < rules.air.least) hurtMember(live, member, rules.air.hurt * seconds);
 }
 

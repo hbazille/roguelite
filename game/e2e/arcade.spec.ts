@@ -7,8 +7,8 @@ test("the arcade mode: from the title to a defeat, then again", async ({ page })
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  // With this seed, the first enemy beats a player who does nothing in 44 seconds.
-  await page.clock.setFixedTime(1_000_000_046);
+  // With this seed, the first enemy beats a player who does nothing in 38 seconds.
+  await page.clock.setFixedTime(1_000_000_107);
   await page.goto("/");
   // The ships of the shipyard change nothing: everyone starts with the same one.
   await putShips(page, testShip);

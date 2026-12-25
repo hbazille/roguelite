@@ -22,13 +22,12 @@ test("a breach lets the air of its room out until it is closed", () => {
   expect(airOf(live)).toBeGreaterThan(air);
 });
 
-test("a fire burns its tile until something puts it out", () => {
+test("a fire lasts long, then goes out by itself, or sooner with an extinguisher", () => {
   const flame = { look: "laser", damage: 1, ignoresShield: true, fire: 1 };
   hit(live, flame, [4, 9]);
   wait(5);
-  // Bare floor resists, and the fire slowly dies down.
-  expect(tileAt(4, 9)).toMatchObject({ fire: expect.closeTo(1 - 5 / 30, 1), structure: 8 });
-  wait(27);
+  expect(tileAt(4, 9)).toMatchObject({ fire: expect.closeTo(1 - 5 / combat.fire.lasts, 2), structure: 8 });
+  wait(combat.fire.lasts - 4);
   expect(tileAt(4, 9)).toMatchObject({ fire: 0, structure: 8 });
   live = launch({ ...ship, components: [...ship.components, put("life_extinguisher_v1_t2", 5, 8)] }, objects);
   order("switch", "shield_generator", false);
@@ -38,15 +37,26 @@ test("a fire burns its tile until something puts it out", () => {
   expect(tileAt(4, 9).fire).toBe(0);
 });
 
-test("a fire breaks the machine that it surrounds, never the floor", () => {
-  const { state } = live.machineOn.get("5,5")!, full = tileAt(5, 5).structure;
-  tileAt(5, 5).fire = 1;
-  wait(10);
-  expect(state.structure).toBeCloseTo(4 - 1.3, 1);
-  expect(tileAt(5, 5)).toMatchObject({ fire: 1, structure: full });
-  wait(30);
-  expect([state.structure, tileAt(5, 5).structure]).toEqual([0, full]);
+test("a machine can burn, but a fire damages neither machines nor floor", () => {
+  const before = live.machines.map((m) => m.state.structure);
+  hit(live, { look: "laser", damage: .001, ignoresShield: true, fire: 1 }, [5, 5]);
+  expect(tileAt(5, 5).fire).toBe(1);
+  live = launch(ship, objects);
+  for (const { state } of live.tiles.values()) state.fire = 1;
+  wait(combat.fire.lasts / 2);
+  expect(live.machines.map((m) => m.state.structure)).toEqual(before);
+  expect([...live.tiles.values()].every((t) => t.state.structure === t.max)).toBe(true);
 });
+
+test("left alone, every fire ends", () => {
+  for (let seed = 0; seed < 20; seed++) {
+    live = launch({ ...ship, components: [] }, objects, {}, seed);
+    tileAt(6, 6).fire = 1;
+    let seconds = 0;
+    for (; burning().some(Boolean) && seconds < 900; seconds++) wait(1);
+    expect(seconds).toBeLessThan(900);
+  }
+}, 30_000);
 
 /** Tiles on fire, left and right of the wall. */
 const burning = () => [...live.tiles.values()].reduce((count, { position: [x], state }) => {
@@ -61,7 +71,8 @@ test("a fire spreads; a wall slows it down, then lets it through", () => {
   const soonest = (plan: Ship, change = () => {}) => Math.min(...Array.from({ length: 30 }, (_, seed) => {
     live = launch(plan, objects, {}, seed);
     change();
-    tileAt(6, 6).fire = 1;
+    // The whole left side, so that it does not take long.
+    for (const { position, state } of live.tiles.values()) if (position[0] < 7) state.fire = 1;
     let seconds = 0;
     for (; !burning()[1]; seconds++) {
       keepBurning();
