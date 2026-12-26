@@ -104,7 +104,7 @@
   "Your shield generator has been hit. It is damaged, so it stops: its sign is red.": "Ton bouclier a été touché. Il est abîmé, donc il s'arrête : son icône est rouge.",
   "Any damage stops a machine until it is fully repaired. Only the reactor keeps running.": "Le moindre dégât arrête une machine jusqu'à sa réparation complète. Seul le réacteur continue de fonctionner.",
   "Send someone to repair the shield generator. It starts again once it is repaired.": "Envoie quelqu'un réparer le bouclier. Il redémarre une fois réparé.",
-  "Without any order from you, the crew also repairs the machines right beside them.": "Sans ordre de ta part, l'équipage répare aussi les machines situées juste à côté de lui.",
+  "With nothing to do, someone also repairs the machines beside them. At their machine, they stay.": "Sans rien à faire, quelqu'un répare aussi les machines à côté de lui. À son poste, il y reste.",
   "Someone is hurt: switch the infirmary on, then send this person beside it.": "Quelqu'un est blessé : allume l'infirmerie, puis envoie cette personne à côté.",
   "The infirmary heals everyone within {count} tiles of it.": "L'infirmerie soigne toutes les personnes situées à {count} tuiles ou moins.",
 
@@ -159,7 +159,7 @@
 
   "Fire and air": "Le feu et l'air",
   "Fire damages the machines, and a hole in the floor lets the air out. This chapter shows how to put out a fire and how to repair a hole.": "Le feu abîme les machines, et un trou dans le sol laisse l'air s'échapper. Ce chapitre montre comment éteindre un feu et comment réparer un trou.",
-  "Someone beside a fire puts it out. An extinguisher does it alone, on the tiles around it.": "Une personne à côté d'un feu l'éteint. Un extincteur le fait tout seul, sur les tuiles qui l'entourent.",
+  "Someone without a machine puts out a fire beside them. An extinguisher does it on the tiles around it.": "Quelqu'un sans machine éteint le feu à côté de lui. Un extincteur le fait sur les tuiles autour de lui.",
   "Walls and closed doors slow down fire, and keep the air in.": "Les murs et les portes fermées ralentissent le feu, et retiennent l'air.",
   "Without air, a fire goes out: close the inner door of the room, then open its door to space.": "Sans air, un feu s'éteint : ferme la porte intérieure de la pièce, puis ouvre celle qui donne sur l'espace.",
   "When a floor tile is destroyed, the air escapes. The crew can repair the tile.": "Quand une tuile de sol est détruite, l'air s'échappe. L'équipage peut réparer la tuile.",
@@ -803,7 +803,7 @@
   "They use a machine from a free tile beside it, even through a door.": "On se sert d'une machine depuis une tuile libre à côté, même à travers une porte.",
   "A ship has one person for {tiles} tiles, {least} at least and {most} at most. It has room for {spare} more, from the shop.": "Un vaisseau a une personne pour {tiles} tuiles, {least} au moins et {most} au plus. Il a de la place pour {spare} de plus, à la boutique.",
   "What they do by themselves": "Ce que l'équipage fait tout seul",
-  "Where they stand, they always do the most urgent thing first:": "Là où il se trouve, chacun fait toujours le plus urgent d'abord :",
+  "A fire under their feet comes first. At their machine, they only take care of it. With none, they handle what is beside them:": "Le feu sous leurs pieds passe avant tout. À leur machine, ils ne s'occupent que d'elle. Sans poste, de ce qui est à côté :",
   "How long": "Durée",
   "In this order": "Dans cet ordre",
   "1. Put out a fire, on a whole machine at once": "1. Éteindre un feu, sur toute une machine d'un coup",

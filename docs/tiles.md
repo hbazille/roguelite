@@ -118,7 +118,7 @@ The shapes, tile counts and machines of every version are written in `art/object
 - They stand against the component they work on. **On a bridge, they sit in its seat**, and are hit there.
 - They lose health little by little when **the oxygen of their tile is under 50%**, and when a laser hits their tile. An infirmary heals them. Their health is a green bar above their head, red under 35%.
 - **They can put out a fire**, from beside it, a whole component at once, and lose health as long as they do it, or stand in the flames.
-- They close breaches, lay lost tiles again and repair components beside them, the most urgent first, without an order **(proposal)**.
+- **Someone working at a component is never interrupted without an order**: they only deal with what happens to it. The one exception: **a fire under their feet, that anyone puts out first**. **Those with nothing to do** put out fires, close breaches and repair components and floor beside them, the most urgent first, without an order **(proposal)**.
 - A new ship has one person for 15 tiles, 2 at least and 8 at most. It has room for 2 more, recruited on the way **(proposal)**.
 
 ## 5. Between two battles

@@ -9,7 +9,7 @@ export const hazards: Chapter = {
   id: "hazards", name: t("Fire and air"), on: "flight", about: ["life_extinguisher", "life_oxygen"],
   goal: t("Fire damages the machines, and a hole in the floor lets the air out. This chapter shows how to put out a fire and how to repair a hole."),
   learned: [
-    t("Someone beside a fire puts it out. An extinguisher does it alone, on the tiles around it."),
+    t("Someone without a machine puts out a fire beside them. An extinguisher does it on the tiles around it."),
     t("Walls and closed doors slow down fire, and keep the air in."),
     t("Without air, a fire goes out: close the inner door of the room, then open its door to space."),
     t("When a floor tile is destroyed, the air escapes. The crew can repair the tile."),

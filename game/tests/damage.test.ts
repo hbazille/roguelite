@@ -43,6 +43,32 @@ test("the crew repairs it, then it starts again by itself, but not before it is 
   expect([shield.state.structure, status("shield_generator")]).toEqual([shield.spec.structure, "running"]);
 });
 
+test("with nothing to do, someone repairs the machine beside them; at their own, they do not leave it", () => {
+  const shield = the("shield_generator"), [{ position: [x, y] }] = shield.tiles as [LiveShip["machines"][number]["tiles"][number]];
+  send(tileOf(the("weapon_laser")));
+  wait(8);
+  strike("shield_generator", 2);
+  wait(1);
+  expect(ada.state.task).toBe("works");
+  Object.assign(ada.state, { station: undefined, position: [x, y - 1] });
+  wait(1);
+  expect(ada.state.task).toBe("repairs");
+});
+
+test("someone at their machine does not leave it for a fire beside them", () => {
+  const shield = the("shield_generator");
+  send(tileOf(shield));
+  wait(8);
+  const [x, y] = ada.state.position;
+  tileAt(x + 1, y).fire = 1;
+  wait(.2);
+  expect(ada.state.task).toBe("works");
+  // Under their own feet, it comes first.
+  tileAt(x, y).fire = 1;
+  wait(.2);
+  expect(ada.state.task).toBe("fights a fire");
+});
+
 test("the crew mends the floor under a machine before the machine, even the part that is out of hand", () => {
   const shield = the("shield_generator"), [near, far] = [...shield.tiles].sort((a, b) => a.position[1] - b.position[1] || a.position[0] - b.position[0]);
   ada.state.position = [near!.position[0], near!.position[1] - 1];

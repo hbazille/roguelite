@@ -45,7 +45,7 @@ export const crew: Chapter = {
       },
       {
         text: t("Send someone to repair the shield generator. It starts again once it is repaired."),
-        why: t("Without any order from you, the crew also repairs the machines right beside them."),
+        why: t("With nothing to do, someone also repairs the machines beside them. At their machine, they stay."),
         isDone: () => isRunning(live, "shield_generator"), show: () => ({ ...sendTo(helm, tilesUnder(shield)), look: SHIELD_SIGN }),
       },
       {

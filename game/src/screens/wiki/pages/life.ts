@@ -31,7 +31,8 @@ export const LIFE: ShipPage[] = [
         ],
       },
       {
-        title: t("What they do by themselves"), lines: [t("Where they stand, they always do the most urgent thing first:")],
+        title: t("What they do by themselves"),
+        lines: [t("A fire under their feet comes first. At their machine, they only take care of it. With none, they handle what is beside them:")],
         table: {
           head: [t("In this order"), t("How long")], rows: [
             [t("1. Put out a fire, on a whole machine at once"), seconds(crew.fire.seconds)],

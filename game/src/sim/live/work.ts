@@ -3,7 +3,7 @@ import { isReactor } from "../objects";
 import { around, key, type Position, seatOf } from "../ship";
 import { repair } from "./damage";
 import { isDamaged } from "./energy";
-import { hurtMember, isAlive, isInFire } from "./health";
+import { hurtMember, isAlive, isInFire, tileUnderCrew } from "./health";
 import type { LiveShip, Machine, Member, Task, Tile } from "./live";
 import { isStanding, machineAt } from "./tiles";
 import { atHand, routeTo } from "./walk";
@@ -89,9 +89,19 @@ function spotAt(live: LiveShip, position: Position): Spot | undefined {
 const floorUnder = (live: LiveShip, spots: Spot[]): Spot[] => [...new Set(spots.flatMap((s) => s.machine ?? []))].flatMap((machine) =>
   machine.tiles.filter((tile) => [tile.position, ...around(tile.position)].some((t) => isStanding(live, t))).map((tile) => ({ tile, machine })));
 
+/** Someone at their machine only takes care of it: nothing else interrupts them but an order. Nobody has a post at a reactor. */
+function mineOnly(live: LiveShip, { state }: Member, near: Spot[]): Spot[] {
+  const machine = state.station === undefined ? undefined : live.machines[state.station];
+  const own = machine && !isReactor(machine.object) ? near.filter((s) => s.machine === machine) : [];
+  return own.length ? own : near;
+}
+
 /** Does the most urgent thing at hand, from where someone stands. Returns what it is. */
 export function work(live: LiveShip, member: Member, seconds: number): Task {
-  const { state } = member, near = atHand(live, state.position).flatMap((t) => spotAt(live, t) ?? []), wide = [...near, ...floorUnder(live, near)];
+  const { state } = member, reached = atHand(live, state.position).flatMap((t) => spotAt(live, t) ?? []);
+  // The flames under their feet come before everything, even at their machine.
+  const under = spotAt(live, tileUnderCrew(live, member)), mine = mineOnly(live, member, reached);
+  const near = under?.tile.state.fire ? [under, ...mine] : mine, wide = [...near, ...floorUnder(live, near)];
   for (const job of JOBS) {
     const spot = (job.isUnder ? wide : near).find((s) => job.isNeeded(s, state.station));
     if (!spot) continue;
