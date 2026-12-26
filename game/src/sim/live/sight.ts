@@ -7,11 +7,11 @@ export enum Sight {
   Outside,
   /** Where the machines are: gray tiles, all the same. */
   Places,
-  /** The machines themselves. */
+  /** The machines themselves, and all that happens to them: damage, fire, ions, hacking, what they are doing. */
   Machines,
   /** The floor in color, the walls and the doors. */
   Inside,
-  /** Everything: crew, air, fires, breaches, damage, what the machines are doing and what stops them. */
+  /** Everything: also the crew, the air, and what happens to the other tiles, the walls and the doors. */
   All,
 }
 

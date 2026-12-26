@@ -163,13 +163,13 @@
           {"id": "thruster_engine_v1_t1", "position": [14, 13], "rotation": 0},
           {"id": "weapon_rocket_v2_t1", "position": [10, 10], "rotation": 0},
           {"id": "weapon_drone_bay_v1_t1", "position": [14, 10], "rotation": 0},
-          {"id": "nerve_storage_v1_t1", "position": [13, 11], "rotation": 0},
+          {"id": "nerve_sensors_v4_t2", "position": [11, 11], "rotation": 0},
           {"id": "nerve_storage_v2_t2", "position": [13, 14], "rotation": 0}
         ],
         "upgrades": [
           {"type": "wall", "tier": 1, "position": [13, 9], "side": "west"},
           {"type": "door", "tier": 1, "position": [13, 10], "side": "west"},
-          {"type": "wall", "tier": 1, "position": [13, 11], "side": "north"}
+          {"type": "door", "tier": 1, "position": [13, 11], "side": "north"}
         ],
         "off": ["thruster_engine"], "hold": {"rocket": 1, "drone": 4}
       },

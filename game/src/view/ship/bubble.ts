@@ -9,6 +9,16 @@ const MARGIN = TILE * .65;
 /** Half of its line when it is the most marked, in pixels. */
 const EDGE = 17;
 
+/** What ions do to it: arcs run from where they hit it, for some seconds, then smaller ones stay as long as a level is off. */
+const SHOCK = 1.1, ARC = "#7FE9FF", CORE = "#FFFFFF";
+/** Arcs change this many times in a second. How far they jump from the edge, in pixels. */
+const PACE = 14, JUMP = 26;
+/** Always the same number between -1 and 1 for the same two: the arcs look random, without any chance. */
+const noise = (a: number, b: number) => {
+  const wild = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return 2 * (wild - Math.floor(wild)) - 1;
+};
+
 /** How the glow gets stronger, from the middle to the edge: clear in the middle, so that the ship stays readable. */
 const GLOW = [[0, .12], [.6, .2], [.85, .5], [1, 1]] as const;
 /** Pixels of the image of an end: half as high as wide. */
@@ -44,6 +54,8 @@ function glowAt(far: number) {
 export class ShieldBubble extends Container {
   private halo = new Container();
   private rim = new Graphics();
+  private arcs = new Graphics();
+  private struck?: { at: number; from: number };
   private edge: Point[] = [];
   /** The place it takes, its edge included, in pixels. */
   area = { x: 0, y: 0, width: 0, height: 0 };
@@ -52,7 +64,6 @@ export class ShieldBubble extends Container {
   /** `outline`: every point that it must hold, in tiles. */
   constructor(outline: Point[]) {
     super();
-    this.visible = false;
     if (!outline.length) return;
     const { x, y, rx, up, down } = envelopeOf(outline), wider = (length: number) => length * TILE + MARGIN;
     const end = ({ height, roundness }: End): End => ({ height: wider(height), roundness });
@@ -65,7 +76,13 @@ export class ShieldBubble extends Container {
       const glow = this.halo.addChild(new Sprite({ texture: glowOf(roundness), anchor: { x: .5, y: 1 }, width: shape.rx * 2, height }));
       if (i) glow.scale.y *= -1;
     });
-    this.addChild(this.halo, this.rim);
+    this.addChild(this.halo, this.rim, this.arcs);
+  }
+
+  /** Ions hit it at a point, in tiles. */
+  shock({ x, y }: Point, seconds: number) {
+    const far = this.edge.map((p) => Math.hypot(p.x - x * TILE, p.y - y * TILE));
+    if (far.length) this.struck = { at: far.indexOf(Math.min(...far)), from: seconds };
   }
 
   /** Where a shot that flies `toward` a side of this tile meets it, in tiles. */
@@ -74,17 +91,43 @@ export class ShieldBubble extends Container {
     return entryOf(edge, middle, DIRECTIONS[SIDES.indexOf(toward)]!) ?? middle;
   }
 
-  update(level: number, seconds: number) {
+  /** `off`: the levels that ions turned off. */
+  update({ level, off }: { level: number; off: number }, seconds: number) {
     const { halo, edge } = this;
-    this.visible = level > 0 && !!edge.length;
-    if (!this.visible) return;
+    if (!edge.length) return;
+    this.drawArcs(off, seconds);
+    halo.visible = this.rim.visible = level > 0;
+    if (!level) return;
     const strength = level / SHIELD_MAX;
     if (level !== this.level) {
       this.level = level;
-      halo.alpha = .25 + .45 * strength;
       this.rim.clear().poly(edge).stroke({ width: 8 + 26 * strength, color: COLOR, alpha: .2 + .35 * strength })
         .poly(edge).stroke({ width: 2 + 8 * strength, color: RIM, alpha: .3 + .6 * strength });
     }
-    this.alpha = .93 + .07 * Math.sin(seconds * 2.2);
+    const breath = .93 + .07 * Math.sin(seconds * 2.2);
+    halo.alpha = (.25 + .45 * strength) * breath;
+    this.rim.alpha = breath;
+  }
+
+  private drawArcs(off: number, seconds: number) {
+    const { arcs, edge, struck } = this, since = struck ? (seconds - struck.from) / SHOCK : 1, step = Math.floor(seconds * PACE);
+    arcs.clear();
+    // From the point that was hit, all around, on both sides.
+    if (struck && since >= 0 && since < 1) {
+      const reach = Math.round(edge.length / 2 * Math.min(1, since * 1.6)), tail = Math.round(edge.length * .16);
+      for (const side of [-1, 1]) for (const lag of [0, 6]) {
+        this.arc(struck.at + side * Math.max(0, reach - tail - lag), side, tail, step + lag, 1 - since ** 3);
+      }
+    }
+    if (off) for (let i = 0; i < 2 + off; i++) this.arc(Math.floor((noise(step >> 1, i) + 1) / 2 * edge.length), 1, 9, step + i, .75);
+  }
+
+  /** Lightning that follows the edge, from one of its points. */
+  private arc(start: number, side: number, length: number, step: number, alpha: number) {
+    const { edge, arcs } = this, points = Array.from({ length }, (_, i) => {
+      const { x, y } = edge[((start + side * i) % edge.length + edge.length) % edge.length]!;
+      return { x: x + JUMP * noise(step, i), y: y + JUMP * noise(i, step + 7) };
+    });
+    for (const [width, color] of [[17, ARC], [6, CORE]] as const) arcs.poly(points, false).stroke({ width, color, alpha, join: "round", cap: "round" });
   }
 }

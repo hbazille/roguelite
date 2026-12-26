@@ -27,8 +27,8 @@ interface Options {
   ship: Ship;
   /** What the player can take for free. */
   parts?: GameObject[];
-  /** During a run: the player builds with its scrap and its reserve, then jumps. */
-  trip?: { run: Run; depart: (run: Run) => void };
+  /** During a run: the player builds with its scrap and its reserve, then jumps. `save`: called after each change of the run. */
+  trip?: { run: Run; depart: (run: Run) => void; save?: (run: Run) => void };
   /** The name of the screen, or something to choose the ship. */
   title?: string | HTMLElement;
   exit: Link;
@@ -55,6 +55,7 @@ export async function openShipyard(root: HTMLElement, options: Options): Promise
     if (editor.selected || editor.held) maker?.close();
     // While a component is in hand, the ship is not complete.
     if (!editor.held?.from && editor.ship !== saved) save?.(saved = editor.ship);
+    if (depot) trip.save?.(depot.run);
   };
   const depot = trip && new Depot(trip.run, changed), editor = depot?.editor ?? new Editor(catalog.objects, ship, changed);
 

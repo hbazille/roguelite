@@ -26,31 +26,40 @@ function placing(editor: Editor, component: string, place: string, turned = fals
 export const build: Chapter = {
   id: "build", name: t("Build"), on: "yard", parts: ["thruster_engine_v1_t1", "weapon_laser_v2_t1", "weapon_rocket_v2_t1"],
   about: ["nerve_bridge", "thruster_engine", "weapon_laser"],
-  goal: t("Lay tiles, and place machines on them: this is how your ship grows."),
-  remember: t("To fly, a ship needs a bridge, a reactor, an engine and an oxygen generator."),
+  goal: t("A ship is made of floor tiles, and its machines are placed on them. In this chapter, you finish a ship: floor, engine, weapons and a door."),
+  learned: [
+    t("Machines are placed on floor tiles. Two machines cannot share a tile."),
+    t("The nozzle of an engine and the tip of a weapon must stick out into space."),
+    t("R turns a machine. Only engines cannot turn."),
+    t("The crew needs doors to go through walls."),
+    t("To fly, a ship needs a bridge, a reactor, an engine and an oxygen generator."),
+  ],
   steps: (editor) => {
     const floor = placesOf("build", "engine"), door = doorOf("build"), withTool = (tool: string) => editor.tool === tool ? undefined : `.tool.${tool}`;
     return [
       {
-        text: t("Take the floor tool, then lay the two marked tiles."), why: t("Space is precious: every machine needs its own tiles."),
+        text: t("Click the Floor tool, then click the two marked places to add floor."), why: t("Machines can only be placed on floor."),
         isDone: () => floor.every((tile) => hasTile(editor.ship, tile)),
         show: () => ({ click: withTool("floor"), own: { tiles: floor.filter((tile) => !hasTile(editor.ship, tile)) } }),
       },
       {
-        text: t("Drag the engine to the marked tiles."), why: t("Its nozzle sticks out in space, always toward the stern."),
+        text: t("Drag the engine from the list to the marked tiles."),
+        why: t("Its nozzle must stick out into space, at the back of the ship."),
         ...placing(editor, "thruster_engine", "engine"),
       },
       {
-        text: t("In Weapons, take the laser, and drag it to the marked tiles."), why: t("Its tip must be in space: the shots leave from there."),
+        text: t("Open the Weapons tab, then drag the laser to the marked tiles."),
+        why: t("The tip of a weapon must stick out into space: the shots leave from there."),
         ...placing(editor, "weapon_laser", "laser"),
       },
       {
-        text: t("Take the missile launcher. Press R to turn it to the right, then place it."),
-        why: t("R, or the Turn button: a quarter turn each time. Only engines never turn."),
+        text: t("Click the missile launcher, press R to turn it to the right, then place it on the marked tiles."),
+        why: t("R, or the Turn button, turns a machine by a quarter turn. Only engines cannot turn."),
         ...placing(editor, "weapon_rocket", "launcher", true),
       },
       {
-        text: t("The infirmary is out of reach: put a door in place of the marked wall."), why: t("The crew goes through doors, never through walls."),
+        text: t("Nobody can enter the infirmary: take the Door tool, then click the marked wall to replace it."),
+        why: t("The crew goes through doors, not through walls. A door opens when someone passes, then closes."),
         isDone: () => !editor.held?.from && !outOfReach(editor.ship, editor.objects).components.length,
         show: () => ({ click: withTool("door"), own: { edge: door } }),
       },

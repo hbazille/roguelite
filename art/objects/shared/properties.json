@@ -26,6 +26,7 @@
   "shot_rocket": {"name": "Missile shot"},
   "impact_ion": {"name": "Ion impact"},
   "impact_explosion": {"name": "Explosion"},
+  "rocket_burst": {"name": "Missile shot down"},
   "missile": {"name": "Missile"},
   "crew_idle": {"name": "Crew, waiting"},
   "crew_walk": {"name": "Crew, walking"},

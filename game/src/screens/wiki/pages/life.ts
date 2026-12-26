@@ -143,7 +143,10 @@ export const LIFE: ShipPage[] = [
         },
       },
       {
-        title: t("The shop, with money"), lines: [t("It changes at each jump. Its components have the tier of the next enemy.")],
+        title: t("The shop, with money"), lines: [
+          t("It changes at each jump. Its components have the tier of the next enemy."),
+          t("{odds} of the time, one of them is a tier above.", { odds: percent(shop.components.betterOdds) }),
+        ],
         table: {
           head: [t("To buy"), t("Money"), t("Stock")], rows: [
             ...shop.items.map(({ id, price, left }) => [translate(cargo[id as "rocket" | "drone"].name), String(price), String(left)]),
@@ -164,6 +167,13 @@ export const LIFE: ShipPage[] = [
         title: t("The jump"), lines: [
           t("Your engines must carry all your tiles, and every machine needs all its floor."),
           t("What is no longer linked to the bridge is left behind: move it, or put it in the reserve first."),
+        ],
+      },
+      {
+        title: t("Stop and come back later"), lines: [
+          t("The arcade game is saved by itself: at the start of each battle, then at each change that you make in the shipyard."),
+          t("On the title, {button} brings you back there. A battle that you left starts again from its beginning.", { button: t("Resume the arcade game") }),
+          t("There is only one saved game: a new one replaces it. When your ship is lost, it is erased."),
         ],
       },
     ],

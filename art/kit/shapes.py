@@ -14,6 +14,7 @@ CREAM = "#FFF3D9"
 LEATHER = "#8A5230"
 RED = "#D8343A"
 YELLOW = "#FFD23F"
+FIRE = ("#FF5A1F", "#FFC23A", "#FFF7D6")  # every flame, from its edge to its heart: never blue, whatever the tier
 OUT, IN = 3.4, 1.8  # ink widths: outline, inner lines
 PARTS = []           # parts drawn by the game on top of the current object, see separate()
 SLOT = 36           # every storage slot has this size, so that any item fits anywhere
@@ -323,6 +324,7 @@ def gleam(x, top, bottom, half, foot, notch=0, tint="#FFD9D2"):
 # Signs: one color and one symbol each, the same in every tier. (color of the face, symbol drawn around 0, 0 for a face of radius 16)
 # One per component, named after what it does: energy for batteries, radioactivity for reactors, fire for extinguishers, health for infirmaries,
 # thrust for engines, command for bridges, crate for storages; the others have the name of their machine.
+# The interface of the game shows the same symbols: game/src/screens/controls/signs.ts. Change both together.
 _blade = path("M-6.700 -11.600A13.400 13.400 0 0 1 6.700 -11.600L2.300 -4A4.600 4.600 0 0 0 -2.300 -4Z", INK, 0, "none")
 SIGNS = {
     "energy": ("#2A2140", path("M4.500 -14L-9 2.500H-1.500L-4.500 14L9 -3.500H1.500Z", YELLOW, 1.4)),
@@ -1006,8 +1008,7 @@ class Kit:
 
     def exhaust(self, x, y, neck, mouth, h, flame, kind="bell"):
         """Massive metal nozzle pointing down. `bell`: round, wider at the mouth. `flat`: square, made of three steering flaps with pointed ends. `spike`: a short collar
-        around a long metal point. Its flame, `flame` px long and ending in a point, is a separate part."""
-        colors = ("#FF5A1F", "#FFC23A", "#FFF7D6") if self.tier < 4 else ("#1C86E0", "#5FE0FF", "#FFFFFF")
+        around a long metal point. Its flame, `flame` px long and ending in a point, is a separate part, orange and yellow in every tier."""
         d1, d2, d3 = self.raw
         out, m, p, point = y + h, mouth / 2, neck / 2, ""
         if kind == "spike":
@@ -1017,7 +1018,7 @@ class Kit:
             point = path(polygon([(-q, 0), (q, 0), (0, long)]), d2, OUT) + path(polygon([(q * .25, 2), (q * .8, 2), (0, long - 5)]), d1, 0, "none") + path(f"M{n(-q*.5)} 4L{n(-q*.1)} {n(long*.7)}", w=3, stroke=d3)
         top = 3 - flame / 2
         fire = ""
-        for q, color, tip in ((.86, colors[0], 1), (.58, colors[1], .8), (.3, colors[2], .56)):
+        for q, color, tip in zip((.86, .58, .3), FIRE, (1, .8, .56)):
             e = (flame - 7) * tip
             fire += path(f"M{n(-m*q)} {n(top)}C{n(-m*q*1.1)} {n(top+e*.45)} {n(-m*q*.4)} {n(top+e*.6)} 0 {n(top+e)}C{n(m*q*.4)} {n(top+e*.6)} {n(m*q*1.1)} {n(top+e*.45)} {n(m*q)} {n(top)}Z", color, OUT if q > .8 else 0, INK if q > .8 else "none")
         fire = separate("flame", x, out + 6 + flame / 2, mouth + 10, flame, fire + (group(point, 0, -flame / 2) if point else ""))

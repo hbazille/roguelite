@@ -2,13 +2,18 @@ import { hit, ignite, isStanding } from "../../../sim/live";
 import { type Edge, edgeKey, type Position } from "../../../sim/ship";
 import { t } from "../../../text";
 import type { Chapter } from "./chapter";
-import { freeHand, isRunning, sendTo, switchOf } from "./flying";
+import { freeHand, isRunning, machineOf, sendTo, switchOf } from "./flying";
 import { doorOf, placesOf } from "../plans";
 
 export const hazards: Chapter = {
   id: "hazards", name: t("Fire and air"), on: "flight", about: ["life_extinguisher", "life_oxygen"],
-  goal: t("Put out fires, by hand, with a machine or without air, then close a hole."),
-  remember: t("A closed room keeps its air, and its troubles, to itself."),
+  goal: t("Fire damages the machines, and a hole in the floor lets the air out. This chapter shows how to put out a fire and how to repair a hole."),
+  learned: [
+    t("Someone beside a fire puts it out. An extinguisher does it alone, on the tiles around it."),
+    t("Walls and closed doors slow down fire, and keep the air in."),
+    t("Without air, a fire goes out: close the inner door of the room, then open its door to space."),
+    t("When a floor tile is destroyed, the air escapes. The crew can repair the tile."),
+  ],
   steps: (helm) => {
     const { live, clock } = helm, edge = doorOf("hazards"), airlock = doorOf("hazards", "airlock"), [hole] = placesOf("hazards", "hole") as [Position];
     const isOpen = (door: Edge) => live.barriers.get(edgeKey(door))!.state.open;
@@ -19,23 +24,23 @@ export const hazards: Chapter = {
     const burn = (name: string) => placesOf("hazards", name).forEach((tile) => ignite(live, tile));
     return [
       {
-        text: t("Fire! Send someone to the flames, then press Space to start time."),
-        why: t("It spreads, damages machines, hurts people. A whole machine is put out at once."),
+        text: t("The laser is on fire: send someone to put it out, then press Space to start time."),
+        why: t("Fire damages the machines, hurts the crew, and spreads to the tiles beside it."),
         begin: () => burn("fire"), isDone: () => !burning().length, show: () => sendTo(helm, burning()),
       },
       {
-        text: t("Two more fires: switch the extinguisher on. It puts out those around it."),
-        why: t("It hurts nobody. A fire also ends by itself, after a minute."),
+        text: t("Two more fires have started: switch the extinguisher on to put them out."),
+        why: t("It puts out all the fires within {count} tiles, without hurting anyone.", { count: machineOf(live, "life_extinguisher").spec.effect!.range }),
         begin: () => burn("fires"), isDone: () => !burning().length,
         show: () => isRunning(live, "life_extinguisher") ? {} : switchOf("life_extinguisher"),
       },
       {
-        text: t("Walls and closed doors keep fire and vacuum in one room."),
-        why: t("Fire ends up going through them, but late. An open door stops nothing."), show: () => ({ own: { edge } }),
+        text: t("Walls and closed doors keep the air in, and slow down fire."),
+        why: t("An open door, like the one that is marked, stops neither fire nor the loss of air."), show: () => ({ own: { edge } }),
       },
       {
-        text: t("Close the inner door of the burning room, then open the one in the hull."),
-        why: t("Without air, a fire goes out. The closed door keeps the air of the ship."),
+        text: t("A room is on fire: click its inner door to close it, then its door to space to open it."),
+        why: t("Without air, the fire goes out. The closed inner door keeps the air in the rest of the ship."),
         // Two doors in the right order: the player has the time to read.
         begin() {
           burn("room");
@@ -45,8 +50,8 @@ export const hazards: Chapter = {
         show: () => nextDoor() ? freeHand(helm) ?? { own: { edge: nextDoor()! } } : {},
       },
       {
-        text: t("A missile tore off a tile: the air leaves. Send someone to lay it again."),
-        why: t("Only missiles do this. A machine that loses all its tiles goes to the reserve."),
+        text: t("A missile has destroyed a floor tile, and the air escapes: send someone to repair the tile."),
+        why: t("Only missiles destroy the floor. Without air, whoever is in the room gets hurt."),
         begin: () => hit(live, { look: "rocket", damage: 6, breaksFloor: live.ship.hull + 1, ignoresShield: true }, hole),
         isDone: () => isStanding(live, hole), show: () => sendTo(helm, [hole]),
       },

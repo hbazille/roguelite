@@ -42,8 +42,9 @@ export const WEAPONS: Page[] = [
     id: "weapon_ion", about: t("It breaks nothing, but turns off the shield, then the machines, for a short time."),
     sections: [{
       title: t("How it works"), lines: [
-        t("Each shot turns off 1 level of the shield for {seconds} s. The level then comes back by itself.", { seconds }),
+        t("The shield stops the shot, and loses 1 level for {seconds} s. The level then comes back by itself.", { seconds }),
         t("Once the shield is down, it takes 1 level from the machine on the chosen tile, for the same time."),
+        t("It does nothing to a reactor: it is immune."),
         t("A machine at level 0 stops. It keeps its energy, and starts again by itself."),
         t("Example: 3 shots against a shield of level 1 turn the shield off, then take 2 levels from the machine."),
         t("It cannot be dodged nor shot down, and it needs no ammunition."),
@@ -88,7 +89,7 @@ export const WEAPONS: Page[] = [
       {
         title: t("How it works"), lines: [
           t("Launching takes drones from the storage: one for each level of the bay. They then need no orders."),
-          t("The drones that are ready shoot at the missile, one after the other, until it is destroyed."),
+          t("The drones that are ready shoot at the missile just before it lands, one after the other, until it is destroyed."),
           t("After its shot, a drone needs {seconds} s before the next one.", { seconds: bay.guard.seconds }),
           t("A missile that is not completely destroyed does all its damage."),
           t("While the bay is stopped, its drones wait. If it is switched off or broken, they are lost."),

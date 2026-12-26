@@ -1,6 +1,7 @@
 import { Container, Sprite } from "pixi.js";
 import { idOf, objectOf } from "../../sim/objects";
 import { dronesOf, type LiveShip } from "../../sim/live";
+import type { Point } from "../../sim/ship";
 import { texture, TILE } from "../objects";
 
 /** Every drone. To load before. */
@@ -8,7 +9,7 @@ export const droneImages = [1, 2, 3, 4].map((tier) => idOf("drone", tier));
 
 /** The drones that guard a ship, in circles around it. Those that just shot are pale until they are ready. */
 export class Squadron extends Container {
-  private readonly center: { x: number; y: number };
+  private readonly center: Point;
   private readonly rx: number;
   private readonly ry: number;
 
@@ -19,6 +20,12 @@ export class Squadron extends Container {
     this.center = { x: (left + right) / 2 * TILE, y: (top + bottom) / 2 * TILE };
     this.rx = ((right - left) / 2 + 1.6) * TILE;
     this.ry = ((bottom - top) / 2 + 1.6) * TILE;
+  }
+
+  /** Where a drone is, by its number, in pixels. */
+  at(index: number): Point {
+    const { x, y } = this.children[index] ?? this.center;
+    return { x, y };
   }
 
   update(seconds: number) {

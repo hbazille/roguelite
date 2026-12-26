@@ -17,15 +17,21 @@ export function dronesOf(live: LiveShip): { ready: number; all: number } {
 /** Part of a rocket that one shot destroys. A drone has the level of its bay: one shot is enough for its tier, then half as much for each tier above. */
 export const droneShareOf = (drone: number, rocket: number) => Math.min(1, combat.droneShare * 2 ** (drone - rocket));
 
-/** The drones that are ready shoot at a target of this tier, one after the other, until it is destroyed. Returns the part of the target that is left. */
-export function shootDown(live: LiveShip, tier: number): number {
+/**
+ * The drones that are ready shoot at a target of this tier, one after the other, until it is destroyed. Returns those that shot, by their number
+ * among all of them, and the part of the target that they destroy, from 0 to 1.
+ */
+export function shootDown(live: LiveShip, tier: number): { drones: number[]; part: number } {
+  const { ready } = dronesOf(live), drones: number[] = [];
   let left = 1;
   for (const bay of baysOf(live).sort((a, b) => levelOf(b) - levelOf(a))) {
     while (left > 0 && guardsOf(bay) > bay.state.busy.length) {
       left = Math.max(0, left - droneShareOf(levelOf(bay), tier));
       bay.state.busy.push(bay.spec.guard!.seconds);
       bay.state.acting = combat.actionSeconds;
+      // The first ones are those that stay ready.
+      drones.push(ready - 1 - drones.length);
     }
   }
-  return left;
+  return { drones, part: 1 - left };
 }

@@ -5,7 +5,10 @@ import type { Cleanup, Screen } from "./screens/screen";
 import { t } from "./text";
 import { el } from "./ui";
 
-/** Addresses: `#/`, `#/arcade/<difficulty>`, `#/tutorial`, `#/tutorial/<chapter>`, `#/rules`, `#/rules/<page>`, `#/dev`, `#/dev/<module>/<path>`. */
+/**
+ * Addresses: `#/`, `#/arcade/<difficulty>`, `#/arcade/resume`, `#/tutorial`, `#/tutorial/<chapter>`, `#/rules`, `#/rules/<page>`,
+ * `#/dev`, `#/dev/<module>/<path>`.
+ */
 async function find(address: string): Promise<[Screen, string]> {
   const [area, id, ...path] = address.split("/");
   if (area === "arcade") return [(await import("./screens/run/arcade")).arcade, id ?? ""];

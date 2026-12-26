@@ -25,7 +25,7 @@ const UNDERSTOOD = ".guide .understood";
 /** Over the ship: what to do now, and the rule behind it. It checks the player all the time, and makes what to click beat. */
 export function coach({ steps, isStopped = () => false, point, again, skip, over }: Options) {
   const lesson = new Lesson(steps), light = lights(), text = el("p"), why = el("small"), dots = steps.map(() => el("i"));
-  const place = el("b"), stopped = el("span", {}, icon("pause"), t("Time is stopped: Space starts it"));
+  const place = el("b"), stopped = el("span", {}, icon("pause"), t("Time is stopped: press Space to start it"));
   const restart = el("button", { className: "round", title: t("Start again"), onclick: again }, icon("undo"));
   const understood = el("button", { className: "trial understood", onclick: () => { lesson.understood(); show(); } }, t("Understood"));
   restart.setAttribute("aria-label", t("Start again"));
@@ -39,7 +39,7 @@ export function coach({ steps, isStopped = () => false, point, again, skip, over
   function show() {
     const { step, index, isDone } = lesson, asked = step && !isDone ? step.show?.() ?? {} : {}, isHeld = isStopped();
     // Nothing else to do than to let time pass.
-    const isWaiting = isHeld && step?.isDone && !isDone && !asked.click && !asked.own && !asked.foe;
+    const isWaiting = isHeld && step?.isDone && !isDone && !asked.click && !asked.own && !asked.foe && !asked.tell;
     const at: Signpost = isWaiting ? { ...asked, click: ".pause" } : step && !step.isDone ? { ...asked, click: UNDERSTOOD } : asked;
     const now = JSON.stringify([index, isDone, at]);
     light.show(at);
@@ -72,6 +72,7 @@ export function coach({ steps, isStopped = () => false, point, again, skip, over
     stop() {
       clearInterval(timer);
       light.clear();
+      point({});
     },
   };
 }

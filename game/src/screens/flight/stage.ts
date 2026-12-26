@@ -73,6 +73,7 @@ export async function openStage({ space, room, scope }: Places, helm: Helm, refr
     deck.view.show(happened, clock.seconds);
     deck.view.sight = helm.tool?.sight?.() ?? Sight.All;
     deck.view.people.chosen = helm.member;
+    deck.view.people.calls = helm.calls;
     deck.view.update(clock.seconds, seconds);
     drawOwn();
     if (helm.hints.own) deck.marks.hint(helm.hints.own, seconds);

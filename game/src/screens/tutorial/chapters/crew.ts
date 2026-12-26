@@ -11,24 +11,31 @@ const SHIELD_SIGN = '[data-component="shield_generator"] .disc';
 
 export const crew: Chapter = {
   id: "crew", name: t("Crew"), on: "flight", about: ["life_infirmary"],
-  goal: t("Send your crew where it is needed: to work, to repair, to heal."),
-  remember: t("A damaged machine no longer works: send someone to repair it, right away."),
+  goal: t("Your crew makes the machines stronger, and repairs them. This chapter shows how to give orders to the crew, and how to heal someone."),
+  learned: [
+    t("To move someone, click them, then click where they must go."),
+    t("Someone who works on a machine gives it one more level."),
+    t("A damaged machine is stopped until someone repairs it. Only the reactor keeps running."),
+    t("The infirmary heals those who stand near it, as long as it is on."),
+  ],
   steps: (helm) => {
     const { live, clock } = helm, laser = machineOf(live, "weapon_laser"), shield = machineOf(live, "shield_generator");
     const care = machineOf(live, "life_infirmary");
     let wounded: Member | undefined, before = 0;
     return [
       {
-        text: t("Choose someone: click them on the ship, or in the list on the left."), why: t("Esc or a right click puts them down."),
+        text: t("Select someone from your crew: click them on the ship, or click their name on the left."),
+        why: t("Escape or a right click deselects them."),
         isDone: () => !!helm.member, show: () => ({ click: ".member" }),
       },
       {
-        text: t("Send them to the laser: click it."), why: t("With someone at work, a machine wins one level: its number turns green."),
+        text: t("Now click the laser to send this person there."),
+        why: t("Someone at work gives a machine one more level: the number of the laser goes from 1 to 2, and turns green."),
         isDone: () => laser.state.manned, show: () => ({ ...sendTo(helm, tilesUnder(laser)), look: '[data-component="weapon_laser"] .disc' }),
       },
       {
-        text: t("Your shield was hit: damaged, it stops. Its sign turns red."),
-        why: t("Even a small hit stops a machine until it is repaired. Only the reactor goes on."),
+        text: t("Your shield generator has been hit. It is damaged, so it stops: its sign is red."),
+        why: t("Any damage stops a machine until it is fully repaired. Only the reactor keeps running."),
         // The player has the time to read: nobody repairs it in the meantime.
         begin() {
           hit(live, { look: "laser", beam: true, damage: DENT, ignoresShield: true }, tilesUnder(shield)[0]!);
@@ -37,12 +44,13 @@ export const crew: Chapter = {
         show: () => ({ own: { tiles: tilesUnder(shield) }, look: SHIELD_SIGN }),
       },
       {
-        text: t("Repair it: send someone to the shield. Once whole again, it restarts."),
-        why: t("Without an order, the crew also repairs what is beside them."),
+        text: t("Send someone to repair the shield generator. It starts again once it is repaired."),
+        why: t("Without any order from you, the crew also repairs the machines right beside them."),
         isDone: () => isRunning(live, "shield_generator"), show: () => ({ ...sendTo(helm, tilesUnder(shield)), look: SHIELD_SIGN }),
       },
       {
-        text: t("Someone is hurt: switch the infirmary on, then send them beside it."), why: t("It heals everyone on the tiles around it."),
+        text: t("Someone is hurt: switch the infirmary on, then send this person beside it."),
+        why: t("The infirmary heals everyone within {count} tiles of it.", { count: care.spec.effect!.range }),
         begin() {
           wounded = helm.member ?? live.crew.find(isAlive);
           if (!wounded) return;

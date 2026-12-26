@@ -9,4 +9,5 @@ export { claim, type Reward } from "./spoils";
 export { build, PRICES, stockAfter, whyNotBuild } from "./build";
 export { abandon, isFull, RESERVE_SIZE, slotsOn, stockUp, surplusOf, takenIn, throwAway } from "./hold";
 export { buy, whyNotBuy } from "./shop";
+export { pack, type Packed, type Stop, unpack } from "./save";
 export { canRunDry, castOff, leave, whyGrounded, whyNotLeave } from "./jump";

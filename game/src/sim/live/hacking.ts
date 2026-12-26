@@ -1,5 +1,5 @@
 import combat from "../../data/combat.json";
-import { levelOf, totalOf } from "./energy";
+import { isImmune, levelOf, totalOf } from "./energy";
 import type { LiveShip } from "./live";
 import { isHeld } from "./tiles";
 import { t } from "../../text";
@@ -16,6 +16,10 @@ export function hack(live: LiveShip, strength: number, target: HackTarget): stri
   if (reach < 1) return t("Its defense holds");
   if ("door" in target) return turnDoor(live, target.door);
   const machine = live.machines[target.machine]!, held = live.machines.reduce((sum, m) => sum + m.state.hacked.length, 0);
+  if (isImmune(machine)) {
+    live.events.push({ type: "immune", position: machine.tiles[0]!.position });
+    return t("The reactor is immune to ions and hacking");
+  }
   if (reach < 2) return t("Only strong enough for the doors");
   if (held >= reach - 1) return reach === 2 ? t("Cannot hold more than 1 level") : t("Cannot hold more than {count} levels", { count: reach - 1 });
   if (machine.state.structure <= 0) return t("{name}: {text}", { name: machine.object.name, text: t("broken") });

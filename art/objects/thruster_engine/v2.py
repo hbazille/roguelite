@@ -5,7 +5,7 @@ Separate part: the flames, there only when the engine is on. Nothing else moves.
 T1: One nozzle, a repair plate.
 T2: Two nozzles.
 T3: Three nozzles.
-T4: Four nozzles, captured stars in the glasses, white and blue flames."""
+T4: Four nozzles, captured stars in the glasses, the largest flames, orange and yellow as in the other tiers."""
 from kit.shapes import *
 
 # A: engine, T: fuel pump, O: nozzle

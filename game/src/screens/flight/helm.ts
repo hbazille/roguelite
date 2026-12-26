@@ -32,6 +32,8 @@ export class Helm {
   tool?: Tool;
   /** Someone of the crew, waiting for a place to go. */
   member?: Member;
+  /** How many times someone was called: each time, they answer. */
+  calls = 0;
   /** The target that the player is choosing, during a battle. */
   readonly aiming: Aiming;
   /** Where a lesson shows the player what to do, on each ship. */
@@ -70,17 +72,12 @@ export class Helm {
   /** What happened to the ship since the last call. */
   news = (): LiveEvent[] => this.battle ? this.battle.fighters[0].events.splice(0) : takeEvents(this.live);
 
-  /** Takes someone of the crew in hand. They stay there until cancel(), whatever they are asked. */
+  /** Takes someone of the crew in hand, or calls them again. They stay there until cancel(), whatever they are asked. */
   choose(member: Member) {
     this.tool = undefined;
     this.aiming.drop();
     this.member = member;
-  }
-
-  /** Takes someone in hand, or puts them down when they already are. */
-  toggle(member: Member) {
-    if (this.member === member) this.member = undefined;
-    else this.choose(member);
+    this.calls++;
   }
 
   /** Starts to choose a target, or gives up. */

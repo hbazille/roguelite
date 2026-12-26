@@ -17,6 +17,16 @@ export async function spot(page: Page, view: keyof typeof VIEWS, x: number, y: n
 }
 export const click = async (page: Page, view: keyof typeof VIEWS, x: number, y: number) => page.mouse.click(...await spot(page, view, x, y));
 
+/** The frames of a lesson that go out of the panel of what they show. */
+const framesOut = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>("[data-lit], [data-seen]")].flatMap((shown) => {
+  const panel = shown.closest(".plates > *");
+  if (!shown.offsetWidth || !panel) return [];
+  const { outlineOffset, outlineWidth, outlineStyle } = getComputedStyle(shown), room = parseFloat(outlineOffset) + parseFloat(outlineWidth);
+  const [a, b] = [shown, panel].map((e) => e.getBoundingClientRect()) as [DOMRect, DOMRect];
+  const isInside = a.left - room >= b.left && a.top - room >= b.top && a.right + room <= b.right && a.bottom + room <= b.bottom;
+  return isInside && outlineStyle === "solid" ? [] : [`${shown.className} in ${panel.className}`];
+}));
+
 /** Opens a chapter, and says when its steps are done. */
 export async function open(page: Page, id: string) {
   const errors: string[] = [];
@@ -34,12 +44,14 @@ export async function open(page: Page, id: string) {
   await expect(text).not.toBeEmpty();
   await page.waitForTimeout(600);
   await look("1");
+  expect(await framesOut(page), "step 1").toEqual([]);
   /** The step is checked, then the next one comes. */
   const next = async (step: number, timeout = 15_000) => {
     await expect(done).toHaveCount(step, { timeout });
     if (await page.locator(".steps .now").count() === 0) await page.waitForTimeout(1500);
     await page.waitForTimeout(300);
-    if (await page.locator(".guide").count()) await look(String(step + 1));
+    expect(await framesOut(page), `step ${step + 1}`).toEqual([]);
+    if (await page.locator(".summary").count() === 0) await look(String(step + 1));
   };
   return {
     look, next,
@@ -52,9 +64,15 @@ export async function open(page: Page, id: string) {
       await next(step);
     },
     async over() {
-      await expect(page.locator(".chapter-end")).toBeVisible({ timeout: 15_000 });
-      await page.waitForTimeout(200);
+      const summary = page.locator(".summary");
+      await expect(summary).toBeVisible({ timeout: 15_000 });
+      await page.waitForTimeout(400);
       await look("end");
+      await expect(summary).toBeInViewport({ ratio: 1 });
+      expect(await summary.locator("li").count()).toBeGreaterThan(3);
+      // Neither a frame nor an arrow is left behind it, and nothing makes the page scroll.
+      await expect(page.locator("[data-lit], [data-seen], .lure")).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
       expect(errors).toEqual([]);
     },
   };

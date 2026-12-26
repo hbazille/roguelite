@@ -64,3 +64,12 @@ export function walk(live: LiveShip, member: Member, to: Position): string | und
   Object.assign(member.state, { path: route, station: machineAt(live, to)?.index, work: 0 });
   return undefined;
 }
+
+/** The doors that someone of the crew goes through now, by edgeKey(): the one of their step, or of the next one once they are close to it. */
+export const doorsInUse = (live: LiveShip): Set<string> => new Set(live.crew.filter(isAlive).flatMap(({ state: { position, path, moved } }) => {
+  const [next, after] = path, steps = next ? [[position, next], ...(after && moved > .5 ? [[next, after]] : [])] as const : [];
+  return steps.flatMap(([from, to]) => {
+    const side = SIDES[around(from!).findIndex((tile) => tile.join() === to!.join())], name = side && edgeKey({ position: from!, side });
+    return name && live.barriers.get(name)?.upgrade.type === "door" ? [name] : [];
+  });
+}));

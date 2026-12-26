@@ -19,7 +19,7 @@ test("a ship that lives", async ({ page }) => {
   await expect(status).toHaveText("Flying");
   await shot(page, "start");
   // The bubble of its shield, with a quarter of a tile around: the ship is not in its middle.
-  const { at, size } = await boxTiles(page, 9.17, 10.61, [13.5, 8.96]);
+  const { at, size } = await boxTiles(page, 9.17, 10.61, [13, 8.46]);
 
   // Someone of the crew goes to work on the bridge; the hold gets full.
   await page.locator(".member").first().click();
@@ -72,11 +72,15 @@ test("a ship that lives", async ({ page }) => {
   await shot(page, "door");
   await mouse.click(...doorway);
   await mouse.click(...at(15, 6));
-  await expect(page.locator(".log")).toContainText("Oxygen Generator hacked");
+  await expect(page.locator(".log")).toHaveText("Oxygen Generator hacked");
   await expect(status).toHaveText("No oxygen generator");
   await shot(page, "hacked");
 
-  // What the sensors of another ship see.
+  // Ions stop the bridge. What the sensors of another ship see: at level 2, the machines and their state.
+  await page.getByRole("button", { name: "Ion Cannon", exact: true }).last().click();
+  await page.getByTitle("Enemy of tier 4").click();
+  await mouse.click(...at(13, 7));
+  await expect(status).toHaveText("No bridge");
   await page.getByRole("button", { name: "Seen by" }).click();
   await page.getByTitle("Enemy of tier 1").click();
   await shot(page, "seen-1");

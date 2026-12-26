@@ -5,7 +5,7 @@ import { Depot } from "../src/screens/shipyard/trip/depot";
 import { type Chapter, CHAPTERS } from "../src/screens/tutorial/chapters";
 import { Lesson, REST } from "../src/screens/tutorial/lesson";
 import { doorOf, launchLesson, LESSON_IDS, placesOf, shipOf, stopOf } from "../src/screens/tutorial/plans";
-import { Sight, sightOf, step, STEP, stockOf } from "../src/sim/live";
+import { isWorking, Sight, sightOf, step, STEP, stockOf } from "../src/sim/live";
 import { stepBattle } from "../src/sim/battle";
 import type { Position } from "../src/sim/ship";
 import fr from "../src/text/fr.json";
@@ -72,16 +72,19 @@ test("every lesson has a chapter, and every component is presented", () => {
   expect([...parts].filter((c) => !CHAPTERS.some((chapter) => chapter.about.includes(c)))).toEqual([]);
 });
 
-test("a step is short to read, in each language", () => {
-  const LONGEST = 82;
-  const texts = CHAPTERS.flatMap((chapter) => {
+test("a step fits in its panel, in each language, and a chapter sums up in a few sentences", () => {
+  // Two lines each, in the panel of a small screen.
+  const LONGEST = { text: 118, why: 160 };
+  const inBoth = (text: string) => [text, (fr as Record<string, string>)[text] ?? ""];
+  const steps = CHAPTERS.flatMap((chapter) => {
     const own = start(chapter.id);
     if (own.on === "flight") return lesson.steps;
     if (own.on === "yard") return own.steps(new Editor(objects, shipOf(own.id), () => {}));
     return own.steps(new Depot(stopOf(own.id, objects), () => {}));
-  }).flatMap((s) => [s.text, s.why ?? ""]);
-  const long = texts.flatMap((text) => [text, (fr as Record<string, string>)[text] ?? ""]).filter((text) => text.length > LONGEST);
-  expect(long).toEqual([]);
+  });
+  expect(steps.flatMap((s) => inBoth(s.text)).filter((text) => text.length > LONGEST.text)).toEqual([]);
+  expect(steps.flatMap((s) => inBoth(s.why ?? "")).filter((text) => text.length > LONGEST.why)).toEqual([]);
+  for (const { id, learned } of CHAPTERS) expect(learned.length >= 4 && learned.length <= 5, id).toBe(true);
 });
 
 test("time", () => {
@@ -178,7 +181,7 @@ test("hazards", () => {
   waits();
   expect(helm.clock.speed, "time to read, before the doors").toBe(0);
   // Someone in hand would take the clicks: the lesson says so first.
-  expect(lesson.step!.show!()).toEqual({ click: '.member[aria-pressed="true"]', tell: "Let go of Bolt first: press Esc, or right-click." });
+  expect(lesson.step!.show!()).toEqual({ tell: "Deselect Bolt first: press Escape, or right-click." });
   helm.cancel();
   expect(lesson.step!.show!().own?.edge).toEqual(doorOf("hazards"));
   helm.click({ x: 13.02, y: 10.5 });
@@ -207,6 +210,8 @@ test.each(["power_reactor", "nerve_storage", "weapon_laser"])("attack: won in a 
   expect(helm.battle!.end, "the laser alone is not enough").toBeUndefined();
   aimAt("weapon_ion", hit);
   until();
+  // The reactor is immune to them.
+  read();
   send(0, tileOf("weapon_laser"));
   helm.togglePause();
   until();
@@ -233,12 +238,12 @@ test("spoils: without its crew, the ship of the enemy can be taken", () => {
 
 test("missiles", () => {
   start("missiles");
-  read();
-  read();
+  const structures = () => [...helm.live.tiles.values()].map((tile) => tile.state.structure), whole = structures();
+  for (let i = 0; i < 3; i++) read();
   waits();
-  aimAt("weapon_rocket", "weapon_rocket");
+  aimAt("weapon_rocket", "shield_generator");
   waits();
-  helm.shootFrom("east");
+  helm.shootFrom("west");
   until();
   waits();
   send(0, tileOf("weapon_rocket"));
@@ -246,17 +251,27 @@ test("missiles", () => {
   expect(until(), "before the first shot").toBeLessThan(15);
   waits();
   until();
-  expect(stockOf(helm.live, "rocket")).toBe(0);
-  expect([...helm.battle!.fighters[1].live.tiles.values()].filter((t) => !t.state.structure), "one tile torn off").toHaveLength(1);
+  const { live } = helm, foe = helm.battle!.fighters[1].live;
+  expect(stockOf(live, "rocket")).toBe(0);
+  expect([...foe.tiles.values()].filter((t) => !t.state.structure), "one tile torn off").toHaveLength(1);
+  expect(isWorking(foe, the("shield_generator", foe)), "what stood on it stops").toBe(false);
+  expect(lesson.step!.show!().foe!.tiles).toHaveLength(1);
+  read();
   waits();
   helm.order({ do: "act", machine: the("weapon_drone_bay").index });
+  helm.clock.speed = 2;
   until();
+  expect(helm.clock.speed, "slow enough to be seen").toBe(1);
+  waits();
+  expect(until(), "a missile comes at once, and is shot down").toBeLessThan(10);
+  expect(structures(), "nothing was hit").toEqual(whole);
   waits();
   turn("thruster_engine", true);
   until();
   waits();
   helm.order({ do: "jump", on: true });
   until();
+  expect(lesson.step).toBeUndefined();
 });
 
 test("spying", () => {
@@ -271,4 +286,6 @@ test("spying", () => {
   waits();
   aimAt("nerve_hacking", "shield_generator");
   until();
+  read();
+  expect(lesson.step).toBeUndefined();
 });

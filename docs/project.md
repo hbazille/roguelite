@@ -35,7 +35,7 @@ A 2D steampunk cartoon space roguelite in which you build your ship tile by tile
 
 ## 6. Structure of a run
 Two modes, chosen on the title:
-- **Arcade** (name: **(proposal)**), playable now: the starter ship of the chosen difficulty, then battle after battle, each enemy stronger, until the ship is lost. No story and no end.
+- **Arcade** (name: **(proposal)**), playable now: the starter ship of the chosen difficulty, then battle after battle, each enemy stronger, until the ship is lost. No story and no end. It is saved by itself, and resumed from the title.
 - **Story**, to come: the rest of this section.
 
 - 5 sectors of increasing difficulty, with bosses.

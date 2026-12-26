@@ -9,7 +9,7 @@ TIERS = (1,)
 def flame(w, h, t):
     """One drawing of a flame standing on y = h/2, at the moment t (0 to 1) of its loop."""
     s = ""
-    for k, color, late in ((1, "#FF5A1F", 0), (.66, "#FFC23A", .12), (.34, "#FFF7D6", .24)):
+    for k, color, late in ((1, FIRE[0], 0), (.66, FIRE[1], .12), (.34, FIRE[2], .24)):
         a = 2 * pi * (t - late)
         low, tall, lean = h / 2 - 5, (h - 14) * k * (.88 + .12 * sin(a)), w * .16 * k * sin(a + 1)
         r, tip = (w / 2 - 5) * k, low - tall

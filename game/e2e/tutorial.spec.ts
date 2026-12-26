@@ -73,7 +73,7 @@ test("time", async ({ page }) => {
   await look("over");
 });
 
-test("one more level: a laser gets through a shield", async ({ page }) => {
+test("levels: a laser gets through a shield", async ({ page }) => {
   test.setTimeout(90_000);
   const { next, over } = await open(page, "levels");
   await page.locator("[data-component=weapon_laser] .aim-at").click();
@@ -108,7 +108,7 @@ test("energy: a chapter can be played again, or skipped", async ({ page }) => {
   await over();
   await page.getByRole("button", { name: "Play again" }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(page.locator(".guide p")).toContainText("Your reactor gives 10 energy");
+  await expect(page.locator(".guide p")).toContainText("Your reactor gives 10 points of energy");
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.locator(".top h1")).toHaveText("Crew");
 });
@@ -141,7 +141,7 @@ test("fire and air", async ({ page }) => {
   await next(2);
   await read(3);
   // Someone is still in hand: the lesson says so.
-  await expect(page.locator(".guide .tell")).toContainText("Let go of Bolt first");
+  await expect(page.locator(".guide .tell")).toContainText("Deselect Bolt first");
   await look("4-in-hand");
   await page.keyboard.press("Escape");
   await expect(page.locator(".guide .tell")).toHaveCount(0);
@@ -173,11 +173,12 @@ test("attack: the reactor explodes, and nothing is left", async ({ page }) => {
   // Far from the reactor: ions turn the shield off all the same.
   await click(page, "foe", 11, 10);
   await next(3);
+  await read(4);
   await page.locator(".member").first().click();
   await click(page, "own", 14, 11);
   await page.getByTitle("Twice as fast").click();
   const victory = page.getByRole("alertdialog", { name: "Victory" });
-  await next(4, 40_000);
+  await next(5, 40_000);
   // The window waits until the last words are read.
   await page.waitForTimeout(1500);
   await expect(victory).toBeHidden();
@@ -211,27 +212,31 @@ test("win its components: without its crew, up to the reward", async ({ page }) 
   await over();
 });
 
-test("missiles and drones", async ({ page }) => {
+test("missiles and drones: a tile of the enemy is torn off, then a drone shoots a missile down", async ({ page }) => {
   test.setTimeout(90_000);
   const { look, next, over, read } = await open(page, "missiles");
-  await read(1);
-  await read(2);
+  for (const step of [1, 2, 3]) await read(step);
   await page.locator("[data-component=weapon_rocket] .aim-at").click();
-  await click(page, "foe", 10, 12);
+  await click(page, "foe", 13, 10.5);
   await page.waitForTimeout(200);
-  await look("3-side");
-  await page.getByRole("button", { name: "From the left" }).click();
-  await next(3);
+  await look("4-side");
+  await page.getByRole("button", { name: "From the right" }).click();
+  await next(4);
   await page.locator(".member").first().click();
   await click(page, "own", 10, 11);
   await page.getByTitle("Twice as fast").click();
-  await next(4);
-  await next(5, 40_000);
+  await next(5);
+  await next(6, 40_000);
+  await read(7);
   await page.locator("[data-component=weapon_drone_bay] .now").click();
-  await next(6);
+  await expect(page.locator(".guide p")).toContainText("Watch your drone", { timeout: 15_000 });
+  // The missile, on its way, then when it bursts.
+  await page.waitForTimeout(900);
+  await look("9-comes");
+  await next(9);
   await page.locator("[data-component=thruster_engine] .switch").click();
   await page.locator("[data-component=thruster_engine] .switch").click();
-  await next(7);
+  await next(10);
   await page.getByRole("button", { name: "Jump away" }).click();
   await over();
 });
@@ -248,5 +253,7 @@ test("see and hack", async ({ page }) => {
   await page.locator("[data-component=nerve_hacking] .aim-at").click();
   await click(page, "foe", 13, 11);
   await page.getByTitle("Twice as fast").click();
+  await next(3, 40_000);
+  await page.getByRole("button", { name: "Understood" }).click();
   await over();
 });

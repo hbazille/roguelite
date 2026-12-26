@@ -50,6 +50,8 @@ Both exist in T1, T2, T3 and T4 (legendary). A higher tier resists more damage. 
 
 **A door in the hull opens on space.** While it is open, the air of its whole room goes out, faster in a small room: the fire there goes out, and the crew gets hurt. Close the inner doors first, to keep the air of the rest of the ship. Nobody walks through it. There must be nothing right outside, neither a gun nor a nozzle. Its price and its tiers are those of any door **(proposal)**. The enemies have none **(proposal)**.
 
+**A closed door opens by itself for the crew, then closes behind them.** Neither air nor fire passes meanwhile **(proposal)**. A door that the player opened stays open.
+
 **Pillars** (`wall_post`) stand where walls and doors end, turn, cross or change tier, and on each side of a door. The game adds them, in the best metal of what they join.
 
 A side holds one upgrade at most. None can be placed inside the area of a component. A wall is stronger than a door of the same tier **(proposal)**.
@@ -68,7 +70,7 @@ The shapes, tile counts and machines of every version are written in `art/object
 | `weapon_laser` | Damages tiles and crew |
 | `weapon_rocket` | Hits from the edge, through the shield; can open a breach |
 | `weapon_drone_bay` | Launches 1 to 4 drones that shoot down rockets, one hangar each |
-| `power_reactor` | Adds energy to the global reserve; off or on |
+| `power_reactor` | Adds energy to the global reserve; off or on; immune to ions and hacking |
 | `shield_generator` | 1 to 4 shield levels, one charge each |
 | `thruster_engine` | Carries a number of tiles in a jump; what is left helps to dodge rockets |
 | `life_oxygen` | Keeps the oxygen of the whole ship up |
@@ -134,7 +136,7 @@ The player builds in the shipyard, with the scrap and the reserve of the ship on
 - **Components only cut off from the ship are still where they stood**: the player moves them, puts them in the reserve, or buys the missing tiles. What does not hold to the bridge at the jump is left behind.
 - The dead do not come back, the others are healed **(proposal)**.
 - **The crew stays at its post from one battle to the next**: each person starts where they were, on the same machine. They follow it when the player moves or replaces it. Only those who have no post yet choose a machine by themselves.
-- **The shop sells missiles, drones, components and crew, for money.** It is there at each stop. It has a limited stock, and what is not bought is gone after the jump **(proposal)**: 12 missiles at 3, 4 drones at 5, 2 people at 30, and 3 components of different kinds at 25 per tier, in the tier of the next enemy. Money comes from the enemies: found after a victory, or paid for their life ([weapons.md](weapons.md), sections 8 and 12).
+- **The shop sells missiles, drones, components and crew, for money.** It is there at each stop. It has a limited stock, and what is not bought is gone after the jump **(proposal)**: 12 missiles at 3, 4 drones at 5, 2 people at 30, and 3 components of different kinds at 25 per tier, in the tier of the next enemy. **From time to time, one of the three is a tier above**: about one stop out of three **(proposal)**. Money comes from the enemies: found after a victory, or paid for their life ([weapons.md](weapons.md), sections 8 and 12).
 - To be bought, missiles and drones need a free slot, people a place in the crew, components a place in the reserve.
 - **The arcade mode has three difficulties. Only the start changes**, the ship and its goods; the enemies are the same, small at first. What each one gives is a **(proposal)**:
 
@@ -145,6 +147,7 @@ The player builds in the shipyard, with the scrap and the reserve of the ship on
   | Hard | Small | Laser, ion cannon | Nothing | Almost none |
 
   All are of tier 1, with a few machines of tier 2, have doors in their hull, and can jump at once.
+- **An arcade game is saved by itself**: at the start of each battle, then at each change in the shipyard. A button on the title resumes it there. There is only one save: a new game replaces it, after a warning, and it is erased as soon as the ship is lost. A battle left midway starts again from its beginning **(proposal)**.
 - To try the game, the Battle module of the development menu starts one with any saved or generated ship (section 6).
 - The jump follows the rules to fly (section 2), then comes the next enemy, a little stronger each time: first small ships of tier 1, then better sizes and tiers. **An enemy follows the same rules as the player**: a run gets harder by the ships it meets, never by changed rules, even if its start is hard. The list is in `game/src/data/run.json`.
 
@@ -197,7 +200,7 @@ Most machines are a **casing**: a thick painted housing that follows the shape, 
 - **Ion cannons** are a corkscrew coil that ends in a cyan crystal between two prongs; dynamos and transformers in the casing.
 - **Lasers** are red jackets with metal bands, a metal barrel and a ruby tip. Like ion cannons, they are wide at the back and end in a sharp point at the front. **One gun per weapon**, never two heads on one tile.
 - **Missile launchers** are thick lying tubes. Seen from above, a cylinder is a plain rectangle: a flat metal collar at the front, metal bands, no mouth and no hole.
-- **Engines** are thick blocks with fuel tanks or a fuel pump, in the ship, and large metal nozzles in space, one per tile, from 1 to 4; the flames, which end in a point, are separate images.
+- **Engines** are thick blocks with fuel tanks or a fuel pump, in the ship, and large metal nozzles in space, one per tile, from 1 to 4; the flames, which end in a point, are separate images. **A flame is yellow and orange in every tier**, never blue, for a missile too.
 - **Drone bays** are casings with a big round landing pad marked with an H, like the one of a helicopter, a launch runway that starts from it toward the front, and closed hangar doors.
 - **Reactors** show a green vessel or ring, dark when off and glowing when on.
 - **Shield generators** show glowing cyan glass: dome in claws, curved emitters or hexagonal cells.
@@ -210,7 +213,7 @@ Most machines are a **casing**: a thick painted housing that follows the shape, 
 
 A round enamel sign in a metal ring of the tier, on a solid part of the machine. It has the same color and symbol in every tier and geometry, and there is one per machine. It is painted, never a light, and nothing hides it.
 
-The signs are listed in `art/kit/shapes.py` (`SIGNS`).
+The signs are listed in `art/kit/shapes.py` (`SIGNS`). **The interface shows the same symbols**, in one color (`game/src/screens/controls/signs.ts`): change both together.
 
 Every component has one, except bridges: their stick and their seat are enough. On a storage of one tile, it is small and stays above the items.
 
@@ -261,6 +264,8 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 | Energy used | Small round lamps, one per unit, lit or dark |
 | No power | Glass dark, parts still. **The colors never fade**: a machine must be read at first sight |
 | On fire, breached, ionized | See-through image laid over the tile: flames, hole showing space, cyan lightning |
+| Hacked | The machine turns violet |
+| Shield hit by ions | Cyan lightning that runs along its edge, then a few arcs as long as a level is off |
 
 ### Pages and panels
 
@@ -268,9 +273,9 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 
 - Night blue and violet backgrounds, panels in dark obsidian. No gradient, no shadow, no metal.
 - **A thin cream line all around each panel and each button, with sharp square corners**, neither cut nor rounded. Only the signs of the machines and small counters are round. Every line is closed or goes from one edge of the screen to the other: none stops in the middle of nothing, none ends with an ornament. Titles stand alone, and space separates what a line would. Behind the pages, a calm sky of plain stars, never linked.
-- **The ship has the screen, the panels keep to the edges**, as in *FTL*: a thin strip at the top (hold on the left, time on the right), the crew on the left, energy and machines at the bottom. **During a battle, the screen is cut in two**: the ship of the player on the left with 60% of the width, since its crew stands beside it, the enemy on the right on a reddish background. The player drags the line between them to see one larger, and finds it at the same place in the next battle; a double-click puts it back. Nothing is written over the enemy to say how to aim: the pointer, the arrows and the button of the weapon show it. The zoom that the player chose stays until the battle ends, or until the button that centers the ships. Panels never cover each other, from 1280x720 up. Only a choice that stops the game opens in the middle, over a darkened screen: the shop, the end of a battle with its rewards, and what a chapter of the tutorial is about.
+- **The ship has the screen, the panels keep to the edges**, as in *FTL*: a thin strip at the top (hold on the left, time on the right), the crew on the left, energy and machines at the bottom. **During a battle, the screen is cut in two**: the ship of the player on the left with 60% of the width, since its crew stands beside it, the enemy on the right on a reddish background. The player drags the line between them to see one larger, and finds it at the same place in the next battle; a double-click puts it back. Nothing is written over the enemy to say how to aim: the pointer, the arrows and the button of the weapon show it. The zoom that the player chose stays until the battle ends, or until the button that centers the ships. Panels never cover each other, from 1280x720 up. Only a choice that stops the game opens in the middle, over a darkened screen: the shop, the end of a battle with its rewards, what a chapter of the tutorial is about, and what it taught.
 - A machine is a round sign: cream when it works, hollow when it is off, red when it is broken, with a red sign and a red ring when it is damaged. A ring shows its structure, a number its level. **Several machines of one kind, as the engines, share one sign and one energy bar**, whatever their tiers: each click takes one step more, and once it cannot go higher, starts again from none. One cell of a bar is one energy. Details only show under the pointer.
-- Cream button for the next step, violet for what is chosen, thin cream frame for the rest. Gold is for energy and for the tutorial, red for danger, cyan for the shield and what is pointed at. What a lesson asks to click beats, with an arrow.
+- Cream button for the next step, violet for what is chosen, thin cream frame for the rest. Gold is for energy and for the tutorial, red for danger, cyan for the shield and what is pointed at. What a lesson talks about has one plain golden frame, never dashed, that stays inside its panel; what it asks to click also has an arrow.
 - **The pause button beats as long as time is stopped**: nobody waits for a battle that waits for them.
 - Families and tiers keep their own colors: a small mark for a family, a plain badge for a tier.
 
@@ -296,7 +301,7 @@ The kinds of parts, how they move and when are listed in `art/kit/motion.py`.
 
 - **The crew is seen from above, as the machines**: a padded suit, a round leather cap whose short peak says where they look, never goggles, thick gloves, two small brass bottles on the back. One image for each thing they do: wait, walk, repair, put out a fire, close a hole, run a machine, feed a gun, sit on the bridge. Tools and hands are always toward what they work on.
 - **Each person has a color of suit**, painted by the game. The rest never changes.
-- **No frame around someone who is chosen**: they throw their arms up with joy for a moment, and a small golden arrow floats above them. They stay chosen, whatever is asked of them, until `Esc` or a right click.
+- **No frame around someone who is chosen**: they throw their arms up with joy for a moment, again at each new click on them, and a small golden arrow floats above them. They stay chosen, whatever is asked of them, until `Esc` or a right click.
 - **Someone who is being healed has a light green ring around them, and green crosses that rise on both sides** (`crew_heal`).
 - A see-through dark shadow under them keeps them apart from the machines. It is the only shadow of the game.
 - **While someone is chosen, the pointer says what they will do** on the tile pointed at: a small brass arrow with a sign (boots, flame, torch, wrench, gear, flight stick), or a white cross on red when they cannot go there. A weapon in hand has a small red crosshair, the same as on its button.
@@ -304,7 +309,7 @@ The kinds of parts, how they move and when are listed in `art/kit/motion.py`.
 
 ### Fire, breach, ionization
 
-`fire`, `breached` and `ionized` are images of one tile, 128x128, to lay over the floor or over any machine. They have their own parts (flames, arcs). There is no damaged version of the objects.
+`fire`, `breached` and `ionized` are images of one tile, 128x128, to lay over the floor or over any machine. They have their own parts (flames, arcs). There is no damaged version of the objects. `rocket_burst` is what is seen of a missile that a drone shot down.
 
 ### Balance between family and tier
 

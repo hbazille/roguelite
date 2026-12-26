@@ -9,13 +9,13 @@ Rules without a mark are decided. **(proposal)** marks what was added to complet
 | | Ion | Laser | Rocket | Drone |
 |---|---|---|---|---|
 | Role | Opens the shield | Main damage | Bypasses the shield | Protects the ship from rockets |
-| Against the shield | Each shot turns off 1 level for a moment | Each active level takes 1 power, and stays on | Ignores it | - |
+| Against the shield | Stopped by it, but each shot turns off 1 level for a moment | Each active level takes 1 power, and stays on | Ignores it | - |
 | Can target | Any tile | Any tile | Any tile, and the side it comes from | Incoming rockets |
 | Can be avoided | No **(proposal)** | No **(proposal)** | Dodged by the engines, shot down by drones | - |
 | Damages components | No | Yes | Yes | No |
 | **Destroys the floor** | No | **Never** | **Yes, the only one** | No |
 | Hurts crew | No | Yes | No **(proposal)** | No |
-| Turns components off | Yes, 1 level per shot | No | No | No |
+| Turns components off | Yes, 1 level per shot, never the reactor | No | No | No |
 | Can cause | - | Fire | Breach | - |
 | Uses | Energy | Energy | Energy and rockets | Energy and drones |
 | A better tier gives | More shots **(proposal)** | More power, more tiles | A stronger rocket, never more of them | More drones |
@@ -26,14 +26,14 @@ Combat runs in **real time**, since weapons are timed in seconds. The player sto
 
 Each weapon and each hacking station keeps its own target. The player shoots once at the right moment, or lets it shoot by itself each time it is ready **(proposal)**. **Lasers and ions never lack ammunition: every generated ship, like the starter ships, has at least one laser**, so that it is never left without anything to shoot. The player is advised to keep one, not forced to.
 
-**A laser is a beam**: one line from the gun to the edge of the view, then from the edge of the view of the other ship to the impact. It lasts 1.2 s, and does its damage at the end. Ion shots and rockets fly: 1 s for an ion shot, 2 s for a rocket, and ion shots that leave together follow each other **(proposal)**. **A laser that the shield stops ends on the shield**, not on the ship. **An ion shot lands before a laser that leaves with it**: shot together, the ion opens the shield for the laser. On Auto, an ion cannon shoots again just after the shield came back **(proposal)**: about 9 lasers of 10 get through a shield of the same tier. The beam is thin, and a little thicker at each tier.
+**A laser is a beam**: one line from the gun to the edge of the view, then from the edge of the view of the other ship to the impact. It lasts 1.2 s, and does its damage at the end. Ion shots and rockets fly: 1 s for an ion shot, 2 s for a rocket, and ion shots that leave together follow each other **(proposal)**. **What the shield stops ends on the shield**, a laser as an ion shot, not on the ship. **An ion shot lands before a laser that leaves with it**: shot together, the ion opens the shield for the laser. On Auto, an ion cannon shoots again just after the shield came back **(proposal)**: about 9 lasers of 10 get through a shield of the same tier. The beam is thin, and a little thicker at each tier.
 
 ## 2. Shield
 
 The shield covers the whole ship and has **1 to 4 levels**, equal to the tier of the generator **(proposal)**.
 
 - **Each active level takes 1 power from a laser, and loses nothing**: a laser never lowers a shield.
-- **Only ion shots turn levels off.** They come back by themselves after 4.5 seconds **(proposal)**.
+- **Only ion shots turn levels off.** The shield stops each one of them and loses 1 level: lightning runs over the bubble from where it was hit. A level comes back by itself after 4.5 seconds **(proposal)**.
 - Rockets pass through.
 - A damaged, disabled or unpowered generator gives no shield.
 - Several generators add their levels, 4 at most **(proposal)**.
@@ -48,9 +48,10 @@ Fast fire that opens a short window for the other weapons.
 | Shots at once **(proposal)** | 1 | 2 | 3 | 4 |
 | Time between actions **(proposal)** | 5 s | 5 s | 5 s | 5 s |
 
-1. The player targets any tile. Each shot turns off **1 level of the shield**, for 4.5 seconds.
+1. The player targets any tile. As long as the shield has a level, it stops the shot and loses **1 level**, for 4.5 seconds.
 2. **Without a shield, it ionizes the target tile**: the component there loses 1 level, for the same time. A T3 component works as a T2, a T1 stops. It keeps its share of energy **(proposal)**.
 3. It never damages tiles or crew.
+4. **The reactor is immune**: it can be aimed at, but nothing happens, and the player is told so.
 
 *Example: 3 shots against 1 level of shield turn off the shield, then 2 levels of the target component.*
 
@@ -109,7 +110,7 @@ Drones defend the ship that carries them. Once launched, they need no orders.
 | Time before the next target, per drone **(proposal)** | 6 s | 6 s | 6 s | 6 s |
 
 1. **Launching uses drones from the storage, one per level of the bay.** The bay needs 6 s to get ready **(proposal)**. When its level rises, it can launch one more.
-2. Each drone that is ready shoots at the incoming rocket, one after the other until it is destroyed, then needs a moment before the next one. **A drone has the level of its bay**, and what it does depends on the tier of the rocket:
+2. Each drone that is ready shoots at the incoming rocket **just before it lands**, one after the other until it is destroyed, then needs a moment before the next one. A rocket shot down bursts beside the ship, before it touches it. **A drone has the level of its bay**, and what it does depends on the tier of the rocket:
 
    | Rocket, compared to the drone | Destroyed by one shot | Shots needed |
    |---|---|---|
@@ -161,6 +162,7 @@ A hacking station takes control of the other ship, step by step. What counts is 
 
 - **One action per turn.** Combat is in real time: a turn is the reload of the station, 15 s **(proposal)**. A door or a level takes one action, so they are taken one after the other.
 - A component at level 0 stops. A level comes back after 22.5 s, and the component keeps its share of energy **(proposal)**.
+- **The reactor is immune**: it can be aimed at, but nothing happens, and the player is told so.
 - Hacking the enemy station lowers its defense.
 
 ## 10. Sensors
@@ -171,9 +173,9 @@ They show the enemy ship step by step, so every ship has some from the start. Th
 |---|---|
 | Without | The hull and the floor, in gray |
 | T1 | Gray tiles where the components are |
-| T2 | Which components they are, **in their own colors**, with their list |
+| T2 | Which components they are, **in their own colors**, with their list **and their state**: damaged, on fire, breached, ionized, hacked, running or stopped |
 | T3 | The floor in color, the walls and the doors |
-| T4 | Everything: the crew, the air, fires, breaches, the damage, and what each component is doing |
+| T4 | Everything: the crew, the air, and the damage, fires and breaches of the other tiles, the walls and the doors |
 
 Any tile can be aimed at, even without sensors: the player just does not know what is there. The enemy has the same limits **(proposal)**.
 
@@ -205,7 +207,7 @@ The winner also finds **money**, about 10 per tier **(proposal)**. After a ranso
 
 The player then builds with the scrap and the reserve, buys what is missing in the shop, and jumps to the next enemy: see [tiles.md](tiles.md), section 5.
 
-The cards help to choose for the puzzle: **each one shows the tiles that the component takes**, and what changes from the best one of the same kind aboard. A button hides them for a moment, to look at the ship behind; the one to come back is at the top.
+The cards help to choose for the puzzle: **a component shows the tiles that it takes**, and what changes from the best one of the same kind aboard. This is only written for the card pointed at, on two short lines in the middle, under the cards: nothing stands beside them. A button hides them for a moment, to look at the ship behind; the one to come back is at the top.
 
 ## 13. Open questions
 

@@ -75,6 +75,7 @@ Read the relevant document before working on its subject: see "Game and art rule
 | A way back, at the top left | `brand()` in `screens/controls/`, or a link of class `.back` |
 | A window over the shipyard | `dialogWindow()` in `screens/shipyard/trip/` |
 | A run: spoils, prices, what can be built, the next enemy | `sim/run`: each function gives a new `Run`. `whyNotBuild()`, `whyNotBuy()`, `whyNotLeave()` say why it is refused |
+| Keep a run and read it again | `pack()`, `unpack()` in `sim/run`; in the browser, `screens/run/backup.ts` |
 | A mode where battles follow each other | `openRun()` in `screens/run/`: the ship, its enemies, where to go back |
 | Screens that follow each other | `openSeries()` in `screens/screen.ts` |
 | Draw an object, a ship | `ObjectView`, `openShip()`, `openLiveShip()` |

@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from "vitest";
-import { dronesOf, hit, landingOf, launch, type LiveShip, repair, stockOf, takeEvents } from "../src/sim/live";
+import combat from "../src/data/combat.json";
+import { approach, type Coming, dronesOf, hit, landingOf, launch, type LiveShip, repair, stockOf, takeEvents } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
 import { specOf } from "../src/sim/ship";
 import { put, ship, wordsFor } from "./livingShip";
@@ -54,14 +55,45 @@ test("a drone does half as much to a rocket for each tier above its own", () => 
     const { state } = the("weapon_drone_bay");
     state.launched = drones;
     hit(live, shotOf(`weapon_rocket_v1_t${rocket}`), [4, 9], "north");
-    const [first] = takeEvents(live);
-    return [state.busy.length, first!.type === "resisted" ? first!.part : first!.type];
+    const end = takeEvents(live).find((e) => e.type === "resisted" || e.type === "shot down")!;
+    return [state.busy.length, end.type === "resisted" ? end.part : end.type];
   };
   for (const tier of [1, 2, 3, 4]) expect(defend(tier, tier, tier), `T${tier}`).toEqual([1, "shot down"]);
   expect(defend(3, 1, 3), "a weaker one").toEqual([1, "shot down"]);
   expect(defend(1, 2, 1)).toEqual([1, .5]);
   expect([defend(2, 3, 1), defend(2, 3, 2)]).toEqual([[1, .5], [2, "shot down"]]);
   expect([defend(2, 4, 2), defend(3, 4, 3)]).toEqual([[2, .5], [2, "shot down"]]);
+});
+
+test("the drones shoot before a rocket lands, and it only goes on when they do not destroy it", () => {
+  const { from, to } = combat.interception;
+  /** What happens to a rocket on its way, with the seconds left before it lands. */
+  const follow = (rocket: number, drones: number) => {
+    live = launch({ ...ship, components: [ship.components[1]!, put("weapon_drone_bay_v1_t2", 7, 5)] }, objects);
+    the("weapon_drone_bay").state.launched = drones;
+    const coming: Coming = { shot: shotOf(`weapon_rocket_v1_t${rocket}`), aim: { position: [4, 9], toward: "north" }, left: 1 }, told: [string, number][] = [];
+    for (let isOver = false; !isOver; coming.left -= .01) {
+      isOver = approach(live, coming);
+      told.push(...takeEvents(live).filter((e) => e.type !== "lost" && e.type !== "breach").map((e): [string, number] => [e.type, coming.left]));
+    }
+    return told;
+  };
+  const near = (seconds: number) => expect.closeTo(seconds, 1), full = () => tileAt(4, 9).structure / combat.floor[ship.hull - 1]!;
+  expect(follow(2, 2)).toEqual([["guarded", near(from)], ["shot down", near(to)]]);
+  expect([full(), dronesOf(live)]).toEqual([1, { ready: 1, all: 2 }]);
+  expect(follow(3, 1)).toEqual([["guarded", near(from)], ["resisted", near(to)], ["impact", near(0)]]);
+  expect(full()).toBe(0);
+  expect(follow(3, 0)).toEqual([["impact", near(0)]]);
+});
+
+test("each shot is the one of another drone, the last ones that were ready first", () => {
+  live = launch({ ...ship, components: [ship.components[1]!, put("weapon_drone_bay_v1_t3", 7, 5)] }, objects);
+  the("weapon_drone_bay").state.launched = 3;
+  const shooters = (rocket: number) => {
+    hit(live, shotOf(`weapon_rocket_v1_t${rocket}`), [4, 9], "north");
+    return takeEvents(live).flatMap((e) => e.type === "guarded" ? e.drones : []);
+  };
+  expect([shooters(4), shooters(1), shooters(1)]).toEqual([[2, 1], [0], []]);
 });
 
 test("a rocket breaks the floor under a machine, a laser never does", () => {

@@ -5,7 +5,7 @@ import type { Catalog } from "../../view/objects";
 import { openFlight } from "../flight/flight";
 import type { Cleanup } from "../screen";
 import { openShipyard } from "../shipyard/shipyard";
-import { openBriefing } from "./briefing";
+import { openBriefing, openSummary } from "./briefing";
 import type { Chapter } from "./chapters";
 import { coach } from "./coach";
 import type { Signpost, Step } from "./lesson";
@@ -16,16 +16,24 @@ interface Options {
   chapter: Chapter;
   again: () => void;
   skip: () => void;
+  /** Once the player has done it all, before the window that sums it up. */
   over: () => void;
 }
 
 /** A chapter in the real screens of the game, with its lesson over the ship. */
 export async function openScene(root: HTMLElement, { catalog, chapter, again, skip, over }: Options): Promise<Cleanup> {
   const { objects } = catalog, { id, name: title } = chapter, exit = { label: t("Chapters"), href: "#/tutorial" };
-  let lesson: ReturnType<typeof coach> | undefined, isEnded = () => false;
+  let lesson: ReturnType<typeof coach> | undefined, isEnded = () => false, stopTime = () => {};
+  /** The screen stays behind the window, but nothing moves there anymore. */
+  const end = () => {
+    lesson!.stop();
+    stopTime();
+    over();
+    openSummary(chapter, lesson!.root, again);
+  };
   const teach = (steps: Step[], point: (at: Signpost) => void, isStopped?: () => boolean) => {
     // The window of a battle that has ended closes the chapter itself, once the lesson is read.
-    lesson = coach({ steps, isStopped, point, again, skip, over: () => { if (!isEnded()) over(); } });
+    lesson = coach({ steps, isStopped, point, again, skip, over: () => { if (!isEnded()) end(); } });
     return lesson.root;
   };
 
@@ -35,7 +43,7 @@ export async function openScene(root: HTMLElement, { catalog, chapter, again, sk
       guide: (editor) => teach(chapter.steps(editor), (at) => editor.pointTo(at.own)),
     });
     if (chapter.on === "stop") return openShipyard(root, {
-      catalog, ship: shipOf(id), trip: { run: stopOf(id, objects), depart: over }, title, exit,
+      catalog, ship: shipOf(id), trip: { run: stopOf(id, objects), depart: end }, title, exit,
       guide: (editor, depot) => teach(chapter.steps(depot!), (at) => editor.pointTo(at.own)),
     });
     const { live, battle } = launchLesson(id, objects);
@@ -43,11 +51,12 @@ export async function openScene(root: HTMLElement, { catalog, chapter, again, sk
     return openFlight(root, {
       catalog, live, title, exit,
       fight: battle && {
-        battle, finish: () => isBeaten(battle, 0) ? again() : over(), waits: () => !!lesson?.isReading(),
+        battle, finish: () => isBeaten(battle, 0) ? again() : end(), waits: () => !!lesson?.isReading(),
       },
       guide(helm) {
+        stopTime = () => { helm.clock.speed = 0; };
         // Nothing happens before the player has read what to do.
-        helm.clock.speed = 0;
+        stopTime();
         return teach(chapter.steps(helm), (at) => { helm.hints = at; }, () => !helm.clock.speed);
       },
     });

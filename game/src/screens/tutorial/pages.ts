@@ -18,21 +18,6 @@ export function chapterList({ objects }: Catalog): HTMLElement {
     return el("li", {}, link);
   };
   return el("main", { className: "chapters" }, el("a", { className: "back", href: "#/" }, `← ${t("Title")}`), el("h1", {}, t("Tutorial")),
-    el("p", {}, t("A few minutes, chapter by chapter, in any order.")),
+    el("p", {}, t("Each chapter takes a few minutes. You can play them in any order.")),
     el("ol", {}, ...CHAPTERS.map(card)));
-}
-
-/** Once a chapter is over: the rule to remember, then the next one. */
-export function chapterEnd(chapter: Chapter, again: () => void): HTMLElement {
-  const index = CHAPTERS.indexOf(chapter), next = CHAPTERS[index + 1];
-  const go = next ? el("a", { className: "button next", href: addressOf(next) }, t("Next: {name}", { name: next.name }))
-    : el("a", { className: "button next", href: "#/" }, t("Back to the title"));
-  const place = t("Chapter {count} of {all}", { count: index + 1, all: CHAPTERS.length });
-  const others = el("div", {}, el("button", { className: "button", onclick: again }, t("Play again")),
-    el("a", { className: "button", href: "#/tutorial" }, t("Chapters")));
-  const root = el("main", { className: "panel message chapter-end" },
-    el("small", {}, place), el("h1", {}, `${chapter.name} ✓`), el("p", {}, chapter.remember), go, others);
-  // Enter goes on.
-  requestAnimationFrame(() => go.focus());
-  return root;
 }

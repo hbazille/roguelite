@@ -1,5 +1,5 @@
-import { type Cargo, give, type HackTarget, type LiveEvent, type LiveShip, type Machine, type Order } from "../live";
-import type { Position, Shot, Side } from "../ship";
+import { type Cargo, type Coming, give, type HackTarget, type LiveEvent, type LiveShip, type Machine, type Order } from "../live";
+import type { Position, Side } from "../ship";
 import { t } from "../../text";
 
 /** Where a weapon shoots: a tile of the other ship, and the side the shots fly to. */
@@ -19,14 +19,10 @@ export interface Fighter {
 }
 
 /** A shot on its way to the other ship. */
-export interface Flight {
+export interface Flight extends Coming {
   /** The one that shot: 0 or 1. */
   by: number;
-  shot: Shot;
   tier: number;
-  aim: Aim;
-  /** Seconds before it lands. */
-  left: number;
 }
 
 /** Two ships that fight. As a living ship, it only changes by stepBattle() and command orders. */

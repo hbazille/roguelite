@@ -61,22 +61,19 @@ export function kindsOf(machines: Machine[]): Machine[][] {
   return [...kinds.values()];
 }
 
-/**
- * Machines of one kind as a round sign: its color says what they do, the ring their structure, the number the level when it is alone.
- * `isKnown`: their state can be read.
- */
-export function disc(live: LiveShip, machines: Machine[], isKnown = () => true) {
+/** Machines of one kind as a round sign: its color says what they do, the ring their structure, the number the level when it is alone. */
+export function disc(live: LiveShip, machines: Machine[]) {
   const lead = () => machines.filter((m) => statusOf(live, m) === "running").sort((a, b) => levelOf(b) - levelOf(a))[0] ?? machines[0]!;
   const { object } = lead(), level = el("small"), sum = (of: (machine: Machine) => number) => machines.reduce((all, m) => all + of(m), 0);
   const root = el("span", { title: object.name }, sign(object.component), level);
   return {
     root,
     update() {
-      const machine = lead(), { tier } = machine.object, known = isKnown(), status = statusOf(live, machine), isRunning = known && status === "running";
+      const machine = lead(), { tier } = machine.object, status = statusOf(live, machine), isRunning = status === "running";
       const left = sum((m) => m.state.structure) / sum((m) => m.spec.structure);
-      root.className = `disc ${known ? status.replace(" ", "-") : "unknown"}`;
+      root.className = `disc ${status.replace(" ", "-")}`;
       root.classList.toggle("low", left < .35);
-      root.style.setProperty("--left", `${known ? left * 100 : 0}%`);
+      root.style.setProperty("--left", `${left * 100}%`);
       level.hidden = machines.length > 1;
       level.textContent = String(isRunning ? levelOf(machine) : tier);
       level.className = `tier t${tier}`;

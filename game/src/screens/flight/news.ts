@@ -5,6 +5,8 @@ import { t } from "../../text";
 export function newsOf(event: LiveEvent): string | undefined {
   switch (event.type) {
     case "shot down": return t("A drone shot down a rocket");
+    case "shield ionized": return t("Ions turned off a level of the shield");
+    case "immune": return t("The reactor is immune to ions and hacking");
     case "dead": return t("{name} is dead", { name: event.member.name });
     case "dodged": return t("The ship dodged a rocket");
     case "grounded": return t("The ship can no longer jump");

@@ -3,8 +3,8 @@ import { generateShip } from "../src/sim/generator";
 import { cargoOf, driveOf, give, hit, launch, type Member, step } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
 import {
-  abandon, afterBattle, build, buy, castOff, claim, DIFFICULTIES, FOES, leave, nextBattle, type Offer, RESERVE_SIZE, type Run, startRun, stockAfter,
-  surplusOf, takenIn, whyGrounded, whyNotBuild, whyNotBuy, whyNotLeave,
+  abandon, afterBattle, build, buy, castOff, claim, DIFFICULTIES, FOES, leave, nextBattle, type Offer, pack, type Packed, RESERVE_SIZE, type Run, startRun,
+  stockAfter, surplusOf, takenIn, unpack, whyGrounded, whyNotBuild, whyNotBuy, whyNotLeave,
 } from "../src/sim/run";
 import { addComponent, addTile, removeComponent, setHull, setUpgrade, type Ship } from "../src/sim/ship";
 import { put, ship as plain } from "./livingShip";
@@ -219,28 +219,53 @@ test("the shop sells ammunition, components and crew for money", () => {
   expect(leave(hired, hired.ship).shop).toBeUndefined();
 });
 
-test("the shop has components of the tier of the next enemy, one of each kind", () => {
+test("the shop has components of the tier of the next enemy, one of each kind; sometimes one is a tier above", () => {
   const shops = Array.from({ length: 12 }, (_, seed) => {
     const now = { ...run, seed, met: seed % 9 }, battle = nextBattle(now);
     battle.end = { fled: 1, reason: "Jumped away" };
     return afterBattle(now, battle);
   });
+  const seen: number[] = [];
   for (const stop of shops) {
     const machines = stop.shop!.filter((o) => o.kind === "component"), tier = FOES[Math.min(stop.met, FOES.length - 1)]!.tier;
     expect(new Set(machines.map((o) => objectOf(objects, o.id).component)).size).toBe(3);
-    expect(machines.every((o) => objectOf(objects, o.id).tier === tier && o.price === 25 * tier)).toBe(true);
+    const tiers = machines.map((o) => objectOf(objects, o.id).tier!), better = tiers.filter((of) => of !== tier);
+    expect(machines.map((o) => o.price)).toEqual(tiers.map((of) => 25 * of));
+    expect(better).toEqual(better.length ? [tier + 1] : []);
+    seen.push(better.length);
   }
+  expect(new Set(seen)).toEqual(new Set([0, 1]));
 });
 
 test("a component needs no storage to be bought: it waits in the reserve, which follows the ship at each jump", () => {
   const battle = nextBattle(run);
   battle.end = { fled: 1, reason: "Jumped away" };
   const rich: Run = { ...afterBattle(run, battle), hold: { money: 60, rocket: 4 } };
-  const [one, two] = rich.shop!.filter((o) => o.kind === "component").map((o) => o.id);
+  // The first one can be a better one, and cost more.
+  const [, one, two] = rich.shop!.filter((o) => o.kind === "component").map((o) => o.id);
   const next = buy(rich, one!);
   expect([next.hold, next.reserve]).toEqual([{ money: 35, rocket: 4 }, { [one!]: 1 }]);
   expect([whyNotBuy(next, one!), whyNotBuy(next, two!)]).toEqual(["Nothing left", undefined]);
   const gone = leave(next, next.ship), again = nextBattle(gone);
   again.end = { fled: 1, reason: "Jumped away" };
   expect([gone.reserve, afterBattle(gone, again).reserve]).toEqual([{ [one!]: 1 }, { [one!]: 1 }]);
+});
+
+test("a run is kept as text and goes on exactly where it was, also with a ship that cannot fly yet", () => {
+  const readBack = (now: Run, isDocked: boolean) => unpack(JSON.parse(JSON.stringify(pack({ run: now, isDocked }))) as Packed, objects);
+  const battle = nextBattle(run);
+  battle.end = { winner: 0, reason: "Crew dead", spoils };
+  const stop = claim(afterBattle(run, battle), { component: "life_oxygen_v1_t1" }), left = readBack(stop, true)!;
+  expect(left.isDocked).toBe(true);
+  expect(JSON.stringify(left.run)).toBe(JSON.stringify(stop));
+  // The next battle is the same one, with the same enemy, the same crew at the same posts and the same goods.
+  const fightersOf = (now: Run) => nextBattle(now).fighters.map(({ live }) => [live.ship, live.state, live.crew]);
+  expect(fightersOf(readBack(leave(stop, stop.ship), false)!.run)).toEqual(fightersOf(leave(stop, stop.ship)));
+  // Nothing is lost while the ship is taken to pieces.
+  for (const tiles of [ship.tiles, ship.tiles.slice(0, 3), []]) expect(readBack({ ...stop, ship: { ...ship, tiles, components: [] } }, true)).toBeDefined();
+  // What this version of the game does not know.
+  expect(readBack({ ...stop, reserve: { weapon_unknown_v1_t1: 1 } }, true)).toBeUndefined();
+  expect(readBack({ ...stop, hold: { gold: 3 } }, true)).toBeUndefined();
+  expect(readBack({ ...stop, ship: { ...ship, hull: 9 } }, true)).toBeUndefined();
+  expect(unpack({} as Packed, objects)).toBeUndefined();
 });

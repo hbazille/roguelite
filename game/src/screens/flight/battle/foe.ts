@@ -17,7 +17,7 @@ export function foePanel(battle: Battle) {
   const seen = chip("nerve_sensors", t("Seen"), t("What your sensors show"));
   const hacking = chip("nerve_hacking", t("Hacking"), t("What your hacking stations can enter"));
   const drones = chip("drone", t("Drones"), t("Those that guard it")), air = chip("life_oxygen", t("Oxygen"));
-  const discs = kindsOf(live.machines.filter((m) => !isStorage(m.object))).map((kind) => disc(live, kind, () => sees(Sight.All)));
+  const discs = kindsOf(live.machines.filter((m) => !isStorage(m.object))).map((kind) => disc(live, kind));
   const machines = el("div", { className: "discs" }, ...discs.map((d) => d.root)), scope = el("div", { className: "scope" });
   const root = el("section", { className: "plate foe" },
     el("div", { className: "sight" }, scope, el("header", {}, el("h2", {}, t("Enemy")), shield.root), leaves),

@@ -5,7 +5,7 @@ Painted orange, with edges, ribs, coils, collars and spikes in the metal of the 
 T1: One nozzle, a repair plate.
 T2: Two nozzles.
 T3: Three nozzles.
-T4: Four nozzles, coils of pale starlight, stars inlaid on the drum, white and blue flames."""
+T4: Four nozzles, coils of pale starlight, stars inlaid on the drum, the largest flames, orange and yellow as in the other tiers."""
 from kit.shapes import *
 
 # A: engine, D: fuel drum, O: nozzle

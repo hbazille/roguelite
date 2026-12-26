@@ -126,12 +126,16 @@ export type LiveEvent =
   | { type: "hack"; machine: Machine }
   /** `damage`: what passed the shield. `dealt`: what the machine or the floor lost, nothing for a laser on bare floor. */
   | { type: "impact"; position: Position; shot: Shot; damage: number; dealt: number }
-  /** The shield stopped a shot that was going there, `toward` a side. */
-  | { type: "blocked"; position: Position; toward: Side; shot: Shot }
-  /** A drone stopped a shot before it landed there. */
-  | { type: "shot down"; position: Position; shot: Shot }
-  /** Drones shot at it, but not enough of them. `part`: what they destroyed of it, from 0 to 1. */
-  | { type: "resisted"; position: Position; shot: Shot; part: number }
+  /** The shield stopped a shot that was going there, `toward` a side. An ion shot turns off one of its levels. */
+  | { type: "blocked" | "shield ionized"; position: Position; toward: Side; shot: Shot }
+  /** An ion shot or a hacker reached a machine that they do nothing to. */
+  | { type: "immune"; position: Position }
+  /** Drones, by their number, shoot at what comes to a tile. They reach it after some `seconds`, `left` seconds before it lands. */
+  | { type: "guarded"; position: Position; toward: Side; drones: number[]; seconds: number; left: number }
+  /** They destroyed it there. */
+  | { type: "shot down"; position: Position; toward: Side; shot: Shot; left: number }
+  /** They did not destroy it, and it goes on. `part`: what they destroyed of it, from 0 to 1. */
+  | { type: "resisted"; position: Position; toward: Side; shot: Shot; part: number; left: number }
   /** The ship avoided a shot that was going there. */
   | { type: "dodged"; position: Position; shot: Shot }
   | { type: "fire" | "breach"; tile: Tile }

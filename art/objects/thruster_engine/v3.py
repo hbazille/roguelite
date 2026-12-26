@@ -5,7 +5,7 @@ Painted orange, with edges, ribs, strap and nozzles in the metal of the tier.
 T1: One nozzle, a repair plate.
 T2: Two nozzles.
 T3: Three nozzles.
-T4: Four nozzles, stars inlaid on the cylinders, white and blue flames."""
+T4: Four nozzles, stars inlaid on the cylinders, the largest flames, orange and yellow as in the other tiers."""
 from kit.shapes import *
 
 # A: engine, T: fuel flasks, O: nozzle

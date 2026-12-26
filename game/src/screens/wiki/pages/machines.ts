@@ -22,6 +22,7 @@ export const MACHINES: Page[] = [
         t("It gives energy to the whole ship, and you share it between your machines. A ship has only one reactor."),
         t("Nobody can work on it, nor repair it during a battle: what it loses is lost until the end."),
         t("Even damaged, it gives all its energy, until it explodes."),
+        t("Ions and hacking do nothing to it."),
         t("The crew can still put out its fire, and mend the floor under it."),
         t("A fire that nobody puts out destroys a T1 reactor in {seconds} s.", { seconds: Math.round(reactor.structure[0]! / fire.damage) }),
       ],
@@ -37,7 +38,8 @@ export const MACHINES: Page[] = [
     sections: [{
       title: t("How it works"), lines: [
         t("Each active level takes 1 power from every laser. When nothing is left, the beam stops at the shield."),
-        t("Lasers never lower it. Only ions turn its levels off, for {seconds} s each.", { seconds: combat.ionSeconds }),
+        t("Lasers never lower it. Each ion shot that it stops turns off 1 level, for {seconds} s: lightning runs over the shield.",
+          { seconds: combat.ionSeconds }),
         t("Missiles go through it, and so does hacking."),
         t("It takes a lot of energy: {energy} for each level.", { energy: shield.needs[0]! }),
         t("A shield never has more than {count} levels, even with several generators.", { count: SHIELD_MAX }),

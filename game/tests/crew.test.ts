@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
 import {
-  cargoOf, crewFor, defeatOf, give, hit, jobAt, jumpIn, launch, levelOf, type LiveShip, memberAt, placeOf, shieldOf, slotsOf, statusOf, stockOf, store, take,
-  type Member, takeEvents, totalOf,
+  cargoOf, crewFor, defeatOf, doorsInUse, give, hit, jobAt, jumpIn, launch, levelOf, type LiveShip, type Member, memberAt, placeOf, shieldOf,
+  slotsOf, statusOf, stockOf, store, take, takeEvents, totalOf,
 } from "../src/sim/live";
 import { type Position, seatOf } from "../src/sim/ship";
 import { put, ship, split, wordsFor } from "./livingShip";
@@ -31,6 +31,22 @@ test("the crew walks around the machines and through doors, never through walls"
   board(split("door"));
   ada.state.position = [4, 4];
   expect(go([11, 5])).toBeUndefined();
+});
+
+test("a door is in use while someone goes through it, then it is not: it stays closed for the air", () => {
+  board(split("door"));
+  ada.state.position = [4, 4];
+  go([9, 4]);
+  const used: [number, string[]][] = [];
+  for (let i = 0; i < 40; i++) {
+    wait(.1);
+    used.push([ada.state.position[0], [...doorsInUse(live)]]);
+  }
+  // The doors are between the columns 6 and 7.
+  expect(new Set(used.filter(([, doors]) => doors.length).map(([x]) => x))).toEqual(new Set([5, 6]));
+  expect(new Set(used.flatMap(([, doors]) => doors))).toEqual(new Set(["6,4|7,4"]));
+  expect(used.at(-1)![1]).toEqual([]);
+  expect(live.barriers.get("6,4|7,4")!.state.open).toBe(false);
 });
 
 test("someone who works on a machine gives it one more level", () => {

@@ -88,9 +88,10 @@ class Person extends Container {
 
 /** The crew, seen from above, at work. */
 export class People extends Container {
-  /** The one that the player holds. */
+  /** The one that the player holds. `calls`: how many times the player called someone: each time, they are happy again. */
   chosen?: Member;
-  private called?: { member: Member; at: number };
+  calls = 0;
+  private called = { calls: 0, at: -Infinity };
   private readonly persons: Person[];
   private last = 0;
 
@@ -104,10 +105,10 @@ export class People extends Container {
   update(seconds: number, now: number) {
     const { chosen } = this, passed = seconds - this.last;
     this.last = seconds;
-    if (chosen !== this.called?.member) this.called = chosen && { member: chosen, at: now };
+    if (this.calls !== this.called.calls) this.called = { calls: this.calls, at: now };
     this.persons.forEach((person) => {
       const isChosen = person.member === chosen;
-      person.update(seconds, passed, { isChosen, joy: isChosen && now - this.called!.at < JOY, now });
+      person.update(seconds, passed, { isChosen, joy: isChosen && now - this.called.at < JOY, now });
     });
   }
 }

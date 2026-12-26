@@ -33,9 +33,9 @@ export const COMMAND: Page[] = [
         head: [t("Level"), t("What you see")], rows: [
           [t("Without sensors"), t("The hull and the floor, in gray")],
           ["1", t("The tiles where the machines are")],
-          ["2", t("Which machines they are")],
+          ["2", t("Which machines they are, and their state: damaged, on fire, ionized or hacked")],
           ["3", t("The walls and the doors")],
-          ["4", t("Everything: the crew, the air, the fires, the damage, and what each machine is doing")],
+          ["4", t("Everything: the crew, the air, and the damage to the floor, the walls and the doors")],
         ],
       },
     }],
@@ -49,6 +49,7 @@ export const COMMAND: Page[] = [
         t("Your strength is the level of your stations, all together. They also defend you, and so does your bridge."),
         t("A station does one action every {seconds} s: a door, or a level of a machine.", { seconds: station.reload }),
         t("A level taken from a machine comes back after {seconds} s. At level 0, the machine stops.", { seconds: combat.hackSeconds }),
+        t("The reactor is immune: you can aim at it, but nothing happens."),
       ],
       table: {
         head: [t("Difference"), t("What you can do")], rows: [

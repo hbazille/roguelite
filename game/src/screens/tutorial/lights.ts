@@ -22,7 +22,7 @@ function placeOf({ left, right, top, bottom, width, height }: DOMRect): [side: s
   return top < ROOM * 2 ? ["below", left + width / 2, bottom + HALF + 10] : ["above", left + width / 2, top - HALF - 10];
 }
 
-/** Among the buttons, what the lesson talks about: what to click beats, with an arrow against it; what to read only has a frame. */
+/** Among the buttons, what the lesson talks about, in a frame: what to click also beats, with an arrow against it. */
 export function lights() {
   const arrows = new Map<HTMLElement, HTMLElement>();
   function drop(target: HTMLElement) {
@@ -46,6 +46,6 @@ export function lights() {
         (target.closest("dialog") ?? document.body).append(arrow);
       }
     },
-    clear() { for (const target of [...arrows.keys()]) drop(target); },
+    clear() { this.show({}); },
   };
 }

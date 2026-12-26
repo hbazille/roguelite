@@ -8,10 +8,10 @@ import type { LessonId } from "../plans";
 export type Chapter = {
   id: LessonId;
   name: string;
-  /** What the player learns there, said before it starts. */
+  /** What it is about and what the player does there, said before it starts. */
   goal: string;
-  /** The rule to keep in mind, once it is done. */
-  remember: string;
+  /** What the player learned, one rule in each sentence, said once it is over. */
+  learned: string[];
   /** The components it presents, by their signs. */
   about: string[];
 } & (

@@ -1,5 +1,5 @@
 import combat from "../../data/combat.json";
-import { BEAM, defeatOf, hack, hit, jumpIn, landingOf, SALVO, step, STEP, takeEvents, totalOf } from "../live";
+import { approach, BEAM, defeatOf, hack, jumpIn, landingOf, SALVO, step, STEP, takeEvents, totalOf } from "../live";
 import type { Battle } from "./battle";
 import { command } from "./captain";
 import { spoilsOf } from "./spoils";
@@ -40,13 +40,12 @@ function collect(battle: Battle, by: number) {
   }
 }
 
-/** Shots move on, and hit when they arrive. A weapon with nothing left to hit on its line waits for another target. */
+/** Shots move on, until they land or something stops them. A weapon with nothing left to hit on its line waits for another target. */
 function land(battle: Battle) {
-  for (const flight of battle.flights) {
+  battle.flights = battle.flights.filter((flight) => {
     flight.left -= STEP;
-    if (flight.left <= 0) hit(battle.fighters[1 - flight.by]!.live, flight.shot, flight.aim.position, flight.aim.toward);
-  }
-  battle.flights = battle.flights.filter((f) => f.left > 0);
+    return !approach(battle.fighters[1 - flight.by]!.live, flight);
+  });
   battle.fighters.forEach(({ live, aims }, by) => {
     const foe = battle.fighters[1 - by]!.live;
     for (const [index, at] of aims) {

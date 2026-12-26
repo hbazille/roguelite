@@ -9,6 +9,9 @@ export type Status = "in reserve" | "no floor" | "broken" | "cut off" | "damaged
 /** It lost some structure: it stops until it is whole again. A reactor, that nobody can repair, runs until it is destroyed. */
 export const isDamaged = ({ object, spec, state }: Machine) => state.structure < spec.structure && !isReactor(object);
 
+/** Neither ions nor hacking do anything to it: the heart of a ship only stops once it is destroyed. */
+export const isImmune = ({ object }: Machine) => isReactor(object);
+
 /** Its tier, with one more level when someone works on it, without those taken by ion shots and hacking. At zero, it does nothing. */
 export const levelOf = ({ object, state }: Machine) =>
   Math.max(0, (object.tier ?? 1) + (state.manned ? 1 : 0) - state.ionized.length - state.hacked.length);

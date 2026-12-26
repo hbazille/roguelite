@@ -1,5 +1,5 @@
 import { isWorking, type LiveShip, type Machine } from "../../../sim/live";
-import type { Position } from "../../../sim/ship";
+import type { Position, Side } from "../../../sim/ship";
 import { t } from "../../../text";
 import type { Helm } from "../../flight/helm";
 import type { Signpost } from "../lesson";
@@ -24,9 +24,9 @@ export const PAUSE: Signpost = { click: ".pause" };
 /** The card of a machine that acts, with the bar of its cycle. */
 export const cardOf = (component: string) => `[data-component="${component}"] .gun`;
 
-/** Someone in hand takes every click on the ship: how to put them down, before anything else is clicked. Nothing when the hand is free. */
+/** Someone who is selected takes every click on the ship: how to deselect them, before anything else is clicked. Nothing when nobody is. */
 export const freeHand = ({ member }: Helm): Signpost | undefined => member &&
-  { click: '.member[aria-pressed="true"]', tell: t("Let go of {name} first: press Esc, or right-click.", { name: member.name }) };
+  { tell: t("Deselect {name} first: press Escape, or right-click.", { name: member.name }) };
 
 /** Someone to choose, then where to send them, then time to start when it is stopped: they only walk and work while it passes. */
 export function sendTo({ live, clock, member }: Helm, tiles: Position[]): Signpost {
@@ -36,11 +36,11 @@ export function sendTo({ live, clock, member }: Helm, tiles: Position[]): Signpo
   return member ? { own: { tiles } } : { click: ".member" };
 }
 
-/** The red target of a weapon, then the tiles to shoot at. A rocket then asks for a side: its arrows say it themselves. */
-export function aimAt(helm: Helm, component: string, tiles: Position[]): Signpost {
+/** The red target of a weapon, then the tiles to shoot at. `toward`: a missile then asks for its side, by an arrow around the enemy. */
+export function aimAt(helm: Helm, component: string, tiles: Position[], toward?: Side): Signpost {
   const { weapon, tile } = helm.aiming;
   if (weapon?.object.component !== component) return { click: `[data-component="${component}"] .aim-at` };
-  return tile ? {} : { foe: { tiles } };
+  return tile ? { click: `.from.${toward}` } : { foe: { tiles } };
 }
 
 /** What a weapon of the player aims at on the enemy. */

@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
 import starterShip from "../src/data/starterShip.json";
 import {
-  defeatOf, driveOf, dronesOf, energyOf, give, hack, hit, isBlocked, lacksOf, launch, type LiveShip, remainsOf, repair, shieldOf, shownStates, Sight,
+  defeatOf, driveOf, dronesOf, energyOf, give, hack, hit, isBlocked, lacksOf, launch, levelOf, type LiveShip, remainsOf, repair, shieldOf, shownStates, Sight,
   sightOf, statusOf, stepUp, stockOf, sweepOf, takeEvents, totalOf,
 } from "../src/sim/live";
 import { objectOf } from "../src/sim/objects";
@@ -79,6 +79,8 @@ test("the shield weakens a laser and loses nothing, an ion shot turns it off, a 
   expect(takeEvents(live).map((e) => e.type)).toEqual(["blocked"]);
   expect(shieldOf(live).level).toBe(2);
   hit(live, shotOf("weapon_ion_v1_t1"), empty);
+  // It stops there too: nothing reaches the ship.
+  expect(takeEvents(live).map((e) => e.type)).toEqual(["shield ionized"]);
   expect(shieldOf(live).level).toBe(1);
   expect(shownStates(live)[the("shield_generator").index]!.level).toBe(1);
   wait(4.6);
@@ -104,6 +106,17 @@ test("without a shield, each ion shot turns off one level of the machine, for a 
   order("switch", "shield_generator", false);
   aim("life_oxygen");
   expect([status("life_oxygen"), totalOf(live, "oxygen")]).toEqual(["running", 2]);
+});
+
+test("neither ions nor hacking do anything to a reactor, even aimed at it", () => {
+  const reactor = the("power_reactor"), { given } = energyOf(live);
+  order("switch", "shield_generator", false);
+  takeEvents(live);
+  hit(live, shotOf("weapon_ion_v1_t1"), tileOf(reactor));
+  expect(takeEvents(live).map((e) => e.type)).toEqual(["impact", "immune"]);
+  expect(hack(live, 9, { machine: reactor.index })).toBe("The reactor is immune to ions and hacking");
+  expect(takeEvents(live).map((e) => e.type)).toEqual(["immune"]);
+  expect([status("power_reactor"), levelOf(reactor), energyOf(live).given]).toEqual(["running", 1, given]);
 });
 
 test("a laser that hits several tiles goes to the side where it finds the most machines", () => {

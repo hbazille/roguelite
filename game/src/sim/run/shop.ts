@@ -1,6 +1,6 @@
 import rules from "../../data/run.json";
 import { NAMES, roomFor } from "../live";
-import { isShared } from "../objects";
+import { isShared, TIERS } from "../objects";
 import { Random } from "../random";
 import { isFull, setAside, withOneMore } from "./hold";
 import type { Offer, Run } from "./run";
@@ -13,18 +13,18 @@ function draw<T>(random: Random, list: readonly T[], count: number): T[] {
   return drawn;
 }
 
-/** The shop of a stop: always the same for the same run. `tier`: the one of its components. */
+/** The shop of a stop: always the same for the same run. `tier`: the one of its components. Sometimes the first one is a tier above. */
 export function openShop({ seed, met, crew, dead, objects }: Pick<Run, "seed" | "met" | "crew" | "dead" | "objects">, tier: number): Offer[] {
   const random = new Random(seed + met), { items, components, crew: people } = rules.shop;
   const recruits = draw(random, NAMES.filter((name) => !crew.includes(name) && !dead.includes(name)), people.count);
-  const machines = [...objects.values()].filter((o) => !isShared(o) && o.tier === tier);
+  const machines = [...objects.values()].filter((o) => !isShared(o)), best = random.chance(components.betterOdds) ? Math.min(TIERS.length, tier + 1) : tier;
   // First a kind of machine, then one of its shapes: a kind with many shapes is not sold more often.
   const kinds = draw(random, [...new Set(machines.map((o) => o.component))], components.count);
   return [
     ...items.map((item): Offer => ({ kind: "item", ...item })),
-    ...kinds.map((kind): Offer => {
-      const { id } = random.pick(machines.filter((o) => o.component === kind));
-      return { kind: "component", id, price: components.pricePerTier * tier, left: 1 };
+    ...kinds.map((kind, i): Offer => {
+      const its = i ? tier : best, { id } = random.pick(machines.filter((o) => o.component === kind && o.tier === its));
+      return { kind: "component", id, price: components.pricePerTier * its, left: 1 };
     }),
     ...recruits.map((id): Offer => ({ kind: "crew", id, price: people.price, left: 1 })),
   ];

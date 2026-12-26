@@ -13,5 +13,5 @@ export function shieldOf(live: LiveShip): { level: number; full: number } {
 /** Damage that gets past the shield: each active level takes one point, and stays as it is. Only ions turn it off. */
 export const pastShield = (live: LiveShip, { damage = 0, ignoresShield }: Shot) => ignoresShield ? damage : Math.max(0, damage - shieldOf(live).level);
 
-/** The shield stops the whole shot. */
-export const isBlocked = (live: LiveShip, shot: Shot) => !!shot.damage && !pastShield(live, shot);
+/** The shield stops the whole shot: a laser that is too weak, or an ion shot, which turns off a level instead of a machine. */
+export const isBlocked = (live: LiveShip, shot: Shot) => shot.ion ? shieldOf(live).level > 0 : !!shot.damage && !pastShield(live, shot);

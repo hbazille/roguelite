@@ -7,6 +7,7 @@
   "fire": {"damage": 0.15, "lasts": 60, "airlessSeconds": 3, "extinguishSeconds": 1.5, "leastAir": 0.1, "spread": 0.004, "wallSeconds": [18, 27, 36, 45], "doorSeconds": [9, 13.5, 18, 22.5]},
   "air": {"gain": 0.02, "use": 0.0067, "flow": 2, "leak": 1, "hole": 3.3, "airlock": 4},
   "evasion": {"perSpareShip": 0.1, "max": 0.5},
+  "interception": {"from": 0.55, "to": 0.2},
   "flightSeconds": 2,
   "beamSeconds": 1.2,
   "salvoSeconds": 0.35,

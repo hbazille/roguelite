@@ -84,8 +84,11 @@ test("someone stays in hand until they are put down, whatever is clicked", () =>
   expect([helm.member, helm.log]).toEqual([ada, []]);
   helm.click(middle(4, 9));
   expect([helm.member, helm.log[0]]).toEqual([ada, "Ada cannot get there"]);
+  const { calls } = helm;
   click();
-  expect(helm.member).toBe(ada);
+  helm.choose(ada);
+  // They stay in hand, and answer each time.
+  expect([helm.member, helm.calls]).toEqual([ada, calls + 2]);
   // A weapon that takes its target does not put them down. The first cancel is for the weapon.
   take("weapon_rocket");
   helm.cancel();

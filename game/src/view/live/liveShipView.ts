@@ -1,5 +1,7 @@
 import { Container, Graphics } from "pixi.js";
-import { holdOf, type LiveEvent, type LiveShip, type Machine, machineAt, remainsOf, shieldOf, shownStates, Sight, statusOf } from "../../sim/live";
+import {
+  doorsInUse, holdOf, type LiveEvent, type LiveShip, type Machine, machineAt, remainsOf, shieldOf, shownStates, Sight, type Tile,
+} from "../../sim/live";
 import { objectOf, stateIn } from "../../sim/objects";
 import { cellsOf, key, type Position, type Side } from "../../sim/ship";
 import { ALERT, DEEP, INK } from "../colors";
@@ -22,6 +24,8 @@ const FOG = "#6B6584";
 const UNKNOWN = "#4A4270";
 /** How it looks before the sensors see what it is doing. */
 const STILL = stateIn("off", 0);
+/** How long a door stays open behind someone, in seconds. */
+const CLOSES = .25;
 
 const openRemains = (live: LiveShip) =>
   openShip(remainsOf(live), live.objects, [...live.tiles.values()].filter((t) => t.state.structure <= 0).map((t) => t.position));
@@ -50,6 +54,8 @@ export class LiveShipView extends Container {
   private readonly overlays = new Map<string, ObjectView>();
   /** What `wear` shows, not to draw it again for nothing. */
   private worn = "";
+  /** The doors that let someone through, and when they were last used. */
+  private readonly passed = new Map<string, number>();
   /** How many times the ship was drawn again. */
   private version = 0;
 
@@ -57,7 +63,7 @@ export class LiveShipView extends Container {
     super();
     this.people = new People(live);
     this.drones = new Squadron(live);
-    this.moments = new Effects(live.objects, this.shieldAt);
+    this.moments = new Effects(live.objects, this.shieldAt, (drone) => this.drones.at(drone));
     this.hull.addChild(ship);
     this.addChild(this.hull, this.places, this.wear, this.over, this.people, this.drones, this.moments);
   }
@@ -70,19 +76,26 @@ export class LiveShipView extends Container {
 
   /** What just happened. `seconds`: the time of the ship. */
   show(events: LiveEvent[], seconds: number) {
-    for (const event of events) this.moments.show(event, seconds);
-    if (events.some((e) => ["lost", "rebuilt", "door"].includes(e.type))) void this.rebuild();
+    for (const event of events) {
+      this.moments.show(event, seconds);
+      if (event.type === "shield ionized") this.ship.shockShield(this.shieldAt(event.position, event.toward), seconds);
+    }
+    if (events.some((e) => ["lost", "rebuilt"].includes(e.type))) void this.rebuild();
   }
 
   /** To call at each frame, with the time of the ship: it does not move during a pause. `now`: the time of the player. */
   update(seconds: number, now: number) {
     const { live, ship, sight } = this, states = shownStates(live), of = new Map(live.machines.map((m) => [m.placed, m]));
+    // Seeing a machine is seeing all that happens to it.
+    const knows = sight >= Sight.Machines;
     ship.walls.visible = sight >= Sight.Inside;
-    this.over.visible = this.people.visible = this.wear.visible = sight >= Sight.All;
-    ship.machines.visible = sight >= Sight.Machines;
+    this.people.visible = sight >= Sight.All;
+    this.over.visible = this.wear.visible = ship.machines.visible = knows;
     ship.floor.tint = sight >= Sight.Inside ? PLAIN : FOG;
     ship.tintBy((component) => this.colorOf(of.get(component)!));
-    ship.update((component) => sight >= Sight.All ? states[of.get(component)!.index]! : STILL, seconds, shieldOf(live).level);
+    const shield = { level: shieldOf(live).level, off: live.state.shieldOff.length };
+    ship.update((component) => knows ? states[of.get(component)!.index]! : STILL, seconds, shield);
+    this.turnDoors(seconds);
     this.drawPlaces();
     this.drawWear();
     this.drawOverlays(seconds);
@@ -92,10 +105,19 @@ export class LiveShipView extends Container {
   }
 
   private colorOf(machine: Machine) {
-    return this.sight >= Sight.All && statusOf(this.live, machine) === "hacked" ? HACKED : PLAIN;
+    return machine.state.hacked.length ? HACKED : PLAIN;
   }
 
-  /** The ship is drawn again: with a hole for each lost tile, and its doors as they are now. */
+  /** Those that are open, and those that someone goes through: they close behind them. */
+  private turnDoors(seconds: number) {
+    for (const name of doorsInUse(this.live)) this.passed.set(name, seconds);
+    this.ship.turnDoors((name) => !!this.live.barriers.get(name)?.state.open || seconds - (this.passed.get(name) ?? -Infinity) < CLOSES);
+  }
+
+  /** What the sensors see of the damage and of the fires: everything, or only those of the machines. */
+  private seesOn = (tile: Tile) => this.sight >= Sight.All || !!machineAt(this.live, tile.position);
+
+  /** The ship is drawn again, with a hole for each lost tile. */
   private async rebuild() {
     const version = ++this.version, next = await openRemains(this.live);
     // Something else changed in the meantime, or the player left.
@@ -117,15 +139,17 @@ export class LiveShipView extends Container {
 
   /** The more a tile, or the machine on it, is damaged, the redder. Fire blackens the walls. */
   private drawWear() {
-    const spots = [...this.live.tiles.values()].flatMap((tile) => {
+    const seesAll = this.sight >= Sight.All, tiles = [...this.live.tiles.values()];
+    const spots = tiles.flatMap((tile) => {
       if (tile.state.structure <= 0) return [];
       const machine = machineAt(this.live, tile.position);
-      const left = Math.min(tile.state.structure / tile.max, machine ? machine.state.structure / machine.spec.structure : 1);
+      const left = Math.min(seesAll ? tile.state.structure / tile.max : 1, machine ? machine.state.structure / machine.spec.structure : 1);
       return left < 1 ? [{ position: tile.position, lost: Math.ceil((1 - left) * 10) / 10 }] : [];
     });
-    const burnt = [...this.live.barriers.values()].flatMap((b) => holdOf(b) < 1 ? [{ edge: b.upgrade, lost: Math.ceil((1 - holdOf(b)) * 10) / 10 }] : []);
+    const burnt = [...seesAll ? this.live.barriers.values() : []].flatMap((b) =>
+      holdOf(b) < 1 ? [{ edge: b.upgrade, lost: Math.ceil((1 - holdOf(b)) * 10) / 10 }] : []);
     // Tiles where the crew cannot breathe get dark.
-    const airless = [...this.live.tiles.values()].filter((t) => t.state.structure > 0 && t.state.air < .5)
+    const airless = tiles.filter((t) => seesAll && t.state.structure > 0 && t.state.air < .5)
       .map((t) => ({ position: t.position, lost: Math.ceil((.5 - t.state.air) * 10) / 5 }));
     const now = JSON.stringify([spots, burnt, airless]);
     if (now === this.worn) return;
@@ -156,7 +180,8 @@ export class LiveShipView extends Container {
       view.update(stateIn("action", 0), seconds);
       wanted.add(name);
     };
-    for (const { position, state } of this.live.tiles.values()) {
+    for (const tile of this.live.tiles.values()) if (this.seesOn(tile)) {
+      const { position, state } = tile;
       if (state.breached) lay("breached", position);
       if (state.fire > 0) lay("fire", position, .4 + .6 * state.fire);
     }

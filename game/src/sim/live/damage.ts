@@ -1,12 +1,10 @@
 import combat from "../../data/combat.json";
 import { around, BOARD, DIRECTIONS, edgeKey, key, type Position, type Shot, type Side, SIDES } from "../ship";
 import { chance } from "./chance";
-import { driveOf } from "./drive";
-import { shootDown } from "./drones";
 import { hurtCrew } from "./health";
-import { isDamaged, levelOf, shareEnergy } from "./energy";
+import { isDamaged, isImmune, levelOf, shareEnergy } from "./energy";
 import type { LiveShip, Tile } from "./live";
-import { isBlocked, pastShield, shieldOf } from "./shield";
+import { isBlocked, pastShield } from "./shield";
 import { isStanding, machineAt, updateLinks } from "./tiles";
 import { t } from "../../text";
 
@@ -27,27 +25,16 @@ export function sweepOf(live: LiveShip, shot: Shot, position: Position): Side {
   return SIDES.reduce((best, side) => worth(side) > worth(best) ? side : best);
 }
 
-/** A shot aimed at a tile reaches the ship. The rules are in docs/weapons.md. Returns why it cannot, or nothing. `toward`: the side it flies to. */
-export function hit(live: LiveShip, shot: Shot, position: Position, toward: Side = "south"): string | undefined {
-  const places = landingOf(live, shot, position, toward);
-  if (!places.length) return t("Nothing left here");
-  if (shot.canBeDodged && chance(live, driveOf(live).evasion)) {
-    live.events.push({ type: "dodged", position: places[0]!, shot });
-    return undefined;
-  }
-  const left = shot.canBeShotDown ? shootDown(live, shot.canBeShotDown) : 1;
-  if (!left) {
-    live.events.push({ type: "shot down", position: places[0]!, shot });
-    return undefined;
-  }
-  // It holds, and does all its damage.
-  if (left < 1) live.events.push({ type: "resisted", position: places[0]!, shot, part: 1 - left });
+/** What a shot does where it lands, once nothing stopped it on its way. */
+export function strike(live: LiveShip, shot: Shot, position: Position, toward: Side) {
+  const places = landingOf(live, shot, position, toward), [first] = places;
+  if (!first) return;
   if (isBlocked(live, shot)) {
-    live.events.push({ type: "blocked", position: places[0]!, toward, shot });
-    return undefined;
+    live.events.push({ type: shot.ion ? "shield ionized" : "blocked", position: first, toward, shot });
+    for (let i = 0; i < (shot.ion ?? 0); i++) live.state.shieldOff.push(combat.ionSeconds);
+    return;
   }
   const damage = pastShield(live, shot);
-  if (shot.ion) ionize(live, shot.ion, places[0]!);
   for (const place of places) {
     const tile = live.tiles.get(key(...place))!;
     // Told before what it breaks.
@@ -59,17 +46,16 @@ export function hit(live: LiveShip, shot: Shot, position: Position, toward: Side
       hurtCrew(live, place, damage * (shot.hurtsCrew ?? 0));
     }
   }
+  if (shot.ion) ionize(live, shot.ion, first);
   shareEnergy(live);
-  return undefined;
 }
 
-/** Level by level: turns off the shield, then the machine on the tile once there is no shield. */
+/** Turns off some levels of the machine on a tile, for a moment. */
 function ionize(live: LiveShip, levels: number, position: Position) {
   const machine = machineAt(live, position);
-  for (let i = 0; i < levels; i++) {
-    if (shieldOf(live).level > 0) live.state.shieldOff.push(combat.ionSeconds);
-    else if (machine && levelOf(machine) > 0) machine.state.ionized.push(combat.ionSeconds);
-  }
+  if (machine && isImmune(machine)) return live.events.push({ type: "immune", position });
+  for (let i = 0; i < levels; i++) if (machine && levelOf(machine) > 0) machine.state.ionized.push(combat.ionSeconds);
+  return undefined;
 }
 
 /** Sets a tile on fire. */

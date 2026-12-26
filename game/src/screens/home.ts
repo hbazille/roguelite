@@ -11,16 +11,20 @@ import { drawSky } from "../view/sky";
 import { optionsDialog } from "./options";
 import { playDialogs } from "./play";
 import { quit } from "./quit";
+import { backup } from "./run/backup";
 import type { Screen } from "./screen";
 
 export const home: Screen = async (root) => {
-  const sky = el("div", { className: "sky" }), options = optionsDialog(), { modes, levels } = playDialogs();
+  const sky = el("div", { className: "sky" }), options = optionsDialog(), { modes, levels } = playDialogs(), left = backup()?.stop.run;
+  const resume = left && el("a", { className: "button next", href: "#/arcade/resume" }, t("Resume the arcade game"),
+    el("small", {}, t("Jump {count}. Enemies beaten: {wins}", { count: left.met + 1, wins: left.wins })));
   root.append(sky, el("main", { className: "home" },
     el("div", { className: "panel" },
       el("h1", {}, t("Last Hope")),
       el("p", {}, t("The stars are going out. Build your ship, tile by tile.")),
       el("nav", {},
-        el("button", { className: "button next", onclick: () => modes.showModal() }, t("Play")),
+        ...(resume ? [resume] : []),
+        el("button", { className: resume ? "button" : "button next", onclick: () => modes.showModal() }, t("Play")),
         el("a", { className: "button", href: "#/tutorial" }, t("Tutorial")),
         el("a", { className: "button", href: "#/rules" }, t("Rules")),
         el("a", { className: "button", href: "#/dev" }, t("Development")),

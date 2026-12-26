@@ -6,40 +6,47 @@ import { placesOf } from "../plans";
 
 export const storage: Chapter = {
   id: "storage", name: t("The storage"), on: "stop", about: ["nerve_storage", "rocket", "drone"],
-  goal: t("Storage or reserve: learn where each thing goes."),
-  remember: t("Storage: missiles and drones, one slot each. Reserve: components, {count} at most.", { count: RESERVE_SIZE }),
+  goal: t("Missiles and drones go to the storage, components go to the reserve. This chapter shows how to get more room."),
+  learned: [
+    t("The storage holds missiles and drones, one in each slot."),
+    t("The reserve holds the components that are not on the ship, {count} at most.", { count: RESERVE_SIZE }),
+    t("There is no limit for scrap and money."),
+    t("To get more slots, place another storage on the ship."),
+    t("A storage that is destroyed in battle loses all it holds."),
+  ],
   steps: (depot) => {
     const { editor } = depot, storages = () => editor.ship.components.filter((c) => isStorage(editor.object(c)));
     const all = slotsOn(editor.ship, editor.objects), before = storages().length, [spare] = Object.keys(depot.reserve) as [string];
     let missiles = 0;
     return [
       {
-        text: t("Here is your storage. It has {count} slots, and all of them are taken.", { count: all }),
-        why: t("On the left: what it holds, and how many slots are taken."),
+        text: t("The marked machine is your storage. It has {count} slots, and all of them are taken.", { count: all }),
+        why: t("The panel on the left shows what it holds, and how many slots are taken."),
         show: () => ({ look: ".stock .slots", own: { tiles: placesOf("storage", "storage") } }),
       },
       {
-        text: t("It only holds missiles and drones: one slot each."),
-        why: t("Scrap and money take no slot: keep as much as you want."), show: () => ({ look: ".stock .counters" }),
+        text: t("The storage only holds missiles and drones. Each one takes a slot."),
+        why: t("Scrap and money take no slot: there is no limit."), show: () => ({ look: ".stock .counters" }),
       },
       {
-        text: t("Components go to the reserve instead: no slot, but {count} at most.", { count: RESERVE_SIZE }),
-        why: t("It is full? Place a component on the ship, or leave one behind."), show: () => ({ look: ".open-reserve" }),
+        text: t("The components that are not on the ship are in the reserve. It holds {count} at most.", { count: RESERVE_SIZE }),
+        why: t("When it is full, place a component on the ship, or leave one behind."), show: () => ({ look: ".open-reserve" }),
       },
       {
-        text: t("Open the reserve: a second storage waits. Place it on the marked tiles."),
-        why: t("Each storage adds its slots. The better its tier, the more it has."),
+        text: t("Open the reserve: it holds a second storage. Place it on the marked tiles."),
+        why: t("Each storage adds slots. The higher its tier, the more it has."),
         isDone: () => !editor.held?.from && storages().length > before,
         show: () => editor.held ? { own: { tiles: placesOf("storage", "second") } }
           : { click: `.open-reserve, .reserve .trial, .card[data-id="${spare}"]` },
       },
       {
-        text: t("You have free slots again: buy a missile in the shop."), why: t("Without missiles in the storage, a launcher does nothing."),
+        text: t("You have free slots now: open the shop, and buy a missile."), why: t("A missile launcher cannot shoot without missiles in the storage."),
         begin: () => { missiles = depot.hold.rocket ?? 0; },
         isDone: () => (depot.run.hold.rocket ?? 0) > missiles, show: () => ({ click: ".open-shop, .shop .wares .buy" }),
       },
       {
-        text: t("In battle, protect them: a storage that is destroyed loses all it holds."), why: t("Two storages far from each other are safer than one."),
+        text: t("If a storage is destroyed in battle, all it holds is lost."),
+        why: t("With two storages far from each other, you do not lose everything at once."),
         show: () => ({ own: { tiles: [...placesOf("storage", "storage"), ...placesOf("storage", "second")] } }),
       },
     ];

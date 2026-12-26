@@ -97,6 +97,7 @@ export const SHIP: ShipPage[] = [
       {
         title: t("How it works"), lines: [
           t("A wall stops the crew and the air. A door lets the crew through, and only stops the air while it is closed."),
+          t("A closed door opens when someone goes through, then closes behind them: neither air nor fire passes."),
           t("Click a door to open or close it, even while time is stopped."),
           t("Both slow fire down, but in the end it goes through. An open door stops nothing."),
           t("The enemy can open your doors by hacking."),
@@ -136,6 +137,7 @@ export const SHIP: ShipPage[] = [
           t("Someone who works on it adds 1 level, even to a T4. A second person adds nothing more."),
           t("An ion shot takes 1 level for {ion} s, and hacking for {hack} s. At level 0, the machine stops.",
             { ion: combat.ionSeconds, hack: combat.hackSeconds }),
+          t("Only the reactor is immune to both."),
         ],
       },
       {

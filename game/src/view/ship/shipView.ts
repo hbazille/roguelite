@@ -1,7 +1,8 @@
 import { Container, Sprite } from "pixi.js";
 import { type GameObject, idOf, type MachineState, type Objects, objectOf, stateIn } from "../../sim/objects";
 import {
-  cellsOf, type HullPiece, hullOf, type PlacedComponent, type Position, type Post, postsOf, type Rotation, type Ship, shieldLevel, type Side, type Upgrade,
+  cellsOf, edgeKey, type HullPiece, hullOf, type PlacedComponent, type Point, type Position, type Post, postsOf, type Rotation, type Ship, shieldLevel,
+  type Side, type Upgrade,
 } from "../../sim/ship";
 import { loadImages, ObjectView, texture, TILE } from "../objects";
 import { ShieldBubble } from "./bubble";
@@ -18,9 +19,10 @@ export const MIDDLES: Record<Side, { x: number; y: number; angle: number }> = {
 /** Load what a ship needs, then draw it. `holes`: where it lost tiles. */
 export async function openShip(ship: Ship, objects: Objects, holes: Position[] = []) {
   const hull = hullOf(ship, objects, holes);
+  // Each door is there open and closed: it moves without any wait.
   const ids = new Set([
     "floor", ...ship.tiles.flatMap((t) => t.states ?? []), ...[...hull, ...ship.components].map((o) => o.id),
-    ...ship.upgrades.map(upgradeId), ...postsOf(ship).map(postId),
+    ...ship.upgrades.flatMap((u) => u.type === "door" ? [true, false].map((open) => upgradeId({ ...u, open })) : upgradeId(u)), ...postsOf(ship).map(postId),
   ]);
   await loadImages([...ids].map((id) => objectOf(objects, id)));
   return new ShipView(ship, hull, objects);
@@ -38,10 +40,12 @@ export class ShipView extends Container {
   readonly machines = new Container();
   /** Walls, doors and their pillars. */
   readonly walls = new Container();
+  /** By edgeKey(). */
+  private doors = new Map<string, { upgrade: Upgrade; view: Sprite }>();
   private damage: ObjectView[] = [];
   private shield: ShieldBubble;
 
-  constructor(ship: Ship, hull: HullPiece[], objects: Objects) {
+  constructor(ship: Ship, hull: HullPiece[], private readonly objects: Objects) {
     super();
     const centered = (id: string, x: number, y: number, angle: number, flip = false) => {
       const sprite = this.addChild(centeredSprite(objectOf(objects, id), x, y, angle));
@@ -58,7 +62,10 @@ export class ShipView extends Container {
       this.components.push({ component, object, view });
     }
     this.addChild(this.walls);
-    for (const upgrade of ship.upgrades) this.walls.addChild(upgradeSprite(upgrade, objects));
+    for (const upgrade of ship.upgrades) {
+      const view = this.walls.addChild(upgradeSprite(upgrade, objects));
+      if (upgrade.type === "door") this.doors.set(edgeKey(upgrade), { upgrade, view });
+    }
     for (const post of postsOf(ship)) this.walls.addChild(centeredSprite(objectOf(objects, postId(post)), ...post.position, 0));
     for (const { position: [x, y], states = [] } of ship.tiles) for (const state of states) {
       const view = new ObjectView(objectOf(objects, state));
@@ -82,14 +89,22 @@ export class ShipView extends Container {
     for (const { component, view } of this.components) view.tint = colorOf(component);
   }
 
-  /** To call at each frame. `stateOf` says what each component is doing. `shield`: its levels, when the machines do not say it all. */
-  update(stateOf: (component: PlacedComponent, object: GameObject) => MachineState, seconds: number, shield?: number) {
+  /** Opens and closes its doors. `isOpen`: by edgeKey(). */
+  turnDoors(isOpen: (name: string) => boolean) {
+    for (const [name, { upgrade, view }] of this.doors) view.texture = texture(objectOf(this.objects, upgradeId({ ...upgrade, open: isOpen(name) })).image);
+  }
+
+  /** Ions hit the shield at a point, in tiles. */
+  shockShield = (at: Point, seconds: number) => this.shield.shock(at, seconds);
+
+  /** To call at each frame. `stateOf` says what each component is doing. `shield`: its levels, and those that ions turned off, during a battle. */
+  update(stateOf: (component: PlacedComponent, object: GameObject) => MachineState, seconds: number, shield?: { level: number; off: number }) {
     const machines = this.components.map(({ component, object, view }) => {
       const state = stateOf(component, object);
       view.update(state, seconds);
       return { object, state };
     });
-    this.shield.update(shield ?? shieldLevel(machines), seconds);
+    this.shield.update(shield ?? { level: shieldLevel(machines), off: 0 }, seconds);
     for (const view of this.damage) view.update(stateIn("action", 0), seconds);
   }
 }
