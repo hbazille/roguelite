@@ -33,7 +33,7 @@ Each weapon and each hacking station keeps its own target. The player shoots onc
 The shield covers the whole ship and has **1 to 4 levels**, equal to the tier of the generator **(proposal)**.
 
 - **Each active level takes 1 power from a laser, and loses nothing**: a laser never lowers a shield.
-- **Only ion shots turn levels off.** The shield stops each one of them and loses 1 level: lightning runs over the bubble from where it was hit. A level comes back by itself after 4.5 seconds **(proposal)**.
+- **Only ion shots turn levels off.** The shield stops each one of them, and **its generator is ionized** as any machine: it loses 1 level, which comes back by itself after 4.5 seconds **(proposal)**.
 - Rockets pass through.
 - A damaged, disabled or unpowered generator gives no shield.
 - Several generators add their levels, 4 at most **(proposal)**.
@@ -48,7 +48,7 @@ Fast fire that opens a short window for the other weapons.
 | Shots at once **(proposal)** | 1 | 2 | 3 | 4 |
 | Time between actions **(proposal)** | 5 s | 5 s | 5 s | 5 s |
 
-1. The player targets any tile. As long as the shield has a level, it stops the shot and loses **1 level**, for 4.5 seconds.
+1. The player targets any tile. As long as the shield has a level, it stops the shot, and its generator loses **1 level**, for 4.5 seconds.
 2. **Without a shield, it ionizes the target tile**: the component there loses 1 level, for the same time. A T3 component works as a T2, a T1 stops. It keeps its share of energy **(proposal)**.
 3. It never damages tiles or crew.
 4. **The reactor is immune**: it can be aimed at, but nothing happens, and the player is told so.
@@ -184,7 +184,6 @@ Any tile can be aimed at, even without sensors: the player just does not know wh
 | Combination | Effect |
 |---|---|
 | Ion, then laser | The laser fires at full power while the shield is down |
-| Ion on the shield generator | Once the shield is down, the generator loses levels too |
 | Two ions, offset | The shield can stay down almost all the time |
 | Two launchers or more, or a better one | More rockets than drones can stop, or stronger ones |
 | Hacking, then a breach | Open doors let the emptiness in, and the fire |

@@ -23,7 +23,7 @@ export const SHIP: ShipPage[] = [
       },
       {
         title: t("Time and orders"), lines: [
-          t("A battle starts paused. Space stops time and starts it again."),
+          t("A battle starts paused. The space bar stops time and starts it again."),
           t("While time is stopped, you can look around, aim and give all your orders."),
           t("A weapon gets ready by itself, then waits for you. On Auto, it shoots as soon as it is ready."),
           t("Each weapon keeps its own target until you choose another one."),

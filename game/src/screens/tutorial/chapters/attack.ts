@@ -30,7 +30,7 @@ export const attack: Chapter = {
       },
       {
         text: t("The shield stops your laser: aim the ion cannon at any tile of the enemy."),
-        why: t("The shield stops the ion shot too, but loses 1 level for {seconds} s. Ions do no damage.", { seconds: ionSeconds }),
+        why: t("The shield stops the ion shot too, but its generator is ionized: 1 level less for {seconds} s. Ions do no damage.", { seconds: ionSeconds }),
         isDone: () => helm.battle!.fighters[0].aims.has(ion.index),
         show: () => aimAt(helm, "weapon_ion", [...foe.tiles.values()].map((tile) => tile.position)),
       },

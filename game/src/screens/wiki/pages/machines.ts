@@ -38,7 +38,7 @@ export const MACHINES: Page[] = [
     sections: [{
       title: t("How it works"), lines: [
         t("Each active level takes 1 power from every laser. When nothing is left, the beam stops at the shield."),
-        t("Lasers never lower it. Each ion shot that it stops turns off 1 level, for {seconds} s: lightning runs over the shield.",
+        t("Lasers never lower it. Each ion shot that it stops ionizes its generator: 1 level less for {seconds} s.",
           { seconds: combat.ionSeconds }),
         t("Missiles go through it, and so does hacking."),
         t("It takes a lot of energy: {energy} for each level.", { energy: shield.needs[0]! }),

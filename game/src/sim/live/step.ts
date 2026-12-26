@@ -49,9 +49,8 @@ export function step(live: LiveShip) {
 }
 
 /** The effects of ion shots end by themselves, and drones get ready again. */
-function wearOff({ state, machines }: LiveShip, seconds: number) {
+function wearOff({ machines }: LiveShip, seconds: number) {
   const pass = (times: number[]) => times.map((left) => left - seconds).filter((left) => left > 0);
-  state.shieldOff = pass(state.shieldOff);
   for (const machine of machines) {
     machine.state.ionized = pass(machine.state.ionized);
     machine.state.busy = pass(machine.state.busy);

@@ -8,7 +8,7 @@ export const time: Chapter = {
   goal: t("You can stop time at any moment to give your orders. This chapter shows how to stop it, start it again and speed it up."),
   learned: [
     t("The mouse wheel zooms, and dragging with the mouse moves the view."),
-    t("Space stops time, then starts it again."),
+    t("The space bar stops time, then starts it again."),
     t("You can give orders while time is stopped."),
     t("A weapon can shoot when its bar is full."),
     t("×2 makes time pass twice as fast."),
@@ -21,7 +21,7 @@ export const time: Chapter = {
         why: t("The button at the top right, or the Home key, puts your ship back in the middle."), show: () => ({ look: ".top .center" }),
       },
       {
-        text: t("Time is stopped. Press Space to start it."), why: t("The pause button, at the top right, does the same."),
+        text: t("Time is stopped. Press the space bar to start it."), why: t("The pause button, at the top right, does the same."),
         isDone: () => clock.speed > 0, show: () => PAUSE,
       },
       {
@@ -30,7 +30,7 @@ export const time: Chapter = {
         isDone: isReady, show: () => ({ look: cardOf("weapon_laser") }),
       },
       {
-        text: t("The laser is ready. Press Space to stop time."),
+        text: t("The laser is ready. Press the space bar to stop time."),
         why: t("While time is stopped, nothing moves: you can look at the ships and decide what to do."),
         isDone: () => !clock.speed, show: () => PAUSE,
       },

@@ -81,13 +81,25 @@ test("the shield weakens a laser and loses nothing, an ion shot turns it off, a 
   hit(live, shotOf("weapon_ion_v1_t1"), empty);
   // It stops there too: nothing reaches the ship.
   expect(takeEvents(live).map((e) => e.type)).toEqual(["shield ionized"]);
-  expect(shieldOf(live).level).toBe(1);
+  expect(shieldOf(live)).toEqual({ level: 1, full: 2 });
+  // As any machine: its generator is ionized.
+  expect(the("shield_generator").state.ionized).toHaveLength(1);
   expect(shownStates(live)[the("shield_generator").index]!.level).toBe(1);
   wait(4.6);
   expect(shieldOf(live).level).toBe(2);
   hit(live, shotOf("weapon_rocket_v1_t1"), empty);
   expect(shieldOf(live).level).toBe(2);
   expect(tileAt(4, 4).structure).toBe(6);
+});
+
+test("an ion shot lowers the shield by one level, even when its generators give more than its limit", () => {
+  const strong = ship.components.map((c) => c.id.startsWith("power_reactor") ? { ...c, id: "power_reactor_v1_t4" } : c);
+  live = launch({ ...ship, components: [...strong, put("shield_generator_v1_t4", 4, 9)] }, objects);
+  expect(shieldOf(live)).toEqual({ level: 4, full: 4 });
+  hit(live, shotOf("weapon_ion_v1_t1"), [4, 4]);
+  expect(shieldOf(live)).toEqual({ level: 3, full: 4 });
+  wait(4.6);
+  expect(shieldOf(live).level).toBe(4);
 });
 
 test("without a shield, each ion shot turns off one level of the machine, for a moment", () => {

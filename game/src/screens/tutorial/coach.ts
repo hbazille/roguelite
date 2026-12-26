@@ -25,7 +25,7 @@ const UNDERSTOOD = ".guide .understood";
 /** Over the ship: what to do now, and the rule behind it. It checks the player all the time, and makes what to click beat. */
 export function coach({ steps, isStopped = () => false, point, again, skip, over }: Options) {
   const lesson = new Lesson(steps), light = lights(), text = el("p"), why = el("small"), dots = steps.map(() => el("i"));
-  const place = el("b"), stopped = el("span", {}, icon("pause"), t("Time is stopped: press Space to start it"));
+  const place = el("b"), stopped = el("span", {}, icon("pause"), t("Time is stopped: press the space bar to start it"));
   const restart = el("button", { className: "round", title: t("Start again"), onclick: again }, icon("undo"));
   const understood = el("button", { className: "trial understood", onclick: () => { lesson.understood(); show(); } }, t("Understood"));
   restart.setAttribute("aria-label", t("Start again"));

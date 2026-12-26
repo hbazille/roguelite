@@ -1,7 +1,7 @@
 import { Container, Sprite } from "pixi.js";
 import { type GameObject, idOf, type MachineState, type Objects, objectOf, stateIn } from "../../sim/objects";
 import {
-  cellsOf, edgeKey, type HullPiece, hullOf, type PlacedComponent, type Point, type Position, type Post, postsOf, type Rotation, type Ship, shieldLevel,
+  cellsOf, edgeKey, type HullPiece, hullOf, type PlacedComponent, type Position, type Post, postsOf, type Rotation, type Ship, shieldLevel,
   type Side, type Upgrade,
 } from "../../sim/ship";
 import { loadImages, ObjectView, texture, TILE } from "../objects";
@@ -94,17 +94,14 @@ export class ShipView extends Container {
     for (const [name, { upgrade, view }] of this.doors) view.texture = texture(objectOf(this.objects, upgradeId({ ...upgrade, open: isOpen(name) })).image);
   }
 
-  /** Ions hit the shield at a point, in tiles. */
-  shockShield = (at: Point, seconds: number) => this.shield.shock(at, seconds);
-
-  /** To call at each frame. `stateOf` says what each component is doing. `shield`: its levels, and those that ions turned off, during a battle. */
-  update(stateOf: (component: PlacedComponent, object: GameObject) => MachineState, seconds: number, shield?: { level: number; off: number }) {
+  /** To call at each frame. `stateOf` says what each component is doing. `shield`: its levels, when the machines do not say it all. */
+  update(stateOf: (component: PlacedComponent, object: GameObject) => MachineState, seconds: number, shield?: number) {
     const machines = this.components.map(({ component, object, view }) => {
       const state = stateOf(component, object);
       view.update(state, seconds);
       return { object, state };
     });
-    this.shield.update(shield ?? { level: shieldLevel(machines), off: 0 }, seconds);
+    this.shield.update(shield ?? shieldLevel(machines), seconds);
     for (const view of this.damage) view.update(stateIn("action", 0), seconds);
   }
 }

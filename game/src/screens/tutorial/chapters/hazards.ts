@@ -24,7 +24,7 @@ export const hazards: Chapter = {
     const burn = (name: string) => placesOf("hazards", name).forEach((tile) => ignite(live, tile));
     return [
       {
-        text: t("The laser is on fire: send someone to put it out, then press Space to start time."),
+        text: t("The laser is on fire: send someone to put it out, then press the space bar to start time."),
         why: t("Fire damages the machines, hurts the crew, and spreads to the tiles beside it."),
         begin: () => burn("fire"), isDone: () => !burning().length, show: () => sendTo(helm, burning()),
       },

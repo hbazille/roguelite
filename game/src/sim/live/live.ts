@@ -25,8 +25,6 @@ export interface LiveShip {
     purse: Record<string, number>;
     /** Machines switched on, by index. The first ones get their energy first. */
     queue: number[];
-    /** One entry per level of shield turned off: the seconds before it comes back. */
-    shieldOff: number[];
     /** Seconds spent to get ready to jump. Nothing when the ship stays. */
     jump?: number;
   };
@@ -126,7 +124,7 @@ export type LiveEvent =
   | { type: "hack"; machine: Machine }
   /** `damage`: what passed the shield. `dealt`: what the machine or the floor lost, nothing for a laser on bare floor. */
   | { type: "impact"; position: Position; shot: Shot; damage: number; dealt: number }
-  /** The shield stopped a shot that was going there, `toward` a side. An ion shot turns off one of its levels. */
+  /** The shield stopped a shot that was going there, `toward` a side. An ion shot ionizes its generator. */
   | { type: "blocked" | "shield ionized"; position: Position; toward: Side; shot: Shot }
   /** An ion shot or a hacker reached a machine that they do nothing to. */
   | { type: "immune"; position: Position }

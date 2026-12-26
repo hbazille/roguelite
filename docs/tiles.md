@@ -265,7 +265,6 @@ The robots that drain the stars are the opposite: smooth, geometric, dark, silen
 | No power | Glass dark, parts still. **The colors never fade**: a machine must be read at first sight |
 | On fire, breached, ionized | See-through image laid over the tile: flames, hole showing space, cyan lightning |
 | Hacked | The machine turns violet |
-| Shield hit by ions | Cyan lightning that runs along its edge, then a few arcs as long as a level is off |
 
 ### Pages and panels
 

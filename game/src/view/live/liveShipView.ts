@@ -76,10 +76,7 @@ export class LiveShipView extends Container {
 
   /** What just happened. `seconds`: the time of the ship. */
   show(events: LiveEvent[], seconds: number) {
-    for (const event of events) {
-      this.moments.show(event, seconds);
-      if (event.type === "shield ionized") this.ship.shockShield(this.shieldAt(event.position, event.toward), seconds);
-    }
+    for (const event of events) this.moments.show(event, seconds);
     if (events.some((e) => ["lost", "rebuilt"].includes(e.type))) void this.rebuild();
   }
 
@@ -93,8 +90,7 @@ export class LiveShipView extends Container {
     this.over.visible = this.wear.visible = ship.machines.visible = knows;
     ship.floor.tint = sight >= Sight.Inside ? PLAIN : FOG;
     ship.tintBy((component) => this.colorOf(of.get(component)!));
-    const shield = { level: shieldOf(live).level, off: live.state.shieldOff.length };
-    ship.update((component) => knows ? states[of.get(component)!.index]! : STILL, seconds, shield);
+    ship.update((component) => knows ? states[of.get(component)!.index]! : STILL, seconds, shieldOf(live).level);
     this.turnDoors(seconds);
     this.drawPlaces();
     this.drawWear();

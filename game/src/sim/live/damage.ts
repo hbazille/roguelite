@@ -4,7 +4,7 @@ import { chance } from "./chance";
 import { hurtCrew } from "./health";
 import { isDamaged, isImmune, levelOf, shareEnergy } from "./energy";
 import type { LiveShip, Tile } from "./live";
-import { isBlocked, pastShield } from "./shield";
+import { ionizeShield, isBlocked, pastShield } from "./shield";
 import { isStanding, machineAt, updateLinks } from "./tiles";
 import { t } from "../../text";
 
@@ -31,7 +31,7 @@ export function strike(live: LiveShip, shot: Shot, position: Position, toward: S
   if (!first) return;
   if (isBlocked(live, shot)) {
     live.events.push({ type: shot.ion ? "shield ionized" : "blocked", position: first, toward, shot });
-    for (let i = 0; i < (shot.ion ?? 0); i++) live.state.shieldOff.push(combat.ionSeconds);
+    for (let i = 0; i < (shot.ion ?? 0); i++) ionizeShield(live);
     return;
   }
   const damage = pastShield(live, shot);
