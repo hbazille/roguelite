@@ -10,7 +10,7 @@ export const energy: Chapter = {
     t("The golden cells at the bottom left are the energy that is still free."),
     t("A click on a machine, at the bottom, switches it on or off."),
     t("When no energy is left, switch a machine off to start another one."),
-    t("The ring around a machine is its structure. The small number is its level."),
+    t("The ring around a machine shows its structure points: it empties with damage. The small number is its level."),
     t("Engines stronger than the ship needs dodge a part of the missiles."),
   ],
   steps: ({ live }) => {
@@ -30,8 +30,8 @@ export const energy: Chapter = {
         show: () => ({ look: '[data-component="shield_generator"] .energy, [data-component="weapon_laser"] .energy' }),
       },
       {
-        text: t("The ring around a machine shows its structure. The small number is its level."),
-        why: t("A machine that loses structure stops. Its sign stays red until the crew has repaired it."),
+        text: t("The ring around a machine shows its structure points: it empties with damage. The small number is its level."),
+        why: t("A machine that loses a single point stops until the crew repairs it, except the reactor. Its sign turns red."),
         show: () => ({ look: ".systems .disc" }),
       },
       {

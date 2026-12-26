@@ -152,7 +152,7 @@ export class LiveShipView extends Container {
     this.worn = now;
     this.wear.clear();
     for (const { position: [x, y], lost } of spots) {
-      this.wear.rect(x * TILE, y * TILE, TILE, TILE).fill({ color: ALERT, alpha: .12 + .3 * lost });
+      this.wear.rect(x * TILE, y * TILE, TILE, TILE).fill({ color: ALERT, alpha: .32 + .33 * lost });
     }
     for (const { position: [x, y], lost } of airless) this.wear.rect(x * TILE, y * TILE, TILE, TILE).fill({ color: DEEP, alpha: .2 + .4 * lost });
     for (const { edge: { position: [x, y], side }, lost } of burnt) {
